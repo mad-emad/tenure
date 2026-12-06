@@ -1,6 +1,7 @@
 import { z } from "zod";
 
-// The setup form of 08-self-hosting.md §6.2; the password rule is 04-security.md SEC-15.
+// The setup form of 08-self-hosting.md §6.2; the password rule is 04-security.md SEC-15. Field
+// names are the request's (`CompleteSetupRequest`), so server field errors land on their fields.
 const text = (min: number, max: number, empty: string) =>
   z
     .string()
@@ -17,10 +18,14 @@ export const setupSchema = z
   .object({
     organizationName: text(2, 100, "Enter the organization's name."),
     timeZone: z.string().min(1, "Choose a time zone."),
-    currency: z.string().regex(/^[A-Z]{3}$/, "Choose a currency."),
-    companyName: text(2, 150, "Enter the company's legal name."),
-    fullName: text(1, 100, "Enter your full name."),
-    email: z
+    currency: z
+      .string()
+      .trim()
+      .toUpperCase()
+      .regex(/^[A-Z]{3}$/, "Enter a three-letter currency code, for example USD."),
+    companyLegalName: text(2, 150, "Enter the company's legal name."),
+    adminName: text(1, 100, "Enter your full name."),
+    adminEmail: z
       .string()
       .trim()
       .min(1, "Enter your work email.")

@@ -4,9 +4,9 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { Field, FormError } from "@/components/shared/field";
 import { Button } from "@/components/ui/button";
+import { checkSetupCode } from "@/lib/api/generated/setup/setup";
 import { applyProblemDetails } from "@/lib/api/problem";
 import { type SetupCodeValues, setupCodeSchema } from "../schemas";
-import { setupApi } from "../setup-api";
 
 // Step 1 of first-run setup (08-self-hosting.md §6.2): the code from the API log.
 export function SetupCodeStep({ onAccepted }: { onAccepted: (code: string) => void }) {
@@ -18,7 +18,7 @@ export function SetupCodeStep({ onAccepted }: { onAccepted: (code: string) => vo
 
   async function onSubmit(values: SetupCodeValues) {
     try {
-      await setupApi.checkCode(values.code);
+      await checkSetupCode({ code: values.code });
       onAccepted(values.code);
     } catch (error) {
       applyProblemDetails(form, error, { "setup.invalid_code": "code" });
