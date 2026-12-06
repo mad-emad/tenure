@@ -1,0 +1,51 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 2
+
+[*.md]
+trim_trailing_whitespace = false
+
+[*.{csproj,props,slnx}]
+indent_size = 4
+
+[*.cs]
+indent_size = 4
+
+# Style rules enforced in the build (EnforceCodeStyleInBuild)
+dotnet_diagnostic.IDE0005.severity = error
+dotnet_diagnostic.IDE0161.severity = error
+csharp_style_namespace_declarations = file_scoped:error
+dotnet_diagnostic.IDE0130.severity = error
+dotnet_style_namespace_match_folder = true:error
+dotnet_diagnostic.IDE0040.severity = error
+dotnet_style_require_accessibility_modifiers = always:error
+# CSharpier formats; two formatters would fight
+dotnet_diagnostic.IDE0055.severity = none
+
+csharp_style_var_for_built_in_types = true:suggestion
+csharp_style_var_when_type_is_apparent = true:suggestion
+csharp_style_var_elsewhere = true:suggestion
+
+# Culture and string comparison
+dotnet_diagnostic.CA1305.severity = error
+dotnet_diagnostic.CA1307.severity = error
+dotnet_diagnostic.CA1309.severity = error
+dotnet_diagnostic.CA1310.severity = error
+
+# Off on purpose (06-tooling.md TOOL-28)
+dotnet_diagnostic.CA2007.severity = none
+dotnet_diagnostic.CA1062.severity = none
+dotnet_diagnostic.CA1848.severity = none
+dotnet_diagnostic.CA1515.severity = none
+
+# Meziantou
+dotnet_diagnostic.MA0004.severity = none
+dotnet_diagnostic.MA0040.severity = error
+dotnet_diagnostic.MA0032.severity = error
+dotnet_diagnostic.MA0048.severity = none
