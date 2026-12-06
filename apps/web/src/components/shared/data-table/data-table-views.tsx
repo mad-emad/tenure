@@ -1,0 +1,267 @@
+"use client";
+
+import { ArrowDownIcon, ArrowUpDownIcon, ArrowUpIcon } from "lucide-react";
+import type { Route } from "next";
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { Checkbox } from "@/components/ui/checkbox";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { cn } from "@/lib/utils";
+import { parseSort } from "./table-codecs";
+import type { DataTableColumn } from "./types";
+
+/** One row as both layouts draw it. */
+export type RowView<T> = {
+  id: string;
+  original: T;
+  name: string;
+  href: Route | undefined;
+  selected: boolean;
+  toggleSelected: (selected: boolean) => void;
+  /** The quick actions and the action menu, or null when the row has none. */
+  actions: ReactNode;
+};
+
+export type SelectAll = { checked: boolean | "indeterminate"; toggle: (checked: boolean) => void };
+
+export type ViewProps<T> = {
+  columns: DataTableColumn<T>[];
+  rows: RowView<T>[];
+  /** Present in the `selectable` variant. */
+  selectAll: SelectAll | undefined;
+  hasActions: boolean;
+};
+
+// The primary cell carries the row's real link; its `after` box stretches over the row so the
+// whole row opens the detail while the link stays the one thing keyboards reach (UI-41).
+function Primary({ href, children }: { href: Route | undefined; children: ReactNode }) {
+  if (href === undefined) {
+    return children;
+  }
+  return (
+    <Link
+      href={href}
+      className="rounded-sm font-medium outline-none after:absolute after:inset-0 hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+    >
+      {children}
+    </Link>
+  );
+}
+
+function sortIcon(active: boolean, descending: boolean) {
+  if (!active) {
+    return <ArrowUpDownIcon aria-hidden className="size-3.5 opacity-50" />;
+  }
+  return descending ? (
+    <ArrowDownIcon aria-hidden className="size-3.5" />
+  ) : (
+    <ArrowUpIcon aria-hidden className="size-3.5" />
+  );
+}
+
+function HeaderCell<T>({
+  column,
+  sort,
+  onSort,
+}: {
+  column: DataTableColumn<T>;
+  sort: string;
+  onSort: (key: string) => void;
+}) {
+  const align = column.align === "end" ? "text-end" : undefined;
+  if (column.sortKey === undefined) {
+    return <TableHead className={align}>{column.header}</TableHead>;
+  }
+  const sortKey = column.sortKey;
+  const current = parseSort(sort);
+  const active = current.key === sortKey;
+  let ariaSort: "ascending" | "descending" | undefined;
+  if (active) {
+    ariaSort = current.descending ? "descending" : "ascending";
+  }
+  return (
+    <TableHead className={align} aria-sort={ariaSort}>
+      <button
+        type="button"
+        className={cn(
+          "-mx-2 inline-flex h-8 items-center gap-1 rounded-md px-2 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
+          column.align === "end" && "flex-row-reverse",
+        )}
+        onClick={() => onSort(sortKey)}
+      >
+        {column.header}
+        {sortIcon(active, current.descending)}
+      </button>
+    </TableHead>
+  );
+}
+
+function SelectBox({
+  label,
+  checked,
+  onChange,
+}: {
+  label: string;
+  checked: boolean | "indeterminate";
+  onChange: (checked: boolean) => void;
+}) {
+  return (
+    <Checkbox
+      aria-label={label}
+      checked={checked}
+      className="relative z-10"
+      onCheckedChange={(value) => onChange(value === true)}
+    />
+  );
+}
+
+// From `md` up: real table markup with sortable headers (UI-40).
+export function DesktopTable<T>({
+  columns,
+  rows,
+  selectAll,
+  hasActions,
+  sort,
+  onSort,
+}: ViewProps<T> & { sort: string; onSort: (key: string) => void }) {
+  return (
+    <Table>
+      <TableHeader>
+        <TableRow>
+          {selectAll === undefined ? null : (
+            <TableHead className="w-10">
+              <SelectBox
+                label="Select all rows on this page"
+                checked={selectAll.checked}
+                onChange={selectAll.toggle}
+              />
+            </TableHead>
+          )}
+          {columns.map((column) => (
+            <HeaderCell key={column.id} column={column} sort={sort} onSort={onSort} />
+          ))}
+          {hasActions ? (
+            <TableHead className="w-px">
+              <span className="sr-only">Actions</span>
+            </TableHead>
+          ) : null}
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {rows.map((row) => (
+          <TableRow
+            key={row.id}
+            data-state={row.selected ? "selected" : undefined}
+            className="relative"
+          >
+            {selectAll === undefined ? null : (
+              <TableCell>
+                <SelectBox
+                  label={`Select ${row.name}`}
+                  checked={row.selected}
+                  onChange={row.toggleSelected}
+                />
+              </TableCell>
+            )}
+            {columns.map((column, index) => (
+              <TableCell
+                key={column.id}
+                className={column.align === "end" ? "text-end tabular-nums" : undefined}
+              >
+                {index === 0 ? (
+                  <Primary href={row.href}>{column.cell(row.original)}</Primary>
+                ) : (
+                  column.cell(row.original)
+                )}
+              </TableCell>
+            ))}
+            {hasActions ? (
+              <TableCell className="py-2">
+                <div className="relative z-10 flex items-center justify-end gap-1">
+                  {row.actions}
+                </div>
+              </TableCell>
+            ) : null}
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
+  );
+}
+
+/** Which columns a card shows where (UI-57). */
+export function cardSlots<T>(columns: DataTableColumn<T>[]) {
+  const [primary, ...others] = columns;
+  const badges = others.filter((column) => column.card === "badge");
+  const lines = others
+    .filter((column) => column.card === "line" || column.card === undefined)
+    .slice(0, 2);
+  return { primary, badges, lines };
+}
+
+// Below `md`: one card per row with the primary line, up to two label-and-value lines and the
+// actions; the labels stay in the text because the header row is gone (UI-57).
+export function CardList<T>({ columns, rows, selectAll, hasActions }: ViewProps<T>) {
+  const { primary, badges, lines } = cardSlots(columns);
+  return (
+    <div className="flex flex-col">
+      {selectAll === undefined ? null : (
+        <div className="flex items-center gap-2 border-b p-4 text-sm text-muted-foreground">
+          <SelectBox
+            label="Select all rows on this page"
+            checked={selectAll.checked}
+            onChange={selectAll.toggle}
+          />
+          Select all
+        </div>
+      )}
+      <ul className="flex flex-col divide-y">
+        {rows.map((row) => (
+          <li
+            key={row.id}
+            data-state={row.selected ? "selected" : undefined}
+            className="relative flex items-start gap-3 p-4 data-[state=selected]:bg-muted"
+          >
+            {selectAll === undefined ? null : (
+              <SelectBox
+                label={`Select ${row.name}`}
+                checked={row.selected}
+                onChange={row.toggleSelected}
+              />
+            )}
+            <div className="flex min-w-0 flex-1 flex-col gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                {primary === undefined ? null : (
+                  <Primary href={row.href}>{primary.cell(row.original)}</Primary>
+                )}
+                {badges.map((column) => (
+                  <span key={column.id}>{column.cell(row.original)}</span>
+                ))}
+              </div>
+              {lines.length === 0 ? null : (
+                <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
+                  {lines.map((column) => (
+                    <div key={column.id} className="contents">
+                      <dt className="text-muted-foreground">{column.header}</dt>
+                      <dd className="min-w-0 truncate">{column.cell(row.original)}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+            </div>
+            {hasActions ? (
+              <div className="relative z-10 flex items-center gap-1">{row.actions}</div>
+            ) : null}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
