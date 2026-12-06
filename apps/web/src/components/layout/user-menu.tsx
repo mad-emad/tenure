@@ -14,13 +14,12 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { SidebarMenuButton } from "@/components/ui/sidebar";
-import { apiFetch } from "@/lib/api/fetcher";
+import { signOut as endSession } from "@/lib/api/generated/identity/identity";
 import { routes } from "@/lib/routes";
 import { useSession } from "@/lib/session/session-provider";
 
-// Interim: the generated call replaces this once WP-01 adds the endpoint (gap G-01).
 async function signOut() {
-  await apiFetch<undefined>("/api/v1/session", { method: "DELETE" });
+  await endSession();
   window.location.assign(routes.signIn);
 }
 

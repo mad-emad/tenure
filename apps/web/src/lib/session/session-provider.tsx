@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, type ReactNode, useContext, useEffect } from "react";
-import { apiFetch } from "@/lib/api/fetcher";
+import { readSession } from "@/lib/api/contract";
 import type { Session } from "@/lib/session/session";
 
 const SessionContext = createContext<Session | null>(null);
@@ -13,7 +13,7 @@ export function SessionProvider({ session, children }: { session: Session; child
   useEffect(() => {
     async function recheck() {
       try {
-        const current = await apiFetch<Session>("/api/v1/session", { method: "GET" });
+        const current = await readSession();
         if (current.user.id !== session.user.id) {
           window.location.reload();
         }

@@ -53,17 +53,26 @@ describe("changePasswordSchema", () => {
   it("needs the current password", () => {
     const result = changePasswordSchema.safeParse({
       currentPassword: "",
-      password: "aaaaaaaaaa",
+      newPassword: "aaaaaaaaaa",
       confirmPassword: "aaaaaaaaaa",
     });
     expect(result.error?.issues[0]?.path).toEqual(["currentPassword"]);
+  });
+
+  it("needs the confirmation to match the new password", () => {
+    const result = changePasswordSchema.safeParse({
+      currentPassword: "old",
+      newPassword: "aaaaaaaaaa",
+      confirmPassword: "aaaaaaaaab",
+    });
+    expect(result.error?.issues[0]?.path).toEqual(["confirmPassword"]);
   });
 
   it("accepts a valid change", () => {
     expect(
       changePasswordSchema.safeParse({
         currentPassword: "old",
-        password: "aaaaaaaaaa",
+        newPassword: "aaaaaaaaaa",
         confirmPassword: "aaaaaaaaaa",
       }).success,
     ).toBe(true);

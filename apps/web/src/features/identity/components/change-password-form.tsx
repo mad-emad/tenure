@@ -5,14 +5,14 @@ import { useForm } from "react-hook-form";
 import { Field, FormError } from "@/components/shared/field";
 import { FormActions } from "@/components/shared/form-actions";
 import { notify } from "@/components/shared/notify";
+import { changeOwnPassword } from "@/lib/api/generated/identity/identity";
 import { applyProblemDetails } from "@/lib/api/problem";
-import { identityApi } from "../identity-api";
 import { type ChangePasswordValues, changePasswordSchema } from "../schemas";
 
-const empty: ChangePasswordValues = { currentPassword: "", password: "", confirmPassword: "" };
+const empty: ChangePasswordValues = { currentPassword: "", newPassword: "", confirmPassword: "" };
 
-// Change one's own password (04-security.md SEC-18). Field paths follow the request
-// (`newPassword` maps to the form's `password`).
+// Change one's own password (04-security.md SEC-18). The form's field names are the request's,
+// so a wrong current password (a field error on `currentPassword`) shows under its field.
 export function ChangePasswordForm() {
   const form = useForm<ChangePasswordValues>({
     resolver: zodResolver(changePasswordSchema),
@@ -22,14 +22,14 @@ export function ChangePasswordForm() {
 
   async function onSubmit(values: ChangePasswordValues) {
     try {
-      await identityApi.changePassword({
+      await changeOwnPassword({
         currentPassword: values.currentPassword,
-        newPassword: values.password,
+        newPassword: values.newPassword,
       });
       form.reset(empty);
       notify.success("Password changed.");
     } catch (error) {
-      applyProblemDetails(form, error, { "identity.invalid_credentials": "currentPassword" });
+      applyProblemDetails(form, error);
     }
   }
 
@@ -53,7 +53,7 @@ export function ChangePasswordForm() {
         type="password"
         autoComplete="new-password"
         control={form.control}
-        name="password"
+        name="newPassword"
         label="New password"
         required
         hint="At least 10 characters."

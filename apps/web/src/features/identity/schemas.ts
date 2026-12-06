@@ -36,10 +36,10 @@ export const changePasswordSchema = z
       .string()
       .min(1, "Enter your current password.")
       .max(128, "Use at most 128 characters."),
-    password,
+    newPassword: password,
     confirmPassword: z.string(),
   })
-  .refine(matching, mismatch);
+  .refine((value) => value.newPassword === value.confirmPassword, mismatch);
 
 export type SignInValues = z.infer<typeof signInSchema>;
 export type ForgotPasswordValues = z.infer<typeof forgotPasswordSchema>;

@@ -7,9 +7,9 @@ import { useForm } from "react-hook-form";
 import { AuthCard } from "@/components/shared/auth-card";
 import { Field, FormError } from "@/components/shared/field";
 import { Button } from "@/components/ui/button";
+import { requestPasswordReset } from "@/lib/api/generated/identity/identity";
 import { applyProblemDetails } from "@/lib/api/problem";
 import { routes } from "@/lib/routes";
-import { identityApi } from "../identity-api";
 import { type ForgotPasswordValues, forgotPasswordSchema } from "../schemas";
 
 // The fixed answer of 08-self-hosting.md HOST-75: it never reveals whether the address exists or
@@ -27,7 +27,7 @@ export function ForgotPasswordForm() {
 
   async function onSubmit(values: ForgotPasswordValues) {
     try {
-      await identityApi.requestPasswordReset(values);
+      await requestPasswordReset(values);
       setSent(true);
     } catch (error) {
       applyProblemDetails(form, error);

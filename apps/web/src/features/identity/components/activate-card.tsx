@@ -4,8 +4,11 @@ import { useQuery } from "@tanstack/react-query";
 import type { Route } from "next";
 import { AuthCard } from "@/components/shared/auth-card";
 import { Skeleton } from "@/components/ui/skeleton";
+import {
+  acceptInvitation,
+  getPreviewInvitationQueryOptions,
+} from "@/lib/api/generated/identity/identity";
 import { routes } from "@/lib/routes";
-import { identityApi } from "../identity-api";
 import { useFragmentToken } from "../use-fragment-token";
 import { DemoPasswordNotice } from "./demo-password-notice";
 import { isDemoRefusal, LinkInvalid, LinkPasswordForm } from "./link-password-form";
@@ -14,13 +17,18 @@ import { isDemoRefusal, LinkInvalid, LinkPasswordForm } from "./link-password-fo
 // password form that activates the account (SEC-24).
 export function ActivateCard({ demoBackHref }: { demoBackHref: Route | null }) {
   const token = useFragmentToken();
-  const preview = useQuery({
-    queryKey: ["invitation-preview", token],
-    queryFn: () => identityApi.previewInvitation({ token: token ?? "" }),
-    enabled: demoBackHref === null && typeof token === "string",
-    retry: false,
-    staleTime: Number.POSITIVE_INFINITY,
-  });
+  const preview = useQuery(
+    getPreviewInvitationQueryOptions(
+      { token: token ?? "" },
+      {
+        query: {
+          enabled: demoBackHref === null && typeof token === "string",
+          retry: false,
+          staleTime: Number.POSITIVE_INFINITY,
+        },
+      },
+    ),
+  );
   const greeting = preview.data;
   return (
     <AuthCard
@@ -50,7 +58,8 @@ function ActivateBody({
   token: string | null | undefined;
   demoBackHref: Route | null;
   pending: boolean;
-  error: Error | null;
+  /** The preview's failure, or null; the generated client types errors as unknown. */
+  error: unknown;
 }) {
   if (demoBackHref !== null || isDemoRefusal(error)) {
     return <DemoPasswordNotice backHref={demoBackHref ?? routes.demo} />;
@@ -65,7 +74,7 @@ function ActivateBody({
     <LinkPasswordForm
       submitLabel="Activate account"
       demoBackHref={routes.demo}
-      submit={(password) => identityApi.acceptInvitation({ token, password })}
+      submit={(password) => acceptInvitation({ token, password })}
     />
   );
 }

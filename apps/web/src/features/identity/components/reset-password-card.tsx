@@ -4,7 +4,7 @@ import type { Route } from "next";
 import { AuthCard } from "@/components/shared/auth-card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { routes } from "@/lib/routes";
-import { identityApi } from "../identity-api";
+import { completeReset } from "../identity-api";
 import { useFragmentToken } from "../use-fragment-token";
 import { DemoPasswordNotice } from "./demo-password-notice";
 import { LinkInvalid, LinkPasswordForm } from "./link-password-form";
@@ -39,7 +39,7 @@ function ResetBody({
     <LinkPasswordForm
       submitLabel="Set password"
       demoBackHref={routes.demo}
-      submit={(password) => identityApi.completePasswordReset({ token, newPassword: password })}
+      submit={(password) => completeReset(token, password)}
     />
   );
 }

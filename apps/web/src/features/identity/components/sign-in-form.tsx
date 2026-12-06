@@ -6,9 +6,9 @@ import { useForm } from "react-hook-form";
 import { AuthCard } from "@/components/shared/auth-card";
 import { Field, FormError } from "@/components/shared/field";
 import { Button } from "@/components/ui/button";
+import { getSession, signIn } from "@/lib/api/generated/identity/identity";
 import { applyProblemDetails } from "@/lib/api/problem";
 import { homeFor, routes, safeNext } from "@/lib/routes";
-import { identityApi } from "../identity-api";
 import { type SignInValues, signInSchema } from "../schemas";
 
 // Sign in with email and password (04-security.md SEC-02, 05-architecture.md WEB-05). After the
@@ -22,8 +22,8 @@ export function SignInForm({ next }: { next: string | null }) {
 
   async function onSubmit(values: SignInValues) {
     try {
-      await identityApi.signIn(values);
-      const session = await identityApi.readSession();
+      await signIn(values);
+      const session = await getSession();
       // A full navigation, so the server layouts read the new cookie.
       window.location.assign(safeNext(next) ?? homeFor(session));
     } catch (error) {
