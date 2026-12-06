@@ -8,3 +8,6 @@ const schema = z.object({
 export const env = schema.parse({
   API_INTERNAL_URL: process.env["API_INTERNAL_URL"],
 });
+
+/** Development adds `'unsafe-eval'` to the page CSP for the framework's tooling (SEC-64). */
+export const isDevelopment = process.env.NODE_ENV === "development";
