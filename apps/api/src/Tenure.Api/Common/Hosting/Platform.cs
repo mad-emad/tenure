@@ -51,6 +51,7 @@ public static class Platform
             builder.Logging.AddSimpleConsole(options =>
             {
                 options.UseUtcTimestamp = true;
+                options.TimestampFormat = "yyyy-MM-ddTHH:mm:ss.fffZ ";
                 options.IncludeScopes = true;
             });
         }
@@ -59,6 +60,7 @@ public static class Platform
             builder.Logging.AddJsonConsole(options =>
             {
                 options.UseUtcTimestamp = true;
+                options.TimestampFormat = "yyyy-MM-ddTHH:mm:ss.fffZ ";
                 options.IncludeScopes = true;
             });
         }
