@@ -1,0 +1,11 @@
+packages:
+  - apps/web
+
+# Hold back releases younger than three days (06-tooling.md VER-05).
+minimumReleaseAge: 4320
+
+# No dependency runs an install script: lefthook's would install hooks behind our back
+# (scripts/prepare.mjs does it), and esbuild works from its prebuilt platform package.
+allowBuilds:
+  esbuild: false
+  lefthook: false

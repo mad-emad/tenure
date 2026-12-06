@@ -1,0 +1,46 @@
+# Git hooks (06-tooling.md 4.2). Every command is a Node script or a tool binary, so the hooks
+# behave the same on Windows, macOS and Linux. Never bypass them (TOOL-33).
+
+pre-commit:
+  parallel: true
+  jobs:
+    - name: secrets
+      run: node scripts/secrets.mjs
+
+    - name: deny-list
+      run: node scripts/deny-list.mjs --staged
+
+    - name: web
+      group:
+        piped: true
+        jobs:
+          - name: format
+            glob: "**/*.{ts,tsx,js,mjs,json,jsonc,css,md}"
+            run: pnpm exec oxfmt --no-error-on-unmatched-pattern {staged_files}
+            stage_fixed: true
+
+          - name: lint
+            root: apps/web/
+            glob: "**/*.{ts,tsx}"
+            # The fixtures fail on purpose; only the lint self-test lints them (TOOL-11, TOOL-41).
+            exclude:
+              - "apps/web/tools/lint/fixtures/**"
+            run: pnpm exec oxlint --deny-warnings {staged_files}
+
+    - name: csharp
+      glob: "**/*.{cs,csproj,props}"
+      run: dotnet csharpier format {staged_files}
+      stage_fixed: true
+
+commit-msg:
+  jobs:
+    - name: commitlint
+      run: pnpm exec commitlint --edit {1}
+
+    - name: deny-list
+      run: node scripts/deny-list.mjs --message {1}
+
+pre-push:
+  jobs:
+    - name: verify
+      run: pnpm verify

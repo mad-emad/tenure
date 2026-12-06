@@ -1,0 +1,49 @@
+# Secret scan rules (06-tooling.md TOOL-36, 04-security.md SEC-77): gitleaks' default rules plus
+# the four rules below. A false positive gets one allow-list entry naming the file and the reason.
+
+title = "Tenure"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "tenure-private-key"
+description = "Private key block"
+regex = '''-----BEGIN (?:[A-Z0-9]+ )?PRIVATE KEY(?: BLOCK)?-----'''
+keywords = ["private key"]
+
+[[rules]]
+id = "tenure-connection-string-password"
+description = "Connection string with a password segment"
+regex = '''(?i)(?:\b(?:password|pwd)\s*=\s*([^;'"\s]{4,})|\b[a-z][a-z0-9+.-]*://[^\s:/@'"]+:([^\s@/'"]{4,})@)'''
+keywords = ["password", "pwd", "://"]
+[[rules.allowlists]]
+description = "Placeholders and the passwordless development and test databases"
+regexTarget = "match"
+regexes = [
+  '''(?i)(?:change[-_]?me|placeholder|example|<[^>]*>|\$\{[^}]*\}|\{\{[^}]*\}\}|x{4,}|\*{4,})''',
+]
+
+[[rules]]
+id = "tenure-jwt"
+description = "JWT-shaped string"
+regex = '''\beyJ[A-Za-z0-9_-]{8,}\.eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}'''
+keywords = ["eyj"]
+
+[[rules]]
+id = "tenure-secret-assignment"
+description = "Non-placeholder value assigned to a password, secret, token or apikey key"
+regex = '''(?i)\b[\w.-]*(?:password|secret|token|api[_-]?key)[\w.-]*['"]?\s*[:=]\s*['"]([^'"\s]{8,})['"]'''
+secretGroup = 1
+entropy = 3.0
+keywords = ["password", "secret", "token", "apikey", "api_key", "api-key"]
+[[rules.allowlists]]
+description = "Placeholders, environment references, psql variables (:'name') and test values"
+regexTarget = "match"
+regexes = [
+  '''(?i)(?:\s:'\w+'$|change[-_]?me|placeholder|example|dummy|<[^>]*>|\$\{[^}]*\}|\{\{[^}]*\}\}|process\.env|x{4,}|\*{4,})''',
+]
+
+[[allowlists]]
+description = "Lockfiles: integrity hashes look like secrets"
+paths = ['''(?:^|/)pnpm-lock\.yaml$''', '''(?:^|/)packages\.lock\.json$''']

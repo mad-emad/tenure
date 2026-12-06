@@ -1,0 +1,36 @@
+{
+  "name": "tenure",
+  "private": true,
+  "scripts": {
+    "prepare": "node scripts/prepare.mjs",
+    "dev": "node scripts/dev.mjs",
+    "build": "dotnet build Tenure.slnx && pnpm --filter web build",
+    "format": "oxfmt . && dotnet csharpier format .",
+    "lint": "pnpm --filter web lint",
+    "lint:fix": "pnpm --filter web lint --fix",
+    "typecheck": "pnpm --filter web typecheck",
+    "test": "node scripts/test-api.mjs && node scripts/test-web.mjs",
+    "test:api": "node scripts/test-api.mjs",
+    "test:web": "node scripts/test-web.mjs",
+    "e2e": "pnpm --filter web e2e",
+    "check": "node scripts/check.mjs",
+    "gen:api": "node scripts/gen-api.mjs",
+    "db:migrate": "node scripts/db.mjs migrate",
+    "db:reset": "node scripts/db.mjs reset",
+    "db:seed": "node scripts/db.mjs seed",
+    "test:db:prune": "node scripts/test-db-prune.mjs",
+    "verify": "node scripts/verify.mjs",
+    "knip": "pnpm --filter web knip",
+    "deny-list:history": "node scripts/deny-list.mjs --history && node scripts/secrets.mjs --history"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "21.3.0",
+    "@commitlint/config-conventional": "21.3.0",
+    "lefthook": "2.2.4",
+    "oxfmt": "0.81.0"
+  },
+  "engines": {
+    "node": ">=26.14.0 <27"
+  },
+  "packageManager": "pnpm@12.26.0"
+}
