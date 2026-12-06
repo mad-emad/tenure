@@ -644,7 +644,7 @@ A component in one person's pay structure, as a flat amount or a percentage of b
 | `amount` | `numeric(14,2)` | yes | | Set for `Flat`. |
 | `percentage` | `numeric(5,2)` | yes | | Set for `Percentage`: a share of `basic_salary`. |
 
-Check `ck_pay_structure_components_calculation`: `(calculation = 'Flat' AND amount > 0 AND percentage IS NULL) OR (calculation = 'Percentage' AND percentage > 0 AND percentage <= 100 AND amount IS NULL)`. Unique `ux_pay_structure_components_employee_id_salary_component_id` on `(employee_id, salary_component_id)`: a component appears once in a structure.
+Check `ck_pay_structure_components_calculation`: `(calculation = 'Flat' AND amount IS NOT NULL AND amount > 0 AND percentage IS NULL) OR (calculation = 'Percentage' AND percentage IS NOT NULL AND percentage > 0 AND percentage <= 100 AND amount IS NULL)`. The `IS NOT NULL` terms matter: a comparison with NULL is unknown, and a check passes on unknown. Unique `ux_pay_structure_components_employee_id_salary_component_id` on `(employee_id, salary_component_id)`: a component appears once in a structure.
 
 #### DM-73 `loan_types`
 
