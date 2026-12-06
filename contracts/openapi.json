@@ -1,0 +1,58 @@
+{
+  "openapi": "3.1.2",
+  "info": {
+    "title": "Tenure.Api | v1",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/v1/instance": {
+      "get": {
+        "tags": [
+          "setup"
+        ],
+        "operationId": "GetInstance",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Response"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Response": {
+        "required": [
+          "setupRequired",
+          "demoEnabled",
+          "demoLifetimeHours"
+        ],
+        "type": "object",
+        "properties": {
+          "setupRequired": {
+            "type": "boolean"
+          },
+          "demoEnabled": {
+            "type": "boolean"
+          },
+          "demoLifetimeHours": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "setup"
+    }
+  ]
+}
