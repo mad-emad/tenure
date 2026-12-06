@@ -1,18 +1,18 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup>
-    <RootNamespace>Tenure.Api.Tests</RootNamespace>
-    <OutputType>Exe</OutputType>
-    <IsPackable>false</IsPackable>
-    <!-- Exit code 8 means "no test ran"; a filtered run over a module with no tests yet is not a failure. -->
-    <TestingPlatformCommandLineArguments>$(TestingPlatformCommandLineArguments) --ignore-exit-code 8</TestingPlatformCommandLineArguments>
-  </PropertyGroup>
-  <ItemGroup>
-    <PackageReference Include="xunit.v3" />
-    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
-    <PackageReference Include="Testcontainers.PostgreSql" />
-    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
-  </ItemGroup>
-  <ItemGroup>
-    <ProjectReference Include="../../src/Tenure.Api/Tenure.Api.csproj" />
-  </ItemGroup>
+    <PropertyGroup>
+        <RootNamespace>Tenure.Api.Tests</RootNamespace>
+        <OutputType>Exe</OutputType>
+        <IsPackable>false</IsPackable>
+        <!-- Exit code 8 means "no test ran"; a filtered run over a module with no tests yet is not a failure. -->
+        <TestingPlatformCommandLineArguments>$(TestingPlatformCommandLineArguments) --ignore-exit-code 8</TestingPlatformCommandLineArguments>
+    </PropertyGroup>
+    <ItemGroup>
+        <PackageReference Include="xunit.v3" />
+        <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+        <PackageReference Include="Testcontainers.PostgreSql" />
+        <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
+    </ItemGroup>
+    <ItemGroup>
+        <ProjectReference Include="../../src/Tenure.Api/Tenure.Api.csproj" />
+    </ItemGroup>
 </Project>

@@ -1,3 +1,10 @@
 {
-  "printWidth": 100
+  "printWidth": 100,
+  "overrides": [
+    {
+      "files": "*.{csproj,props,slnx}",
+      "formatter": "xml",
+      "indentSize": 4
+    }
+  ]
 }
