@@ -22,6 +22,9 @@ import { DataToolbar, type ToggleableColumn } from "./data-toolbar";
 import { RowActions } from "./row-actions";
 import { type DataTableProps, defaultRowId, defaultRowName } from "./types";
 
+// The column type travels with the table, as the Departments example imports it (05-architecture.md §7).
+export type { DataTableColumn } from "./types";
+
 // TanStack Table keeps column visibility and row selection; paging, sorting, search and filters
 // are the server's (UI-40, PERF-03) and live in the URL through `useTableState`.
 const features = tableFeatures({ columnVisibilityFeature, rowSelectionFeature });
