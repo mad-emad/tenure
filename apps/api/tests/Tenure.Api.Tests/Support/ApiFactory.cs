@@ -20,7 +20,8 @@ namespace Tenure.Api.Tests.Support;
 public sealed class ApiFactory(
     string connectionString,
     FakeTimeProvider? clock = null,
-    Action<IServiceCollection>? configure = null
+    Action<IServiceCollection>? configure = null,
+    IReadOnlyDictionary<string, string>? settings = null
 ) : WebApplicationFactory<Program>
 {
     public const string SetupCode = "TEST-SETUP-CODE-0001";
@@ -45,6 +46,12 @@ public sealed class ApiFactory(
         builder.UseSetting("Tenure:Email:From", "Tenure <noreply@example.test>");
         builder.UseSetting("Tenure:Demo:Enabled", "false");
         builder.UseSetting("Logging:LogLevel:Default", "Warning");
+        foreach (
+            var (key, value) in settings ?? new Dictionary<string, string>(StringComparer.Ordinal)
+        )
+        {
+            builder.UseSetting(key, value);
+        }
 
         builder.ConfigureServices(services =>
         {

@@ -32,6 +32,11 @@ public static class ProblemDetailsSetup
                     problem.Detail = null;
                 }
 
+                if (problem is HttpValidationProblemDetails validation)
+                {
+                    CamelCaseKeys(validation.Errors);
+                }
+
                 problem.Type = ProblemType;
                 problem.Instance = null;
                 problem.Extensions.Remove("requestId");
@@ -41,5 +46,25 @@ public static class ProblemDetailsSetup
         );
         services.AddExceptionHandler<ProblemExceptionHandler>();
         return services;
+    }
+
+    // Attribute errors already carry JSON names; errors from IValidatableObject carry the C#
+    // member names, so every key is normalised to the camelCase path the client sends (API-20).
+    private static void CamelCaseKeys(IDictionary<string, string[]> errors)
+    {
+        foreach (var key in errors.Keys.ToList())
+        {
+            var path = JsonNaming.Path(key);
+            if (string.Equals(path, key, StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            var messages = errors[key];
+            errors.Remove(key);
+            errors[path] = errors.TryGetValue(path, out var existing)
+                ? [.. existing, .. messages]
+                : messages;
+        }
     }
 }

@@ -76,7 +76,7 @@ public sealed partial class SetupCode(
         }
     }
 
-    internal static string Generate()
+    public static string Generate()
     {
         var builder = new StringBuilder(Length + (Length / GroupLength) - 1);
         for (var i = 0; i < Length; i++)

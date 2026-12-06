@@ -17,7 +17,12 @@ public sealed record TestPerson(
     string Email,
     string Password,
     TestOrganization Organization
-);
+)
+{
+    /// <summary>The same person after their password changed.</summary>
+    public TestPerson WithPassword(string newPassword) =>
+        new(Id, Name, Email, newPassword, Organization);
+}
 
 /// <summary>
 /// One organization per test (07-testing.md TEST-14), made by the same factory as first-run setup
