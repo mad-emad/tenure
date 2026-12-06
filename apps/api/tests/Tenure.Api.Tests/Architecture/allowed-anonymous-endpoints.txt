@@ -1,0 +1,18 @@
+# The anonymous endpoints of 04-security.md AUTHZ-02, line for line (07-testing.md TEST-21).
+# A route that is mapped for any method is written with *.
+POST /api/v1/session
+POST /api/v1/password-resets
+POST /api/v1/password-resets/complete
+POST /api/v1/invitations/preview
+POST /api/v1/invitations/accept
+DELETE /api/v1/session
+GET /api/v1/instance
+POST /api/v1/setup/code-check
+POST /api/v1/setup
+GET /api/v1/demo
+POST /api/v1/demo
+POST /api/v1/demo/start-over
+GET /api/v1/reference/{documentName?}
+GET /api/v1/openapi.json
+* /health/live
+* /health/ready

@@ -1,0 +1,7 @@
+# Files that may bypass the organization filter or use a symbol of 04-security.md ISO-10, or
+# suppress RS0030, each for the responsibility ISO-11 names (07-testing.md TEST-23).
+# Paths are relative to apps/api/src/Tenure.Api.
+Common/Hosting/ConsoleOutput.cs
+Common/Persistence/MigrateCommand.cs
+Common/Persistence/RowLocks.cs
+Features/Identity/AccountLookup.cs

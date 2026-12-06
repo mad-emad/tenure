@@ -1,0 +1,4 @@
+# The tables that hold no organization's data (03-data-model.md DM-172, 04-security.md ISO-04).
+# Any other table must be organization-owned and filtered (07-testing.md TEST-20).
+organizations
+data_protection_keys

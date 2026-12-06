@@ -1,0 +1,11 @@
+# The closed list of TenantContext.Enter callers (04-security.md ISO-05, 05-architecture.md §3.6).
+# Paths are relative to apps/api/src/Tenure.Api.
+Common/Auth/SessionValidation.cs
+Common/Email/EmailSender.cs
+Common/Jobs/DailyTaskHost.cs
+Features/Identity/PasswordResets/RequestPasswordReset.cs
+Features/Identity/ResetLinkCommand.cs
+Features/Identity/Sessions/SignIn.cs
+Features/Identity/TokenCompletion.cs
+Features/Setup/CompleteSetup.cs
+Features/Setup/OrganizationFactory.cs
