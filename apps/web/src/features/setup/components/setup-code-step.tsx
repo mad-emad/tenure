@@ -4,7 +4,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { Field, FormError } from "@/components/shared/field";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { applyProblemDetails } from "@/lib/api/problem";
 import { type SetupCodeValues, setupCodeSchema } from "../schemas";
 import { setupApi } from "../setup-api";
@@ -33,18 +32,17 @@ export function SetupCodeStep({ onAccepted }: { onAccepted: (code: string) => vo
       onSubmit={(event) => void form.handleSubmit(onSubmit)(event)}
     >
       <Field
+        variant="text"
+        autoComplete="off"
+        control={form.control}
+        name="code"
         label="Setup code"
         hint={
           <>
             Find it in the API log: <code className="font-mono">docker compose logs api</code>
           </>
         }
-        error={errors.code?.message}
-      >
-        {(control) => (
-          <Input autoComplete="off" spellCheck={false} {...control} {...form.register("code")} />
-        )}
-      </Field>
+      />
       <FormError message={errors.root?.["server"]?.message} />
       <Button type="submit" pending={isSubmitting}>
         Continue

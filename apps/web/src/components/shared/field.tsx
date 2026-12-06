@@ -1,57 +1,201 @@
 "use client";
 
-import { type ReactNode, useId } from "react";
-import { Label } from "@/components/ui/label";
+import type { ReactNode } from "react";
+import {
+  type Control,
+  type ControllerRenderProps,
+  type FieldPath,
+  type FieldValues,
+  useController,
+} from "react-hook-form";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
+import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
+import { type FieldControlProps, FieldFrame } from "./field-frame";
 
-/** The props a `Field` gives its control, linking it to the label, hint and error (A11Y-07). */
-export type FieldControlProps = {
-  id: string;
-  "aria-invalid": boolean;
-  "aria-describedby": string | undefined;
-  "aria-required": boolean | undefined;
-};
+export type FieldOption = { value: string; label: string };
 
-export type FieldProps = {
+type Common<T extends FieldValues, N extends FieldPath<T>> = {
+  control: Control<T>;
+  name: N;
   label: string;
-  /** Marks the label "(required)" in text (UI-46). */
   required?: boolean;
   hint?: ReactNode;
-  error?: string | undefined;
+  disabled?: boolean;
   className?: string;
-  children: (control: FieldControlProps) => ReactNode;
 };
 
-// Every form control sits in a Field: label, optional hint, linked error (10-interface.md
-// section 5, UI-46). The control receives the ids through the render function.
-export function Field({ label, required = false, hint, error, className, children }: FieldProps) {
-  const id = useId();
-  const hintId = hint === undefined ? undefined : `${id}-hint`;
-  const errorId = error === undefined ? undefined : `${id}-error`;
-  const describedBy = [hintId, errorId].filter((part) => part !== undefined).join(" ");
+type Variant<T extends FieldValues, N extends FieldPath<T>> =
+  | {
+      variant: "text";
+      type?: "text" | "email" | "password" | "tel" | "url" | "search";
+      autoComplete?: string;
+      placeholder?: string;
+    }
+  | { variant: "textarea"; placeholder?: string }
+  | { variant: "number"; min?: number; max?: number; step?: number }
+  | { variant: "select"; options: FieldOption[]; placeholder?: string }
+  | { variant: "checkbox" | "switch" }
+  | { variant: "radio-group"; options: FieldOption[] }
+  | {
+      variant: "custom";
+      render: (field: ControllerRenderProps<T, N>, control: FieldControlProps) => ReactNode;
+    };
+
+export type FieldProps<T extends FieldValues, N extends FieldPath<T>> = Common<T, N> &
+  Variant<T, N>;
+
+const asText = (value: unknown): string =>
+  typeof value === "string" || typeof value === "number" ? String(value) : "";
+
+type ChoiceProps<T extends FieldValues, N extends FieldPath<T>> = {
+  props: Common<T, N> & { options: FieldOption[]; placeholder?: string };
+  field: ControllerRenderProps<T, N>;
+  control: FieldControlProps;
+};
+
+function SelectControl<T extends FieldValues, N extends FieldPath<T>>({
+  props,
+  field,
+  control,
+}: ChoiceProps<T, N>) {
   return (
-    <div data-slot="field" className={cn("flex min-w-0 flex-col gap-2", className)}>
-      <Label htmlFor={id}>
-        {label}
-        {required ? <span className="font-normal text-muted-foreground">(required)</span> : null}
-      </Label>
-      {children({
-        id,
-        "aria-invalid": error !== undefined,
-        "aria-describedby": describedBy === "" ? undefined : describedBy,
-        "aria-required": required ? true : undefined,
-      })}
-      {hint === undefined ? null : (
-        <p id={hintId} className="text-xs text-muted-foreground">
-          {hint}
-        </p>
-      )}
-      {error === undefined ? null : (
-        <p id={errorId} className="text-xs font-medium text-danger-foreground">
-          {error}
-        </p>
-      )}
-    </div>
+    <Select
+      name={field.name}
+      value={asText(field.value)}
+      onValueChange={field.onChange}
+      disabled={props.disabled}
+    >
+      <SelectTrigger {...control} ref={field.ref} onBlur={field.onBlur}>
+        <SelectValue placeholder={props.placeholder ?? "Select"} />
+      </SelectTrigger>
+      <SelectContent>
+        {props.options.map((option) => (
+          <SelectItem key={option.value} value={option.value}>
+            {option.label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+}
+
+function RadioControl<T extends FieldValues, N extends FieldPath<T>>({
+  props,
+  field,
+  control,
+}: ChoiceProps<T, N>) {
+  return (
+    <RadioGroup
+      {...control}
+      value={asText(field.value)}
+      onValueChange={field.onChange}
+      disabled={props.disabled}
+    >
+      {props.options.map((option) => (
+        <label key={option.value} className="flex items-center gap-2 text-sm">
+          <RadioGroupItem value={option.value} />
+          {option.label}
+        </label>
+      ))}
+    </RadioGroup>
+  );
+}
+
+function renderControl<T extends FieldValues, N extends FieldPath<T>>(
+  props: FieldProps<T, N>,
+  field: ControllerRenderProps<T, N>,
+  control: FieldControlProps,
+): ReactNode {
+  const shared = {
+    ...control,
+    name: field.name,
+    disabled: props.disabled,
+    onBlur: field.onBlur,
+    ref: field.ref,
+  };
+  switch (props.variant) {
+    case "custom":
+      return props.render(field, control);
+    case "textarea":
+      return (
+        <Textarea
+          {...shared}
+          placeholder={props.placeholder}
+          value={asText(field.value)}
+          onChange={field.onChange}
+        />
+      );
+    case "number":
+      return (
+        <Input
+          {...shared}
+          type="number"
+          inputMode="decimal"
+          min={props.min}
+          max={props.max}
+          step={props.step}
+          value={asText(field.value)}
+          onChange={(event) =>
+            field.onChange(event.target.value === "" ? null : event.target.valueAsNumber)
+          }
+        />
+      );
+    case "select":
+      return <SelectControl props={props} field={field} control={control} />;
+    case "checkbox":
+      return (
+        <Checkbox
+          {...shared}
+          checked={field.value === true}
+          onCheckedChange={(checked) => field.onChange(checked === true)}
+        />
+      );
+    case "switch":
+      return <Switch {...shared} checked={field.value === true} onCheckedChange={field.onChange} />;
+    case "radio-group":
+      return <RadioControl props={props} field={field} control={control} />;
+    case "text":
+    default:
+      return (
+        <Input
+          {...shared}
+          type={props.type ?? "text"}
+          autoComplete={props.autoComplete}
+          placeholder={props.placeholder}
+          value={asText(field.value)}
+          onChange={field.onChange}
+        />
+      );
+  }
+}
+
+// Every form control, bound to react-hook-form (10-interface.md section 5, UI-46): the label,
+// "(required)" in text, the hint and the field's error, linked to the control (A11Y-07).
+export function Field<T extends FieldValues, N extends FieldPath<T>>(props: FieldProps<T, N>) {
+  const { field, fieldState } = useController({ control: props.control, name: props.name });
+  const inline = props.variant === "checkbox" || props.variant === "switch";
+  return (
+    <FieldFrame
+      label={props.label}
+      required={props.required}
+      hint={props.hint}
+      error={fieldState.error?.message}
+      inline={inline}
+      className={props.className}
+    >
+      {(control) => renderControl(props, field, control)}
+    </FieldFrame>
   );
 }
 
@@ -85,7 +229,7 @@ export function FormSection({
           <p className="text-sm text-muted-foreground">{description}</p>
         )}
       </div>
-      <div className="grid gap-4 md:grid-cols-2">{children}</div>
+      <div className={cn("grid gap-4 md:grid-cols-2")}>{children}</div>
     </section>
   );
 }

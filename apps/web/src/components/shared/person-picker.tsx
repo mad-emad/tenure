@@ -1,7 +1,7 @@
 "use client";
 
 import { Combobox, type ComboboxOption, MultiSelect } from "./combobox";
-import type { FieldControlProps } from "./field";
+import type { FieldControlProps } from "./field-frame";
 import { UserCell, type UserCellPerson } from "./user-cell";
 
 export type PersonOption = UserCellPerson & { id: string };

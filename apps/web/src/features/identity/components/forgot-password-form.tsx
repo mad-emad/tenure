@@ -7,7 +7,6 @@ import { useForm } from "react-hook-form";
 import { AuthCard } from "@/components/shared/auth-card";
 import { Field, FormError } from "@/components/shared/field";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { applyProblemDetails } from "@/lib/api/problem";
 import { routes } from "@/lib/routes";
 import { identityApi } from "../identity-api";
@@ -47,11 +46,14 @@ export function ForgotPasswordForm() {
           className="flex flex-col gap-4"
           onSubmit={(event) => void form.handleSubmit(onSubmit)(event)}
         >
-          <Field label="Email" error={errors.email?.message}>
-            {(control) => (
-              <Input type="email" autoComplete="email" {...control} {...form.register("email")} />
-            )}
-          </Field>
+          <Field
+            variant="text"
+            type="email"
+            autoComplete="email"
+            control={form.control}
+            name="email"
+            label="Email"
+          />
           <FormError message={errors.root?.["server"]?.message} />
           <Button type="submit" pending={isSubmitting}>
             Send reset link

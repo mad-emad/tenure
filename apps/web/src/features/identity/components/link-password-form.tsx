@@ -5,14 +5,13 @@ import type { Route } from "next";
 import Link from "next/link";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { FormError } from "@/components/shared/field";
+import { Field, FormError } from "@/components/shared/field";
 import { notify } from "@/components/shared/notify";
 import { Button } from "@/components/ui/button";
 import { ApiError, applyProblemDetails } from "@/lib/api/problem";
 import { routes } from "@/lib/routes";
 import { type NewPasswordValues, newPasswordSchema } from "../schemas";
 import { DemoPasswordNotice } from "./demo-password-notice";
-import { PasswordFields } from "./password-fields";
 
 export const linkInvalidText =
   "This link is no longer valid. Ask your administrator for a new one.";
@@ -66,10 +65,24 @@ export function LinkPasswordForm({
       className="flex flex-col gap-4"
       onSubmit={(event) => void form.handleSubmit(onSubmit)(event)}
     >
-      <PasswordFields
-        newField={form.register("password")}
-        confirmField={form.register("confirmPassword")}
-        errors={errors}
+      <Field
+        variant="text"
+        type="password"
+        autoComplete="new-password"
+        control={form.control}
+        name="password"
+        label="New password"
+        required
+        hint="At least 10 characters."
+      />
+      <Field
+        variant="text"
+        type="password"
+        autoComplete="new-password"
+        control={form.control}
+        name="confirmPassword"
+        label="Confirm password"
+        required
       />
       <FormError message={errors.root?.["server"]?.message} />
       <Button type="submit" pending={isSubmitting}>

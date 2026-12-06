@@ -6,7 +6,6 @@ import { useForm } from "react-hook-form";
 import { AuthCard } from "@/components/shared/auth-card";
 import { Field, FormError } from "@/components/shared/field";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { applyProblemDetails } from "@/lib/api/problem";
 import { homeFor, routes, safeNext } from "@/lib/routes";
 import { identityApi } from "../identity-api";
@@ -39,21 +38,22 @@ export function SignInForm({ next }: { next: string | null }) {
         className="flex flex-col gap-4"
         onSubmit={(event) => void form.handleSubmit(onSubmit)(event)}
       >
-        <Field label="Email" error={errors.email?.message}>
-          {(control) => (
-            <Input type="email" autoComplete="username" {...control} {...form.register("email")} />
-          )}
-        </Field>
-        <Field label="Password" error={errors.password?.message}>
-          {(control) => (
-            <Input
-              type="password"
-              autoComplete="current-password"
-              {...control}
-              {...form.register("password")}
-            />
-          )}
-        </Field>
+        <Field
+          variant="text"
+          type="email"
+          autoComplete="username"
+          control={form.control}
+          name="email"
+          label="Email"
+        />
+        <Field
+          variant="text"
+          type="password"
+          autoComplete="current-password"
+          control={form.control}
+          name="password"
+          label="Password"
+        />
         <FormError message={errors.root?.["server"]?.message} />
         <Button type="submit" pending={isSubmitting}>
           Sign in

@@ -11,10 +11,9 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { problemMessage } from "@/lib/api/problem";
-import { Field } from "./field";
-import { notify } from "./notify";
+import { FieldFrame } from "./field-frame";
 
-export type ConfirmDialogProps = {
+type Base = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   /** Names the action and the record: "Delete department Research?" */
@@ -23,72 +22,33 @@ export type ConfirmDialogProps = {
   description: string;
   /** Repeats the verb: "Delete department". */
   confirmLabel: string;
-  /** Removes or ends something: the confirm button is `destructive`. */
+  /** Removes or ends something; the default for `typed`. */
   destructive?: boolean;
-  /** `typed` asks for the record's name before an irreversible delete (UI-29). */
-  typedName?: string;
-  /** The record's kind for the "in use" sentence (X-32): "department". */
-  recordKind?: string;
-  /** Shown as a success toast after the action succeeds. */
-  successMessage?: string;
+  /** The caller's own request state; without it the dialog tracks `onConfirm` itself. */
+  pending?: boolean;
+  /** The caller's refusal message; without it a failed `onConfirm` shows `problemMessage`. */
+  error?: string | undefined;
+  /** Runs the action. The dialog closes when it resolves and stays open when it throws. */
   onConfirm: () => Promise<unknown>;
 };
 
-/** Whether the typed text confirms the name: exact, ignoring outer spaces and letter case. */
+export type ConfirmDialogProps = Base &
+  (
+    | { variant?: "plain" }
+    | { variant: "typed"; /** The name to type, exactly. */ recordName: string }
+  );
+
+/** Whether the typed text confirms the name: exact, ignoring outer spaces and letter case (UI-29). */
 export function typedNameMatches(typed: string, name: string): boolean {
   return typed.trim().toLocaleLowerCase("en-US") === name.trim().toLocaleLowerCase("en-US");
 }
 
-function TypedNameField({
-  name,
-  value,
-  disabled,
-  onChange,
-}: {
-  name: string;
-  value: string;
-  disabled: boolean;
-  onChange: (value: string) => void;
-}) {
-  return (
-    <Field label={`Type ${name} to confirm`}>
-      {(control) => (
-        <Input
-          autoComplete="off"
-          value={value}
-          disabled={disabled}
-          onChange={(event) => onChange(event.target.value)}
-          {...control}
-        />
-      )}
-    </Field>
-  );
-}
-
-function ConfirmButton(props: {
-  label: string;
-  destructive: boolean;
-  pending: boolean;
-  disabled: boolean;
-  onClick: () => void;
-}) {
-  return (
-    <Button
-      variant={props.destructive ? "destructive" : "default"}
-      pending={props.pending}
-      disabled={props.disabled}
-      onClick={props.onClick}
-    >
-      {props.label}
-    </Button>
-  );
-}
-
-// The dialog's state: the typed name, the running request and the server's refusal.
+// The dialog's own state: the typed name, the running action and its refusal.
 function useConfirm(props: ConfirmDialogProps) {
   const [typed, setTyped] = useState("");
-  const [pending, setPending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [running, setRunning] = useState(false);
+  const [failure, setFailure] = useState<string | null>(null);
+  const pending = props.pending === true || running;
 
   function change(next: boolean) {
     if (pending) {
@@ -96,58 +56,67 @@ function useConfirm(props: ConfirmDialogProps) {
     }
     if (!next) {
       setTyped("");
-      setError(null);
+      setFailure(null);
     }
     props.onOpenChange(next);
   }
 
   async function confirm() {
-    setPending(true);
-    setError(null);
+    setRunning(true);
+    setFailure(null);
     try {
       await props.onConfirm();
-      setPending(false);
+      setRunning(false);
       setTyped("");
       props.onOpenChange(false);
-      if (props.successMessage !== undefined) {
-        notify.success(props.successMessage);
-      }
     } catch (caught) {
-      setPending(false);
-      setError(problemMessage(caught, props.recordKind));
+      setRunning(false);
+      setFailure(problemMessage(caught));
     }
   }
 
-  return { typed, setTyped, pending, error, change, confirm };
+  return { typed, setTyped, pending, error: props.error ?? failure ?? undefined, change, confirm };
 }
 
-// The one confirmation dialog (10-interface.md UI-28, UI-29). While the action runs both buttons
-// are disabled; a refusal keeps the dialog open with the server's message above the buttons.
+// The one confirmation dialog (10-interface.md UI-28, UI-29). `typed` asks for the record's name
+// and starts in that field; `plain` starts on "Cancel". While the action runs both buttons are
+// disabled; a refusal keeps the dialog open with the message above the buttons.
 export function ConfirmDialog(props: ConfirmDialogProps) {
-  const { open, title, description, confirmLabel, destructive = false, typedName } = props;
+  const recordName = props.variant === "typed" ? props.recordName : null;
   const { typed, setTyped, pending, error, change, confirm } = useConfirm(props);
   const cancelRef = useRef<HTMLButtonElement>(null);
-  const confirmable = typedName === undefined || typedNameMatches(typed, typedName);
+  const confirmable = recordName === null || typedNameMatches(typed, recordName);
+  const destructive = props.destructive ?? recordName !== null;
 
   return (
-    <Dialog open={open} onOpenChange={change}>
+    <Dialog open={props.open} onOpenChange={change}>
       <DialogContent
         size="sm"
         onOpenAutoFocus={(event) => {
-          if (typedName === undefined) {
+          if (recordName === null) {
             event.preventDefault();
             cancelRef.current?.focus();
           }
         }}
       >
         <DialogHeader>
-          <DialogTitle>{title}</DialogTitle>
-          <DialogDescription>{description}</DialogDescription>
+          <DialogTitle>{props.title}</DialogTitle>
+          <DialogDescription>{props.description}</DialogDescription>
         </DialogHeader>
-        {typedName === undefined ? null : (
-          <TypedNameField name={typedName} value={typed} disabled={pending} onChange={setTyped} />
+        {recordName === null ? null : (
+          <FieldFrame label={`Type ${recordName} to confirm`}>
+            {(control) => (
+              <Input
+                {...control}
+                autoComplete="off"
+                value={typed}
+                disabled={pending}
+                onChange={(event) => setTyped(event.target.value)}
+              />
+            )}
+          </FieldFrame>
         )}
-        {error === null ? null : (
+        {error === undefined ? null : (
           <p role="alert" className="text-sm text-danger-foreground">
             {error}
           </p>
@@ -161,13 +130,14 @@ export function ConfirmDialog(props: ConfirmDialogProps) {
           >
             Cancel
           </Button>
-          <ConfirmButton
-            label={confirmLabel}
-            destructive={destructive}
+          <Button
+            variant={destructive ? "destructive" : "default"}
             pending={pending}
             disabled={!confirmable}
             onClick={() => void confirm()}
-          />
+          >
+            {props.confirmLabel}
+          </Button>
         </div>
       </DialogContent>
     </Dialog>

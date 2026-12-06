@@ -5,11 +5,9 @@ import { useForm } from "react-hook-form";
 import { Field, FormError } from "@/components/shared/field";
 import { FormActions } from "@/components/shared/form-actions";
 import { notify } from "@/components/shared/notify";
-import { Input } from "@/components/ui/input";
 import { applyProblemDetails } from "@/lib/api/problem";
 import { identityApi } from "../identity-api";
 import { type ChangePasswordValues, changePasswordSchema } from "../schemas";
-import { PasswordFields } from "./password-fields";
 
 const empty: ChangePasswordValues = { currentPassword: "", password: "", confirmPassword: "" };
 
@@ -41,20 +39,33 @@ export function ChangePasswordForm() {
       className="flex max-w-md flex-col gap-4"
       onSubmit={(event) => void form.handleSubmit(onSubmit)(event)}
     >
-      <Field label="Current password" required error={errors.currentPassword?.message}>
-        {(control) => (
-          <Input
-            type="password"
-            autoComplete="current-password"
-            {...control}
-            {...form.register("currentPassword")}
-          />
-        )}
-      </Field>
-      <PasswordFields
-        newField={form.register("password")}
-        confirmField={form.register("confirmPassword")}
-        errors={errors}
+      <Field
+        variant="text"
+        type="password"
+        autoComplete="current-password"
+        control={form.control}
+        name="currentPassword"
+        label="Current password"
+        required
+      />
+      <Field
+        variant="text"
+        type="password"
+        autoComplete="new-password"
+        control={form.control}
+        name="password"
+        label="New password"
+        required
+        hint="At least 10 characters."
+      />
+      <Field
+        variant="text"
+        type="password"
+        autoComplete="new-password"
+        control={form.control}
+        name="confirmPassword"
+        label="Confirm password"
+        required
       />
       <FormError message={errors.root?.["server"]?.message} />
       <FormActions submitLabel="Change password" pending={isSubmitting} />

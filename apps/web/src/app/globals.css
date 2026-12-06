@@ -253,6 +253,25 @@
 }
 
 /* Every transition and animation stops for people who ask for less motion (UI-18, A11Y-12). */
+/* The status label's dashed lines (UI-24): 3.3 px dashes with 1 px gaps, in currentColor. */
+@utility dash-x {
+  height: 1px;
+  background-image: repeating-linear-gradient(
+    to right,
+    currentColor 0 3.3px,
+    transparent 3.3px 4.3px
+  );
+}
+
+@utility dash-y {
+  width: 1px;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    currentColor 0 3.3px,
+    transparent 3.3px 4.3px
+  );
+}
+
 /* The auth screens' grid (UI-31): 8 px squares in grid-line at 20%, hidden at the centre and
    opaque at the edges by a radial mask. */
 @utility auth-grid {

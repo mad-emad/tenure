@@ -15,7 +15,7 @@ import {
 import { controlClasses } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
-import type { FieldControlProps } from "./field";
+import type { FieldControlProps } from "./field-frame";
 
 export type ComboboxOption = { value: string; label: string; description?: string };
 
