@@ -1,0 +1,66 @@
+"use client";
+
+import { zodResolver } from "@hookform/resolvers/zod";
+import Link from "next/link";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { AuthCard } from "@/components/shared/auth-card";
+import { Field, FormError } from "@/components/shared/field";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { applyProblemDetails } from "@/lib/api/problem";
+import { routes } from "@/lib/routes";
+import { identityApi } from "../identity-api";
+import { type ForgotPasswordValues, forgotPasswordSchema } from "../schemas";
+
+// The fixed answer of 08-self-hosting.md HOST-75: it never reveals whether the address exists or
+// whether email is configured.
+export const resetRequestedText =
+  "If an account exists for this address, a reset link has been sent. If you do not receive anything, ask an Admin for a reset link.";
+
+export function ForgotPasswordForm() {
+  const [sent, setSent] = useState(false);
+  const form = useForm<ForgotPasswordValues>({
+    resolver: zodResolver(forgotPasswordSchema),
+    defaultValues: { email: "" },
+  });
+  const { errors, isSubmitting } = form.formState;
+
+  async function onSubmit(values: ForgotPasswordValues) {
+    try {
+      await identityApi.requestPasswordReset(values);
+      setSent(true);
+    } catch (error) {
+      applyProblemDetails(form, error);
+    }
+  }
+
+  return (
+    <AuthCard title="Forgot password">
+      {sent ? (
+        <output className="block text-center text-sm text-muted-foreground">
+          {resetRequestedText}
+        </output>
+      ) : (
+        <form
+          noValidate
+          className="flex flex-col gap-4"
+          onSubmit={(event) => void form.handleSubmit(onSubmit)(event)}
+        >
+          <Field label="Email" error={errors.email?.message}>
+            {(control) => (
+              <Input type="email" autoComplete="email" {...control} {...form.register("email")} />
+            )}
+          </Field>
+          <FormError message={errors.root?.["server"]?.message} />
+          <Button type="submit" pending={isSubmitting}>
+            Send reset link
+          </Button>
+        </form>
+      )}
+      <Button asChild variant="link" className="self-center">
+        <Link href={routes.signIn}>Back to sign in</Link>
+      </Button>
+    </AuthCard>
+  );
+}
