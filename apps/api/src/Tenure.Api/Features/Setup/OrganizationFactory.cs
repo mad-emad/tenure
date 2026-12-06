@@ -6,6 +6,7 @@ using Tenure.Api.Common.Errors;
 using Tenure.Api.Common.Persistence;
 using Tenure.Api.Common.Tenancy;
 using Tenure.Api.Common.Time;
+using Tenure.Api.Features.Compensation.Domain;
 using Tenure.Api.Features.Identity.Domain;
 using Tenure.Api.Features.Organization.Domain;
 using Tenure.Api.Features.People.Domain;
@@ -105,9 +106,9 @@ public sealed class OrganizationFactory(IServiceScopeFactory scopes, TimeProvide
         );
         db.AddRange(company, admin);
         db.Add(CreateAdminAccount(services, admin.Id, input, now));
+        // Basic salary 0.00, paid by bank transfer (03-data-model.md DM-70).
+        db.Add(new PayStructure(admin.Id));
 
-        // The pay structure (DM-70) is added here once the Compensation entity exists; see the
-        // WP-01 report.
         services
             .GetRequiredService<IActivityLog>()
             .Record(

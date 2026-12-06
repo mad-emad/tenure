@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261206222912_Initial";
+    public override string LastMigrationId => "20261206232638_Initial";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -266,6 +266,2584 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("notifications");
             });
 
+        modelBuilder.Entity("Tenure.Api.Features.Announcements.Domain.Announcement", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<Guid[]>("AudienceIds")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid[]")
+                    .HasColumnName("audience_ids")
+                    .HasDefaultValueSql("'{}'");
+
+                b.Property<string>("AudienceScope")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(32)
+                    .HasColumnType("character varying(32)")
+                    .HasDefaultValue("Everyone")
+                    .HasColumnName("audience_scope");
+
+                b.Property<Guid>("AuthorId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("author_id");
+
+                b.Property<string>("Body")
+                    .IsRequired()
+                    .HasMaxLength(5000)
+                    .HasColumnType("character varying(5000)")
+                    .HasColumnName("body");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("created_by");
+
+                b.Property<Guid>("OrganizationId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("organization_id");
+
+                b.Property<string>("Title")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)")
+                    .HasColumnName("title");
+
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("updated_by");
+
+                b.HasKey("Id")
+                    .HasName("pk_announcements");
+
+                b.HasIndex("AuthorId")
+                    .HasDatabaseName("ix_announcements_author_id");
+
+                b.HasIndex("OrganizationId", "CreatedAt")
+                    .IsDescending(false, true)
+                    .HasDatabaseName("ix_announcements_organization_id_created_at");
+
+                b.ToTable("announcements", t =>
+                    {
+                        t.HasCheckConstraint("ck_announcements_audience", "(audience_scope = 'Everyone') = (cardinality(audience_ids) = 0)");
+                    });
+            });
+
+        modelBuilder.Entity("Tenure.Api.Features.Announcements.Domain.AnnouncementComment", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<Guid>("AnnouncementId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("announcement_id");
+
+                b.Property<Guid>("AuthorId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("author_id");
+
+                b.Property<string>("Body")
+                    .IsRequired()
+                    .HasMaxLength(2000)
+                    .HasColumnType("character varying(2000)")
+                    .HasColumnName("body");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("created_by");
+
+                b.Property<Guid>("OrganizationId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("organization_id");
+
+                b.Property<Guid?>("ParentCommentId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("parent_comment_id");
+
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("updated_by");
+
+                b.HasKey("Id")
+                    .HasName("pk_announcement_comments");
+
+                b.HasIndex("AnnouncementId")
+                    .HasDatabaseName("ix_announcement_comments_announcement_id");
+
+                b.HasIndex("AuthorId")
+                    .HasDatabaseName("ix_announcement_comments_author_id");
+
+                b.HasIndex("OrganizationId")
+                    .HasDatabaseName("ix_announcement_comments_organization_id");
+
+                b.HasIndex("ParentCommentId")
+                    .HasDatabaseName("ix_announcement_comments_parent_comment_id");
+
+                b.ToTable("announcement_comments", t =>
+                    {
+                        t.HasCheckConstraint("ck_announcement_comments_parent_not_self", "parent_comment_id <> id");
+                    });
+            });
+
+        modelBuilder.Entity("Tenure.Api.Features.Announcements.Domain.AnnouncementCommentLike", b =>
+            {
+                b.Property<Guid>("AnnouncementCommentId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("announcement_comment_id");
+
+                b.Property<Guid>("EmployeeId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("employee_id");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid>("OrganizationId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("organization_id");
+
+                b.HasKey("AnnouncementCommentId", "EmployeeId")
+                    .HasName("pk_announcement_comment_likes");
+
+                b.HasIndex("EmployeeId")
+                    .HasDatabaseName("ix_announcement_comment_likes_employee_id");
+
+                b.HasIndex("OrganizationId")
+                    .HasDatabaseName("ix_announcement_comment_likes_organization_id");
+
+                b.ToTable("announcement_comment_likes");
+            });
+
+        modelBuilder.Entity("Tenure.Api.Features.Announcements.Domain.AnnouncementCommentMention", b =>
+            {
+                b.Property<Guid>("AnnouncementCommentId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("announcement_comment_id");
+
+                b.Property<Guid>("EmployeeId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("employee_id");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid>("OrganizationId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("organization_id");
+
+                b.HasKey("AnnouncementCommentId", "EmployeeId")
+                    .HasName("pk_announcement_comment_mentions");
+
+                b.HasIndex("EmployeeId")
+                    .HasDatabaseName("ix_announcement_comment_mentions_employee_id");
+
+                b.HasIndex("OrganizationId")
+                    .HasDatabaseName("ix_announcement_comment_mentions_organization_id");
+
+                b.ToTable("announcement_comment_mentions");
+            });
+
+        modelBuilder.Entity("Tenure.Api.Features.Announcements.Domain.AnnouncementLike", b =>
+            {
+                b.Property<Guid>("AnnouncementId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("announcement_id");
+
+                b.Property<Guid>("EmployeeId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("employee_id");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid>("OrganizationId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("organization_id");
+
+                b.HasKey("AnnouncementId", "EmployeeId")
+                    .HasName("pk_announcement_likes");
+
+                b.HasIndex("EmployeeId")
+                    .HasDatabaseName("ix_announcement_likes_employee_id");
+
+                b.HasIndex("OrganizationId")
+                    .HasDatabaseName("ix_announcement_likes_organization_id");
+
+                b.ToTable("announcement_likes");
+            });
+
+        modelBuilder.Entity("Tenure.Api.Features.Announcements.Domain.AnnouncementMention", b =>
+            {
+                b.Property<Guid>("AnnouncementId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("announcement_id");
+
+                b.Property<Guid>("EmployeeId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("employee_id");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid>("OrganizationId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("organization_id");
+
+                b.HasKey("AnnouncementId", "EmployeeId")
+                    .HasName("pk_announcement_mentions");
+
+                b.HasIndex("EmployeeId")
+                    .HasDatabaseName("ix_announcement_mentions_employee_id");
+
+                b.HasIndex("OrganizationId")
+                    .HasDatabaseName("ix_announcement_mentions_organization_id");
+
+                b.ToTable("announcement_mentions");
+            });
+
+        modelBuilder.Entity("Tenure.Api.Features.Assets.Domain.Asset", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<Guid>("AssetTypeId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("asset_type_id");
+
+                b.Property<string>("Condition")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(32)
+                    .HasColumnType("character varying(32)")
+                    .HasDefaultValue("New")
+                    .HasColumnName("condition");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("created_by");
+
+                b.Property<string>("Description")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)")
+                    .HasDefaultValue("")
+                    .HasColumnName("description");
+
+                b.Property<Guid?>("HolderId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("holder_id");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)")
+                    .HasColumnName("name");
+
+                b.Property<Guid>("OrganizationId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("organization_id");
+
+                b.Property<DateOnly>("PurchasedOn")
+                    .HasColumnType("date")
+                    .HasColumnName("purchased_on");
+
+                b.Property<string>("Status")
+                    .IsConcurrencyToken()
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(32)
+                    .HasColumnType("character varying(32)")
+                    .HasDefaultValue("Available")
+                    .HasColumnName("status");
+
+                b.Property<string>("Tag")
+                    .IsRequired()
+                    .HasMaxLength(50)
+                    .HasColumnType("character varying(50)")
+                    .HasColumnName("tag");
+
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("updated_by");
+
+                b.Property<DateOnly?>("WarrantyExpiresOn")
+                    .HasColumnType("date")
+                    .HasColumnName("warranty_expires_on");
+
+                b.HasKey("Id")
+                    .HasName("pk_assets");
+
+                b.HasIndex("AssetTypeId")
+                    .HasDatabaseName("ix_assets_asset_type_id");
+
+                b.HasIndex("HolderId")
+                    .HasDatabaseName("ix_assets_holder_id");
+
+                b.HasIndex("OrganizationId", "Tag")
+                    .IsUnique()
+                    .HasDatabaseName("ux_assets_organization_id_tag");
+
+                b.ToTable("assets", t =>
+                    {
+                        t.HasCheckConstraint("ck_assets_holder_matches_status", "(status = 'Assigned') = (holder_id IS NOT NULL)");
+
+                        t.HasCheckConstraint("ck_assets_warranty", "warranty_expires_on IS NULL OR warranty_expires_on >= purchased_on");
+                    });
+            });
+
+        modelBuilder.Entity("Tenure.Api.Features.Assets.Domain.AssetCategory", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("created_by");
+
+                b.Property<string>("Description")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)")
+                    .HasDefaultValue("")
+                    .HasColumnName("description");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)")
+                    .HasColumnName("name")
+                    .UseCollation("case_insensitive");
+
+                b.Property<Guid>("OrganizationId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("organization_id");
+
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("updated_by");
+
+                b.HasKey("Id")
+                    .HasName("pk_asset_categories");
+
+                b.HasIndex("OrganizationId", "Name")
+                    .IsUnique()
+                    .HasDatabaseName("ux_asset_categories_organization_id_name");
+
+                b.ToTable("asset_categories");
+            });
+
+        modelBuilder.Entity("Tenure.Api.Features.Assets.Domain.AssetHistoryEntry", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<Guid?>("ActorId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("actor_id");
+
+                b.Property<Guid>("AssetId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("asset_id");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("created_by");
+
+                b.Property<Guid?>("HolderId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("holder_id");
+
+                b.Property<string>("Kind")
+                    .IsRequired()
+                    .HasMaxLength(32)
+                    .HasColumnType("character varying(32)")
+                    .HasColumnName("kind");
+
+                b.Property<string>("NewValue")
+                    .HasMaxLength(32)
+                    .HasColumnType("character varying(32)")
+                    .HasColumnName("new_value");
+
+                b.Property<string>("Note")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)")
+                    .HasDefaultValue("")
+                    .HasColumnName("note");
+
+                b.Property<DateTimeOffset>("OccurredAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("occurred_at");
+
+                b.Property<string>("OldValue")
+                    .HasMaxLength(32)
+                    .HasColumnType("character varying(32)")
+                    .HasColumnName("old_value");
+
+                b.Property<Guid>("OrganizationId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("organization_id");
+
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("updated_by");
+
+                b.HasKey("Id")
+                    .HasName("pk_asset_history_entries");
+
+                b.HasIndex("HolderId")
+                    .HasDatabaseName("ix_asset_history_entries_holder_id");
+
+                b.HasIndex("OrganizationId")
+                    .HasDatabaseName("ix_asset_history_entries_organization_id");
+
+                b.HasIndex("AssetId", "OccurredAt")
+                    .IsDescending(false, true)
+                    .HasDatabaseName("ix_asset_history_entries_asset_id_occurred_at");
+
+                b.ToTable("asset_history_entries");
+            });
+
+        modelBuilder.Entity("Tenure.Api.Features.Assets.Domain.AssetType", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<Guid>("AssetCategoryId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("asset_category_id");
+
+                b.Property<string>("Color")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(32)
+                    .HasColumnType("character varying(32)")
+                    .HasDefaultValue("Blue")
+                    .HasColumnName("color");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("created_by");
+
+                b.Property<string>("Description")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)")
+                    .HasDefaultValue("")
+                    .HasColumnName("description");
+
+                b.Property<string>("Icon")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(50)
+                    .HasColumnType("character varying(50)")
+                    .HasDefaultValue("")
+                    .HasColumnName("icon");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)")
+                    .HasColumnName("name")
+                    .UseCollation("case_insensitive");
+
+                b.Property<Guid>("OrganizationId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("organization_id");
+
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("updated_by");
+
+                b.HasKey("Id")
+                    .HasName("pk_asset_types");
+
+                b.HasIndex("OrganizationId")
+                    .HasDatabaseName("ix_asset_types_organization_id");
+
+                b.HasIndex("AssetCategoryId", "Name")
+                    .IsUnique()
+                    .HasDatabaseName("ux_asset_types_asset_category_id_name");
+
+                b.ToTable("asset_types");
+            });
+
+        modelBuilder.Entity("Tenure.Api.Features.Attendance.Domain.AttendanceCorrection", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("created_by");
+
+                b.Property<DateOnly>("Date")
+                    .HasColumnType("date")
+                    .HasColumnName("date");
+
+                b.Property<DateTimeOffset?>("DecidedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("decided_at");
+
+                b.Property<Guid?>("DecidedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("decided_by");
+
+                b.Property<string>("DecisionNote")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)")
+                    .HasDefaultValue("")
+                    .HasColumnName("decision_note");
+
+                b.Property<Guid>("EmployeeId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("employee_id");
+
+                b.Property<Guid>("OrganizationId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("organization_id");
+
+                b.Property<DateTimeOffset>("ProposedCheckIn")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("proposed_check_in");
+
+                b.Property<DateTimeOffset>("ProposedCheckOut")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("proposed_check_out");
+
+                b.Property<string>("Reason")
+                    .IsRequired()
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)")
+                    .HasColumnName("reason");
+
+                b.Property<string>("Status")
+                    .IsConcurrencyToken()
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(32)
+                    .HasColumnType("character varying(32)")
+                    .HasDefaultValue("Waiting")
+                    .HasColumnName("status");
+
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("updated_by");
+
+                b.HasKey("Id")
+                    .HasName("pk_attendance_corrections");
+
+                b.HasIndex("EmployeeId", "Date")
+                    .IsUnique()
+                    .HasDatabaseName("ux_attendance_corrections_employee_id_date_waiting")
+                    .HasFilter("status = 'Waiting'");
+
+                b.HasIndex("OrganizationId", "Status")
+                    .HasDatabaseName("ix_attendance_corrections_organization_id_status");
+
+                b.ToTable("attendance_corrections", t =>
+                    {
+                        t.HasCheckConstraint("ck_attendance_corrections_decision", "(status IN ('Approved','Rejected')) = (decided_at IS NOT NULL)");
+
+                        t.HasCheckConstraint("ck_attendance_corrections_order", "proposed_check_in < proposed_check_out");
+                    });
+            });
+
+        modelBuilder.Entity("Tenure.Api.Features.Attendance.Domain.AttendanceDay", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("created_by");
+
+                b.Property<DateOnly>("Date")
+                    .HasColumnType("date")
+                    .HasColumnName("date");
+
+                b.Property<Guid>("EmployeeId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("employee_id");
+
+                b.Property<Guid>("OrganizationId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("organization_id");
+
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("updated_by");
+
+                b.HasKey("Id")
+                    .HasName("pk_attendance_days");
+
+                b.HasIndex("EmployeeId", "Date")
+                    .IsUnique()
+                    .HasDatabaseName("ux_attendance_days_employee_id_date");
+
+                b.HasIndex("OrganizationId", "Date")
+                    .HasDatabaseName("ix_attendance_days_organization_id_date");
+
+                b.ToTable("attendance_days");
+            });
+
+        modelBuilder.Entity("Tenure.Api.Features.Attendance.Domain.AttendancePunch", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<Guid>("AttendanceDayId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("attendance_day_id");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("created_by");
+
+                b.Property<string>("Kind")
+                    .IsRequired()
+                    .HasMaxLength(32)
+                    .HasColumnType("character varying(32)")
+                    .HasColumnName("kind");
+
+                b.Property<DateTimeOffset>("OccurredAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("occurred_at");
+
+                b.Property<Guid>("OrganizationId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("organization_id");
+
+                b.Property<string>("Source")
+                    .IsRequired()
+                    .HasMaxLength(32)
+                    .HasColumnType("character varying(32)")
+                    .HasColumnName("source");
+
+                b.HasKey("Id")
+                    .HasName("pk_attendance_punches");
+
+                b.HasIndex("OrganizationId")
+                    .HasDatabaseName("ix_attendance_punches_organization_id");
+
+                b.HasIndex("AttendanceDayId", "OccurredAt")
+                    .IsUnique()
+                    .HasDatabaseName("ux_attendance_punches_attendance_day_id_occurred_at");
+
+                b.ToTable("attendance_punches");
+            });
+
+        modelBuilder.Entity("Tenure.Api.Features.Attendance.Domain.Holiday", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("created_by");
+
+                b.Property<DateOnly>("Date")
+                    .HasColumnType("date")
+                    .HasColumnName("date");
+
+                b.Property<Guid>("HolidaySetId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("holiday_set_id");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)")
+                    .HasColumnName("name");
+
+                b.Property<Guid>("OrganizationId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("organization_id");
+
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("updated_by");
+
+                b.HasKey("Id")
+                    .HasName("pk_holidays");
+
+                b.HasIndex("OrganizationId")
+                    .HasDatabaseName("ix_holidays_organization_id");
+
+                b.HasIndex("HolidaySetId", "Date")
+                    .IsUnique()
+                    .HasDatabaseName("ux_holidays_holiday_set_id_date");
+
+                b.ToTable("holidays");
+            });
+
+        modelBuilder.Entity("Tenure.Api.Features.Attendance.Domain.HolidaySet", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("created_by");
+
+                b.Property<string>("Description")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)")
+                    .HasDefaultValue("")
+                    .HasColumnName("description");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)")
+                    .HasColumnName("name")
+                    .UseCollation("case_insensitive");
+
+                b.Property<Guid>("OrganizationId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("organization_id");
+
+                b.Property<decimal>("PayMultiplier")
+                    .ValueGeneratedOnAdd()
+                    .HasPrecision(4, 2)
+                    .HasColumnType("numeric(4,2)")
+                    .HasDefaultValue(1m)
+                    .HasColumnName("pay_multiplier");
+
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("updated_by");
+
+                b.HasKey("Id")
+                    .HasName("pk_holiday_sets");
+
+                b.HasIndex("OrganizationId", "Name")
+                    .IsUnique()
+                    .HasDatabaseName("ux_holiday_sets_organization_id_name");
+
+                b.ToTable("holiday_sets", t =>
+                    {
+                        t.HasCheckConstraint("ck_holiday_sets_pay_multiplier", "pay_multiplier BETWEEN 1 AND 10");
+                    });
+            });
+
+        modelBuilder.Entity("Tenure.Api.Features.Attendance.Domain.Shift", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<string>("Color")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(32)
+                    .HasColumnType("character varying(32)")
+                    .HasDefaultValue("Blue")
+                    .HasColumnName("color");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("created_by");
+
+                b.Property<string>("Description")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)")
+                    .HasDefaultValue("")
+                    .HasColumnName("description");
+
+                b.Property<TimeOnly>("EndTime")
+                    .HasColumnType("time without time zone")
+                    .HasColumnName("end_time");
+
+                b.Property<int>("FullDayMinutes")
+                    .HasColumnType("integer")
+                    .HasColumnName("full_day_minutes");
+
+                b.Property<int>("HalfDayMinutes")
+                    .HasColumnType("integer")
+                    .HasColumnName("half_day_minutes");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)")
+                    .HasColumnName("name")
+                    .UseCollation("case_insensitive");
+
+                b.Property<Guid>("OrganizationId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("organization_id");
+
+                b.Property<int>("ShortfallAllowanceMinutes")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer")
+                    .HasDefaultValue(0)
+                    .HasColumnName("shortfall_allowance_minutes");
+
+                b.Property<TimeOnly>("StartTime")
+                    .HasColumnType("time without time zone")
+                    .HasColumnName("start_time");
+
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("updated_by");
+
+                b.Property<int[]>("WorkingDays")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer[]")
+                    .HasColumnName("working_days")
+                    .HasDefaultValueSql("'{1,2,3,4,5}'");
+
+                b.HasKey("Id")
+                    .HasName("pk_shifts");
+
+                b.HasIndex("OrganizationId", "Name")
+                    .IsUnique()
+                    .HasDatabaseName("ux_shifts_organization_id_name");
+
+                b.ToTable("shifts", t =>
+                    {
+                        t.HasCheckConstraint("ck_shifts_shortfall_allowance", "shortfall_allowance_minutes BETWEEN 0 AND 180 AND shortfall_allowance_minutes < full_day_minutes");
+
+                        t.HasCheckConstraint("ck_shifts_thresholds", "half_day_minutes > 0 AND half_day_minutes <= full_day_minutes AND full_day_minutes <= 1440");
+
+                        t.HasCheckConstraint("ck_shifts_times_differ", "start_time <> end_time");
+
+                        t.HasCheckConstraint("ck_shifts_working_days", "cardinality(working_days) >= 1 AND working_days <@ '{0,1,2,3,4,5,6}'");
+                    });
+            });
+
+        modelBuilder.Entity("Tenure.Api.Features.Attendance.Domain.ShiftAssignment", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("created_by");
+
+                b.Property<Guid>("EmployeeId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("employee_id");
+
+                b.Property<string>("Note")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)")
+                    .HasDefaultValue("")
+                    .HasColumnName("note");
+
+                b.Property<Guid>("OrganizationId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("organization_id");
+
+                b.Property<Guid>("ShiftId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("shift_id");
+
+                b.Property<DateOnly>("StartsOn")
+                    .HasColumnType("date")
+                    .HasColumnName("starts_on");
+
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("updated_by");
+
+                b.HasKey("Id")
+                    .HasName("pk_shift_assignments");
+
+                b.HasIndex("OrganizationId")
+                    .HasDatabaseName("ix_shift_assignments_organization_id");
+
+                b.HasIndex("ShiftId")
+                    .HasDatabaseName("ix_shift_assignments_shift_id");
+
+                b.HasIndex("EmployeeId", "StartsOn")
+                    .IsUnique()
+                    .HasDatabaseName("ux_shift_assignments_employee_id_starts_on");
+
+                b.ToTable("shift_assignments");
+            });
+
+        modelBuilder.Entity("Tenure.Api.Features.Attendance.Domain.ShiftHolidaySet", b =>
+            {
+                b.Property<Guid>("ShiftId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("shift_id");
+
+                b.Property<Guid>("HolidaySetId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("holiday_set_id");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid>("OrganizationId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("organization_id");
+
+                b.HasKey("ShiftId", "HolidaySetId")
+                    .HasName("pk_shift_holiday_sets");
+
+                b.HasIndex("HolidaySetId")
+                    .HasDatabaseName("ix_shift_holiday_sets_holiday_set_id");
+
+                b.HasIndex("OrganizationId")
+                    .HasDatabaseName("ix_shift_holiday_sets_organization_id");
+
+                b.ToTable("shift_holiday_sets");
+            });
+
+        modelBuilder.Entity("Tenure.Api.Features.Compensation.Domain.Loan", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<decimal>("Amount")
+                    .HasPrecision(14, 2)
+                    .HasColumnType("numeric(14,2)")
+                    .HasColumnName("amount");
+
+                b.Property<DateOnly?>("CompletedOn")
+                    .HasColumnType("date")
+                    .HasColumnName("completed_on");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("created_by");
+
+                b.Property<DateTimeOffset?>("DecidedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("decided_at");
+
+                b.Property<Guid?>("DecidedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("decided_by");
+
+                b.Property<string>("DecisionNote")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)")
+                    .HasDefaultValue("")
+                    .HasColumnName("decision_note");
+
+                b.Property<Guid>("EmployeeId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("employee_id");
+
+                b.Property<Guid>("LoanTypeId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("loan_type_id");
+
+                b.Property<Guid>("OrganizationId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("organization_id");
+
+                b.Property<DateOnly?>("PaidOutOn")
+                    .HasColumnType("date")
+                    .HasColumnName("paid_out_on");
+
+                b.Property<string>("Reason")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(1000)
+                    .HasColumnType("character varying(1000)")
+                    .HasDefaultValue("")
+                    .HasColumnName("reason");
+
+                b.Property<string>("Status")
+                    .IsConcurrencyToken()
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(32)
+                    .HasColumnType("character varying(32)")
+                    .HasDefaultValue("Waiting")
+                    .HasColumnName("status");
+
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("updated_by");
+
+                b.HasKey("Id")
+                    .HasName("pk_loans");
+
+                b.HasIndex("EmployeeId")
+                    .HasDatabaseName("ix_loans_employee_id");
+
+                b.HasIndex("LoanTypeId")
+                    .HasDatabaseName("ix_loans_loan_type_id");
+
+                b.HasIndex("OrganizationId", "Status")
+                    .HasDatabaseName("ix_loans_organization_id_status");
+
+                b.ToTable("loans", t =>
+                    {
+                        t.HasCheckConstraint("ck_loans_amount", "amount > 0");
+
+                        t.HasCheckConstraint("ck_loans_dates", "completed_on IS NULL OR completed_on >= paid_out_on");
+
+                        t.HasCheckConstraint("ck_loans_state", "(status = 'Waiting' AND decided_at IS NULL AND paid_out_on IS NULL AND completed_on IS NULL) OR (status IN ('Approved','Rejected') AND decided_at IS NOT NULL AND paid_out_on IS NULL AND completed_on IS NULL) OR (status = 'PaidOut' AND decided_at IS NOT NULL AND paid_out_on IS NOT NULL AND completed_on IS NULL) OR (status = 'Completed' AND decided_at IS NOT NULL AND paid_out_on IS NOT NULL AND completed_on IS NOT NULL)");
+                    });
+            });
+
+        modelBuilder.Entity("Tenure.Api.Features.Compensation.Domain.LoanType", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("created_by");
+
+                b.Property<string>("Description")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)")
+                    .HasDefaultValue("")
+                    .HasColumnName("description");
+
+                b.Property<bool>("IsActive")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("boolean")
+                    .HasDefaultValue(true)
+                    .HasColumnName("is_active");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)")
+                    .HasColumnName("name")
+                    .UseCollation("case_insensitive");
+
+                b.Property<Guid>("OrganizationId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("organization_id");
+
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("updated_by");
+
+                b.HasKey("Id")
+                    .HasName("pk_loan_types");
+
+                b.HasIndex("OrganizationId", "Name")
+                    .IsUnique()
+                    .HasDatabaseName("ux_loan_types_organization_id_name");
+
+                b.ToTable("loan_types");
+            });
+
+        modelBuilder.Entity("Tenure.Api.Features.Compensation.Domain.PayStructure", b =>
+            {
+                b.Property<Guid>("EmployeeId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("employee_id");
+
+                b.Property<decimal>("BasicSalary")
+                    .ValueGeneratedOnAdd()
+                    .HasPrecision(14, 2)
+                    .HasColumnType("numeric(14,2)")
+                    .HasDefaultValue(0m)
+                    .HasColumnName("basic_salary");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("created_by");
+
+                b.Property<Guid>("OrganizationId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("organization_id");
+
+                b.Property<string>("PaymentMethod")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(32)
+                    .HasColumnType("character varying(32)")
+                    .HasDefaultValue("BankTransfer")
+                    .HasColumnName("payment_method");
+
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("updated_by");
+
+                b.HasKey("EmployeeId")
+                    .HasName("pk_pay_structures");
+
+                b.HasIndex("OrganizationId")
+                    .HasDatabaseName("ix_pay_structures_organization_id");
+
+                b.ToTable("pay_structures", t =>
+                    {
+                        t.HasCheckConstraint("ck_pay_structures_basic_salary", "basic_salary >= 0");
+                    });
+            });
+
+        modelBuilder.Entity("Tenure.Api.Features.Compensation.Domain.PayStructureComponent", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<decimal?>("Amount")
+                    .HasPrecision(14, 2)
+                    .HasColumnType("numeric(14,2)")
+                    .HasColumnName("amount");
+
+                b.Property<string>("Calculation")
+                    .IsRequired()
+                    .HasMaxLength(32)
+                    .HasColumnType("character varying(32)")
+                    .HasColumnName("calculation");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("created_by");
+
+                b.Property<Guid>("EmployeeId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("employee_id");
+
+                b.Property<Guid>("OrganizationId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("organization_id");
+
+                b.Property<decimal?>("Percentage")
+                    .HasPrecision(5, 2)
+                    .HasColumnType("numeric(5,2)")
+                    .HasColumnName("percentage");
+
+                b.Property<Guid>("SalaryComponentId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("salary_component_id");
+
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("updated_by");
+
+                b.HasKey("Id")
+                    .HasName("pk_pay_structure_components");
+
+                b.HasIndex("OrganizationId")
+                    .HasDatabaseName("ix_pay_structure_components_organization_id");
+
+                b.HasIndex("SalaryComponentId")
+                    .HasDatabaseName("ix_pay_structure_components_salary_component_id");
+
+                b.HasIndex("EmployeeId", "SalaryComponentId")
+                    .IsUnique()
+                    .HasDatabaseName("ux_pay_structure_components_employee_id_salary_component_id");
+
+                b.ToTable("pay_structure_components", t =>
+                    {
+                        t.HasCheckConstraint("ck_pay_structure_components_calculation", "(calculation = 'Flat' AND amount > 0 AND percentage IS NULL) OR (calculation = 'Percentage' AND percentage > 0 AND percentage <= 100 AND amount IS NULL)");
+                    });
+            });
+
+        modelBuilder.Entity("Tenure.Api.Features.Compensation.Domain.SalaryComponent", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("created_by");
+
+                b.Property<string>("Description")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)")
+                    .HasDefaultValue("")
+                    .HasColumnName("description");
+
+                b.Property<bool>("IsActive")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("boolean")
+                    .HasDefaultValue(true)
+                    .HasColumnName("is_active");
+
+                b.Property<string>("Kind")
+                    .IsRequired()
+                    .HasMaxLength(32)
+                    .HasColumnType("character varying(32)")
+                    .HasColumnName("kind");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)")
+                    .HasColumnName("name")
+                    .UseCollation("case_insensitive");
+
+                b.Property<Guid>("OrganizationId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("organization_id");
+
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("updated_by");
+
+                b.HasKey("Id")
+                    .HasName("pk_salary_components");
+
+                b.HasIndex("OrganizationId", "Name")
+                    .IsUnique()
+                    .HasDatabaseName("ux_salary_components_organization_id_name");
+
+                b.ToTable("salary_components");
+            });
+
+        modelBuilder.Entity("Tenure.Api.Features.Documents.Domain.DocumentFolder", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("created_by");
+
+                b.Property<string>("Description")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)")
+                    .HasDefaultValue("")
+                    .HasColumnName("description");
+
+                b.Property<string>("Kind")
+                    .IsRequired()
+                    .HasMaxLength(32)
+                    .HasColumnType("character varying(32)")
+                    .HasColumnName("kind");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)")
+                    .HasColumnName("name")
+                    .UseCollation("case_insensitive");
+
+                b.Property<Guid>("OrganizationId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("organization_id");
+
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("updated_by");
+
+                b.HasKey("Id")
+                    .HasName("pk_document_folders");
+
+                b.HasIndex("OrganizationId", "Kind", "Name")
+                    .IsUnique()
+                    .HasDatabaseName("ux_document_folders_organization_id_kind_name");
+
+                b.ToTable("document_folders");
+            });
+
+        modelBuilder.Entity("Tenure.Api.Features.Documents.Domain.DocumentType", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("created_by");
+
+                b.Property<string>("Description")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)")
+                    .HasDefaultValue("")
+                    .HasColumnName("description");
+
+                b.Property<Guid>("DocumentFolderId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("document_folder_id");
+
+                b.Property<bool>("HasExpiry")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("boolean")
+                    .HasDefaultValue(false)
+                    .HasColumnName("has_expiry");
+
+                b.Property<bool>("IsMandatory")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("boolean")
+                    .HasDefaultValue(false)
+                    .HasColumnName("is_mandatory");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)")
+                    .HasColumnName("name")
+                    .UseCollation("case_insensitive");
+
+                b.Property<Guid>("OrganizationId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("organization_id");
+
+                b.Property<bool>("RequiresFile")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("boolean")
+                    .HasDefaultValue(true)
+                    .HasColumnName("requires_file");
+
+                b.Property<bool>("RequiresVerification")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("boolean")
+                    .HasDefaultValue(true)
+                    .HasColumnName("requires_verification");
+
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("updated_by");
+
+                b.HasKey("Id")
+                    .HasName("pk_document_types");
+
+                b.HasIndex("DocumentFolderId")
+                    .HasDatabaseName("ix_document_types_document_folder_id");
+
+                b.HasIndex("OrganizationId", "Name")
+                    .IsUnique()
+                    .HasDatabaseName("ux_document_types_organization_id_name");
+
+                b.ToTable("document_types");
+            });
+
+        modelBuilder.Entity("Tenure.Api.Features.Documents.Domain.DocumentTypeField", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("created_by");
+
+                b.Property<Guid>("DocumentTypeId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("document_type_id");
+
+                b.Property<string>("FieldType")
+                    .IsRequired()
+                    .HasMaxLength(32)
+                    .HasColumnType("character varying(32)")
+                    .HasColumnName("field_type");
+
+                b.Property<bool>("IsMandatory")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("boolean")
+                    .HasDefaultValue(false)
+                    .HasColumnName("is_mandatory");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)")
+                    .HasColumnName("name");
+
+                b.Property<Guid>("OrganizationId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("organization_id");
+
+                b.Property<int>("Position")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer")
+                    .HasDefaultValue(0)
+                    .HasColumnName("position");
+
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("updated_by");
+
+                b.HasKey("Id")
+                    .HasName("pk_document_type_fields");
+
+                b.HasIndex("OrganizationId")
+                    .HasDatabaseName("ix_document_type_fields_organization_id");
+
+                b.HasIndex("DocumentTypeId", "Name")
+                    .IsUnique()
+                    .HasDatabaseName("ux_document_type_fields_document_type_id_name");
+
+                b.ToTable("document_type_fields");
+            });
+
+        modelBuilder.Entity("Tenure.Api.Features.Documents.Domain.EmployeeDocument", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("created_by");
+
+                b.Property<DateTimeOffset?>("DecidedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("decided_at");
+
+                b.Property<Guid?>("DecidedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("decided_by");
+
+                b.Property<Guid>("DocumentTypeId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("document_type_id");
+
+                b.Property<Guid>("EmployeeId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("employee_id");
+
+                b.Property<DateOnly?>("ExpiresOn")
+                    .HasColumnType("date")
+                    .HasColumnName("expires_on");
+
+                b.Property<Guid>("OrganizationId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("organization_id");
+
+                b.Property<string>("RejectionReason")
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)")
+                    .HasColumnName("rejection_reason");
+
+                b.Property<string>("Status")
+                    .IsConcurrencyToken()
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(32)
+                    .HasColumnType("character varying(32)")
+                    .HasDefaultValue("Waiting")
+                    .HasColumnName("status");
+
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("updated_by");
+
+                b.HasKey("Id")
+                    .HasName("pk_employee_documents");
+
+                b.HasIndex("DocumentTypeId")
+                    .HasDatabaseName("ix_employee_documents_document_type_id");
+
+                b.HasIndex("EmployeeId", "DocumentTypeId")
+                    .IsUnique()
+                    .HasDatabaseName("ux_employee_documents_employee_id_document_type_id_waiting")
+                    .HasFilter("status = 'Waiting'");
+
+                b.HasIndex("OrganizationId", "ExpiresOn")
+                    .HasDatabaseName("ix_employee_documents_organization_id_expires_on")
+                    .HasFilter("expires_on IS NOT NULL");
+
+                b.HasIndex("OrganizationId", "Status")
+                    .HasDatabaseName("ix_employee_documents_organization_id_status");
+
+                b.ToTable("employee_documents", t =>
+                    {
+                        t.HasCheckConstraint("ck_employee_documents_decision", "(status = 'Waiting') = (decided_at IS NULL)");
+
+                        t.HasCheckConstraint("ck_employee_documents_rejection", "(status = 'Rejected') = (rejection_reason IS NOT NULL)");
+                    });
+            });
+
+        modelBuilder.Entity("Tenure.Api.Features.Documents.Domain.EmployeeDocumentFieldValue", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("created_by");
+
+                b.Property<Guid>("DocumentTypeFieldId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("document_type_field_id");
+
+                b.Property<Guid>("EmployeeDocumentId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("employee_document_id");
+
+                b.Property<Guid>("OrganizationId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("organization_id");
+
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("updated_by");
+
+                b.Property<string>("Value")
+                    .IsRequired()
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)")
+                    .HasColumnName("value");
+
+                b.HasKey("Id")
+                    .HasName("pk_employee_document_field_values");
+
+                b.HasIndex("DocumentTypeFieldId")
+                    .HasDatabaseName("ix_employee_document_field_values_document_type_field_id");
+
+                b.HasIndex("OrganizationId")
+                    .HasDatabaseName("ix_employee_document_field_values_organization_id");
+
+                b.HasIndex("EmployeeDocumentId", "DocumentTypeFieldId")
+                    .IsUnique()
+                    .HasDatabaseName("ux_employee_document_field_values_document_field");
+
+                b.ToTable("employee_document_field_values");
+            });
+
+        modelBuilder.Entity("Tenure.Api.Features.Documents.Domain.OrganizationDocument", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("created_by");
+
+                b.Property<string>("Description")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(1000)
+                    .HasColumnType("character varying(1000)")
+                    .HasDefaultValue("")
+                    .HasColumnName("description");
+
+                b.Property<Guid>("DocumentFolderId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("document_folder_id");
+
+                b.Property<DateOnly?>("ExpiresOn")
+                    .HasColumnType("date")
+                    .HasColumnName("expires_on");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)")
+                    .HasColumnName("name");
+
+                b.Property<Guid>("OrganizationId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("organization_id");
+
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("updated_by");
+
+                b.HasKey("Id")
+                    .HasName("pk_organization_documents");
+
+                b.HasIndex("DocumentFolderId")
+                    .HasDatabaseName("ix_organization_documents_document_folder_id");
+
+                b.HasIndex("OrganizationId")
+                    .HasDatabaseName("ix_organization_documents_organization_id");
+
+                b.ToTable("organization_documents");
+            });
+
+        modelBuilder.Entity("Tenure.Api.Features.Exits.Domain.ExitRequest", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("created_by");
+
+                b.Property<DateTimeOffset?>("DecidedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("decided_at");
+
+                b.Property<Guid?>("DecidedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("decided_by");
+
+                b.Property<string>("DecisionNote")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(2000)
+                    .HasColumnType("character varying(2000)")
+                    .HasDefaultValue("")
+                    .HasColumnName("decision_note");
+
+                b.Property<bool>("DiscussedWithEmployee")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("boolean")
+                    .HasDefaultValue(false)
+                    .HasColumnName("discussed_with_employee");
+
+                b.Property<Guid>("EmployeeId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("employee_id");
+
+                b.Property<Guid>("FiledById")
+                    .HasColumnType("uuid")
+                    .HasColumnName("filed_by_id");
+
+                b.Property<string>("Kind")
+                    .IsRequired()
+                    .HasMaxLength(32)
+                    .HasColumnType("character varying(32)")
+                    .HasColumnName("kind");
+
+                b.Property<DateOnly>("LastWorkingDate")
+                    .HasColumnType("date")
+                    .HasColumnName("last_working_date");
+
+                b.Property<Guid>("OrganizationId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("organization_id");
+
+                b.Property<string>("Reason")
+                    .IsRequired()
+                    .HasMaxLength(2000)
+                    .HasColumnType("character varying(2000)")
+                    .HasColumnName("reason");
+
+                b.Property<string>("Status")
+                    .IsConcurrencyToken()
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(32)
+                    .HasColumnType("character varying(32)")
+                    .HasDefaultValue("Waiting")
+                    .HasColumnName("status");
+
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("updated_by");
+
+                b.HasKey("Id")
+                    .HasName("pk_exit_requests");
+
+                b.HasIndex("EmployeeId")
+                    .IsUnique()
+                    .HasDatabaseName("ux_exit_requests_employee_id_waiting")
+                    .HasFilter("status = 'Waiting'");
+
+                b.HasIndex("FiledById")
+                    .HasDatabaseName("ix_exit_requests_filed_by_id");
+
+                b.HasIndex("OrganizationId", "Status")
+                    .HasDatabaseName("ix_exit_requests_organization_id_status");
+
+                b.ToTable("exit_requests", t =>
+                    {
+                        t.HasCheckConstraint("ck_exit_requests_decision", "(status IN ('Approved','Rejected')) = (decided_at IS NOT NULL)");
+                    });
+            });
+
+        modelBuilder.Entity("Tenure.Api.Features.Expenses.Domain.ExpenseCategory", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<string>("Color")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(32)
+                    .HasColumnType("character varying(32)")
+                    .HasDefaultValue("Blue")
+                    .HasColumnName("color");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("created_by");
+
+                b.Property<string>("Description")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)")
+                    .HasDefaultValue("")
+                    .HasColumnName("description");
+
+                b.Property<string>("Icon")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(50)
+                    .HasColumnType("character varying(50)")
+                    .HasDefaultValue("")
+                    .HasColumnName("icon");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)")
+                    .HasColumnName("name")
+                    .UseCollation("case_insensitive");
+
+                b.Property<Guid>("OrganizationId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("organization_id");
+
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("updated_by");
+
+                b.HasKey("Id")
+                    .HasName("pk_expense_categories");
+
+                b.HasIndex("OrganizationId", "Name")
+                    .IsUnique()
+                    .HasDatabaseName("ux_expense_categories_organization_id_name");
+
+                b.ToTable("expense_categories");
+            });
+
+        modelBuilder.Entity("Tenure.Api.Features.Expenses.Domain.ExpenseCategoryField", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("created_by");
+
+                b.Property<Guid>("ExpenseCategoryId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("expense_category_id");
+
+                b.Property<string>("FieldType")
+                    .IsRequired()
+                    .HasMaxLength(32)
+                    .HasColumnType("character varying(32)")
+                    .HasColumnName("field_type");
+
+                b.Property<bool>("IsMandatory")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("boolean")
+                    .HasDefaultValue(false)
+                    .HasColumnName("is_mandatory");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)")
+                    .HasColumnName("name");
+
+                b.Property<Guid>("OrganizationId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("organization_id");
+
+                b.Property<int>("Position")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer")
+                    .HasDefaultValue(0)
+                    .HasColumnName("position");
+
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("updated_by");
+
+                b.HasKey("Id")
+                    .HasName("pk_expense_category_fields");
+
+                b.HasIndex("OrganizationId")
+                    .HasDatabaseName("ix_expense_category_fields_organization_id");
+
+                b.HasIndex("ExpenseCategoryId", "Name")
+                    .IsUnique()
+                    .HasDatabaseName("ux_expense_category_fields_expense_category_id_name");
+
+                b.ToTable("expense_category_fields");
+            });
+
+        modelBuilder.Entity("Tenure.Api.Features.Expenses.Domain.ExpenseItem", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<decimal>("Amount")
+                    .HasPrecision(14, 2)
+                    .HasColumnType("numeric(14,2)")
+                    .HasColumnName("amount");
+
+                b.Property<string>("BillNumber")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(50)
+                    .HasColumnType("character varying(50)")
+                    .HasDefaultValue("")
+                    .HasColumnName("bill_number");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("created_by");
+
+                b.Property<string>("Details")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)")
+                    .HasDefaultValue("")
+                    .HasColumnName("details");
+
+                b.Property<Guid>("ExpenseCategoryId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("expense_category_id");
+
+                b.Property<Guid>("ExpenseRequestId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("expense_request_id");
+
+                b.Property<Guid>("OrganizationId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("organization_id");
+
+                b.Property<DateOnly>("SpentOn")
+                    .HasColumnType("date")
+                    .HasColumnName("spent_on");
+
+                b.Property<string>("Title")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)")
+                    .HasColumnName("title");
+
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("updated_by");
+
+                b.HasKey("Id")
+                    .HasName("pk_expense_items");
+
+                b.HasIndex("ExpenseCategoryId")
+                    .HasDatabaseName("ix_expense_items_expense_category_id");
+
+                b.HasIndex("ExpenseRequestId")
+                    .HasDatabaseName("ix_expense_items_expense_request_id");
+
+                b.HasIndex("OrganizationId")
+                    .HasDatabaseName("ix_expense_items_organization_id");
+
+                b.ToTable("expense_items", t =>
+                    {
+                        t.HasCheckConstraint("ck_expense_items_amount", "amount > 0");
+                    });
+            });
+
+        modelBuilder.Entity("Tenure.Api.Features.Expenses.Domain.ExpenseItemFieldValue", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("created_by");
+
+                b.Property<Guid>("ExpenseCategoryFieldId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("expense_category_field_id");
+
+                b.Property<Guid>("ExpenseItemId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("expense_item_id");
+
+                b.Property<Guid>("OrganizationId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("organization_id");
+
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("updated_by");
+
+                b.Property<string>("Value")
+                    .IsRequired()
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)")
+                    .HasColumnName("value");
+
+                b.HasKey("Id")
+                    .HasName("pk_expense_item_field_values");
+
+                b.HasIndex("ExpenseCategoryFieldId")
+                    .HasDatabaseName("ix_expense_item_field_values_expense_category_field_id");
+
+                b.HasIndex("OrganizationId")
+                    .HasDatabaseName("ix_expense_item_field_values_organization_id");
+
+                b.HasIndex("ExpenseItemId", "ExpenseCategoryFieldId")
+                    .IsUnique()
+                    .HasDatabaseName("ux_expense_item_field_values_item_field");
+
+                b.ToTable("expense_item_field_values");
+            });
+
+        modelBuilder.Entity("Tenure.Api.Features.Expenses.Domain.ExpenseRequest", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("created_by");
+
+                b.Property<DateTimeOffset?>("DecidedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("decided_at");
+
+                b.Property<Guid?>("DecidedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("decided_by");
+
+                b.Property<string>("DecisionNote")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)")
+                    .HasDefaultValue("")
+                    .HasColumnName("decision_note");
+
+                b.Property<Guid>("EmployeeId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("employee_id");
+
+                b.Property<Guid>("OrganizationId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("organization_id");
+
+                b.Property<DateTimeOffset?>("PaidAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("paid_at");
+
+                b.Property<Guid?>("PaidBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("paid_by");
+
+                b.Property<string>("Status")
+                    .IsConcurrencyToken()
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(32)
+                    .HasColumnType("character varying(32)")
+                    .HasDefaultValue("Waiting")
+                    .HasColumnName("status");
+
+                b.Property<string>("Title")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)")
+                    .HasColumnName("title");
+
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("updated_by");
+
+                b.HasKey("Id")
+                    .HasName("pk_expense_requests");
+
+                b.HasIndex("EmployeeId")
+                    .HasDatabaseName("ix_expense_requests_employee_id");
+
+                b.HasIndex("OrganizationId", "Status")
+                    .HasDatabaseName("ix_expense_requests_organization_id_status");
+
+                b.ToTable("expense_requests", t =>
+                    {
+                        t.HasCheckConstraint("ck_expense_requests_decision", "(status IN ('Approved','Rejected','Paid')) = (decided_at IS NOT NULL)");
+
+                        t.HasCheckConstraint("ck_expense_requests_paid", "(status = 'Paid') = (paid_at IS NOT NULL)");
+                    });
+            });
+
+        modelBuilder.Entity("Tenure.Api.Features.Hiring.Domain.Candidate", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("created_by");
+
+                b.Property<Guid?>("DepartmentId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("department_id");
+
+                b.Property<string>("Email")
+                    .IsRequired()
+                    .HasMaxLength(256)
+                    .HasColumnType("character varying(256)")
+                    .HasColumnName("email");
+
+                b.Property<Guid?>("HiredEmployeeId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("hired_employee_id");
+
+                b.Property<string>("JobTitle")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)")
+                    .HasDefaultValue("")
+                    .HasColumnName("job_title");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)")
+                    .HasColumnName("name");
+
+                b.Property<Guid>("OrganizationId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("organization_id");
+
+                b.Property<string>("Phone")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(30)
+                    .HasColumnType("character varying(30)")
+                    .HasDefaultValue("")
+                    .HasColumnName("phone");
+
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("updated_by");
+
+                b.HasKey("Id")
+                    .HasName("pk_candidates");
+
+                b.HasIndex("DepartmentId")
+                    .HasDatabaseName("ix_candidates_department_id");
+
+                b.HasIndex("HiredEmployeeId")
+                    .IsUnique()
+                    .HasDatabaseName("ux_candidates_hired_employee_id")
+                    .HasFilter("hired_employee_id IS NOT NULL");
+
+                b.HasIndex("OrganizationId")
+                    .HasDatabaseName("ix_candidates_organization_id");
+
+                b.ToTable("candidates");
+            });
+
+        modelBuilder.Entity("Tenure.Api.Features.Hiring.Domain.CandidateTask", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<Guid>("CandidateId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("candidate_id");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("created_by");
+
+                b.Property<string>("Description")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(2000)
+                    .HasColumnType("character varying(2000)")
+                    .HasDefaultValue("")
+                    .HasColumnName("description");
+
+                b.Property<DateOnly>("EndsOn")
+                    .HasColumnType("date")
+                    .HasColumnName("ends_on");
+
+                b.Property<string>("Feedback")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(2000)
+                    .HasColumnType("character varying(2000)")
+                    .HasDefaultValue("")
+                    .HasColumnName("feedback");
+
+                b.Property<Guid?>("FeedbackProviderId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("feedback_provider_id");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)")
+                    .HasColumnName("name");
+
+                b.Property<Guid>("OrganizationId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("organization_id");
+
+                b.Property<DateOnly>("StartsOn")
+                    .HasColumnType("date")
+                    .HasColumnName("starts_on");
+
+                b.Property<string>("Status")
+                    .IsConcurrencyToken()
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(32)
+                    .HasColumnType("character varying(32)")
+                    .HasDefaultValue("NotStarted")
+                    .HasColumnName("status");
+
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("updated_by");
+
+                b.HasKey("Id")
+                    .HasName("pk_candidate_tasks");
+
+                b.HasIndex("CandidateId")
+                    .HasDatabaseName("ix_candidate_tasks_candidate_id");
+
+                b.HasIndex("FeedbackProviderId")
+                    .HasDatabaseName("ix_candidate_tasks_feedback_provider_id");
+
+                b.HasIndex("OrganizationId")
+                    .HasDatabaseName("ix_candidate_tasks_organization_id");
+
+                b.ToTable("candidate_tasks", t =>
+                    {
+                        t.HasCheckConstraint("ck_candidate_tasks_dates", "ends_on >= starts_on");
+                    });
+            });
+
+        modelBuilder.Entity("Tenure.Api.Features.Hiring.Domain.JobOffer", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<decimal?>("BasicSalary")
+                    .HasPrecision(14, 2)
+                    .HasColumnType("numeric(14,2)")
+                    .HasColumnName("basic_salary");
+
+                b.Property<Guid>("CandidateId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("candidate_id");
+
+                b.Property<Guid>("CompanyId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("company_id");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("created_by");
+
+                b.Property<Guid?>("DepartmentId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("department_id");
+
+                b.Property<string>("JobTitle")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)")
+                    .HasColumnName("job_title");
+
+                b.Property<DateOnly>("JoiningDate")
+                    .HasColumnType("date")
+                    .HasColumnName("joining_date");
+
+                b.Property<Guid>("OrganizationId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("organization_id");
+
+                b.Property<string>("PaymentMethod")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(32)
+                    .HasColumnType("character varying(32)")
+                    .HasDefaultValue("BankTransfer")
+                    .HasColumnName("payment_method");
+
+                b.Property<DateTimeOffset?>("ReleasedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("released_at");
+
+                b.Property<Guid?>("ReleasedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("released_by");
+
+                b.Property<DateTimeOffset?>("RespondedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("responded_at");
+
+                b.Property<string>("ResponseNote")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)")
+                    .HasDefaultValue("")
+                    .HasColumnName("response_note");
+
+                b.Property<Guid?>("ResponseRecordedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("response_recorded_by");
+
+                b.Property<string>("Status")
+                    .IsConcurrencyToken()
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(32)
+                    .HasColumnType("character varying(32)")
+                    .HasDefaultValue("Draft")
+                    .HasColumnName("status");
+
+                b.Property<string>("TimeType")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(32)
+                    .HasColumnType("character varying(32)")
+                    .HasDefaultValue("FullTime")
+                    .HasColumnName("time_type");
+
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("updated_by");
+
+                b.Property<DateOnly>("ValidUntil")
+                    .HasColumnType("date")
+                    .HasColumnName("valid_until");
+
+                b.Property<string>("WorkType")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(32)
+                    .HasColumnType("character varying(32)")
+                    .HasDefaultValue("Permanent")
+                    .HasColumnName("work_type");
+
+                b.HasKey("Id")
+                    .HasName("pk_job_offers");
+
+                b.HasIndex("CandidateId")
+                    .IsUnique()
+                    .HasDatabaseName("ux_job_offers_candidate_id");
+
+                b.HasIndex("CompanyId")
+                    .HasDatabaseName("ix_job_offers_company_id");
+
+                b.HasIndex("DepartmentId")
+                    .HasDatabaseName("ix_job_offers_department_id");
+
+                b.HasIndex("OrganizationId")
+                    .HasDatabaseName("ix_job_offers_organization_id");
+
+                b.ToTable("job_offers", t =>
+                    {
+                        t.HasCheckConstraint("ck_job_offers_basic_salary", "basic_salary IS NULL OR basic_salary >= 0");
+
+                        t.HasCheckConstraint("ck_job_offers_state", "(status = 'Draft' AND released_at IS NULL AND responded_at IS NULL) OR (status = 'Released' AND released_at IS NOT NULL AND responded_at IS NULL) OR (status IN ('Accepted','Rejected') AND released_at IS NOT NULL AND responded_at IS NOT NULL)");
+                    });
+            });
+
         modelBuilder.Entity("Tenure.Api.Features.Identity.Domain.Account", b =>
             {
                 b.Property<Guid>("Id")
@@ -512,6 +3090,438 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("sign_in_events");
             });
 
+        modelBuilder.Entity("Tenure.Api.Features.Leave.Domain.LeaveBalanceAdjustment", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<decimal>("BalanceDays")
+                    .HasPrecision(5, 2)
+                    .HasColumnType("numeric(5,2)")
+                    .HasColumnName("balance_days");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("created_by");
+
+                b.Property<DateOnly>("EffectiveOn")
+                    .HasColumnType("date")
+                    .HasColumnName("effective_on");
+
+                b.Property<Guid>("EmployeeId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("employee_id");
+
+                b.Property<Guid>("LeavePolicyId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("leave_policy_id");
+
+                b.Property<Guid>("OrganizationId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("organization_id");
+
+                b.Property<string>("Reason")
+                    .IsRequired()
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)")
+                    .HasColumnName("reason");
+
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("updated_by");
+
+                b.HasKey("Id")
+                    .HasName("pk_leave_balance_adjustments");
+
+                b.HasIndex("LeavePolicyId")
+                    .HasDatabaseName("ix_leave_balance_adjustments_leave_policy_id");
+
+                b.HasIndex("OrganizationId")
+                    .HasDatabaseName("ix_leave_balance_adjustments_organization_id");
+
+                b.HasIndex("EmployeeId", "LeavePolicyId")
+                    .IsUnique()
+                    .HasDatabaseName("ux_leave_balance_adjustments_employee_id_leave_policy_id");
+
+                b.ToTable("leave_balance_adjustments");
+            });
+
+        modelBuilder.Entity("Tenure.Api.Features.Leave.Domain.LeavePolicy", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<string>("AccrualFrequency")
+                    .HasMaxLength(32)
+                    .HasColumnType("character varying(32)")
+                    .HasColumnName("accrual_frequency");
+
+                b.Property<Guid[]>("AudienceIds")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid[]")
+                    .HasColumnName("audience_ids")
+                    .HasDefaultValueSql("'{}'");
+
+                b.Property<string>("AudienceScope")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(32)
+                    .HasColumnType("character varying(32)")
+                    .HasDefaultValue("Everyone")
+                    .HasColumnName("audience_scope");
+
+                b.Property<decimal?>("CarryForwardDays")
+                    .HasPrecision(5, 2)
+                    .HasColumnType("numeric(5,2)")
+                    .HasColumnName("carry_forward_days");
+
+                b.Property<string>("Color")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(32)
+                    .HasColumnType("character varying(32)")
+                    .HasDefaultValue("Blue")
+                    .HasColumnName("color");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("created_by");
+
+                b.Property<string>("Description")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)")
+                    .HasDefaultValue("")
+                    .HasColumnName("description");
+
+                b.Property<decimal?>("EntitlementDays")
+                    .HasPrecision(5, 2)
+                    .HasColumnType("numeric(5,2)")
+                    .HasColumnName("entitlement_days");
+
+                b.Property<string>("GrantTiming")
+                    .HasMaxLength(32)
+                    .HasColumnType("character varying(32)")
+                    .HasColumnName("grant_timing");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)")
+                    .HasColumnName("name")
+                    .UseCollation("case_insensitive");
+
+                b.Property<Guid>("OrganizationId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("organization_id");
+
+                b.Property<string>("ResetFrequency")
+                    .HasMaxLength(32)
+                    .HasColumnType("character varying(32)")
+                    .HasColumnName("reset_frequency");
+
+                b.Property<string>("Type")
+                    .IsRequired()
+                    .HasMaxLength(32)
+                    .HasColumnType("character varying(32)")
+                    .HasColumnName("type");
+
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("updated_by");
+
+                b.Property<DateOnly>("ValidFrom")
+                    .HasColumnType("date")
+                    .HasColumnName("valid_from");
+
+                b.Property<DateOnly?>("ValidUntil")
+                    .HasColumnType("date")
+                    .HasColumnName("valid_until");
+
+                b.Property<string>("WaitingPeriodUnit")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(32)
+                    .HasColumnType("character varying(32)")
+                    .HasDefaultValue("Days")
+                    .HasColumnName("waiting_period_unit");
+
+                b.Property<int>("WaitingPeriodValue")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer")
+                    .HasDefaultValue(0)
+                    .HasColumnName("waiting_period_value");
+
+                b.HasKey("Id")
+                    .HasName("pk_leave_policies");
+
+                b.HasIndex("OrganizationId", "Name")
+                    .IsUnique()
+                    .HasDatabaseName("ux_leave_policies_organization_id_name");
+
+                b.ToTable("leave_policies", t =>
+                    {
+                        t.HasCheckConstraint("ck_leave_policies_audience", "(audience_scope = 'Everyone') = (cardinality(audience_ids) = 0)");
+
+                        t.HasCheckConstraint("ck_leave_policies_carry_forward", "carry_forward_days IS NULL OR (carry_forward_days >= 0 AND reset_frequency = 'Yearly')");
+
+                        t.HasCheckConstraint("ck_leave_policies_entitlement", "entitlement_days IS NULL OR (entitlement_days > 0 AND entitlement_days <= 366)");
+
+                        t.HasCheckConstraint("ck_leave_policies_type_fields", "(type = 'Paid' AND entitlement_days IS NOT NULL AND accrual_frequency IS NOT NULL AND grant_timing IS NOT NULL AND reset_frequency IS NOT NULL) OR (type = 'Unpaid' AND entitlement_days IS NULL AND accrual_frequency IS NULL AND grant_timing IS NULL AND reset_frequency IS NULL AND carry_forward_days IS NULL)");
+
+                        t.HasCheckConstraint("ck_leave_policies_validity", "valid_until IS NULL OR valid_until >= valid_from");
+
+                        t.HasCheckConstraint("ck_leave_policies_waiting_period", "waiting_period_value >= 0");
+                    });
+            });
+
+        modelBuilder.Entity("Tenure.Api.Features.Leave.Domain.LeaveRequest", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<DateTimeOffset?>("CancelledAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("cancelled_at");
+
+                b.Property<Guid?>("CancelledBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("cancelled_by");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("created_by");
+
+                b.Property<DateTimeOffset?>("DecidedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("decided_at");
+
+                b.Property<Guid?>("DecidedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("decided_by");
+
+                b.Property<string>("DecisionNote")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)")
+                    .HasDefaultValue("")
+                    .HasColumnName("decision_note");
+
+                b.Property<Guid>("EmployeeId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("employee_id");
+
+                b.Property<DateOnly>("EndDate")
+                    .HasColumnType("date")
+                    .HasColumnName("end_date");
+
+                b.Property<Guid>("LeavePolicyId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("leave_policy_id");
+
+                b.Property<Guid>("OrganizationId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("organization_id");
+
+                b.Property<string>("Reason")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)")
+                    .HasDefaultValue("")
+                    .HasColumnName("reason");
+
+                b.Property<DateOnly>("StartDate")
+                    .HasColumnType("date")
+                    .HasColumnName("start_date");
+
+                b.Property<string>("Status")
+                    .IsConcurrencyToken()
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(32)
+                    .HasColumnType("character varying(32)")
+                    .HasDefaultValue("Waiting")
+                    .HasColumnName("status");
+
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("updated_by");
+
+                b.HasKey("Id")
+                    .HasName("pk_leave_requests");
+
+                b.HasAlternateKey("Id", "EmployeeId")
+                    .HasName("ux_leave_requests_id_employee_id");
+
+                b.HasIndex("EmployeeId")
+                    .HasDatabaseName("ix_leave_requests_employee_id");
+
+                b.HasIndex("LeavePolicyId")
+                    .HasDatabaseName("ix_leave_requests_leave_policy_id");
+
+                b.HasIndex("OrganizationId", "Status")
+                    .HasDatabaseName("ix_leave_requests_organization_id_status");
+
+                b.ToTable("leave_requests", t =>
+                    {
+                        t.HasCheckConstraint("ck_leave_requests_range", "start_date <= end_date AND end_date - start_date <= 365");
+
+                        t.HasCheckConstraint("ck_leave_requests_state", "(status = 'Waiting' AND decided_at IS NULL AND cancelled_at IS NULL) OR (status IN ('Approved','Rejected') AND decided_at IS NOT NULL AND cancelled_at IS NULL) OR (status = 'Cancelled' AND cancelled_at IS NOT NULL)");
+                    });
+            });
+
+        modelBuilder.Entity("Tenure.Api.Features.Leave.Domain.LeaveRequestDay", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("created_by");
+
+                b.Property<DateOnly>("Date")
+                    .HasColumnType("date")
+                    .HasColumnName("date");
+
+                b.Property<Guid>("EmployeeId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("employee_id");
+
+                b.Property<string>("Half")
+                    .IsRequired()
+                    .HasMaxLength(32)
+                    .HasColumnType("character varying(32)")
+                    .HasColumnName("half");
+
+                b.Property<bool>("IsActive")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("boolean")
+                    .HasDefaultValue(true)
+                    .HasColumnName("is_active");
+
+                b.Property<Guid>("LeaveRequestId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("leave_request_id");
+
+                b.Property<Guid>("OrganizationId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("organization_id");
+
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("updated_by");
+
+                b.HasKey("Id")
+                    .HasName("pk_leave_request_days");
+
+                b.HasIndex("LeaveRequestId", "EmployeeId")
+                    .HasDatabaseName("ix_leave_request_days_leave_request_id_employee_id");
+
+                b.HasIndex("OrganizationId", "Date")
+                    .HasDatabaseName("ix_leave_request_days_organization_id_date")
+                    .HasFilter("is_active");
+
+                b.HasIndex("EmployeeId", "Date", "Half")
+                    .IsUnique()
+                    .HasDatabaseName("ux_leave_request_days_employee_id_date_half_active")
+                    .HasFilter("is_active");
+
+                b.HasIndex("LeaveRequestId", "Date", "Half")
+                    .IsUnique()
+                    .HasDatabaseName("ux_leave_request_days_leave_request_id_date_half");
+
+                b.ToTable("leave_request_days");
+            });
+
+        modelBuilder.Entity("Tenure.Api.Features.Organization.Domain.BoardMember", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("created_by");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(150)
+                    .HasColumnType("character varying(150)")
+                    .HasColumnName("name");
+
+                b.Property<Guid>("OrganizationId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("organization_id");
+
+                b.Property<string>("Role")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(32)
+                    .HasColumnType("character varying(32)")
+                    .HasDefaultValue("Member")
+                    .HasColumnName("role");
+
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("updated_by");
+
+                b.HasKey("Id")
+                    .HasName("pk_board_members");
+
+                b.HasIndex("OrganizationId")
+                    .HasDatabaseName("ix_board_members_organization_id");
+
+                b.ToTable("board_members");
+            });
+
         modelBuilder.Entity("Tenure.Api.Features.Organization.Domain.Company", b =>
             {
                 b.Property<Guid>("Id")
@@ -646,6 +3656,113 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("companies", t =>
                     {
                         t.HasCheckConstraint("ck_companies_parent_not_self", "parent_company_id <> id");
+                    });
+            });
+
+        modelBuilder.Entity("Tenure.Api.Features.Organization.Domain.Department", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("created_by");
+
+                b.Property<string>("Description")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)")
+                    .HasDefaultValue("")
+                    .HasColumnName("description");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)")
+                    .HasColumnName("name")
+                    .UseCollation("case_insensitive");
+
+                b.Property<Guid>("OrganizationId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("organization_id");
+
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("updated_by");
+
+                b.HasKey("Id")
+                    .HasName("pk_departments");
+
+                b.HasIndex("OrganizationId", "Name")
+                    .IsUnique()
+                    .HasDatabaseName("ux_departments_organization_id_name");
+
+                b.ToTable("departments");
+            });
+
+        modelBuilder.Entity("Tenure.Api.Features.Organization.Domain.Milestone", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("created_by");
+
+                b.Property<string>("Description")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(2000)
+                    .HasColumnType("character varying(2000)")
+                    .HasDefaultValue("")
+                    .HasColumnName("description");
+
+                b.Property<Guid>("OrganizationId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("organization_id");
+
+                b.Property<string>("Title")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)")
+                    .HasColumnName("title");
+
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("updated_by");
+
+                b.Property<int>("Year")
+                    .HasColumnType("integer")
+                    .HasColumnName("year");
+
+                b.HasKey("Id")
+                    .HasName("pk_milestones");
+
+                b.HasIndex("OrganizationId", "Year")
+                    .HasDatabaseName("ix_milestones_organization_id_year");
+
+                b.ToTable("milestones", t =>
+                    {
+                        t.HasCheckConstraint("ck_milestones_year", "year BETWEEN 1800 AND 2200");
                     });
             });
 
@@ -790,11 +3907,114 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     });
             });
 
+        modelBuilder.Entity("Tenure.Api.Features.People.Domain.Comment", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<Guid>("AuthorId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("author_id");
+
+                b.Property<string>("Body")
+                    .IsRequired()
+                    .HasMaxLength(2000)
+                    .HasColumnType("character varying(2000)")
+                    .HasColumnName("body");
+
+                b.Property<Guid?>("CompanyId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("company_id");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("created_by");
+
+                b.Property<Guid?>("EmployeeId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("employee_id");
+
+                b.Property<Guid>("OrganizationId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("organization_id");
+
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("updated_by");
+
+                b.HasKey("Id")
+                    .HasName("pk_comments");
+
+                b.HasIndex("AuthorId")
+                    .HasDatabaseName("ix_comments_author_id");
+
+                b.HasIndex("CompanyId")
+                    .HasDatabaseName("ix_comments_company_id");
+
+                b.HasIndex("EmployeeId")
+                    .HasDatabaseName("ix_comments_employee_id");
+
+                b.HasIndex("OrganizationId")
+                    .HasDatabaseName("ix_comments_organization_id");
+
+                b.ToTable("comments", t =>
+                    {
+                        t.HasCheckConstraint("ck_comments_one_target", "num_nonnulls(company_id, employee_id) = 1");
+                    });
+            });
+
+        modelBuilder.Entity("Tenure.Api.Features.People.Domain.CommentMention", b =>
+            {
+                b.Property<Guid>("CommentId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("comment_id");
+
+                b.Property<Guid>("EmployeeId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("employee_id");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid>("OrganizationId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("organization_id");
+
+                b.HasKey("CommentId", "EmployeeId")
+                    .HasName("pk_comment_mentions");
+
+                b.HasIndex("EmployeeId")
+                    .HasDatabaseName("ix_comment_mentions_employee_id");
+
+                b.HasIndex("OrganizationId")
+                    .HasDatabaseName("ix_comment_mentions_organization_id");
+
+                b.ToTable("comment_mentions");
+            });
+
         modelBuilder.Entity("Tenure.Api.Features.People.Domain.Employee", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uuid")
                     .HasColumnName("id");
+
+                b.Property<string>("Address")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)")
+                    .HasDefaultValue("")
+                    .HasColumnName("address");
 
                 b.Property<Guid>("CompanyId")
                     .HasColumnType("uuid")
@@ -807,6 +4027,38 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Property<Guid?>("CreatedBy")
                     .HasColumnType("uuid")
                     .HasColumnName("created_by");
+
+                b.Property<DateOnly?>("DateOfBirth")
+                    .HasColumnType("date")
+                    .HasColumnName("date_of_birth");
+
+                b.Property<Guid?>("DepartmentId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("department_id");
+
+                b.Property<string>("EmergencyContactName")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)")
+                    .HasDefaultValue("")
+                    .HasColumnName("emergency_contact_name");
+
+                b.Property<string>("EmergencyContactPhone")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(30)
+                    .HasColumnType("character varying(30)")
+                    .HasDefaultValue("")
+                    .HasColumnName("emergency_contact_phone");
+
+                b.Property<string>("EmergencyContactRelation")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)")
+                    .HasDefaultValue("")
+                    .HasColumnName("emergency_contact_relation");
 
                 b.Property<string>("EmployeeNumber")
                     .IsRequired()
@@ -823,6 +4075,11 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("character varying(32)")
                     .HasColumnName("end_reason");
 
+                b.Property<string>("Gender")
+                    .HasMaxLength(32)
+                    .HasColumnType("character varying(32)")
+                    .HasColumnName("gender");
+
                 b.Property<string>("JobTitle")
                     .IsRequired()
                     .ValueGeneratedOnAdd()
@@ -835,19 +4092,64 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("date")
                     .HasColumnName("joining_date");
 
+                b.Property<string>("MaritalStatus")
+                    .HasMaxLength(32)
+                    .HasColumnType("character varying(32)")
+                    .HasColumnName("marital_status");
+
                 b.Property<string>("Name")
                     .IsRequired()
                     .HasMaxLength(100)
                     .HasColumnType("character varying(100)")
                     .HasColumnName("name");
 
+                b.Property<string>("Nationality")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)")
+                    .HasDefaultValue("")
+                    .HasColumnName("nationality");
+
+                b.Property<string>("NoticePeriod")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(32)
+                    .HasColumnType("character varying(32)")
+                    .HasDefaultValue("None")
+                    .HasColumnName("notice_period");
+
                 b.Property<Guid>("OrganizationId")
                     .HasColumnType("uuid")
                     .HasColumnName("organization_id");
 
+                b.Property<string>("PersonalEmail")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(256)
+                    .HasColumnType("character varying(256)")
+                    .HasDefaultValue("")
+                    .HasColumnName("personal_email");
+
+                b.Property<string>("Phone")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(30)
+                    .HasColumnType("character varying(30)")
+                    .HasDefaultValue("")
+                    .HasColumnName("phone");
+
                 b.Property<Guid?>("ReportingManagerId")
                     .HasColumnType("uuid")
                     .HasColumnName("reporting_manager_id");
+
+                b.Property<string>("TimeType")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(32)
+                    .HasColumnType("character varying(32)")
+                    .HasDefaultValue("FullTime")
+                    .HasColumnName("time_type");
 
                 b.Property<DateTimeOffset>("UpdatedAt")
                     .HasColumnType("timestamp with time zone")
@@ -857,11 +4159,30 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("uuid")
                     .HasColumnName("updated_by");
 
+                b.Property<string>("WorkLocation")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)")
+                    .HasDefaultValue("")
+                    .HasColumnName("work_location");
+
+                b.Property<string>("WorkType")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasMaxLength(32)
+                    .HasColumnType("character varying(32)")
+                    .HasDefaultValue("Permanent")
+                    .HasColumnName("work_type");
+
                 b.HasKey("Id")
                     .HasName("pk_employees");
 
                 b.HasIndex("CompanyId")
                     .HasDatabaseName("ix_employees_company_id");
+
+                b.HasIndex("DepartmentId")
+                    .HasDatabaseName("ix_employees_department_id");
 
                 b.HasIndex("ReportingManagerId")
                     .HasDatabaseName("ix_employees_reporting_manager_id");
@@ -880,6 +4201,71 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                         t.HasCheckConstraint("ck_employees_end_fields", "(end_date IS NULL) = (end_reason IS NULL)");
 
                         t.HasCheckConstraint("ck_employees_manager_not_self", "reporting_manager_id <> id");
+                    });
+            });
+
+        modelBuilder.Entity("Tenure.Api.Features.Praise.Domain.Praise", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<string>("Badge")
+                    .IsRequired()
+                    .HasMaxLength(32)
+                    .HasColumnType("character varying(32)")
+                    .HasColumnName("badge");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("created_by");
+
+                b.Property<Guid>("GiverId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("giver_id");
+
+                b.Property<string>("Message")
+                    .IsRequired()
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)")
+                    .HasColumnName("message");
+
+                b.Property<Guid>("OrganizationId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("organization_id");
+
+                b.Property<Guid>("RecipientId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("recipient_id");
+
+                b.Property<DateTimeOffset>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("updated_by");
+
+                b.HasKey("Id")
+                    .HasName("pk_praises");
+
+                b.HasIndex("GiverId")
+                    .HasDatabaseName("ix_praises_giver_id");
+
+                b.HasIndex("OrganizationId")
+                    .HasDatabaseName("ix_praises_organization_id");
+
+                b.HasIndex("RecipientId", "CreatedAt")
+                    .IsDescending(false, true)
+                    .HasDatabaseName("ix_praises_recipient_id_created_at");
+
+                b.ToTable("praises", t =>
+                    {
+                        t.HasCheckConstraint("ck_praises_not_self", "giver_id <> recipient_id");
                     });
             });
 
@@ -918,6 +4304,743 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired()
                     .HasConstraintName("fk_notifications_employees_recipient_id");
+            });
+
+        modelBuilder.Entity("Tenure.Api.Features.Announcements.Domain.Announcement", b =>
+            {
+                b.HasOne("Tenure.Api.Features.People.Domain.Employee", null)
+                    .WithMany()
+                    .HasForeignKey("AuthorId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired()
+                    .HasConstraintName("fk_announcements_employees_author_id");
+
+                b.HasOne("Tenure.Api.Features.Organization.Domain.Organization", null)
+                    .WithMany()
+                    .HasForeignKey("OrganizationId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_announcements_organizations_organization_id");
+            });
+
+        modelBuilder.Entity("Tenure.Api.Features.Announcements.Domain.AnnouncementComment", b =>
+            {
+                b.HasOne("Tenure.Api.Features.Announcements.Domain.Announcement", null)
+                    .WithMany()
+                    .HasForeignKey("AnnouncementId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_announcement_comments_announcements_announcement_id");
+
+                b.HasOne("Tenure.Api.Features.People.Domain.Employee", null)
+                    .WithMany()
+                    .HasForeignKey("AuthorId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired()
+                    .HasConstraintName("fk_announcement_comments_employees_author_id");
+
+                b.HasOne("Tenure.Api.Features.Organization.Domain.Organization", null)
+                    .WithMany()
+                    .HasForeignKey("OrganizationId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_announcement_comments_organizations_organization_id");
+
+                b.HasOne("Tenure.Api.Features.Announcements.Domain.AnnouncementComment", null)
+                    .WithMany()
+                    .HasForeignKey("ParentCommentId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .HasConstraintName("fk_announcement_comments_announcement_comments_parent_comment_i");
+            });
+
+        modelBuilder.Entity("Tenure.Api.Features.Announcements.Domain.AnnouncementCommentLike", b =>
+            {
+                b.HasOne("Tenure.Api.Features.Announcements.Domain.AnnouncementComment", null)
+                    .WithMany()
+                    .HasForeignKey("AnnouncementCommentId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_announcement_comment_likes_announcement_comments_announcemen");
+
+                b.HasOne("Tenure.Api.Features.People.Domain.Employee", null)
+                    .WithMany()
+                    .HasForeignKey("EmployeeId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_announcement_comment_likes_employees_employee_id");
+
+                b.HasOne("Tenure.Api.Features.Organization.Domain.Organization", null)
+                    .WithMany()
+                    .HasForeignKey("OrganizationId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_announcement_comment_likes_organizations_organization_id");
+            });
+
+        modelBuilder.Entity("Tenure.Api.Features.Announcements.Domain.AnnouncementCommentMention", b =>
+            {
+                b.HasOne("Tenure.Api.Features.Announcements.Domain.AnnouncementComment", null)
+                    .WithMany()
+                    .HasForeignKey("AnnouncementCommentId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_announcement_comment_mentions_announcement_comments_announce");
+
+                b.HasOne("Tenure.Api.Features.People.Domain.Employee", null)
+                    .WithMany()
+                    .HasForeignKey("EmployeeId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_announcement_comment_mentions_employees_employee_id");
+
+                b.HasOne("Tenure.Api.Features.Organization.Domain.Organization", null)
+                    .WithMany()
+                    .HasForeignKey("OrganizationId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_announcement_comment_mentions_organizations_organization_id");
+            });
+
+        modelBuilder.Entity("Tenure.Api.Features.Announcements.Domain.AnnouncementLike", b =>
+            {
+                b.HasOne("Tenure.Api.Features.Announcements.Domain.Announcement", null)
+                    .WithMany()
+                    .HasForeignKey("AnnouncementId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_announcement_likes_announcements_announcement_id");
+
+                b.HasOne("Tenure.Api.Features.People.Domain.Employee", null)
+                    .WithMany()
+                    .HasForeignKey("EmployeeId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_announcement_likes_employees_employee_id");
+
+                b.HasOne("Tenure.Api.Features.Organization.Domain.Organization", null)
+                    .WithMany()
+                    .HasForeignKey("OrganizationId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_announcement_likes_organizations_organization_id");
+            });
+
+        modelBuilder.Entity("Tenure.Api.Features.Announcements.Domain.AnnouncementMention", b =>
+            {
+                b.HasOne("Tenure.Api.Features.Announcements.Domain.Announcement", null)
+                    .WithMany()
+                    .HasForeignKey("AnnouncementId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_announcement_mentions_announcements_announcement_id");
+
+                b.HasOne("Tenure.Api.Features.People.Domain.Employee", null)
+                    .WithMany()
+                    .HasForeignKey("EmployeeId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_announcement_mentions_employees_employee_id");
+
+                b.HasOne("Tenure.Api.Features.Organization.Domain.Organization", null)
+                    .WithMany()
+                    .HasForeignKey("OrganizationId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_announcement_mentions_organizations_organization_id");
+            });
+
+        modelBuilder.Entity("Tenure.Api.Features.Assets.Domain.Asset", b =>
+            {
+                b.HasOne("Tenure.Api.Features.Assets.Domain.AssetType", null)
+                    .WithMany()
+                    .HasForeignKey("AssetTypeId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired()
+                    .HasConstraintName("fk_assets_asset_types_asset_type_id");
+
+                b.HasOne("Tenure.Api.Features.People.Domain.Employee", null)
+                    .WithMany()
+                    .HasForeignKey("HolderId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .HasConstraintName("fk_assets_employees_holder_id");
+
+                b.HasOne("Tenure.Api.Features.Organization.Domain.Organization", null)
+                    .WithMany()
+                    .HasForeignKey("OrganizationId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_assets_organizations_organization_id");
+            });
+
+        modelBuilder.Entity("Tenure.Api.Features.Assets.Domain.AssetCategory", b =>
+            {
+                b.HasOne("Tenure.Api.Features.Organization.Domain.Organization", null)
+                    .WithMany()
+                    .HasForeignKey("OrganizationId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_asset_categories_organizations_organization_id");
+            });
+
+        modelBuilder.Entity("Tenure.Api.Features.Assets.Domain.AssetHistoryEntry", b =>
+            {
+                b.HasOne("Tenure.Api.Features.Assets.Domain.Asset", null)
+                    .WithMany()
+                    .HasForeignKey("AssetId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_asset_history_entries_assets_asset_id");
+
+                b.HasOne("Tenure.Api.Features.People.Domain.Employee", null)
+                    .WithMany()
+                    .HasForeignKey("HolderId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .HasConstraintName("fk_asset_history_entries_employees_holder_id");
+
+                b.HasOne("Tenure.Api.Features.Organization.Domain.Organization", null)
+                    .WithMany()
+                    .HasForeignKey("OrganizationId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_asset_history_entries_organizations_organization_id");
+            });
+
+        modelBuilder.Entity("Tenure.Api.Features.Assets.Domain.AssetType", b =>
+            {
+                b.HasOne("Tenure.Api.Features.Assets.Domain.AssetCategory", null)
+                    .WithMany()
+                    .HasForeignKey("AssetCategoryId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired()
+                    .HasConstraintName("fk_asset_types_asset_categories_asset_category_id");
+
+                b.HasOne("Tenure.Api.Features.Organization.Domain.Organization", null)
+                    .WithMany()
+                    .HasForeignKey("OrganizationId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_asset_types_organizations_organization_id");
+            });
+
+        modelBuilder.Entity("Tenure.Api.Features.Attendance.Domain.AttendanceCorrection", b =>
+            {
+                b.HasOne("Tenure.Api.Features.People.Domain.Employee", null)
+                    .WithMany()
+                    .HasForeignKey("EmployeeId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired()
+                    .HasConstraintName("fk_attendance_corrections_employees_employee_id");
+
+                b.HasOne("Tenure.Api.Features.Organization.Domain.Organization", null)
+                    .WithMany()
+                    .HasForeignKey("OrganizationId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_attendance_corrections_organizations_organization_id");
+            });
+
+        modelBuilder.Entity("Tenure.Api.Features.Attendance.Domain.AttendanceDay", b =>
+            {
+                b.HasOne("Tenure.Api.Features.People.Domain.Employee", null)
+                    .WithMany()
+                    .HasForeignKey("EmployeeId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired()
+                    .HasConstraintName("fk_attendance_days_employees_employee_id");
+
+                b.HasOne("Tenure.Api.Features.Organization.Domain.Organization", null)
+                    .WithMany()
+                    .HasForeignKey("OrganizationId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_attendance_days_organizations_organization_id");
+            });
+
+        modelBuilder.Entity("Tenure.Api.Features.Attendance.Domain.AttendancePunch", b =>
+            {
+                b.HasOne("Tenure.Api.Features.Attendance.Domain.AttendanceDay", null)
+                    .WithMany()
+                    .HasForeignKey("AttendanceDayId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_attendance_punches_attendance_days_attendance_day_id");
+
+                b.HasOne("Tenure.Api.Features.Organization.Domain.Organization", null)
+                    .WithMany()
+                    .HasForeignKey("OrganizationId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_attendance_punches_organizations_organization_id");
+            });
+
+        modelBuilder.Entity("Tenure.Api.Features.Attendance.Domain.Holiday", b =>
+            {
+                b.HasOne("Tenure.Api.Features.Attendance.Domain.HolidaySet", null)
+                    .WithMany()
+                    .HasForeignKey("HolidaySetId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_holidays_holiday_sets_holiday_set_id");
+
+                b.HasOne("Tenure.Api.Features.Organization.Domain.Organization", null)
+                    .WithMany()
+                    .HasForeignKey("OrganizationId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_holidays_organizations_organization_id");
+            });
+
+        modelBuilder.Entity("Tenure.Api.Features.Attendance.Domain.HolidaySet", b =>
+            {
+                b.HasOne("Tenure.Api.Features.Organization.Domain.Organization", null)
+                    .WithMany()
+                    .HasForeignKey("OrganizationId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_holiday_sets_organizations_organization_id");
+            });
+
+        modelBuilder.Entity("Tenure.Api.Features.Attendance.Domain.Shift", b =>
+            {
+                b.HasOne("Tenure.Api.Features.Organization.Domain.Organization", null)
+                    .WithMany()
+                    .HasForeignKey("OrganizationId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_shifts_organizations_organization_id");
+            });
+
+        modelBuilder.Entity("Tenure.Api.Features.Attendance.Domain.ShiftAssignment", b =>
+            {
+                b.HasOne("Tenure.Api.Features.People.Domain.Employee", null)
+                    .WithMany()
+                    .HasForeignKey("EmployeeId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_shift_assignments_employees_employee_id");
+
+                b.HasOne("Tenure.Api.Features.Organization.Domain.Organization", null)
+                    .WithMany()
+                    .HasForeignKey("OrganizationId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_shift_assignments_organizations_organization_id");
+
+                b.HasOne("Tenure.Api.Features.Attendance.Domain.Shift", null)
+                    .WithMany()
+                    .HasForeignKey("ShiftId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired()
+                    .HasConstraintName("fk_shift_assignments_shifts_shift_id");
+            });
+
+        modelBuilder.Entity("Tenure.Api.Features.Attendance.Domain.ShiftHolidaySet", b =>
+            {
+                b.HasOne("Tenure.Api.Features.Attendance.Domain.HolidaySet", null)
+                    .WithMany()
+                    .HasForeignKey("HolidaySetId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired()
+                    .HasConstraintName("fk_shift_holiday_sets_holiday_sets_holiday_set_id");
+
+                b.HasOne("Tenure.Api.Features.Organization.Domain.Organization", null)
+                    .WithMany()
+                    .HasForeignKey("OrganizationId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_shift_holiday_sets_organizations_organization_id");
+
+                b.HasOne("Tenure.Api.Features.Attendance.Domain.Shift", null)
+                    .WithMany()
+                    .HasForeignKey("ShiftId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_shift_holiday_sets_shifts_shift_id");
+            });
+
+        modelBuilder.Entity("Tenure.Api.Features.Compensation.Domain.Loan", b =>
+            {
+                b.HasOne("Tenure.Api.Features.People.Domain.Employee", null)
+                    .WithMany()
+                    .HasForeignKey("EmployeeId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired()
+                    .HasConstraintName("fk_loans_employees_employee_id");
+
+                b.HasOne("Tenure.Api.Features.Compensation.Domain.LoanType", null)
+                    .WithMany()
+                    .HasForeignKey("LoanTypeId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired()
+                    .HasConstraintName("fk_loans_loan_types_loan_type_id");
+
+                b.HasOne("Tenure.Api.Features.Organization.Domain.Organization", null)
+                    .WithMany()
+                    .HasForeignKey("OrganizationId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_loans_organizations_organization_id");
+            });
+
+        modelBuilder.Entity("Tenure.Api.Features.Compensation.Domain.LoanType", b =>
+            {
+                b.HasOne("Tenure.Api.Features.Organization.Domain.Organization", null)
+                    .WithMany()
+                    .HasForeignKey("OrganizationId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_loan_types_organizations_organization_id");
+            });
+
+        modelBuilder.Entity("Tenure.Api.Features.Compensation.Domain.PayStructure", b =>
+            {
+                b.HasOne("Tenure.Api.Features.People.Domain.Employee", null)
+                    .WithOne()
+                    .HasForeignKey("Tenure.Api.Features.Compensation.Domain.PayStructure", "EmployeeId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_pay_structures_employees_employee_id");
+
+                b.HasOne("Tenure.Api.Features.Organization.Domain.Organization", null)
+                    .WithMany()
+                    .HasForeignKey("OrganizationId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_pay_structures_organizations_organization_id");
+            });
+
+        modelBuilder.Entity("Tenure.Api.Features.Compensation.Domain.PayStructureComponent", b =>
+            {
+                b.HasOne("Tenure.Api.Features.Compensation.Domain.PayStructure", null)
+                    .WithMany()
+                    .HasForeignKey("EmployeeId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_pay_structure_components_pay_structures_employee_id");
+
+                b.HasOne("Tenure.Api.Features.Organization.Domain.Organization", null)
+                    .WithMany()
+                    .HasForeignKey("OrganizationId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_pay_structure_components_organizations_organization_id");
+
+                b.HasOne("Tenure.Api.Features.Compensation.Domain.SalaryComponent", null)
+                    .WithMany()
+                    .HasForeignKey("SalaryComponentId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired()
+                    .HasConstraintName("fk_pay_structure_components_salary_components_salary_component_");
+            });
+
+        modelBuilder.Entity("Tenure.Api.Features.Compensation.Domain.SalaryComponent", b =>
+            {
+                b.HasOne("Tenure.Api.Features.Organization.Domain.Organization", null)
+                    .WithMany()
+                    .HasForeignKey("OrganizationId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_salary_components_organizations_organization_id");
+            });
+
+        modelBuilder.Entity("Tenure.Api.Features.Documents.Domain.DocumentFolder", b =>
+            {
+                b.HasOne("Tenure.Api.Features.Organization.Domain.Organization", null)
+                    .WithMany()
+                    .HasForeignKey("OrganizationId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_document_folders_organizations_organization_id");
+            });
+
+        modelBuilder.Entity("Tenure.Api.Features.Documents.Domain.DocumentType", b =>
+            {
+                b.HasOne("Tenure.Api.Features.Documents.Domain.DocumentFolder", null)
+                    .WithMany()
+                    .HasForeignKey("DocumentFolderId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired()
+                    .HasConstraintName("fk_document_types_document_folders_document_folder_id");
+
+                b.HasOne("Tenure.Api.Features.Organization.Domain.Organization", null)
+                    .WithMany()
+                    .HasForeignKey("OrganizationId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_document_types_organizations_organization_id");
+            });
+
+        modelBuilder.Entity("Tenure.Api.Features.Documents.Domain.DocumentTypeField", b =>
+            {
+                b.HasOne("Tenure.Api.Features.Documents.Domain.DocumentType", null)
+                    .WithMany()
+                    .HasForeignKey("DocumentTypeId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_document_type_fields_document_types_document_type_id");
+
+                b.HasOne("Tenure.Api.Features.Organization.Domain.Organization", null)
+                    .WithMany()
+                    .HasForeignKey("OrganizationId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_document_type_fields_organizations_organization_id");
+            });
+
+        modelBuilder.Entity("Tenure.Api.Features.Documents.Domain.EmployeeDocument", b =>
+            {
+                b.HasOne("Tenure.Api.Features.Documents.Domain.DocumentType", null)
+                    .WithMany()
+                    .HasForeignKey("DocumentTypeId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired()
+                    .HasConstraintName("fk_employee_documents_document_types_document_type_id");
+
+                b.HasOne("Tenure.Api.Features.People.Domain.Employee", null)
+                    .WithMany()
+                    .HasForeignKey("EmployeeId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired()
+                    .HasConstraintName("fk_employee_documents_employees_employee_id");
+
+                b.HasOne("Tenure.Api.Features.Organization.Domain.Organization", null)
+                    .WithMany()
+                    .HasForeignKey("OrganizationId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_employee_documents_organizations_organization_id");
+            });
+
+        modelBuilder.Entity("Tenure.Api.Features.Documents.Domain.EmployeeDocumentFieldValue", b =>
+            {
+                b.HasOne("Tenure.Api.Features.Documents.Domain.DocumentTypeField", null)
+                    .WithMany()
+                    .HasForeignKey("DocumentTypeFieldId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired()
+                    .HasConstraintName("fk_employee_document_field_values_document_type_fields_document");
+
+                b.HasOne("Tenure.Api.Features.Documents.Domain.EmployeeDocument", null)
+                    .WithMany()
+                    .HasForeignKey("EmployeeDocumentId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_employee_document_field_values_employee_documents_employee_d");
+
+                b.HasOne("Tenure.Api.Features.Organization.Domain.Organization", null)
+                    .WithMany()
+                    .HasForeignKey("OrganizationId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_employee_document_field_values_organizations_organization_id");
+            });
+
+        modelBuilder.Entity("Tenure.Api.Features.Documents.Domain.OrganizationDocument", b =>
+            {
+                b.HasOne("Tenure.Api.Features.Documents.Domain.DocumentFolder", null)
+                    .WithMany()
+                    .HasForeignKey("DocumentFolderId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired()
+                    .HasConstraintName("fk_organization_documents_document_folders_document_folder_id");
+
+                b.HasOne("Tenure.Api.Features.Organization.Domain.Organization", null)
+                    .WithMany()
+                    .HasForeignKey("OrganizationId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_organization_documents_organizations_organization_id");
+            });
+
+        modelBuilder.Entity("Tenure.Api.Features.Exits.Domain.ExitRequest", b =>
+            {
+                b.HasOne("Tenure.Api.Features.People.Domain.Employee", null)
+                    .WithMany()
+                    .HasForeignKey("EmployeeId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired()
+                    .HasConstraintName("fk_exit_requests_employees_employee_id");
+
+                b.HasOne("Tenure.Api.Features.People.Domain.Employee", null)
+                    .WithMany()
+                    .HasForeignKey("FiledById")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired()
+                    .HasConstraintName("fk_exit_requests_employees_filed_by_id");
+
+                b.HasOne("Tenure.Api.Features.Organization.Domain.Organization", null)
+                    .WithMany()
+                    .HasForeignKey("OrganizationId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_exit_requests_organizations_organization_id");
+            });
+
+        modelBuilder.Entity("Tenure.Api.Features.Expenses.Domain.ExpenseCategory", b =>
+            {
+                b.HasOne("Tenure.Api.Features.Organization.Domain.Organization", null)
+                    .WithMany()
+                    .HasForeignKey("OrganizationId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_expense_categories_organizations_organization_id");
+            });
+
+        modelBuilder.Entity("Tenure.Api.Features.Expenses.Domain.ExpenseCategoryField", b =>
+            {
+                b.HasOne("Tenure.Api.Features.Expenses.Domain.ExpenseCategory", null)
+                    .WithMany()
+                    .HasForeignKey("ExpenseCategoryId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_expense_category_fields_expense_categories_expense_category_");
+
+                b.HasOne("Tenure.Api.Features.Organization.Domain.Organization", null)
+                    .WithMany()
+                    .HasForeignKey("OrganizationId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_expense_category_fields_organizations_organization_id");
+            });
+
+        modelBuilder.Entity("Tenure.Api.Features.Expenses.Domain.ExpenseItem", b =>
+            {
+                b.HasOne("Tenure.Api.Features.Expenses.Domain.ExpenseCategory", null)
+                    .WithMany()
+                    .HasForeignKey("ExpenseCategoryId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired()
+                    .HasConstraintName("fk_expense_items_expense_categories_expense_category_id");
+
+                b.HasOne("Tenure.Api.Features.Expenses.Domain.ExpenseRequest", null)
+                    .WithMany()
+                    .HasForeignKey("ExpenseRequestId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_expense_items_expense_requests_expense_request_id");
+
+                b.HasOne("Tenure.Api.Features.Organization.Domain.Organization", null)
+                    .WithMany()
+                    .HasForeignKey("OrganizationId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_expense_items_organizations_organization_id");
+            });
+
+        modelBuilder.Entity("Tenure.Api.Features.Expenses.Domain.ExpenseItemFieldValue", b =>
+            {
+                b.HasOne("Tenure.Api.Features.Expenses.Domain.ExpenseCategoryField", null)
+                    .WithMany()
+                    .HasForeignKey("ExpenseCategoryFieldId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired()
+                    .HasConstraintName("fk_expense_item_field_values_expense_category_fields_expense_ca");
+
+                b.HasOne("Tenure.Api.Features.Expenses.Domain.ExpenseItem", null)
+                    .WithMany()
+                    .HasForeignKey("ExpenseItemId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_expense_item_field_values_expense_items_expense_item_id");
+
+                b.HasOne("Tenure.Api.Features.Organization.Domain.Organization", null)
+                    .WithMany()
+                    .HasForeignKey("OrganizationId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_expense_item_field_values_organizations_organization_id");
+            });
+
+        modelBuilder.Entity("Tenure.Api.Features.Expenses.Domain.ExpenseRequest", b =>
+            {
+                b.HasOne("Tenure.Api.Features.People.Domain.Employee", null)
+                    .WithMany()
+                    .HasForeignKey("EmployeeId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired()
+                    .HasConstraintName("fk_expense_requests_employees_employee_id");
+
+                b.HasOne("Tenure.Api.Features.Organization.Domain.Organization", null)
+                    .WithMany()
+                    .HasForeignKey("OrganizationId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_expense_requests_organizations_organization_id");
+            });
+
+        modelBuilder.Entity("Tenure.Api.Features.Hiring.Domain.Candidate", b =>
+            {
+                b.HasOne("Tenure.Api.Features.Organization.Domain.Department", null)
+                    .WithMany()
+                    .HasForeignKey("DepartmentId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .HasConstraintName("fk_candidates_departments_department_id");
+
+                b.HasOne("Tenure.Api.Features.People.Domain.Employee", null)
+                    .WithMany()
+                    .HasForeignKey("HiredEmployeeId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .HasConstraintName("fk_candidates_employees_hired_employee_id");
+
+                b.HasOne("Tenure.Api.Features.Organization.Domain.Organization", null)
+                    .WithMany()
+                    .HasForeignKey("OrganizationId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_candidates_organizations_organization_id");
+            });
+
+        modelBuilder.Entity("Tenure.Api.Features.Hiring.Domain.CandidateTask", b =>
+            {
+                b.HasOne("Tenure.Api.Features.Hiring.Domain.Candidate", null)
+                    .WithMany()
+                    .HasForeignKey("CandidateId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_candidate_tasks_candidates_candidate_id");
+
+                b.HasOne("Tenure.Api.Features.People.Domain.Employee", null)
+                    .WithMany()
+                    .HasForeignKey("FeedbackProviderId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .HasConstraintName("fk_candidate_tasks_employees_feedback_provider_id");
+
+                b.HasOne("Tenure.Api.Features.Organization.Domain.Organization", null)
+                    .WithMany()
+                    .HasForeignKey("OrganizationId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_candidate_tasks_organizations_organization_id");
+            });
+
+        modelBuilder.Entity("Tenure.Api.Features.Hiring.Domain.JobOffer", b =>
+            {
+                b.HasOne("Tenure.Api.Features.Hiring.Domain.Candidate", null)
+                    .WithMany()
+                    .HasForeignKey("CandidateId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_job_offers_candidates_candidate_id");
+
+                b.HasOne("Tenure.Api.Features.Organization.Domain.Company", null)
+                    .WithMany()
+                    .HasForeignKey("CompanyId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired()
+                    .HasConstraintName("fk_job_offers_companies_company_id");
+
+                b.HasOne("Tenure.Api.Features.Organization.Domain.Department", null)
+                    .WithMany()
+                    .HasForeignKey("DepartmentId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .HasConstraintName("fk_job_offers_departments_department_id");
+
+                b.HasOne("Tenure.Api.Features.Organization.Domain.Organization", null)
+                    .WithMany()
+                    .HasForeignKey("OrganizationId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_job_offers_organizations_organization_id");
             });
 
         modelBuilder.Entity("Tenure.Api.Features.Identity.Domain.Account", b =>
@@ -971,6 +5094,92 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasConstraintName("fk_sign_in_events_organizations_organization_id");
             });
 
+        modelBuilder.Entity("Tenure.Api.Features.Leave.Domain.LeaveBalanceAdjustment", b =>
+            {
+                b.HasOne("Tenure.Api.Features.People.Domain.Employee", null)
+                    .WithMany()
+                    .HasForeignKey("EmployeeId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired()
+                    .HasConstraintName("fk_leave_balance_adjustments_employees_employee_id");
+
+                b.HasOne("Tenure.Api.Features.Leave.Domain.LeavePolicy", null)
+                    .WithMany()
+                    .HasForeignKey("LeavePolicyId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired()
+                    .HasConstraintName("fk_leave_balance_adjustments_leave_policies_leave_policy_id");
+
+                b.HasOne("Tenure.Api.Features.Organization.Domain.Organization", null)
+                    .WithMany()
+                    .HasForeignKey("OrganizationId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_leave_balance_adjustments_organizations_organization_id");
+            });
+
+        modelBuilder.Entity("Tenure.Api.Features.Leave.Domain.LeavePolicy", b =>
+            {
+                b.HasOne("Tenure.Api.Features.Organization.Domain.Organization", null)
+                    .WithMany()
+                    .HasForeignKey("OrganizationId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_leave_policies_organizations_organization_id");
+            });
+
+        modelBuilder.Entity("Tenure.Api.Features.Leave.Domain.LeaveRequest", b =>
+            {
+                b.HasOne("Tenure.Api.Features.People.Domain.Employee", null)
+                    .WithMany()
+                    .HasForeignKey("EmployeeId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired()
+                    .HasConstraintName("fk_leave_requests_employees_employee_id");
+
+                b.HasOne("Tenure.Api.Features.Leave.Domain.LeavePolicy", null)
+                    .WithMany()
+                    .HasForeignKey("LeavePolicyId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired()
+                    .HasConstraintName("fk_leave_requests_leave_policies_leave_policy_id");
+
+                b.HasOne("Tenure.Api.Features.Organization.Domain.Organization", null)
+                    .WithMany()
+                    .HasForeignKey("OrganizationId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_leave_requests_organizations_organization_id");
+            });
+
+        modelBuilder.Entity("Tenure.Api.Features.Leave.Domain.LeaveRequestDay", b =>
+            {
+                b.HasOne("Tenure.Api.Features.Organization.Domain.Organization", null)
+                    .WithMany()
+                    .HasForeignKey("OrganizationId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_leave_request_days_organizations_organization_id");
+
+                b.HasOne("Tenure.Api.Features.Leave.Domain.LeaveRequest", null)
+                    .WithMany()
+                    .HasForeignKey("LeaveRequestId", "EmployeeId")
+                    .HasPrincipalKey("Id", "EmployeeId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_leave_request_days_leave_requests_leave_request_id_employee_");
+            });
+
+        modelBuilder.Entity("Tenure.Api.Features.Organization.Domain.BoardMember", b =>
+            {
+                b.HasOne("Tenure.Api.Features.Organization.Domain.Organization", null)
+                    .WithMany()
+                    .HasForeignKey("OrganizationId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_board_members_organizations_organization_id");
+            });
+
         modelBuilder.Entity("Tenure.Api.Features.Organization.Domain.Company", b =>
             {
                 b.HasOne("Tenure.Api.Features.Organization.Domain.Organization", null)
@@ -987,6 +5196,79 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasConstraintName("fk_companies_companies_parent_company_id");
             });
 
+        modelBuilder.Entity("Tenure.Api.Features.Organization.Domain.Department", b =>
+            {
+                b.HasOne("Tenure.Api.Features.Organization.Domain.Organization", null)
+                    .WithMany()
+                    .HasForeignKey("OrganizationId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_departments_organizations_organization_id");
+            });
+
+        modelBuilder.Entity("Tenure.Api.Features.Organization.Domain.Milestone", b =>
+            {
+                b.HasOne("Tenure.Api.Features.Organization.Domain.Organization", null)
+                    .WithMany()
+                    .HasForeignKey("OrganizationId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_milestones_organizations_organization_id");
+            });
+
+        modelBuilder.Entity("Tenure.Api.Features.People.Domain.Comment", b =>
+            {
+                b.HasOne("Tenure.Api.Features.People.Domain.Employee", null)
+                    .WithMany()
+                    .HasForeignKey("AuthorId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired()
+                    .HasConstraintName("fk_comments_employees_author_id");
+
+                b.HasOne("Tenure.Api.Features.Organization.Domain.Company", null)
+                    .WithMany()
+                    .HasForeignKey("CompanyId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .HasConstraintName("fk_comments_companies_company_id");
+
+                b.HasOne("Tenure.Api.Features.People.Domain.Employee", null)
+                    .WithMany()
+                    .HasForeignKey("EmployeeId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .HasConstraintName("fk_comments_employees_employee_id");
+
+                b.HasOne("Tenure.Api.Features.Organization.Domain.Organization", null)
+                    .WithMany()
+                    .HasForeignKey("OrganizationId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_comments_organizations_organization_id");
+            });
+
+        modelBuilder.Entity("Tenure.Api.Features.People.Domain.CommentMention", b =>
+            {
+                b.HasOne("Tenure.Api.Features.People.Domain.Comment", null)
+                    .WithMany()
+                    .HasForeignKey("CommentId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_comment_mentions_comments_comment_id");
+
+                b.HasOne("Tenure.Api.Features.People.Domain.Employee", null)
+                    .WithMany()
+                    .HasForeignKey("EmployeeId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_comment_mentions_employees_employee_id");
+
+                b.HasOne("Tenure.Api.Features.Organization.Domain.Organization", null)
+                    .WithMany()
+                    .HasForeignKey("OrganizationId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_comment_mentions_organizations_organization_id");
+            });
+
         modelBuilder.Entity("Tenure.Api.Features.People.Domain.Employee", b =>
             {
                 b.HasOne("Tenure.Api.Features.Organization.Domain.Company", null)
@@ -995,6 +5277,12 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .OnDelete(DeleteBehavior.NoAction)
                     .IsRequired()
                     .HasConstraintName("fk_employees_companies_company_id");
+
+                b.HasOne("Tenure.Api.Features.Organization.Domain.Department", null)
+                    .WithMany()
+                    .HasForeignKey("DepartmentId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .HasConstraintName("fk_employees_departments_department_id");
 
                 b.HasOne("Tenure.Api.Features.Organization.Domain.Organization", null)
                     .WithMany()
@@ -1008,6 +5296,30 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("ReportingManagerId")
                     .OnDelete(DeleteBehavior.NoAction)
                     .HasConstraintName("fk_employees_employees_reporting_manager_id");
+            });
+
+        modelBuilder.Entity("Tenure.Api.Features.Praise.Domain.Praise", b =>
+            {
+                b.HasOne("Tenure.Api.Features.People.Domain.Employee", null)
+                    .WithMany()
+                    .HasForeignKey("GiverId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired()
+                    .HasConstraintName("fk_praises_employees_giver_id");
+
+                b.HasOne("Tenure.Api.Features.Organization.Domain.Organization", null)
+                    .WithMany()
+                    .HasForeignKey("OrganizationId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired()
+                    .HasConstraintName("fk_praises_organizations_organization_id");
+
+                b.HasOne("Tenure.Api.Features.People.Domain.Employee", null)
+                    .WithMany()
+                    .HasForeignKey("RecipientId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired()
+                    .HasConstraintName("fk_praises_employees_recipient_id");
             });
 #pragma warning restore 612, 618
     }
