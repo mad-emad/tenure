@@ -89,6 +89,15 @@ public sealed class Account : IdentityUser<Guid>, ITenantOwned, IAudited
         RotateSecurityStamp();
     }
 
+    /// <summary>Access is suspended: sign-in is refused and every session ends at once (SEC-12, SEC-13).</summary>
+    public void SuspendAccess(DateTimeOffset now)
+    {
+        AccessSuspendedAt ??= now;
+        RotateSecurityStamp();
+    }
+
+    public void RestoreAccess() => AccessSuspendedAt = null;
+
     /// <summary>The invitation is accepted: the account becomes Active and the address is proven (DM-34).</summary>
     public void Activate(DateTimeOffset now)
     {

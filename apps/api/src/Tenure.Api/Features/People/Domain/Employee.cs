@@ -50,6 +50,13 @@ public sealed class Employee : ITenantOwned, IAudited
     /// <summary>Ended: an end date that has passed (DM-41).</summary>
     public bool HasEnded(DateOnly today) => EndDate is { } end && end < today;
 
+    /// <summary>Records the last day of employment; the Exits module decides when (DM-41).</summary>
+    public void EndEmployment(DateOnly endDate, EmploymentEndReason reason)
+    {
+        EndDate = endDate;
+        EndReason = reason;
+    }
+
     /// <summary>Sets the direct reporting manager; the People module checks cycles first (DM-152).</summary>
     public void ReportTo(Employee? manager) => ReportingManagerId = manager?.Id;
 }
