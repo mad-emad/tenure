@@ -1,0 +1,126 @@
+# Self-hosting Tenure (docs/self-hosting.md; behaviour specified in docs/spec/08-self-hosting.md).
+#   cp .env.example .env      # then set the three passwords
+#   docker compose up -d      # open http://localhost:3000; `docker compose logs api` shows the setup code
+# Only `web` publishes a port. Caps on CPU, memory and PIDs belong in a compose.override.yaml
+# sized to your host (docs/self-hosting.md).
+name: tenure
+
+x-service: &service
+  restart: unless-stopped
+  security_opt: ["no-new-privileges:true"]
+  logging:
+    driver: json-file
+    options: { max-size: "10m", max-file: "3" }
+
+# `migrate` and `api` share one build and one image name, so Compose builds the API once and
+# never tries to pull `tenure-api:local` from a registry.
+x-api-build: &api-build
+  context: .
+  dockerfile: apps/api/Dockerfile
+
+services:
+  postgres:
+    <<: *service
+    image: postgres:18.7-alpine3.24@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      TENURE_DB_MIGRATOR_PASSWORD: ${TENURE_DB_MIGRATOR_PASSWORD:?Set TENURE_DB_MIGRATOR_PASSWORD in .env}
+      TENURE_DB_APP_PASSWORD: ${TENURE_DB_APP_PASSWORD:?Set TENURE_DB_APP_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - ./deploy/postgres/init:/docker-entrypoint-initdb.d:ro
+    # Over TCP, so it is not healthy while the first-start script still runs on the socket-only
+    # temporary server.
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "tenure"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 30s
+
+  migrate:
+    <<: *service
+    restart: "no"
+    build: *api-build
+    image: tenure-api:local
+    command: ["migrate"]
+    environment:
+      ConnectionStrings__Tenure: Host=postgres;Port=5432;Database=tenure;Username=tenure_migrator;Password=${TENURE_DB_MIGRATOR_PASSWORD:?}
+    depends_on:
+      postgres: { condition: service_healthy }
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+
+  api:
+    <<: *service
+    build: *api-build
+    image: tenure-api:local
+    environment:
+      ConnectionStrings__Tenure: Host=postgres;Port=5432;Database=tenure;Username=tenure_app;Password=${TENURE_DB_APP_PASSWORD:?}
+      Tenure__PublicUrl: ${TENURE_PUBLIC_URL:-http://localhost:3000}
+      Tenure__Setup__Code: ${TENURE_SETUP_CODE:-}
+      Tenure__Storage__Path: /data/files
+      Tenure__Email__Host: ${TENURE_SMTP_HOST:-}
+      Tenure__Email__Port: ${TENURE_SMTP_PORT:-}
+      Tenure__Email__Security: ${TENURE_SMTP_SECURITY:-}
+      Tenure__Email__Username: ${TENURE_SMTP_USERNAME:-}
+      Tenure__Email__Password: ${TENURE_SMTP_PASSWORD:-}
+      Tenure__Email__From: ${TENURE_SMTP_FROM:-}
+      Tenure__Demo__Enabled: ${TENURE_DEMO_ENABLED:-false}
+      Tenure__Demo__LifetimeHours: ${TENURE_DEMO_LIFETIME_HOURS:-}
+      Tenure__Demo__MaxLiveOrganizations: ${TENURE_DEMO_MAX_LIVE:-}
+      Tenure__Demo__StartsPerAddressPerHour: ${TENURE_DEMO_STARTS_PER_HOUR:-}
+      Tenure__Demo__ConcurrentProvisionings: ${TENURE_DEMO_CONCURRENT:-}
+      Tenure__Demo__WritesPerMinute: ${TENURE_DEMO_WRITES_PER_MINUTE:-}
+      Tenure__ApiReference__Enabled: ${TENURE_API_REFERENCE_ENABLED:-false}
+      Tenure__Http__ClientIpHeader: ${TENURE_CLIENT_IP_HEADER:-}
+      Logging__LogLevel__Default: ${TENURE_LOG_LEVEL:-Information}
+    volumes:
+      - files:/data/files
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8080/health/ready"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+      start_period: 20s
+
+  web:
+    <<: *service
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    image: tenure-web:local
+    environment:
+      API_INTERNAL_URL: http://api:8080
+    ports:
+      - "${TENURE_BIND_ADDRESS:-127.0.0.1}:${TENURE_PORT:-3000}:3000"
+    depends_on:
+      api: { condition: service_healthy }
+    read_only: true
+    tmpfs: [/tmp, /app/apps/web/.next/cache]
+    cap_drop: [ALL]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:3000/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+      start_period: 15s
+
+  # Optional, for working on email templates: `docker compose --profile mail up -d`, with the
+  # SMTP settings of docs/self-hosting.md.
+  mailpit:
+    profiles: [mail]
+    <<: *service
+    image: axllent/mailpit:v1.34.1@sha256:1c0beb8db617aa61841cfcbb166529a6c246f606059038e3b0bf08d609fbfb3d
+    ports:
+      - "127.0.0.1:8025:8025"
+
+volumes:
+  pgdata:
+  files:

@@ -1,0 +1,39 @@
+#!/bin/sh
+# Restores a backup made by deploy/backup.sh (docs/self-hosting.md, "Restore"). Run from the
+# repository root, with `postgres` running and `api` and `web` stopped:
+#   docker compose stop web api
+#   deploy/restore.sh backups/tenure-<stamp>.dump backups/files-<stamp>.tar.gz
+#   docker compose up -d
+set -u
+
+if [ "$#" -ne 2 ]; then
+  echo "usage: deploy/restore.sh <dump> <files archive>" >&2
+  exit 2
+fi
+dump=$1
+archive=$2
+for file in "$dump" "$archive"; do
+  if [ ! -f "$file" ]; then
+    echo "restore: $file does not exist" >&2
+    exit 2
+  fi
+done
+
+if [ -n "$(docker compose ps -q --status running api)" ]; then
+  echo "restore: api is running; stop it first: docker compose stop web api" >&2
+  exit 1
+fi
+if [ -z "$(docker compose ps -q --status running postgres)" ]; then
+  echo "restore: postgres is not running; start it first: docker compose up -d postgres" >&2
+  exit 1
+fi
+
+if ! docker compose exec -T postgres pg_restore -U postgres -d tenure --clean --if-exists <"$dump"; then
+  echo "restore: the database restore failed" >&2
+  exit 1
+fi
+if ! docker compose run --rm --no-deps -T --entrypoint sh api -c 'tar xzf - -C /data/files' <"$archive"; then
+  echo "restore: the files restore failed" >&2
+  exit 1
+fi
+echo "restore: done; start Tenure with: docker compose up -d"
