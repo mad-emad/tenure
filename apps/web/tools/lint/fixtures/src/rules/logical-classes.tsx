@@ -8,7 +8,7 @@ export function Physical(): React.ReactNode {
       <p className="text-right sm:text-left">text</p>
       <p className="float-right clear-left clear-right md:float-left">float</p>
       <p className="border-r-2 border-l hover:border-l-4">border</p>
-      <p className="rounded-l-md rounded-br rounded-bl-lg group-data-[open]:rounded-tr">rounded</p>
+      <p className="rounded-br group-data-[open]:rounded-tr rounded-l-md rounded-bl-lg">rounded</p>
       <p className="scroll-ml-2 scroll-pr-4">scroll</p>
       <p className="origin-right origin-top-left">origin</p>
       <p className="md:space-x-4">space</p>
