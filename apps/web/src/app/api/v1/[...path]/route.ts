@@ -36,6 +36,11 @@ async function forward(request: Request): Promise<Response> {
   for (const name of hopByHop) {
     responseHeaders.delete(name);
   }
+  // fetch has already decoded a compressed body, so its encoding and length no longer apply.
+  if (responseHeaders.has("content-encoding")) {
+    responseHeaders.delete("content-encoding");
+    responseHeaders.delete("content-length");
+  }
   return new Response(upstream.body, { status: upstream.status, headers: responseHeaders });
 }
 
