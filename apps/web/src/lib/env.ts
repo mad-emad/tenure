@@ -11,3 +11,6 @@ export const env = schema.parse({
 
 /** Development adds `'unsafe-eval'` to the page CSP for the framework's tooling (SEC-64). */
 export const isDevelopment = process.env.NODE_ENV === "development";
+
+/** A production build: the component gallery is not served (05-architecture.md WEB-01). */
+export const isProduction = process.env.NODE_ENV === "production";
