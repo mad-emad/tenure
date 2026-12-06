@@ -4,6 +4,8 @@
 #   deploy/backup.sh [dir]        # dir defaults to ./backups
 # Tenure is offline while it runs: `api` and `web` are stopped first and always started again.
 set -u
+# Git Bash on Windows would rewrite the container paths below into Windows paths.
+export MSYS_NO_PATHCONV=1
 
 dir=${1:-./backups}
 stamp=$(date -u +%Y%m%dT%H%M%SZ)
@@ -20,7 +22,8 @@ if docker compose stop web api; then
     failed=1
   elif ! docker compose run --rm --no-deps -T --entrypoint tar api czf - -C /data/files . >"$archive"; then
     echo "backup: the files archive failed" >&2
-    rm -f "$archive"
+    # A dump without its archive is not a backup.
+    rm -f "$dump" "$archive"
     failed=1
   fi
 else

@@ -5,6 +5,8 @@
 #   deploy/restore.sh backups/tenure-<stamp>.dump backups/files-<stamp>.tar.gz
 #   docker compose up -d
 set -u
+# Git Bash on Windows would rewrite the container paths below into Windows paths.
+export MSYS_NO_PATHCONV=1
 
 if [ "$#" -ne 2 ]; then
   echo "usage: deploy/restore.sh <dump> <files archive>" >&2
