@@ -13,8 +13,7 @@ import { routes } from "@/lib/routes";
 import { type NewPasswordValues, newPasswordSchema } from "../schemas";
 import { DemoPasswordNotice } from "./demo-password-notice";
 
-export const linkInvalidText =
-  "This link is no longer valid. Ask your administrator for a new one.";
+const linkInvalidText = "This link is no longer valid. Ask your administrator for a new one.";
 
 /** True for the refusal that a demo organization's link gets (04-security.md SEC-40). */
 export function isDemoRefusal(error: unknown): boolean {

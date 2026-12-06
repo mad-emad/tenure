@@ -21,7 +21,7 @@ function onError(error: unknown, client: () => QueryClient) {
 }
 
 /** Whether a failed query is tried again: once for network errors and 5xx, never otherwise. */
-export function shouldRetry(failureCount: number, error: unknown): boolean {
+function shouldRetry(failureCount: number, error: unknown): boolean {
   if (error instanceof ApiError && error.status < 500) {
     return false;
   }

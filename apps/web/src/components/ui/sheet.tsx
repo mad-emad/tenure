@@ -8,7 +8,9 @@ import { DialogOverlay } from "./dialog";
 import { IconButton } from "./icon-button";
 
 export const Sheet = SheetPrimitive.Root;
+/** @public */
 export const SheetTrigger = SheetPrimitive.Trigger;
+/** @public */
 export const SheetClose = SheetPrimitive.Close;
 
 // Sides are logical: `start` and `end` follow the document direction (UI-66).

@@ -3,7 +3,7 @@
 // Interim: WP-01 adds the session endpoint to the contract. Until its generated type exists,
 // this mirrors API-75 field for field; the integrator replaces it with the generated type
 // (WP-02 report, gap G-02). Nothing else in the web app declares an API type by hand.
-export type DemoPerson = "hrAdmin" | "teamLead" | "contributor";
+type DemoPerson = "hrAdmin" | "teamLead" | "contributor";
 
 export type Capabilities = {
   isAdmin: boolean;

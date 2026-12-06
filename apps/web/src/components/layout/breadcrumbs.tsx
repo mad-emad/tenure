@@ -25,7 +25,7 @@ import { useSession } from "@/lib/session/session-provider";
 export type Crumb = { label: string; href: Route | null };
 
 /** The trail of a location: group, entry, tab; the last one is the current page. */
-export function crumbsFor(location: NavLocation | null, pathname: string): Crumb[] {
+function crumbsFor(location: NavLocation | null, pathname: string): Crumb[] {
   if (location === null) {
     return [];
   }

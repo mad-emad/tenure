@@ -15,7 +15,7 @@ export type ErrorStateProps = {
 };
 
 /** What a failed load says: the problem's title and detail, or a generic sentence. */
-export function describe(error: unknown): {
+function describe(error: unknown): {
   title: string;
   detail: string | undefined;
   traceId: string | undefined;

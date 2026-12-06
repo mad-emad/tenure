@@ -38,8 +38,3 @@ export function useSession(): Session {
   }
   return session;
 }
-
-/** The session when one is provided, for components also used outside the signed-in group. */
-export function useOptionalSession(): Session | null {
-  return useContext(SessionContext);
-}

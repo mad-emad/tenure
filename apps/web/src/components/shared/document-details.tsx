@@ -3,8 +3,10 @@ import { DateText } from "./format";
 import { StatusBadge } from "./status-badge";
 import type { Status } from "./status-tones";
 
+/** @public */
 export type DocumentField = { label: string; value: ReactNode };
 
+/** @public */
 export type DocumentHistoryEntry = {
   id: string;
   /** What happened: "Uploaded", "Verified", "Rejected: the scan is unreadable". */

@@ -41,7 +41,10 @@ export function Tabs({
   );
 }
 
-/** The chosen in-page tab, kept in the query string so it survives reload (section 5). */
+/**
+ * The chosen in-page tab, kept in the query string so it survives reload (section 5).
+ * @public
+ */
 export function useTabParam(
   param: string,
   defaultValue: string,

@@ -23,6 +23,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { type FieldControlProps, FieldFrame } from "./field-frame";
 
+/** @public */
 export type FieldOption = { value: string; label: string };
 
 type Common<T extends FieldValues, N extends FieldPath<T>> = {
@@ -211,7 +212,10 @@ export function FormError({ message }: { message: string | undefined }) {
   );
 }
 
-/** A titled group of fields on a long form (UI-46): one column below `md`, two from `md`. */
+/**
+ * A titled group of fields on a long form (UI-46): one column below `md`, two from `md`.
+ * @public
+ */
 export function FormSection({
   title,
   description,

@@ -2,12 +2,12 @@ import { z } from "zod";
 
 // The password rule of 04-security.md SEC-15: 10 to 128 characters, no composition rules. The
 // "not equal to the email" rule is the API's; its field error is mapped onto the field.
-export const password = z
+const password = z
   .string()
   .min(10, "Use at least 10 characters.")
   .max(128, "Use at most 128 characters.");
 
-export const email = z
+const email = z
   .string()
   .trim()
   .min(1, "Enter your email address.")

@@ -64,6 +64,7 @@ export function PersonPicker({
   );
 }
 
+/** @public */
 export function PersonMultiPicker({
   value,
   onChange,

@@ -197,7 +197,7 @@ export function DesktopTable<T>({
 }
 
 /** Which columns a card shows where (UI-57). */
-export function cardSlots<T>(columns: DataTableColumn<T>[]) {
+function cardSlots<T>(columns: DataTableColumn<T>[]) {
   const [primary, ...others] = columns;
   const badges = others.filter((column) => column.card === "badge");
   const lines = others

@@ -7,7 +7,9 @@ import { cn } from "@/lib/utils";
 import { IconButton } from "./icon-button";
 
 export const Dialog = DialogPrimitive.Root;
+/** @public */
 export const DialogTrigger = DialogPrimitive.Trigger;
+/** @public */
 export const DialogClose = DialogPrimitive.Close;
 
 // The backdrop shared by dialogs and sheets: `overlay` at 80% with a 4 px blur (section 2.6).

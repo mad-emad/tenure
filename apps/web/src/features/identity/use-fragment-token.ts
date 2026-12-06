@@ -29,8 +29,3 @@ const subscribe = () => () => undefined;
 export function useFragmentToken(): string | null | undefined {
   return useSyncExternalStore(subscribe, readToken, () => undefined);
 }
-
-/** Test hook: forget the captured token. */
-export function resetFragmentToken(): void {
-  captured = undefined;
-}

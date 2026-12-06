@@ -44,7 +44,7 @@ export const identityApi = {
  * The same error with a request field renamed to the form's field, for forms whose field name
  * differs from the request's (`newPassword` in the request, `password` in the form).
  */
-export function renameErrorField(error: unknown, from: string, to: string): unknown {
+function renameErrorField(error: unknown, from: string, to: string): unknown {
   const messages = error instanceof ApiError ? error.errors?.[from] : undefined;
   if (!(error instanceof ApiError) || messages === undefined) {
     return error;

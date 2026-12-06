@@ -41,9 +41,9 @@ import type { Capabilities } from "@/lib/session/session";
 export type NavRequirement = "signedIn" | "manager" | "admin" | "compensation" | "feedbackProvider";
 
 /** A sibling page shown as a tab of its entry (`RouteTabs`, 10-interface.md section 5). */
-export type NavTab = { label: string; href: Route; requires: NavRequirement };
+type NavTab = { label: string; href: Route; requires: NavRequirement };
 
-export type NavItem = {
+type NavItem = {
   label: string;
   href: Route;
   icon: LucideIcon;
@@ -51,7 +51,7 @@ export type NavItem = {
   tabs?: NavTab[];
 };
 
-export type NavArea = "me" | "team" | "organization";
+type NavArea = "me" | "team" | "organization";
 export type NavSection = { area: NavArea; label: string; items: NavItem[] };
 
 const tab = (label: string, href: Route, requires: NavRequirement = "admin"): NavTab => ({

@@ -14,7 +14,7 @@ import { type ForgotPasswordValues, forgotPasswordSchema } from "../schemas";
 
 // The fixed answer of 08-self-hosting.md HOST-75: it never reveals whether the address exists or
 // whether email is configured.
-export const resetRequestedText =
+const resetRequestedText =
   "If an account exists for this address, a reset link has been sent. If you do not receive anything, ask an Admin for a reset link.";
 
 export function ForgotPasswordForm() {

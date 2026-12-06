@@ -24,7 +24,10 @@ type CommandSearchContextValue = {
 
 const CommandSearchContext = createContext<CommandSearchContextValue | null>(null);
 
-/** For the people part of the search (`features/people`, WEB-33): the query and navigation. */
+/**
+ * For the people part of the search (`features/people`, WEB-33): the query and navigation.
+ * @public
+ */
 export function useCommandSearch(): CommandSearchContextValue {
   const value = useContext(CommandSearchContext);
   if (value === null) {

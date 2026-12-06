@@ -17,6 +17,7 @@ export type ChartColor =
   | "info"
   | "neutral";
 
+/** @public */
 export type ChartSeries = { key: string; label: string; color: ChartColor };
 
 export type ChartSpec = {
