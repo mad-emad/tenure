@@ -23,8 +23,8 @@ public static class CompletePasswordReset
         [
             Required,
             StringLength(
-                IdentityRules.PasswordMaxLength,
-                MinimumLength = IdentityRules.PasswordMinLength
+                PasswordRules.PasswordMaxLength,
+                MinimumLength = PasswordRules.PasswordMinLength
             )
         ]
         public required string NewPassword { get; init; }

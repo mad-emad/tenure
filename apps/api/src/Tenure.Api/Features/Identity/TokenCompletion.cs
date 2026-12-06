@@ -79,7 +79,7 @@ public sealed class TokenCompletion(
 
     public void SetPassword(OpenedToken opened, string password, string field)
     {
-        if (!IdentityRules.IsPasswordAllowed(password, opened.Account.Email))
+        if (!PasswordRules.IsPasswordAllowed(password, opened.Account.Email))
         {
             throw new InvalidRequestException(field, "The password cannot be your email address.");
         }

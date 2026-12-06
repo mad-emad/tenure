@@ -20,14 +20,14 @@ public static class ChangeOwnPassword
 {
     public sealed record Request
     {
-        [Required, StringLength(IdentityRules.PasswordMaxLength)]
+        [Required, StringLength(PasswordRules.PasswordMaxLength)]
         public required string CurrentPassword { get; init; }
 
         [
             Required,
             StringLength(
-                IdentityRules.PasswordMaxLength,
-                MinimumLength = IdentityRules.PasswordMinLength
+                PasswordRules.PasswordMaxLength,
+                MinimumLength = PasswordRules.PasswordMinLength
             )
         ]
         public required string NewPassword { get; init; }
@@ -72,7 +72,7 @@ public static class ChangeOwnPassword
             );
         }
 
-        if (!IdentityRules.IsPasswordAllowed(request.NewPassword, account.Email))
+        if (!PasswordRules.IsPasswordAllowed(request.NewPassword, account.Email))
         {
             throw new InvalidRequestException(
                 "newPassword",

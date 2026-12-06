@@ -28,7 +28,7 @@ public static class RequestPasswordReset
 
     public sealed record Request
     {
-        [Required, StringLength(IdentityRules.EmailMaxLength)]
+        [Required, StringLength(PasswordRules.EmailMaxLength)]
         public required string Email { get; init; }
     }
 

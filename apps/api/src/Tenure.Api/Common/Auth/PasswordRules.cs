@@ -1,7 +1,10 @@
-namespace Tenure.Api.Features.Identity;
+namespace Tenure.Api.Common.Auth;
 
-/// <summary>The password rules of 04-security.md SEC-15 that a data annotation cannot express.</summary>
-public static class IdentityRules
+/// <summary>
+/// The password and email limits of 04-security.md SEC-15, shared by Identity and first-run setup
+/// (SEC-33), so neither module references the other (05-architecture.md API-07).
+/// </summary>
+public static class PasswordRules
 {
     public const int PasswordMinLength = 10;
     public const int PasswordMaxLength = 128;

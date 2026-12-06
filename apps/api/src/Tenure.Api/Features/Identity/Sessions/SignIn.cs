@@ -19,10 +19,10 @@ public static class SignIn
 {
     public sealed record Request
     {
-        [Required, StringLength(IdentityRules.EmailMaxLength)]
+        [Required, StringLength(PasswordRules.EmailMaxLength)]
         public required string Email { get; init; }
 
-        [Required, StringLength(IdentityRules.PasswordMaxLength)]
+        [Required, StringLength(PasswordRules.PasswordMaxLength)]
         public required string Password { get; init; }
     }
 
