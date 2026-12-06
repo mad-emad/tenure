@@ -35,6 +35,31 @@ const step = async (name, command, options) => {
   console.log(`▶ ${name}`);
   await runOrExit(command, options);
 };
+
+// Windows' shell refuses a command line over 8,191 characters, which a package-sized branch
+// exceeds, so a step that takes file names runs once per chunk of them.
+const maxListLength = 6000;
+const chunks = (files) => {
+  const result = [[]];
+  let length = 0;
+  for (const file of files) {
+    const size = quote(file).length + 1;
+    if (length + size > maxListLength && result.at(-1).length > 0) {
+      result.push([]);
+      length = 0;
+    }
+    result.at(-1).push(file);
+    length += size;
+  }
+  return result;
+};
+const stepPerChunk = async (name, files, command, options) => {
+  const parts = chunks(files);
+  for (const [index, part] of parts.entries()) {
+    const label = parts.length > 1 ? `${name} (${index + 1}/${parts.length})` : name;
+    await step(label, command(list(part)), options);
+  }
+};
 const contractHash = () => {
   const path = join(repoRoot, "contracts", "openapi.json");
   return existsSync(path) ? createHash("sha256").update(readFileSync(path)).digest("hex") : "";
@@ -53,12 +78,16 @@ if (changed.length === 0) {
 }
 
 if (formattable.length > 0) {
-  await step("format", `pnpm exec oxfmt --no-error-on-unmatched-pattern ${list(formattable)}`);
+  await stepPerChunk(
+    "format",
+    formattable,
+    (files) => `pnpm exec oxfmt --no-error-on-unmatched-pattern ${files}`,
+  );
 }
 
 let typechecked = false;
 if (csharp.length > 0) {
-  await step("csharpier", `dotnet csharpier format ${list(csharp)}`);
+  await stepPerChunk("csharpier", csharp, (files) => `dotnet csharpier format ${files}`);
   const before = contractHash();
   await step("api build", `dotnet build ${testProject} --no-restore --nologo -v q`);
 
@@ -107,16 +136,19 @@ if (csharp.length > 0) {
 if (webSource.length > 0) {
   const relative = (files) => files.map((file) => file.replace(/^apps\/web\//, ""));
   if (webLintable.length > 0) {
-    await step(
+    await stepPerChunk(
       "lint",
-      `pnpm exec oxlint --deny-warnings --no-error-on-unmatched-pattern ${list(relative(webLintable))}`,
-      {
-        cwd: join(repoRoot, "apps", "web"),
-      },
+      relative(webLintable),
+      (files) => `pnpm exec oxlint --deny-warnings --no-error-on-unmatched-pattern ${files}`,
+      { cwd: join(repoRoot, "apps", "web") },
     );
   }
   if (!typechecked) await step("typecheck", "pnpm typecheck");
-  await step("web tests (related)", `pnpm test:web -- related --run ${list(relative(webSource))}`);
+  await stepPerChunk(
+    "web tests (related)",
+    relative(webSource),
+    (files) => `pnpm test:web -- related --run ${files}`,
+  );
 }
 
 console.log(`check: done in ${seconds(start)} s (${changed.length} changed files).`);
