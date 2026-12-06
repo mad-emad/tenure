@@ -1,0 +1,60 @@
+P:System.DateTime.Now;Read the clock through the injected TimeProvider (05-architecture.md API-36)
+P:System.DateTime.UtcNow;Read the clock through the injected TimeProvider (05-architecture.md API-36)
+P:System.DateTime.Today;Read the clock through the injected TimeProvider (05-architecture.md API-36)
+P:System.DateTimeOffset.Now;Read the clock through the injected TimeProvider (05-architecture.md API-36)
+P:System.DateTimeOffset.UtcNow;Read the clock through the injected TimeProvider (05-architecture.md API-36)
+M:Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.IgnoreQueryFilters``1(System.Linq.IQueryable{``0});The organization filter is the isolation boundary; only allow-listed files may bypass it (04-security.md ISO-11)
+M:Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.IgnoreQueryFilters``1(System.Linq.IQueryable{``0},System.Collections.Generic.IReadOnlyCollection{System.String});The organization filter is the isolation boundary; only allow-listed files may bypass it (04-security.md ISO-11)
+M:Microsoft.EntityFrameworkCore.RelationalQueryableExtensions.FromSql``1(Microsoft.EntityFrameworkCore.DbSet{``0},System.FormattableString);Raw SQL bypasses the organization filter; use LINQ (04-security.md ISO-10)
+M:Microsoft.EntityFrameworkCore.RelationalQueryableExtensions.FromSqlRaw``1(Microsoft.EntityFrameworkCore.DbSet{``0},System.String,System.Object[]);Raw SQL bypasses the organization filter; use LINQ (04-security.md ISO-10)
+M:Microsoft.EntityFrameworkCore.RelationalQueryableExtensions.FromSqlInterpolated``1(Microsoft.EntityFrameworkCore.DbSet{``0},System.FormattableString);Raw SQL bypasses the organization filter; use LINQ (04-security.md ISO-10)
+M:Microsoft.EntityFrameworkCore.RelationalDatabaseFacadeExtensions.SqlQuery``1(Microsoft.EntityFrameworkCore.Infrastructure.DatabaseFacade,System.FormattableString);Raw SQL bypasses the organization filter; use LINQ (04-security.md ISO-10)
+M:Microsoft.EntityFrameworkCore.RelationalDatabaseFacadeExtensions.SqlQueryRaw``1(Microsoft.EntityFrameworkCore.Infrastructure.DatabaseFacade,System.String,System.Object[]);Raw SQL bypasses the organization filter; use LINQ (04-security.md ISO-10)
+M:Microsoft.EntityFrameworkCore.RelationalDatabaseFacadeExtensions.ExecuteSql(Microsoft.EntityFrameworkCore.Infrastructure.DatabaseFacade,System.FormattableString);Raw SQL bypasses the organization filter; use LINQ (04-security.md ISO-10)
+M:Microsoft.EntityFrameworkCore.RelationalDatabaseFacadeExtensions.ExecuteSqlAsync(Microsoft.EntityFrameworkCore.Infrastructure.DatabaseFacade,System.FormattableString,System.Threading.CancellationToken);Raw SQL bypasses the organization filter; use LINQ (04-security.md ISO-10)
+M:Microsoft.EntityFrameworkCore.RelationalDatabaseFacadeExtensions.ExecuteSqlInterpolated(Microsoft.EntityFrameworkCore.Infrastructure.DatabaseFacade,System.FormattableString);Raw SQL bypasses the organization filter; use LINQ (04-security.md ISO-10)
+M:Microsoft.EntityFrameworkCore.RelationalDatabaseFacadeExtensions.ExecuteSqlInterpolatedAsync(Microsoft.EntityFrameworkCore.Infrastructure.DatabaseFacade,System.FormattableString,System.Threading.CancellationToken);Raw SQL bypasses the organization filter; use LINQ (04-security.md ISO-10)
+M:Microsoft.EntityFrameworkCore.RelationalDatabaseFacadeExtensions.ExecuteSqlRaw(Microsoft.EntityFrameworkCore.Infrastructure.DatabaseFacade,System.String,System.Collections.Generic.IEnumerable{System.Object});Raw SQL bypasses the organization filter; use LINQ (04-security.md ISO-10)
+M:Microsoft.EntityFrameworkCore.RelationalDatabaseFacadeExtensions.ExecuteSqlRaw(Microsoft.EntityFrameworkCore.Infrastructure.DatabaseFacade,System.String,System.Object[]);Raw SQL bypasses the organization filter; use LINQ (04-security.md ISO-10)
+M:Microsoft.EntityFrameworkCore.RelationalDatabaseFacadeExtensions.ExecuteSqlRawAsync(Microsoft.EntityFrameworkCore.Infrastructure.DatabaseFacade,System.String,System.Collections.Generic.IEnumerable{System.Object},System.Threading.CancellationToken);Raw SQL bypasses the organization filter; use LINQ (04-security.md ISO-10)
+M:Microsoft.EntityFrameworkCore.RelationalDatabaseFacadeExtensions.ExecuteSqlRawAsync(Microsoft.EntityFrameworkCore.Infrastructure.DatabaseFacade,System.String,System.Object[]);Raw SQL bypasses the organization filter; use LINQ (04-security.md ISO-10)
+M:Microsoft.EntityFrameworkCore.RelationalDatabaseFacadeExtensions.ExecuteSqlRawAsync(Microsoft.EntityFrameworkCore.Infrastructure.DatabaseFacade,System.String,System.Threading.CancellationToken);Raw SQL bypasses the organization filter; use LINQ (04-security.md ISO-10)
+M:Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.ExecuteUpdate``1(System.Linq.IQueryable{``0},System.Action{Microsoft.EntityFrameworkCore.Query.UpdateSettersBuilder{``0}});Bulk operations skip the save interceptor that stamps the organization; load, change and save (04-security.md ISO-10)
+M:Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.ExecuteUpdateAsync``1(System.Linq.IQueryable{``0},System.Action{Microsoft.EntityFrameworkCore.Query.UpdateSettersBuilder{``0}},System.Threading.CancellationToken);Bulk operations skip the save interceptor that stamps the organization; load, change and save (04-security.md ISO-10)
+M:Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.ExecuteDelete``1(System.Linq.IQueryable{``0});Bulk operations skip the save interceptor that stamps the organization; load, change and save (04-security.md ISO-10)
+M:Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.ExecuteDeleteAsync``1(System.Linq.IQueryable{``0},System.Threading.CancellationToken);Bulk operations skip the save interceptor that stamps the organization; load, change and save (04-security.md ISO-10)
+T:Microsoft.Extensions.Caching.Memory.IMemoryCache;No organization data is cached; a cache keyed without the caller's access leaks data (04-security.md ISO-15)
+T:Microsoft.Extensions.Caching.Distributed.IDistributedCache;No organization data is cached; a cache keyed without the caller's access leaks data (04-security.md ISO-15)
+T:Microsoft.Extensions.Caching.Hybrid.HybridCache;No organization data is cached; a cache keyed without the caller's access leaks data (04-security.md ISO-15)
+M:Microsoft.Extensions.DependencyInjection.OutputCacheServiceCollectionExtensions.AddOutputCache(Microsoft.Extensions.DependencyInjection.IServiceCollection);No organization data is cached; a cache keyed without the caller's access leaks data (04-security.md ISO-15)
+M:Microsoft.Extensions.DependencyInjection.OutputCacheServiceCollectionExtensions.AddOutputCache(Microsoft.Extensions.DependencyInjection.IServiceCollection,System.Action{Microsoft.AspNetCore.OutputCaching.OutputCacheOptions});No organization data is cached; a cache keyed without the caller's access leaks data (04-security.md ISO-15)
+M:Microsoft.AspNetCore.Builder.OutputCacheApplicationBuilderExtensions.UseOutputCache(Microsoft.AspNetCore.Builder.IApplicationBuilder);No organization data is cached; a cache keyed without the caller's access leaks data (04-security.md ISO-15)
+M:Microsoft.Extensions.DependencyInjection.ResponseCachingServicesExtensions.AddResponseCaching(Microsoft.Extensions.DependencyInjection.IServiceCollection);No organization data is cached; a cache keyed without the caller's access leaks data (04-security.md ISO-15)
+M:Microsoft.Extensions.DependencyInjection.ResponseCachingServicesExtensions.AddResponseCaching(Microsoft.Extensions.DependencyInjection.IServiceCollection,System.Action{Microsoft.AspNetCore.ResponseCaching.ResponseCachingOptions});No organization data is cached; a cache keyed without the caller's access leaks data (04-security.md ISO-15)
+M:Microsoft.AspNetCore.Builder.ResponseCachingExtensions.UseResponseCaching(Microsoft.AspNetCore.Builder.IApplicationBuilder);No organization data is cached; a cache keyed without the caller's access leaks data (04-security.md ISO-15)
+M:Microsoft.EntityFrameworkCore.DbContextOptionsBuilder.EnableSensitiveDataLogging(System.Boolean);It writes parameter values, including personal and pay data, to the log (04-security.md SEC-72)
+T:System.Console;Log through ILogger<T>; a console command's result goes through Common/Hosting/ConsoleOutput.cs (04-security.md SEC-72)
+M:System.Threading.Tasks.Task.Wait;Blocking on async code starves the thread pool; use await
+M:System.Threading.Tasks.Task.Wait(System.Int32);Blocking on async code starves the thread pool; use await
+M:System.Threading.Tasks.Task.Wait(System.Int32,System.Threading.CancellationToken);Blocking on async code starves the thread pool; use await
+M:System.Threading.Tasks.Task.Wait(System.Threading.CancellationToken);Blocking on async code starves the thread pool; use await
+M:System.Threading.Tasks.Task.Wait(System.TimeSpan);Blocking on async code starves the thread pool; use await
+M:System.Threading.Tasks.Task.Wait(System.TimeSpan,System.Threading.CancellationToken);Blocking on async code starves the thread pool; use await
+P:System.Threading.Tasks.Task`1.Result;Blocking on async code starves the thread pool; use await
+M:System.Threading.Tasks.Task.WaitAll(System.Collections.Generic.IEnumerable{System.Threading.Tasks.Task},System.Threading.CancellationToken);Blocking on async code starves the thread pool; use await
+M:System.Threading.Tasks.Task.WaitAll(System.ReadOnlySpan{System.Threading.Tasks.Task});Blocking on async code starves the thread pool; use await
+M:System.Threading.Tasks.Task.WaitAll(System.Threading.Tasks.Task[]);Blocking on async code starves the thread pool; use await
+M:System.Threading.Tasks.Task.WaitAll(System.Threading.Tasks.Task[],System.Int32);Blocking on async code starves the thread pool; use await
+M:System.Threading.Tasks.Task.WaitAll(System.Threading.Tasks.Task[],System.Int32,System.Threading.CancellationToken);Blocking on async code starves the thread pool; use await
+M:System.Threading.Tasks.Task.WaitAll(System.Threading.Tasks.Task[],System.Threading.CancellationToken);Blocking on async code starves the thread pool; use await
+M:System.Threading.Tasks.Task.WaitAll(System.Threading.Tasks.Task[],System.TimeSpan);Blocking on async code starves the thread pool; use await
+M:System.Threading.Tasks.Task.WaitAny(System.Threading.Tasks.Task[]);Blocking on async code starves the thread pool; use await
+M:System.Threading.Tasks.Task.WaitAny(System.Threading.Tasks.Task[],System.Int32);Blocking on async code starves the thread pool; use await
+M:System.Threading.Tasks.Task.WaitAny(System.Threading.Tasks.Task[],System.Int32,System.Threading.CancellationToken);Blocking on async code starves the thread pool; use await
+M:System.Threading.Tasks.Task.WaitAny(System.Threading.Tasks.Task[],System.Threading.CancellationToken);Blocking on async code starves the thread pool; use await
+M:System.Threading.Tasks.Task.WaitAny(System.Threading.Tasks.Task[],System.TimeSpan);Blocking on async code starves the thread pool; use await
+M:System.Net.Http.HttpClient.#ctor;Use IHttpClientFactory; the product makes no third-party calls, so a new client is a signal to stop and ask
+M:System.Net.Http.HttpClient.#ctor(System.Net.Http.HttpMessageHandler);Use IHttpClientFactory; the product makes no third-party calls, so a new client is a signal to stop and ask
+M:System.Net.Http.HttpClient.#ctor(System.Net.Http.HttpMessageHandler,System.Boolean);Use IHttpClientFactory; the product makes no third-party calls, so a new client is a signal to stop and ask
+M:System.Environment.GetEnvironmentVariable(System.String);Read configuration through bound and validated options (05-architecture.md API-46)
+M:System.Environment.GetEnvironmentVariable(System.String,System.EnvironmentVariableTarget);Read configuration through bound and validated options (05-architecture.md API-46)

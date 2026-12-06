@@ -1,0 +1,4 @@
+<Solution>
+    <Project Path="apps/api/src/Tenure.Api/Tenure.Api.csproj" />
+    <Project Path="apps/api/tests/Tenure.Api.Tests/Tenure.Api.Tests.csproj" />
+</Solution>
