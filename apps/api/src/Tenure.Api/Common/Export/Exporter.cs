@@ -1,0 +1,121 @@
+using System.Globalization;
+using System.Text;
+using ClosedXML.Excel;
+using Microsoft.AspNetCore.Http.HttpResults;
+using Tenure.Api.Common.Errors;
+
+namespace Tenure.Api.Common.Export;
+
+/// <summary>
+/// The CSV and Excel writers (04-security.md SEC-56): at most 10,000 rows, a text cell that a
+/// spreadsheet would read as a formula is written with a leading apostrophe, and Excel cells are
+/// text or numbers, never formulas.
+/// </summary>
+public static class Exporter
+{
+    public const int MaxRows = 10_000;
+
+    private static readonly char[] FormulaStarts = ['=', '+', '-', '@', '\t', '\r'];
+
+    /// <summary>422 <c>common.export_too_large</c> when more rows match than an export may carry.</summary>
+    public static void EnsureFits(int total)
+    {
+        if (total > MaxRows)
+        {
+            throw new DomainException(CommonErrors.ExportTooLarge);
+        }
+    }
+
+    public static FileContentHttpResult Write<T>(
+        IReadOnlyList<T> rows,
+        IReadOnlyList<ExportColumn<T>> columns,
+        ExportFormat format,
+        string fileName
+    )
+    {
+        EnsureFits(rows.Count);
+        return format == ExportFormat.Xlsx
+            ? TypedResults.File(
+                Xlsx(rows, columns),
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                fileName + ".xlsx"
+            )
+            : TypedResults.File(Csv(rows, columns), "text/csv; charset=utf-8", fileName + ".csv");
+    }
+
+    public static byte[] Csv<T>(IReadOnlyList<T> rows, IReadOnlyList<ExportColumn<T>> columns)
+    {
+        var text = new StringBuilder();
+        text.AppendJoin(',', columns.Select(c => CsvCell(c.Header))).Append("\r\n");
+        foreach (var row in rows)
+        {
+            text.AppendJoin(',', columns.Select(c => CsvCell(Format(c.Value(row))))).Append("\r\n");
+        }
+
+        // A byte-order mark lets spreadsheet programs read UTF-8 names correctly.
+        return [.. Encoding.UTF8.GetPreamble(), .. Encoding.UTF8.GetBytes(text.ToString())];
+    }
+
+    public static byte[] Xlsx<T>(IReadOnlyList<T> rows, IReadOnlyList<ExportColumn<T>> columns)
+    {
+        using var workbook = new XLWorkbook();
+        var sheet = workbook.AddWorksheet("Export");
+        for (var c = 0; c < columns.Count; c++)
+        {
+            sheet.Cell(1, c + 1).SetValue(columns[c].Header);
+        }
+
+        for (var r = 0; r < rows.Count; r++)
+        {
+            for (var c = 0; c < columns.Count; c++)
+            {
+                var cell = sheet.Cell(r + 2, c + 1);
+                switch (columns[c].Value(rows[r]))
+                {
+                    case null:
+                        break;
+                    case var number when number is int or long or decimal or double:
+                        cell.SetValue(Convert.ToDecimal(number, CultureInfo.InvariantCulture));
+                        break;
+                    case var value:
+                        // SetValue with a string stores text; a leading "=" is never a formula.
+                        cell.SetValue(Neutralize(Format(value)));
+                        break;
+                }
+            }
+        }
+
+        using var stream = new MemoryStream();
+        workbook.SaveAs(stream);
+        return stream.ToArray();
+    }
+
+    /// <summary>A leading apostrophe on text that begins like a formula (SEC-56).</summary>
+    public static string Neutralize(string text) =>
+        text.Length > 0 && FormulaStarts.Contains(text[0]) ? "'" + text : text;
+
+    private static string Format(object? value) =>
+        value switch
+        {
+            null => "",
+            DateOnly date => date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+            DateTimeOffset instant => instant
+                .ToUniversalTime()
+                .ToString("yyyy-MM-ddTHH:mm:ssK", CultureInfo.InvariantCulture),
+            Enum e => Errors.JsonNaming.EnumValue(e).ToString() ?? "",
+            IFormattable formattable => formattable.ToString(null, CultureInfo.InvariantCulture),
+            _ => value.ToString() ?? "",
+        };
+
+    // Numbers are written as numbers; only text can be read as a formula.
+    private static string CsvValue(object? value) =>
+        value is int or long or decimal or double ? Format(value) : CsvCell(Format(value));
+
+    private static string CsvCell(string text)
+    {
+        var safe = Neutralize(text);
+        return safe.IndexOfAny([',', '"', '\r', '\n']) >= 0
+            ? "\"" + safe.Replace("\"", "\"\"", StringComparison.Ordinal) + "\""
+            : safe;
+    }
+}

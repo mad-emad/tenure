@@ -1,42 +1,147 @@
+using System.Text.Json;
 using System.Text.Json.Serialization;
-using Microsoft.OpenApi;
+using Microsoft.AspNetCore.Http.Features;
+using Microsoft.Extensions.Options;
+using Scalar.AspNetCore;
+using Tenure.Api.Common.Auth;
+using Tenure.Api.Common.Configuration;
+using Tenure.Api.Common.Email;
 using Tenure.Api.Common.Endpoints;
+using Tenure.Api.Common.Errors;
+using Tenure.Api.Common.Files;
 using Tenure.Api.Common.Health;
+using Tenure.Api.Common.Jobs;
+using Tenure.Api.Common.OpenApi;
 using Tenure.Api.Common.Persistence;
+using Tenure.Api.Common.RateLimiting;
 
 namespace Tenure.Api.Common.Hosting;
 
 /// <summary>The platform registration and pipeline that <c>Program.cs</c> calls (05-architecture.md API-02).</summary>
 public static class Platform
 {
+    // The largest body: a 5 MB upload plus its multipart framing (SEC-54).
+    private const long MaxRequestBodyBytes = FileContent.MaxBytes + (64 * 1024);
+
     public static WebApplicationBuilder AddPlatformServices(this WebApplicationBuilder builder)
     {
+        // An empty Compose variable leaves the option's default (CFG-03, API-46).
+        NonEmptyEnvironmentVariables.ReplaceIn(builder.Configuration);
+        ConfigureLogging(builder);
+
+        builder.WebHost.ConfigureKestrel(options =>
+        {
+            options.Limits.MaxRequestBodySize = MaxRequestBodyBytes;
+            options.AddServerHeader = false;
+        });
+
+        AddServices(builder.Services, builder.Configuration);
+        return builder;
+    }
+
+    private static void ConfigureLogging(WebApplicationBuilder builder)
+    {
         builder.Logging.ClearProviders();
+        builder.Logging.Configure(options =>
+            options.ActivityTrackingOptions =
+                ActivityTrackingOptions.TraceId | ActivityTrackingOptions.SpanId
+        );
         if (builder.Environment.IsDevelopment())
         {
-            builder.Logging.AddSimpleConsole(options => options.UseUtcTimestamp = true);
+            builder.Logging.AddSimpleConsole(options =>
+            {
+                options.UseUtcTimestamp = true;
+                options.IncludeScopes = true;
+            });
         }
         else
         {
-            builder.Logging.AddJsonConsole(options => options.UseUtcTimestamp = true);
+            builder.Logging.AddJsonConsole(options =>
+            {
+                options.UseUtcTimestamp = true;
+                options.IncludeScopes = true;
+            });
         }
+    }
 
-        // Numbers are JSON numbers on the wire, never strings (05-architecture.md API-60).
-        builder.Services.ConfigureHttpJsonOptions(options =>
-            options.SerializerOptions.NumberHandling = JsonNumberHandling.Strict
+    private static void AddServices(IServiceCollection services, IConfiguration configuration)
+    {
+        var generating = BuildContext.IsGeneratingDocument;
+        services.AddSingleton(TimeProvider.System);
+        services.AddTenureOptions(validateOnStart: !generating);
+
+        // Numbers are JSON numbers, enums camelCase strings, unknown members refused (API-60, API-61).
+        services.ConfigureHttpJsonOptions(options =>
+        {
+            options.SerializerOptions.NumberHandling = JsonNumberHandling.Strict;
+            options.SerializerOptions.Converters.Add(
+                new JsonStringEnumConverter(JsonNamingPolicy.CamelCase)
+            );
+            options.SerializerOptions.UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow;
+        });
+        // Binding failures reach the one exception handler, which gives them their codes (§3.5).
+        services.Configure<RouteHandlerOptions>(options => options.ThrowOnBadRequest = true);
+        services.Configure<FormOptions>(options =>
+            options.MultipartBodyLengthLimit = MaxRequestBodyBytes
         );
-        builder.Services.AddOpenApi("v1", options =>
-            options.OpenApiVersion = OpenApiSpecVersion.OpenApi3_1
-        );
-        builder.Services.AddPersistence(builder.Configuration);
-        builder.Services.AddHealth();
-        builder.Services.AddEndpointGroupServices();
-        return builder;
+        services.AddValidation();
+        services.AddTenureProblemDetails();
+        services.AddOpenApi("v1", OpenApiConventions.Configure);
+
+        services.AddPersistence(configuration);
+        services.AddPlatformCoreServices();
+        services.AddTenureAuth();
+        services.AddTenureRateLimits();
+        services.AddHealth();
+
+        services.AddSingleton<DailyTaskHost>();
+        if (!generating)
+        {
+            services.AddHostedService<StartupChecks>();
+            services.AddHostedService<EmailOutboxService>();
+            services.AddHostedService(provider => provider.GetRequiredService<DailyTaskHost>());
+        }
     }
 
     public static WebApplication UsePlatformPipeline(this WebApplication app)
     {
+        app.UseExceptionHandler();
+        app.UseStatusCodePages();
+        app.UseSecurityHeaders();
+        app.UseRouting();
+        app.UseAuthentication();
+        app.UseRequestLogScope();
+        app.UseAuthorization();
+        app.UseRateLimiter();
+
         app.MapHealth();
+        if (app.Services.GetRequiredService<IOptions<ApiReferenceOptions>>().Value.Enabled)
+        {
+            MapApiReference(app);
+        }
+
         return app;
+    }
+
+    // The document and the reference, only while enabled (API-70, SEC-65). The reference page
+    // ships its assets with the API and has its own CSP that allows exactly those.
+    private static void MapApiReference(WebApplication app)
+    {
+        app.MapOpenApi($"{ApiGroupExtensions.BasePath}/openapi.json")
+            .AllowAnonymous()
+            .ExcludeFromDescription();
+        app.MapScalarApiReference($"{ApiGroupExtensions.BasePath}/reference", options =>
+                options.WithOpenApiRoutePattern($"{ApiGroupExtensions.BasePath}/openapi.json")
+            )
+            .AllowAnonymous()
+            .ExcludeFromDescription()
+            .AddEndpointFilter(
+                (context, next) =>
+                {
+                    context.HttpContext.Response.Headers.ContentSecurityPolicy =
+                        "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; frame-ancestors 'none'";
+                    return next(context);
+                }
+            );
     }
 }

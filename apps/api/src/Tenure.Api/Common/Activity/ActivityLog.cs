@@ -1,0 +1,100 @@
+using System.Reflection;
+using System.Text;
+using System.Text.Json;
+using Tenure.Api.Common.Auth;
+using Tenure.Api.Common.Contracts;
+using Tenure.Api.Common.Persistence;
+
+namespace Tenure.Api.Common.Activity;
+
+/// <summary>
+/// Adds an audit event to the current unit of work; the caller saves it with the change it
+/// describes (05-architecture.md API-13, 02-rules/dashboard-and-activity.md ACT-02). The actor and
+/// the instant come from the session and the clock, never from the request (SEC-82).
+/// </summary>
+public sealed class ActivityLog(AppDbContext db, CurrentUser user, TimeProvider clock)
+    : IActivityLog
+{
+    private static readonly string[] LabelProperties =
+    [
+        "Name",
+        "Title",
+        "EmployeeNumber",
+        "Number",
+    ];
+
+    public void Record(ActivityAction action, object entity, object? details = null)
+    {
+        var type = entity.GetType();
+        var id =
+            type.GetProperty("Id")?.GetValue(entity) as Guid?
+            ?? throw new ArgumentException($"{type.Name} has no Guid Id.", nameof(entity));
+        var label = LabelProperties
+            .Select(name =>
+                type.GetProperty(name, BindingFlags.Public | BindingFlags.Instance)
+                    ?.GetValue(entity)
+            )
+            .OfType<string>()
+            .FirstOrDefault(value => value.Length > 0);
+
+        var info = details switch
+        {
+            ActivityDetails d => d,
+            string note => new ActivityDetails(Note: note),
+            null => new ActivityDetails(),
+            _ => throw new ArgumentException(
+                "Details are ActivityDetails or a note.",
+                nameof(details)
+            ),
+        };
+
+        db.Add(
+            new AuditEvent(
+                clock.GetUtcNow(),
+                user.ActorId,
+                user.ActorName,
+                ActionCode(type.Name, action),
+                type.Name,
+                id,
+                label ?? "",
+                info.Changes is { Count: > 0 } changes ? Serialize(changes) : null,
+                info.Note ?? ""
+            )
+        );
+    }
+
+    /// <summary><c>&lt;entity&gt;.&lt;verb&gt;</c> in lower-case kebab form (ACT-01).</summary>
+    public static string ActionCode(string entityType, ActivityAction action) =>
+        $"{Kebab(entityType)}.{Kebab(action.ToString())}";
+
+    private static string Kebab(string pascal)
+    {
+        var builder = new StringBuilder(pascal.Length + 4);
+        for (var i = 0; i < pascal.Length; i++)
+        {
+            if (char.IsUpper(pascal[i]) && i > 0)
+            {
+                builder.Append('-');
+            }
+
+            builder.Append(char.ToLowerInvariant(pascal[i]));
+        }
+
+        return builder.ToString();
+    }
+
+    // Sensitive fields keep their name and lose their values (ACT-05, DM-105).
+    private static string Serialize(IReadOnlyList<FieldChange> changes) =>
+        JsonSerializer.Serialize(
+            changes.Select(c =>
+                c.Sensitive
+                    ? (object)new { field = c.Field }
+                    : new
+                    {
+                        field = c.Field,
+                        from = c.From,
+                        to = c.To,
+                    }
+            )
+        );
+}

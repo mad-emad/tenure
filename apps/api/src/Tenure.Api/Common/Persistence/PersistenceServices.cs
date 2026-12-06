@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Tenure.Api.Common.Configuration;
+using Tenure.Api.Common.Tenancy;
 
 namespace Tenure.Api.Common.Persistence;
 
@@ -11,17 +12,29 @@ public static class PersistenceServices
     )
     {
         var connectionString = ConnectionStrings.Tenure(configuration);
-        services.AddDbContext<AppDbContext>(options =>
-        {
-            if (connectionString is null)
+        services.AddScoped<TenantContext>();
+        services.AddScoped<TenantSaveChangesInterceptor>();
+        services.AddScoped<AuditInterceptor>();
+        services.AddDbContext<AppDbContext>(
+            (provider, options) =>
             {
-                options.UseNpgsql();
+                if (connectionString is null)
+                {
+                    options.UseNpgsql();
+                }
+                else
+                {
+                    options.UseNpgsql(connectionString);
+                }
+
+                options
+                    .UseSnakeCaseNamingConvention()
+                    .AddInterceptors(
+                        provider.GetRequiredService<TenantSaveChangesInterceptor>(),
+                        provider.GetRequiredService<AuditInterceptor>()
+                    );
             }
-            else
-            {
-                options.UseNpgsql(connectionString);
-            }
-        });
+        );
         return services;
     }
 }

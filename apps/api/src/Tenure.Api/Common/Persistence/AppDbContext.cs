@@ -1,9 +1,30 @@
+using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using Tenure.Api.Common.Tenancy;
 
 namespace Tenure.Api.Common.Persistence;
 
 /// <summary>
-/// The application's one database context. It has no entities yet; the platform package adds
-/// the conventions and the schema package the entities (05-architecture.md §3.8).
+/// The application's one database context (05-architecture.md §3.8). Business entities have no
+/// <c>DbSet</c> property; code uses <c>Set&lt;T&gt;()</c> and configurations are discovered
+/// (API-27). The tenant filter reads <see cref="CurrentOrganizationId"/> per query (§3.6).
 /// </summary>
-public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options);
+public sealed class AppDbContext(DbContextOptions<AppDbContext> options, TenantContext tenant)
+    : DbContext(options),
+        IDataProtectionKeyContext
+{
+    /// <summary>The current organization, or <see cref="Guid.Empty"/>, which matches no row.</summary>
+    public Guid CurrentOrganizationId => tenant.OrganizationId ?? Guid.Empty;
+
+    /// <summary>The session key ring (04-security.md SEC-11); the only <c>DbSet</c> property (API-27).</summary>
+    public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
+
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder) =>
+        ModelConventions.ConfigureConventions(configurationBuilder);
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
+        ModelConventions.Apply(modelBuilder, this);
+    }
+}

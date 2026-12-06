@@ -1,0 +1,150 @@
+using System.Reflection;
+using System.Text.Json.Nodes;
+using System.Text.Json.Serialization.Metadata;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.OpenApi;
+using Microsoft.OpenApi;
+using Tenure.Api.Common.Auth;
+
+namespace Tenure.Api.Common.OpenApi;
+
+/// <summary>
+/// The OpenAPI conventions of 05-architecture.md §5.5: unique schema names (API-66), required and
+/// nullable members (API-67), and the <c>x-tenure-policy</c> extension (API-26, API-69).
+/// </summary>
+public static class OpenApiConventions
+{
+    public const string PolicyExtension = "x-tenure-policy";
+    public const string Anonymous = "anonymous";
+
+    public static void Configure(OpenApiOptions options)
+    {
+        options.OpenApiVersion = OpenApiSpecVersion.OpenApi3_1;
+        options.CreateSchemaReferenceId = SchemaName;
+        options.AddSchemaTransformer(MarkRequiredAndNullable);
+        options.AddOperationTransformer(
+            (operation, context, _) =>
+            {
+                operation.Extensions ??= new Dictionary<string, IOpenApiExtension>(
+                    StringComparer.Ordinal
+                );
+                operation.Extensions[PolicyExtension] = new JsonNodeExtension(
+                    JsonValue.Create(
+                        PolicyOf(context.Description.ActionDescriptor.EndpointMetadata)
+                    )
+                );
+                return Task.CompletedTask;
+            }
+        );
+    }
+
+    /// <summary>The policy name an endpoint declares, or <c>anonymous</c>.</summary>
+    public static string PolicyOf(IEnumerable<object> metadata)
+    {
+        var list = metadata.ToList();
+        if (list.OfType<IAllowAnonymous>().Any())
+        {
+            return Anonymous;
+        }
+
+        // An endpoint may narrow its group's policy (API-23); the last declaration is the narrowest.
+        return list.OfType<IAuthorizeData>().LastOrDefault()?.Policy ?? Policies.SignedIn;
+    }
+
+    /// <summary>
+    /// A nested record is named after its declaring class plus its own name
+    /// (<c>CreateDepartment.Request</c> → <c>CreateDepartmentRequest</c>); generic arguments are
+    /// appended after "Of" (<c>PagedResponseOfListDepartmentsItem</c>).
+    /// </summary>
+    public static string? SchemaName(JsonTypeInfo typeInfo)
+    {
+        if (OpenApiOptions.CreateDefaultSchemaReferenceId(typeInfo) is null)
+        {
+            return null;
+        }
+
+        return NameOf(typeInfo.Type);
+    }
+
+    private static string NameOf(Type type)
+    {
+        var name = type.Name;
+        var tick = name.IndexOf('`', StringComparison.Ordinal);
+        if (tick >= 0)
+        {
+            name = name[..tick];
+        }
+
+        if (type.IsNested && type.DeclaringType is { } declaring)
+        {
+            name = NameOf(declaring) + name;
+        }
+
+        if (type.IsGenericType)
+        {
+            name += "Of" + string.Concat(type.GetGenericArguments().Select(NameOf));
+        }
+
+        return name;
+    }
+
+    private static Task MarkRequiredAndNullable(
+        OpenApiSchema schema,
+        OpenApiSchemaTransformerContext context,
+        CancellationToken ct
+    )
+    {
+        if (context.JsonTypeInfo.Kind != JsonTypeInfoKind.Object || schema.Properties is null)
+        {
+            return Task.CompletedTask;
+        }
+
+        var nullability = new NullabilityInfoContext();
+        foreach (var property in context.JsonTypeInfo.Properties)
+        {
+            if (!schema.Properties.TryGetValue(property.Name, out var member))
+            {
+                continue;
+            }
+
+            if (IsNullable(property, nullability))
+            {
+                if (
+                    member is OpenApiSchema inline
+                    && inline.Type is { } type
+                    && !type.HasFlag(JsonSchemaType.Null)
+                )
+                {
+                    inline.Type = type | JsonSchemaType.Null;
+                }
+            }
+            else
+            {
+                schema.Required ??= new HashSet<string>(StringComparer.Ordinal);
+                schema.Required.Add(property.Name);
+            }
+        }
+
+        return Task.CompletedTask;
+    }
+
+    private static bool IsNullable(JsonPropertyInfo property, NullabilityInfoContext context)
+    {
+        if (Nullable.GetUnderlyingType(property.PropertyType) is not null)
+        {
+            return true;
+        }
+
+        if (property.PropertyType.IsValueType)
+        {
+            return false;
+        }
+
+        return property.AttributeProvider switch
+        {
+            PropertyInfo info => context.Create(info).ReadState != NullabilityState.NotNull,
+            FieldInfo info => context.Create(info).ReadState != NullabilityState.NotNull,
+            _ => property.IsGetNullable,
+        };
+    }
+}
