@@ -243,6 +243,18 @@ public sealed partial class ConstraintTests(TestHost host)
             "ck_pay_structure_components_calculation",
             Update("pay_structure_components", "amount = 0")
         ),
+        // A NULL comparison is unknown and would pass a check without its IS NOT NULL term.
+        (
+            "ck_pay_structure_components_calculation",
+            Update("pay_structure_components", "amount = NULL")
+        ),
+        (
+            "ck_pay_structure_components_calculation",
+            Update(
+                "pay_structure_components",
+                "calculation = 'Percentage', amount = NULL, percentage = NULL"
+            )
+        ),
         (
             "ux_pay_structure_components_employee_id_salary_component_id",
             Copy("pay_structure_components")

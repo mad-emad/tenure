@@ -12,8 +12,8 @@ using Tenure.Api.Common.Persistence;
 namespace Tenure.Api.Common.Persistence.Migrations;
 
 [DbContext(typeof(AppDbContext))]
-[Migration("20261206232638_Initial")]
-partial class _20261206232638_Initial
+[Migration("20261206235439_Initial")]
+partial class _20261206235439_Initial
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -1599,7 +1599,7 @@ partial class _20261206232638_Initial
 
                 b.ToTable("pay_structure_components", t =>
                     {
-                        t.HasCheckConstraint("ck_pay_structure_components_calculation", "(calculation = 'Flat' AND amount > 0 AND percentage IS NULL) OR (calculation = 'Percentage' AND percentage > 0 AND percentage <= 100 AND amount IS NULL)");
+                        t.HasCheckConstraint("ck_pay_structure_components_calculation", "(calculation = 'Flat' AND amount IS NOT NULL AND amount > 0 AND percentage IS NULL) OR (calculation = 'Percentage' AND percentage IS NOT NULL AND percentage > 0 AND percentage <= 100 AND amount IS NULL)");
                     });
             });
 

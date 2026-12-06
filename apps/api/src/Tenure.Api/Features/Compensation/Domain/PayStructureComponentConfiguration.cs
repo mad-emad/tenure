@@ -19,7 +19,8 @@ internal sealed class PayStructureComponentConfiguration
         builder.ToTable(t =>
             t.HasCheckConstraint(
                 "ck_pay_structure_components_calculation",
-                "(calculation = 'Flat' AND amount > 0 AND percentage IS NULL) OR (calculation = 'Percentage' AND percentage > 0 AND percentage <= 100 AND amount IS NULL)"
+                // The IS NOT NULL terms matter: a check passes when its comparison is unknown.
+                "(calculation = 'Flat' AND amount IS NOT NULL AND amount > 0 AND percentage IS NULL) OR (calculation = 'Percentage' AND percentage IS NOT NULL AND percentage > 0 AND percentage <= 100 AND amount IS NULL)"
             )
         );
         builder.HasIndex(c => new { c.EmployeeId, c.SalaryComponentId }).IsUnique();
