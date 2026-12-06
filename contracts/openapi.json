@@ -381,7 +381,7 @@
             "type": "string"
           },
           "organizationName": {
-            "maxLength": 150,
+            "maxLength": 100,
             "minLength": 0,
             "type": "string"
           },
@@ -396,12 +396,12 @@
             "type": "string"
           },
           "companyLegalName": {
-            "maxLength": 200,
+            "maxLength": 150,
             "minLength": 0,
             "type": "string"
           },
           "adminName": {
-            "maxLength": 150,
+            "maxLength": 100,
             "minLength": 0,
             "type": "string"
           },

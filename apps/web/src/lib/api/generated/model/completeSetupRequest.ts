@@ -13,7 +13,7 @@ export interface CompleteSetupRequest {
   code: string;
   /**
      * @minLength 0
-     * @maxLength 150
+     * @maxLength 100
      */
   organizationName: string;
   /**
@@ -28,12 +28,12 @@ export interface CompleteSetupRequest {
   currency: string;
   /**
      * @minLength 0
-     * @maxLength 200
+     * @maxLength 150
      */
   companyLegalName: string;
   /**
      * @minLength 0
-     * @maxLength 150
+     * @maxLength 100
      */
   adminName: string;
   /**

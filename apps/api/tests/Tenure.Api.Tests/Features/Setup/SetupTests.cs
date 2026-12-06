@@ -132,6 +132,36 @@ public sealed class SetupTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Req", "HOST-58")]
+    public async Task Names_over_the_setup_form_limits_answer_400_and_create_nothing()
+    {
+        using var client = AuthedClient.Anonymous(_api);
+        var body = Body();
+        body["organizationName"] = new string('a', 101);
+        body["companyLegalName"] = new string('b', 151);
+        body["adminName"] = new string('c', 101);
+
+        using var response = await client.PostAsJsonAsync("/api/v1/setup", body, Ct);
+
+        var problem = await Problems.AssertAsync(
+            response,
+            HttpStatusCode.BadRequest,
+            "common.validation_failed"
+        );
+        var keys = problem
+            .GetProperty("errors")
+            .EnumerateObject()
+            .Select(p => p.Name)
+            .Order(StringComparer.Ordinal);
+        Assert.Equal(
+            ["adminName", "companyLegalName", "organizationName"],
+            keys,
+            StringComparer.Ordinal
+        );
+        Assert.Equal(0, await CountOrganizationsAsync());
+    }
+
+    [Fact]
     [Trait("Req", "HOST-55")]
     public async Task Two_concurrent_submissions_create_one_organization()
     {

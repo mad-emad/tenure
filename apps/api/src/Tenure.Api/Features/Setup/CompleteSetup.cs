@@ -24,7 +24,7 @@ public static class CompleteSetup
         [Required, StringLength(SetupRules.CodeMaxLength)]
         public required string Code { get; init; }
 
-        [Required, StringLength(SetupRules.OrganizationNameMaxLength + 50)]
+        [Required, StringLength(SetupRules.OrganizationNameMaxLength)]
         public required string OrganizationName { get; init; }
 
         [Required, StringLength(SetupRules.TimeZoneMaxLength)]
@@ -33,10 +33,10 @@ public static class CompleteSetup
         [Required, StringLength(3, MinimumLength = 3)]
         public required string Currency { get; init; }
 
-        [Required, StringLength(SetupRules.CompanyLegalNameMaxLength + 50)]
+        [Required, StringLength(SetupRules.CompanyLegalNameMaxLength)]
         public required string CompanyLegalName { get; init; }
 
-        [Required, StringLength(SetupRules.AdminNameMaxLength + 50)]
+        [Required, StringLength(SetupRules.AdminNameMaxLength)]
         public required string AdminName { get; init; }
 
         [Required, EmailAddress, StringLength(PasswordRules.EmailMaxLength)]
@@ -54,7 +54,8 @@ public static class CompleteSetup
         [Required, StringLength(PasswordRules.PasswordMaxLength)]
         public required string ConfirmPassword { get; init; }
 
-        // The length rules apply after trimming (§6.2); the attributes above only bound the body.
+        // The attributes hold the maximum lengths of §6.2, so the contract states them; the minimum
+        // lengths apply after trimming, which an attribute cannot express.
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
         {
             if (
