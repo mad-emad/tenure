@@ -66,12 +66,12 @@ public sealed partial class ProblemExceptionHandler(
                 }
             ),
             DbUpdateConcurrencyException concurrency => await StateChangedAsync(concurrency, ct),
-            DbUpdateException { InnerException: PostgresException postgres } update
+            DbUpdateException { InnerException: PostgresException postgres }
                 when string.Equals(
                     postgres.SqlState,
                     PostgresErrorCodes.UniqueViolation,
                     StringComparison.Ordinal
-                ) => Conflict(httpContext, update, postgres),
+                ) => Conflict(httpContext, postgres),
             DbUpdateException { InnerException: PostgresException postgres }
                 when string.Equals(
                     postgres.SqlState,
@@ -98,14 +98,10 @@ public sealed partial class ProblemExceptionHandler(
     }
 
     // A unique-index violation is 409 common.conflict with the index's field (API-18).
-    private static ProblemDetails Conflict(
-        HttpContext httpContext,
-        DbUpdateException update,
-        PostgresException postgres
-    )
+    private static ProblemDetails Conflict(HttpContext httpContext, PostgresException postgres)
     {
-        var model = (update.Entries.Count > 0 ? update.Entries[0].Context.Model : null)
-            ?? httpContext.RequestServices.GetRequiredService<AppDbContext>().Model;
+        // The model is the same for every context; the failed entry's context may be disposed.
+        var model = httpContext.RequestServices.GetRequiredService<AppDbContext>().Model;
         var field = postgres.ConstraintName is { } constraint
             ? ModelConventions.ConflictField(model, constraint)
             : null;
