@@ -5,7 +5,10 @@
  * OpenAPI spec version: 1.0.0
  */
 
-export interface Response {
+/**
+ * Exactly three facts, because the endpoint is public (04-security.md SEC-34).
+ */
+export interface GetInstanceResponse {
   setupRequired: boolean;
   demoEnabled: boolean;
   demoLifetimeHours: number;

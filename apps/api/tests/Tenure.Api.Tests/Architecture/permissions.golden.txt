@@ -1,0 +1,14 @@
+GET /api/v1/files/{id:guid} SignedIn
+GET /api/v1/instance Anonymous
+POST /api/v1/invitations/accept Anonymous
+POST /api/v1/invitations/preview Anonymous
+PUT /api/v1/me/password SignedIn
+POST /api/v1/password-resets Anonymous
+POST /api/v1/password-resets/complete Anonymous
+DELETE /api/v1/session Anonymous
+GET /api/v1/session SignedIn
+POST /api/v1/session Anonymous
+POST /api/v1/setup Anonymous
+POST /api/v1/setup/code-check Anonymous
+* /health/live Anonymous
+* /health/ready Anonymous
