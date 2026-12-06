@@ -4,6 +4,7 @@
  * Tenure.Api | v1
  * OpenAPI spec version: 1.0.0
  */
+import type { CompleteSetupRequestCurrency } from './completeSetupRequestCurrency';
 
 export interface CompleteSetupRequest {
   /**
@@ -25,7 +26,7 @@ export interface CompleteSetupRequest {
      * @minLength 3
      * @maxLength 3
      */
-  currency: string;
+  currency: CompleteSetupRequestCurrency;
   /**
      * @minLength 0
      * @maxLength 150

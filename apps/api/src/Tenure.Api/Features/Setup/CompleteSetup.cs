@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Tenure.Api.Common.Auth;
 using Tenure.Api.Common.Contracts;
 using Tenure.Api.Common.Errors;
+using Tenure.Api.Common.OpenApi;
 using Tenure.Api.Common.Persistence;
 using Tenure.Api.Common.RateLimiting;
 using Tenure.Api.Common.Tenancy;
@@ -30,7 +31,7 @@ public static class CompleteSetup
         [Required, StringLength(SetupRules.TimeZoneMaxLength)]
         public required string TimeZone { get; init; }
 
-        [Required, StringLength(3, MinimumLength = 3)]
+        [Required, StringLength(3, MinimumLength = 3), CurrencyCode]
         public required string Currency { get; init; }
 
         [Required, StringLength(SetupRules.CompanyLegalNameMaxLength)]

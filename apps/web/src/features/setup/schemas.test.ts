@@ -23,6 +23,8 @@ describe("setupSchema (08-self-hosting.md §6.2)", () => {
     [{ timeZone: "" }, "timeZone"],
     [{ currency: "EURO" }, "currency"],
     [{ currency: "E1R" }, "currency"],
+    [{ currency: "eur" }, "currency"],
+    [{ currency: "JPY" }, "currency"],
     [{ companyLegalName: "A" }, "companyLegalName"],
     [{ companyLegalName: "a".repeat(151) }, "companyLegalName"],
     [{ adminName: "" }, "adminName"],
@@ -32,10 +34,6 @@ describe("setupSchema (08-self-hosting.md §6.2)", () => {
     [{ confirmPassword: "another password" }, "confirmPassword"],
   ])("rejects %j on %s", (change, path) => {
     expect(setupSchema.safeParse({ ...valid, ...change }).error?.issues[0]?.path).toEqual([path]);
-  });
-
-  it("takes a currency code in any case and sends it in capitals", () => {
-    expect(setupSchema.safeParse({ ...valid, currency: " eur " }).data?.currency).toBe("EUR");
   });
 
   it("needs a setup code", () => {

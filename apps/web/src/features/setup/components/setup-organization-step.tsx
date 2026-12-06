@@ -9,13 +9,14 @@ import { Input } from "@/components/ui/input";
 import { completeSetup } from "@/lib/api/generated/setup/setup";
 import { applyProblemDetails } from "@/lib/api/problem";
 import { routes } from "@/lib/routes";
+import { currencyOptions } from "../currency-options";
 import { type SetupValues, setupSchema } from "../schemas";
 
 const fixedHint = "Fixed for the organization: it has one time zone and one currency.";
 
 const timeZones = Intl.supportedValuesOf("timeZone").map((zone) => ({ value: zone, label: zone }));
 
-// The time zone, a searchable list, and the currency; both are fixed for the organization once
+// The time zone and the currency, each a searchable list; both are fixed for the organization once
 // chosen (§6.2).
 function ZoneAndCurrencyFields({ control }: { control: Control<SetupValues> }) {
   return (
@@ -36,17 +37,21 @@ function ZoneAndCurrencyFields({ control }: { control: Control<SetupValues> }) {
           />
         )}
       />
-      {/* PLACEHOLDER (WP-02 report, integrator request 8; WP-01 gap 16): a list of the server's
-          currencies replaces this text field once the API exposes it. The server checks the
-          code against its own list, so the web app keeps no copy of it. */}
       <Field
-        variant="text"
-        autoComplete="off"
+        variant="custom"
         control={control}
         name="currency"
-        label="Currency code"
+        label="Currency"
         required
-        hint={`Three letters, for example USD. ${fixedHint}`}
+        hint={fixedHint}
+        render={(field, fieldControl) => (
+          <Combobox
+            {...fieldControl}
+            options={currencyOptions}
+            value={field.value}
+            onChange={(value) => field.onChange(value ?? "")}
+          />
+        )}
       />
     </>
   );

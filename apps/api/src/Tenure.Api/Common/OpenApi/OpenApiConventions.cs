@@ -5,12 +5,14 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.OpenApi;
 using Microsoft.OpenApi;
 using Tenure.Api.Common.Auth;
+using Tenure.Api.Features.Organization.Domain;
 
 namespace Tenure.Api.Common.OpenApi;
 
 /// <summary>
 /// The OpenAPI conventions of 05-architecture.md §5.5: unique schema names (API-66), required and
-/// nullable members (API-67), and the <c>x-tenure-policy</c> extension (API-26, API-69).
+/// nullable members (API-67), the <c>x-tenure-policy</c> extension (API-26, API-69), and the
+/// currency list on members marked <see cref="CurrencyCodeAttribute"/>.
 /// </summary>
 public static class OpenApiConventions
 {
@@ -22,6 +24,7 @@ public static class OpenApiConventions
         options.OpenApiVersion = OpenApiSpecVersion.OpenApi3_1;
         options.CreateSchemaReferenceId = SchemaName;
         options.AddSchemaTransformer(MarkRequiredAndNullable);
+        options.AddSchemaTransformer(ListCurrencies);
         options.AddOperationTransformer(
             (operation, context, _) =>
             {
@@ -122,6 +125,42 @@ public static class OpenApiConventions
             {
                 schema.Required ??= new HashSet<string>(StringComparer.Ordinal);
                 schema.Required.Add(property.Name);
+            }
+        }
+
+        return Task.CompletedTask;
+    }
+
+    private static Task ListCurrencies(
+        OpenApiSchema schema,
+        OpenApiSchemaTransformerContext context,
+        CancellationToken ct
+    )
+    {
+        if (context.JsonTypeInfo.Kind != JsonTypeInfoKind.Object || schema.Properties is null)
+        {
+            return Task.CompletedTask;
+        }
+
+        foreach (var property in context.JsonTypeInfo.Properties)
+        {
+            var marked = property.AttributeProvider?.IsDefined(
+                typeof(CurrencyCodeAttribute),
+                inherit: false
+            ) ?? false;
+            if (
+                marked
+                && schema.Properties.TryGetValue(property.Name, out var member)
+                && member is OpenApiSchema inline
+            )
+            {
+                // Sorted, so the document stays byte-identical between builds (API-65).
+                inline.Enum =
+                [
+                    .. Currencies
+                        .Allowed.Order(StringComparer.Ordinal)
+                        .Select(code => (JsonNode)JsonValue.Create(code)),
+                ];
             }
         }
 

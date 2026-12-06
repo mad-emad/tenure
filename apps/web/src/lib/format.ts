@@ -109,6 +109,11 @@ export function formatCountry(code: string): string {
   return new Intl.DisplayNames(locale, { type: "region" }).of(code.toUpperCase()) ?? code;
 }
 
+/** US Dollar, from an ISO 4217 code; the code itself when the browser does not know it. */
+export function formatCurrencyName(code: string): string {
+  return new Intl.DisplayNames(locale, { type: "currency" }).of(code) ?? code;
+}
+
 /** A count with its noun: "1 person", "3 people". */
 export function formatCount(count: number, one: string, many: string): string {
   return `${twoDecimals.format(count)} ${count === 1 ? one : many}`;

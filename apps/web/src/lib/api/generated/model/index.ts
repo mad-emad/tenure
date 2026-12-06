@@ -10,6 +10,7 @@ export * from './changeOwnPasswordRequest';
 export * from './checkSetupCodeRequest';
 export * from './completePasswordResetRequest';
 export * from './completeSetupRequest';
+export * from './completeSetupRequestCurrency';
 export * from './getInstanceResponse';
 export * from './getSessionCapabilities';
 export * from './getSessionOrganization';

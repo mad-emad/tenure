@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   formatCount,
   formatCountry,
+  formatCurrencyName,
   formatDate,
   formatDateRange,
   formatDateTime,
@@ -78,9 +79,10 @@ describe("numbers", () => {
     expect(formatDays(3)).toBe("3 days");
   });
 
-  it("formats counts and countries", () => {
+  it("formats counts, countries and currency names", () => {
     expect(formatCount(1, "person", "people")).toBe("1 person");
     expect(formatCount(3, "person", "people")).toBe("3 people");
     expect(formatCountry("de")).toBe("Germany");
+    expect(formatCurrencyName("USD")).toBe("US Dollar");
   });
 });
