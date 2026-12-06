@@ -1,0 +1,29 @@
+# Build context of both images (docs/spec/06-tooling.md TOOL-48, 08-self-hosting.md section 2).
+# The `**/` prefix matters: `*/bin` would match one level only and let nested output in.
+
+# Version control, secrets and private lists
+.git
+.env*
+!.env.example
+.denylist.local
+
+# Build output and dependencies (each image restores and builds its own)
+**/bin
+**/obj
+**/node_modules
+**/.next
+**/TestResults
+**/coverage
+**/playwright-report
+**/test-results
+**/*.tsbuildinfo
+.data
+
+# Documentation: no image reads it
+docs/
+**/*.md
+
+# Tests and fixtures
+apps/api/tests
+apps/web/e2e
+apps/web/tools/lint/fixtures
