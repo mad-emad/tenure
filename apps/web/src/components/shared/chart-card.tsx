@@ -30,8 +30,11 @@ export function ChartCard({ title, summary, chart }: ChartCardProps) {
         <CardTitle>{title}</CardTitle>
         <CardDescription>{summary}</CardDescription>
       </CardHeader>
-      <div aria-hidden className="min-h-60 px-4 pb-4 md:px-6 md:pb-6 [&>*]:h-60">
-        <ChartView spec={chart} />
+      <div aria-hidden className="px-4 pb-4 md:px-6 md:pb-6">
+        {/* A fixed height: the chart's container sizes itself at 100% of its parent. */}
+        <div className="h-60">
+          <ChartView spec={chart} />
+        </div>
       </div>
     </Card>
   );
