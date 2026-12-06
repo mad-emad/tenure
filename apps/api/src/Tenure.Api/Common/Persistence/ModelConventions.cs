@@ -14,6 +14,7 @@ public static class ModelConventions
 {
     public const string TenantFilter = "tenant";
     public const string CaseInsensitive = "case_insensitive";
+    private const int MaxIdentifierLength = 63;
 
     // Filtered unique indexes on a state carry no field in common.conflict (API-18).
     private static readonly string[] StateIndexSuffixes =
@@ -62,6 +63,8 @@ public static class ModelConventions
             {
                 foreignKey.DeleteBehavior = DeleteBehavior.NoAction;
             }
+
+            NameForeignKey(foreignKey);
         }
 
         foreach (var index in modelBuilder.Model.GetEntityTypes().SelectMany(e => e.GetIndexes()))
@@ -77,6 +80,24 @@ public static class ModelConventions
                 index.SetDatabaseName(string.Concat("ux_", name.AsSpan(3)));
             }
         }
+    }
+
+    // fk_<table>_<referenced table>_<columns> (DM-3), set once every table name is plural;
+    // PostgreSQL keeps 63 characters, and DM-3 says code never relies on a cut name.
+    private static void NameForeignKey(IMutableForeignKey foreignKey)
+    {
+        var table = foreignKey.DeclaringEntityType.GetTableName();
+        var principal = foreignKey.PrincipalEntityType.GetTableName();
+        if (table is null || principal is null)
+        {
+            return;
+        }
+
+        var columns = string.Join('_', foreignKey.Properties.Select(p => p.GetColumnName()));
+        var name = $"fk_{table}_{principal}_{columns}";
+        foreignKey.SetConstraintName(
+            name.Length <= MaxIdentifierLength ? name : name[..MaxIdentifierLength]
+        );
     }
 
     /// <summary>The camelCase field a violated unique index stands for, or null for a state index (API-18).</summary>
