@@ -1,3 +1,4 @@
+using System.Collections.Frozen;
 using System.Reflection;
 using System.Text;
 using System.Text.Json;
@@ -22,6 +23,19 @@ public sealed class ActivityLog(AppDbContext db, CurrentUser user, TimeProvider 
         "EmployeeNumber",
         "Number",
     ];
+
+    // The members that carry their rules chapter's name (ActionNameAttribute).
+    private static readonly FrozenDictionary<ActivityAction, string> ExplicitNames =
+        typeof(ActivityAction)
+            .GetFields(BindingFlags.Public | BindingFlags.Static)
+            .Select(field =>
+                (
+                    Action: (ActivityAction)field.GetValue(null)!,
+                    field.GetCustomAttribute<ActionNameAttribute>()?.Name
+                )
+            )
+            .Where(entry => entry.Name is not null)
+            .ToFrozenDictionary(entry => entry.Action, entry => entry.Name!);
 
     public void Record(ActivityAction action, object entity, object? details = null)
     {
@@ -63,9 +77,14 @@ public sealed class ActivityLog(AppDbContext db, CurrentUser user, TimeProvider 
         );
     }
 
-    /// <summary><c>&lt;entity&gt;.&lt;verb&gt;</c> in lower-case kebab form (ACT-01).</summary>
+    /// <summary>
+    /// The member's explicit name, or <c>&lt;entity&gt;.&lt;verb&gt;</c> in lower-case kebab
+    /// form (ACT-01).
+    /// </summary>
     public static string ActionCode(string entityType, ActivityAction action) =>
-        $"{Kebab(entityType)}.{Kebab(action.ToString())}";
+        ExplicitNames.TryGetValue(action, out var name)
+            ? name
+            : $"{Kebab(entityType)}.{Kebab(action.ToString())}";
 
     private static string Kebab(string pascal)
     {
