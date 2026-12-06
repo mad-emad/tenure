@@ -217,6 +217,7 @@ the web container's published port. It never routes to the API.
 
 Tenure never redirects HTTP to HTTPS and sends no HSTS header itself: TLS ends at your proxy, and a
 redirect inside Tenure would loop. Configure redirects and HSTS in the proxy if you want them.
+HSTS in particular is set by the proxy, because the web container does not know the public URL.
 
 An nginx server block, as an example (certificates omitted):
 
