@@ -1,6 +1,5 @@
 "use client";
 
-// oxlint-disable-next-line no-restricted-imports -- the one lazily loaded chart wrapper TOOL-14 allows
 import {
   Bar,
   BarChart,

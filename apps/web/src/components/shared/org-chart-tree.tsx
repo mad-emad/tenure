@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useState } from "react";
-// oxlint-disable-next-line no-restricted-imports -- the one lazily loaded org chart wrapper TOOL-14 allows
 import { type CustomNodeElementProps, type RawNodeDatum, Tree } from "react-d3-tree";
 import { type OrgNode, reportsText } from "./org-chart-types";
 import { UserCell } from "./user-cell";

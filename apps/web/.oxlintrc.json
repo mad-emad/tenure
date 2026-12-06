@@ -551,6 +551,106 @@
       }
     },
     {
+      "files": ["src/components/shared/chart-view.tsx"],
+      "rules": {
+        "eslint/no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "axios",
+                "message": "Use the generated client in src/lib/api/generated (06-tooling.md 1.7)."
+              },
+              {
+                "name": "zustand",
+                "message": "No client state store (05-architecture.md WEB-20)."
+              },
+              {
+                "name": "framer-motion",
+                "message": "No animation library; use CSS transitions (10-interface.md PERF-07)."
+              },
+              {
+                "name": "motion",
+                "message": "No animation library; use CSS transitions (10-interface.md PERF-07)."
+              },
+              {
+                "name": "react-day-picker",
+                "message": "Only src/components/ui/calendar.tsx imports the date picker."
+              },
+              {
+                "name": "@daypicker/react",
+                "message": "Only src/components/ui/calendar.tsx imports the date picker."
+              },
+              {
+                "name": "react-d3-tree",
+                "message": "The organization chart loads lazily through its one wrapper file."
+              }
+            ],
+            "patterns": [
+              {
+                "group": ["@radix-ui/*"],
+                "message": "Import from radix-ui, the single Radix package."
+              },
+              {
+                "group": ["@/features/*/**"],
+                "message": "components/ and lib/ never import a feature (05-architecture.md WEB-31)."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/components/shared/org-chart-tree.tsx"],
+      "rules": {
+        "eslint/no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "axios",
+                "message": "Use the generated client in src/lib/api/generated (06-tooling.md 1.7)."
+              },
+              {
+                "name": "zustand",
+                "message": "No client state store (05-architecture.md WEB-20)."
+              },
+              {
+                "name": "framer-motion",
+                "message": "No animation library; use CSS transitions (10-interface.md PERF-07)."
+              },
+              {
+                "name": "motion",
+                "message": "No animation library; use CSS transitions (10-interface.md PERF-07)."
+              },
+              {
+                "name": "react-day-picker",
+                "message": "Only src/components/ui/calendar.tsx imports the date picker."
+              },
+              {
+                "name": "@daypicker/react",
+                "message": "Only src/components/ui/calendar.tsx imports the date picker."
+              },
+              {
+                "name": "recharts",
+                "message": "Charts load lazily through their one wrapper file."
+              }
+            ],
+            "patterns": [
+              {
+                "group": ["@radix-ui/*"],
+                "message": "Import from radix-ui, the single Radix package."
+              },
+              {
+                "group": ["@/features/*/**"],
+                "message": "components/ and lib/ never import a feature (05-architecture.md WEB-31)."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "files": ["tools/lint/*.mjs"],
       "rules": {
         "import/no-default-export": "off",
