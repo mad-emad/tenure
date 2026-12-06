@@ -108,6 +108,8 @@ Every decision the owner has made about Tenure, in the order it was settled, and
 
 | D70 | 2026-12-06 | The invitation activation page greets the person by name and shows the organization's name before the password is set. It reads them from an anonymous `POST /api/v1/invitations/preview` with the token in the body, rate-limited like accepting an invitation; an unknown, used, revoked or expired token gets the same generic refusal as accepting; a demo organization's token is refused as D62 says. |
 | D71 | 2026-12-06 | The typed-ESLint fallback (TypeScript 6 alias) is dropped. Linting is Oxlint with `oxlint-tsgolint` only; if a rule or plugin does not work under the pinned versions, a focused test or a native import ban replaces it, and the replacement is recorded as a decision. Amends D59. |
+| D72 | 2026-12-07 | The README may link the hosted demo at `hrms.madnest.studio`; it is the only place a real domain may appear, and the deny-list keeps refusing it everywhere else. |
+| D73 | 2026-12-07 | Accepted as built in WP-00 and WP-19: the licence holder is "Emad Naeim"; `SECURITY.md` promises an acknowledgement within 7 days and an assessment within 30; the commit-msg hook may take about 2 s (commitlint's start-up) instead of under 1 s; ESLint may sit in the lockfile as an unused peer of the boundaries plugin and its resolver, and is never run. |
 
 ## Open
 
