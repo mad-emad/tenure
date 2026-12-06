@@ -107,9 +107,13 @@ if (csharp.length > 0) {
 if (webSource.length > 0) {
   const relative = (files) => files.map((file) => file.replace(/^apps\/web\//, ""));
   if (webLintable.length > 0) {
-    await step("lint", `pnpm exec oxlint --deny-warnings ${list(relative(webLintable))}`, {
-      cwd: join(repoRoot, "apps", "web"),
-    });
+    await step(
+      "lint",
+      `pnpm exec oxlint --deny-warnings --no-error-on-unmatched-pattern ${list(relative(webLintable))}`,
+      {
+        cwd: join(repoRoot, "apps", "web"),
+      },
+    );
   }
   if (!typechecked) await step("typecheck", "pnpm typecheck");
   await step("web tests (related)", `pnpm test:web -- related --run ${list(relative(webSource))}`);

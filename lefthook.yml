@@ -26,9 +26,10 @@ pre-commit:
             root: apps/web/
             glob: "**/*.{ts,tsx}"
             # The fixtures fail on purpose; only the lint self-test lints them (TOOL-11, TOOL-41).
+            # Files the config ignores (the generated client) leave nothing to lint, which is fine.
             exclude:
               - "apps/web/tools/lint/fixtures/**"
-            run: pnpm exec oxlint --deny-warnings {staged_files}
+            run: pnpm exec oxlint --deny-warnings --no-error-on-unmatched-pattern {staged_files}
 
     - name: csharp
       glob: "**/*.{cs,csproj,props}"
