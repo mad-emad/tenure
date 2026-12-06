@@ -327,4 +327,19 @@
   [data-slot="card"] {
     break-inside: avoid;
   }
+
+  /* The print sheet (PrintLayout): no frame, full width, small type, one page. */
+  [data-print="sheet"] {
+    max-width: none !important;
+    padding: 0 !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    font-size: 0.75rem;
+    break-inside: avoid;
+  }
+}
+
+@page {
+  size: portrait;
+  margin: 12mm;
 }

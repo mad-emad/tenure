@@ -1,0 +1,28 @@
+"use client";
+
+import { PrinterIcon } from "lucide-react";
+import type { ReactNode } from "react";
+import { Button } from "@/components/ui/button";
+
+// A view made to be printed, such as the payslip preview (10-interface.md UI-55, D45): the
+// "Print" button, and one sheet that prints without its frame on a single portrait A4 or US
+// Letter page. Every other page prints through the global print stylesheet alone.
+export function PrintLayout({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="flex justify-end" data-print="hide">
+        <Button variant="outline" onClick={() => window.print()}>
+          <PrinterIcon aria-hidden />
+          Print
+        </Button>
+      </div>
+      <article
+        aria-label={title}
+        data-print="sheet"
+        className="mx-auto flex w-full max-w-3xl flex-col gap-6 rounded-lg border bg-card p-6 text-card-foreground shadow-card md:p-10"
+      >
+        {children}
+      </article>
+    </div>
+  );
+}
