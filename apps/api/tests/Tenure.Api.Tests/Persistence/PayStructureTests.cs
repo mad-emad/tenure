@@ -23,4 +23,19 @@ public sealed class PayStructureTests(TestHost host)
         Assert.Equal(0m, structure.BasicSalary);
         Assert.Equal(PaymentMethod.BankTransfer, structure.PaymentMethod);
     }
+
+    [Fact]
+    [Trait("Req", "DM-70")]
+    public async Task A_person_added_by_the_test_builder_has_the_default_pay_structure()
+    {
+        var organization = await TestOrganization.CreateAsync(await host.ApiAsync(), Ct);
+        var person = await organization.AddPersonAsync(Ct);
+
+        var structure = await organization.ReadAsync(db =>
+            db.Set<PayStructure>().SingleAsync(p => p.EmployeeId == person.Id, Ct)
+        );
+
+        Assert.Equal(0m, structure.BasicSalary);
+        Assert.Equal(PaymentMethod.BankTransfer, structure.PaymentMethod);
+    }
 }

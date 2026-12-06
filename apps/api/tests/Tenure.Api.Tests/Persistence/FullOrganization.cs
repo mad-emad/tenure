@@ -92,8 +92,6 @@ public sealed class FullOrganization
         var onCompany = Comment.OnCompany(organization.CompanyId, organization.Admin.Id, "A note");
         db.AddRange(department, milestone, boardMember, onPerson, onCompany);
         db.Add(new CommentMention(onPerson.Id, personId, now));
-        // The person's pay structure; the first Admin's comes from the Minimal profile (DM-70).
-        db.Add(new PayStructure(personId));
 
         ids["departments"] = department.Id;
         ids["milestones"] = milestone.Id;

@@ -5,6 +5,7 @@ using Tenure.Api.Common.Contracts;
 using Tenure.Api.Common.Persistence;
 using Tenure.Api.Common.Tenancy;
 using Tenure.Api.Common.Time;
+using Tenure.Api.Features.Compensation.Domain;
 using Tenure.Api.Features.Identity.Domain;
 using Tenure.Api.Features.People.Domain;
 
@@ -84,7 +85,10 @@ public sealed class TestOrganization
         return organization;
     }
 
-    /// <summary>Adds an Active person with a password; the account kind and manager are optional.</summary>
+    /// <summary>
+    /// Adds an Active person with a password and the default pay structure every person has
+    /// (03-data-model.md DM-70); the account kind and manager are optional.
+    /// </summary>
     public async Task<TestPerson> AddPersonAsync(
         CancellationToken ct,
         string name = "Sam Staff",
@@ -127,7 +131,7 @@ public sealed class TestOrganization
                     account.Activate(Api.Clock.GetUtcNow());
                 }
 
-                db.AddRange(employee, account);
+                db.AddRange(employee, account, new PayStructure(id));
             },
             ct
         );
