@@ -50,8 +50,8 @@ public static class GetSession
     )
     {
         var me = user.EmployeeId;
-        var organization = await db.Set<Features.Organization.Domain.Organization>()
-            .AsNoTracking()
+        var organization = await db
+            .CurrentOrganization.AsNoTracking()
             .Select(o => new
             {
                 o.Name,
