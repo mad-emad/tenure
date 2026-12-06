@@ -49,3 +49,7 @@ dotnet_diagnostic.MA0004.severity = none
 dotnet_diagnostic.MA0040.severity = error
 dotnet_diagnostic.MA0032.severity = error
 dotnet_diagnostic.MA0048.severity = none
+
+# Test names are sentences with underscores (07-testing.md TEST-05), which CA1707 would reject.
+[apps/api/tests/**.cs]
+dotnet_diagnostic.CA1707.severity = none
