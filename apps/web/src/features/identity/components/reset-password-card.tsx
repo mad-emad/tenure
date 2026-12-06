@@ -4,7 +4,7 @@ import type { Route } from "next";
 import { AuthCard } from "@/components/shared/auth-card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { routes } from "@/lib/routes";
-import { completeReset } from "../identity-api";
+import { useCompleteReset } from "../identity-api";
 import { useFragmentToken } from "../use-fragment-token";
 import { DemoPasswordNotice } from "./demo-password-notice";
 import { LinkInvalid, LinkPasswordForm } from "./link-password-form";
@@ -26,6 +26,7 @@ function ResetBody({
   token: string | null | undefined;
   demoBackHref: Route | null;
 }) {
+  const completeReset = useCompleteReset();
   if (demoBackHref !== null) {
     return <DemoPasswordNotice backHref={demoBackHref} />;
   }

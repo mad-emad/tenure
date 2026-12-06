@@ -7,7 +7,7 @@ import { useForm } from "react-hook-form";
 import { AuthCard } from "@/components/shared/auth-card";
 import { Field, FormError } from "@/components/shared/field";
 import { Button } from "@/components/ui/button";
-import { requestPasswordReset } from "@/lib/api/generated/identity/identity";
+import { useRequestPasswordReset } from "@/lib/api/generated/identity/identity";
 import { applyProblemDetails } from "@/lib/api/problem";
 import { routes } from "@/lib/routes";
 import { type ForgotPasswordValues, forgotPasswordSchema } from "../schemas";
@@ -19,6 +19,7 @@ const resetRequestedText =
 
 export function ForgotPasswordForm() {
   const [sent, setSent] = useState(false);
+  const requestReset = useRequestPasswordReset();
   const form = useForm<ForgotPasswordValues>({
     resolver: zodResolver(forgotPasswordSchema),
     defaultValues: { email: "" },
@@ -27,7 +28,7 @@ export function ForgotPasswordForm() {
 
   async function onSubmit(values: ForgotPasswordValues) {
     try {
-      await requestPasswordReset(values);
+      await requestReset.mutateAsync({ data: values });
       setSent(true);
     } catch (error) {
       applyProblemDetails(form, error);

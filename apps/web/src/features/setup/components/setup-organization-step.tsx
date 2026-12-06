@@ -6,7 +6,7 @@ import { Combobox } from "@/components/shared/combobox";
 import { Field, FormError } from "@/components/shared/field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { completeSetup } from "@/lib/api/generated/setup/setup";
+import { useCompleteSetup } from "@/lib/api/generated/setup/setup";
 import { applyProblemDetails } from "@/lib/api/problem";
 import { routes } from "@/lib/routes";
 import { currencyOptions } from "../currency-options";
@@ -102,8 +102,10 @@ function FirstAdminFields({ control }: { control: Control<SetupValues> }) {
 }
 
 // Step 2 of first-run setup (08-self-hosting.md §6.2): the organization and the first Admin.
-// Success signs the Admin in and opens the dashboard (HOST-57).
+// Success signs the Admin in and opens the dashboard (HOST-57) with a full navigation, which
+// starts a fresh cache (WEB-23), so nothing is invalidated.
 export function SetupOrganizationStep({ code }: { code: string }) {
+  const completeSetup = useCompleteSetup();
   const form = useForm<SetupValues>({
     resolver: zodResolver(setupSchema),
     defaultValues: {
@@ -121,7 +123,7 @@ export function SetupOrganizationStep({ code }: { code: string }) {
 
   async function onSubmit(values: SetupValues) {
     try {
-      await completeSetup({ code, ...values });
+      await completeSetup.mutateAsync({ data: { code, ...values } });
       window.location.assign(routes.admin.dashboard);
     } catch (error) {
       applyProblemDetails(form, error);

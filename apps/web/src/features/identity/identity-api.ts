@@ -1,4 +1,4 @@
-import { completePasswordReset } from "@/lib/api/generated/identity/identity";
+import { useCompletePasswordReset } from "@/lib/api/generated/identity/identity";
 import { ApiError } from "@/lib/api/problem";
 
 /**
@@ -6,12 +6,15 @@ import { ApiError } from "@/lib/api/problem";
  * form, shared with invitations (whose request says `password`), names it `password`; a field
  * error is moved onto the form's name so it shows under the field.
  */
-export async function completeReset(token: string, password: string): Promise<void> {
-  try {
-    await completePasswordReset({ token, newPassword: password });
-  } catch (error) {
-    throw renameErrorField(error, "newPassword", "password");
-  }
+export function useCompleteReset(): (token: string, password: string) => Promise<void> {
+  const complete = useCompletePasswordReset();
+  return async (token, password) => {
+    try {
+      await complete.mutateAsync({ data: { token, newPassword: password } });
+    } catch (error) {
+      throw renameErrorField(error, "newPassword", "password");
+    }
+  };
 }
 
 function renameErrorField(error: unknown, from: string, to: string): unknown {

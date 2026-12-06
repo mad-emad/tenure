@@ -2,18 +2,22 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
+import { useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { AuthCard } from "@/components/shared/auth-card";
 import { Field, FormError } from "@/components/shared/field";
 import { Button } from "@/components/ui/button";
-import { getSession, signIn } from "@/lib/api/generated/identity/identity";
+import { getGetSessionQueryOptions, useSignIn } from "@/lib/api/generated/identity/identity";
 import { applyProblemDetails } from "@/lib/api/problem";
 import { homeFor, routes, safeNext } from "@/lib/routes";
 import { type SignInValues, signInSchema } from "../schemas";
 
 // Sign in with email and password (04-security.md SEC-02, 05-architecture.md WEB-05). After the
-// cookie is set the session is read and the person goes to `next` or to their home.
+// cookie is set the session is read and the person goes to `next` or to their home, with a full
+// navigation that starts a fresh cache (WEB-23), so nothing is invalidated.
 export function SignInForm({ next }: { next: string | null }) {
+  const queryClient = useQueryClient();
+  const signIn = useSignIn();
   const form = useForm<SignInValues>({
     resolver: zodResolver(signInSchema),
     defaultValues: { email: "", password: "" },
@@ -22,8 +26,8 @@ export function SignInForm({ next }: { next: string | null }) {
 
   async function onSubmit(values: SignInValues) {
     try {
-      await signIn(values);
-      const session = await getSession();
+      await signIn.mutateAsync({ data: values });
+      const session = await queryClient.fetchQuery(getGetSessionQueryOptions());
       // A full navigation, so the server layouts read the new cookie.
       window.location.assign(safeNext(next) ?? homeFor(session));
     } catch (error) {

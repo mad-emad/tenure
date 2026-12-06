@@ -5,8 +5,8 @@ import type { Route } from "next";
 import { AuthCard } from "@/components/shared/auth-card";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
-  acceptInvitation,
   getPreviewInvitationQueryOptions,
+  useAcceptInvitation,
 } from "@/lib/api/generated/identity/identity";
 import { routes } from "@/lib/routes";
 import { useFragmentToken } from "../use-fragment-token";
@@ -61,6 +61,7 @@ function ActivateBody({
   /** The preview's failure, or null; the generated client types errors as unknown. */
   error: unknown;
 }) {
+  const accept = useAcceptInvitation();
   if (demoBackHref !== null || isDemoRefusal(error)) {
     return <DemoPasswordNotice backHref={demoBackHref ?? routes.demo} />;
   }
@@ -74,7 +75,7 @@ function ActivateBody({
     <LinkPasswordForm
       submitLabel="Activate account"
       demoBackHref={routes.demo}
-      submit={(password) => acceptInvitation({ token, password })}
+      submit={(password) => accept.mutateAsync({ data: { token, password } })}
     />
   );
 }

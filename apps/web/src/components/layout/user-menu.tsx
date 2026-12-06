@@ -14,20 +14,19 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { SidebarMenuButton } from "@/components/ui/sidebar";
-import { signOut as endSession } from "@/lib/api/generated/identity/identity";
+import { useSignOut } from "@/lib/api/generated/identity/identity";
 import { routes } from "@/lib/routes";
 import { useSession } from "@/lib/session/session-provider";
-
-async function signOut() {
-  await endSession();
-  window.location.assign(routes.signIn);
-}
 
 // The person at the bottom of the sidebar (10-interface.md UI-52): "My profile", "Account
 // settings" and "Sign out", which is confirmed with a plain ConfirmDialog (UI-29).
 export function UserMenu() {
   const { user } = useSession();
   const [confirming, setConfirming] = useState(false);
+  // A full navigation drops every cached query of the person (WEB-23), so nothing is invalidated.
+  const signOut = useSignOut({
+    mutation: { onSuccess: () => window.location.assign(routes.signIn) },
+  });
 
   return (
     <>
@@ -77,7 +76,8 @@ export function UserMenu() {
         title="Sign out?"
         description="You will be signed out on every device."
         confirmLabel="Sign out"
-        onConfirm={signOut}
+        pending={signOut.isPending}
+        onConfirm={() => signOut.mutateAsync()}
       />
     </>
   );

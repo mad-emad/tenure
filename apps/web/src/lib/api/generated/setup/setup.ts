@@ -5,16 +5,20 @@
  * OpenAPI spec version: 1.0.0
  */
 import {
+  useMutation,
   useQuery
 } from '@tanstack/react-query';
 import type {
   DataTag,
   DefinedInitialDataOptions,
   DefinedUseQueryResult,
+  MutationFunction,
   QueryClient,
   QueryFunction,
   QueryKey,
   UndefinedInitialDataOptions,
+  UseMutationOptions,
+  UseMutationResult,
   UseQueryOptions,
   UseQueryResult
 } from '@tanstack/react-query';
@@ -183,77 +187,51 @@ export const checkSetupCode = async (checkSetupCodeRequest: CheckSetupCodeReques
 
 
 
-export const getCheckSetupCodeQueryKey = (checkSetupCodeRequest?: CheckSetupCodeRequest,) => {
-    return [
-    'POST', `/api/v1/setup/code-check`, checkSetupCodeRequest
-    ] as const;
+export const getCheckSetupCodeMutationKey = () => ['checkSetupCode'] as const;
+
+export const getCheckSetupCodeMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof checkSetupCode>>, TError,CheckSetupCodeMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof checkSetupCode>>, TError,CheckSetupCodeMutationVariables, TContext> => {
+
+const mutationKey = getCheckSetupCodeMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof checkSetupCode>>, CheckSetupCodeMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  checkSetupCode(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CheckSetupCodeMutationResult = NonNullable<Awaited<ReturnType<typeof checkSetupCode>>>
+    export type CheckSetupCodeMutationBody = CheckSetupCodeRequest
+    export type CheckSetupCodeMutationError = unknown
+    export type CheckSetupCodeMutationVariables = {data: CheckSetupCodeRequest}
+
+    export const useCheckSetupCode = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof checkSetupCode>>, TError,CheckSetupCodeMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof checkSetupCode>>,
+        TError,
+        CheckSetupCodeMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCheckSetupCodeMutationOptions(options), queryClient);
     }
-
-
-export const getCheckSetupCodeQueryOptions = <TData = Awaited<ReturnType<typeof checkSetupCode>>, TError = unknown>(checkSetupCodeRequest: CheckSetupCodeRequest, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof checkSetupCode>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getCheckSetupCodeQueryKey(checkSetupCodeRequest);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof checkSetupCode>>> = ({ signal }) => checkSetupCode(checkSetupCodeRequest, { signal, ...requestOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof checkSetupCode>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type CheckSetupCodeQueryResult = NonNullable<Awaited<ReturnType<typeof checkSetupCode>>>
-export type CheckSetupCodeQueryError = unknown
-
-
-export function useCheckSetupCode<TData = Awaited<ReturnType<typeof checkSetupCode>>, TError = unknown>(
- checkSetupCodeRequest: CheckSetupCodeRequest, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof checkSetupCode>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof checkSetupCode>>,
-          TError,
-          Awaited<ReturnType<typeof checkSetupCode>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useCheckSetupCode<TData = Awaited<ReturnType<typeof checkSetupCode>>, TError = unknown>(
- checkSetupCodeRequest: CheckSetupCodeRequest, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof checkSetupCode>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof checkSetupCode>>,
-          TError,
-          Awaited<ReturnType<typeof checkSetupCode>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useCheckSetupCode<TData = Awaited<ReturnType<typeof checkSetupCode>>, TError = unknown>(
- checkSetupCodeRequest: CheckSetupCodeRequest, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof checkSetupCode>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useCheckSetupCode<TData = Awaited<ReturnType<typeof checkSetupCode>>, TError = unknown>(
- checkSetupCodeRequest: CheckSetupCodeRequest, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof checkSetupCode>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getCheckSetupCodeQueryOptions(checkSetupCodeRequest,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const getCompleteSetupUrl = () => {
+    export const getCompleteSetupUrl = () => {
 
 
 
@@ -276,73 +254,47 @@ export const completeSetup = async (completeSetupRequest: CompleteSetupRequest, 
 
 
 
-export const getCompleteSetupQueryKey = (completeSetupRequest?: CompleteSetupRequest,) => {
-    return [
-    'POST', `/api/v1/setup`, completeSetupRequest
-    ] as const;
+export const getCompleteSetupMutationKey = () => ['completeSetup'] as const;
+
+export const getCompleteSetupMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof completeSetup>>, TError,CompleteSetupMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof completeSetup>>, TError,CompleteSetupMutationVariables, TContext> => {
+
+const mutationKey = getCompleteSetupMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof completeSetup>>, CompleteSetupMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  completeSetup(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CompleteSetupMutationResult = NonNullable<Awaited<ReturnType<typeof completeSetup>>>
+    export type CompleteSetupMutationBody = CompleteSetupRequest
+    export type CompleteSetupMutationError = unknown
+    export type CompleteSetupMutationVariables = {data: CompleteSetupRequest}
+
+    export const useCompleteSetup = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof completeSetup>>, TError,CompleteSetupMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof completeSetup>>,
+        TError,
+        CompleteSetupMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCompleteSetupMutationOptions(options), queryClient);
     }
-
-
-export const getCompleteSetupQueryOptions = <TData = Awaited<ReturnType<typeof completeSetup>>, TError = unknown>(completeSetupRequest: CompleteSetupRequest, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof completeSetup>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getCompleteSetupQueryKey(completeSetupRequest);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof completeSetup>>> = ({ signal }) => completeSetup(completeSetupRequest, { signal, ...requestOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof completeSetup>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type CompleteSetupQueryResult = NonNullable<Awaited<ReturnType<typeof completeSetup>>>
-export type CompleteSetupQueryError = unknown
-
-
-export function useCompleteSetup<TData = Awaited<ReturnType<typeof completeSetup>>, TError = unknown>(
- completeSetupRequest: CompleteSetupRequest, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof completeSetup>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof completeSetup>>,
-          TError,
-          Awaited<ReturnType<typeof completeSetup>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useCompleteSetup<TData = Awaited<ReturnType<typeof completeSetup>>, TError = unknown>(
- completeSetupRequest: CompleteSetupRequest, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof completeSetup>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof completeSetup>>,
-          TError,
-          Awaited<ReturnType<typeof completeSetup>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useCompleteSetup<TData = Awaited<ReturnType<typeof completeSetup>>, TError = unknown>(
- completeSetupRequest: CompleteSetupRequest, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof completeSetup>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useCompleteSetup<TData = Awaited<ReturnType<typeof completeSetup>>, TError = unknown>(
- completeSetupRequest: CompleteSetupRequest, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof completeSetup>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getCompleteSetupQueryOptions(completeSetupRequest,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-

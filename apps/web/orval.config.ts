@@ -15,7 +15,15 @@ export default defineConfig({
       override: {
         mutator: { path: "src/lib/api/fetcher.ts", name: "apiFetch" },
         fetch: { includeHttpResponseReturnType: false },
-        query: { useQuery: true, signal: true },
+        // No `useQuery` or `useMutation` here: left unset, Orval makes a query hook of each GET
+        // and a mutation hook of each other method (WEB-17). Setting `useQuery: true` would turn
+        // POST, PUT and DELETE into queries as well.
+        query: { signal: true },
+        // The invitation preview is sent as POST but changes nothing (04-security.md SEC-87), so
+        // it stays a query: the activate page reads it with one.
+        operations: {
+          PreviewInvitation: { query: { useQuery: true, useMutation: false } },
+        },
       },
     },
   },
