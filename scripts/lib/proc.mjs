@@ -23,8 +23,13 @@ export function capture(command, options = {}) {
   return execSync(command, {
     cwd: options.cwd ?? repoRoot,
     encoding: "utf8",
+    input: options.input,
     maxBuffer: 256 * 1024 * 1024,
-    stdio: ["ignore", "pipe", options.quiet ? "ignore" : "inherit"],
+    stdio: [
+      options.input === undefined ? "ignore" : "pipe",
+      "pipe",
+      options.quiet ? "ignore" : "inherit",
+    ],
   });
 }
 

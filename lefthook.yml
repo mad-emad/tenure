@@ -1,6 +1,9 @@
 # Git hooks (06-tooling.md 4.2). Every command is a Node script or a tool binary, so the hooks
 # behave the same on Windows, macOS and Linux. Never bypass them (TOOL-33).
 
+# `**` also matches files at the repository root (Directory.Build.props, package.json).
+glob_matcher: doublestar
+
 pre-commit:
   parallel: true
   jobs:

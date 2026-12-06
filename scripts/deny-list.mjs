@@ -27,25 +27,31 @@ function hitsIn(text, terms) {
   return terms.filter(({ term }) => lower.includes(term));
 }
 
-function fail(lines) {
+function fail(lines, hint = "remove the private name before committing (06-tooling.md TOOL-37).") {
   for (const line of lines) console.error(`deny-list: ${line}`);
-  console.error("deny-list: remove the private name before committing (06-tooling.md TOOL-37).");
+  console.error(`deny-list: ${hint}`);
   process.exit(1);
 }
 
-function stagedFiles() {
-  return capture("git diff --cached --name-only --diff-filter=ACMR -z").split("\0").filter(Boolean);
-}
-
+// One `git diff --raw` and one `git cat-file --batch-check` for all staged files, because a
+// process per file costs a tenth of a second each on Windows.
 function checkStagedSizes() {
-  const large = stagedFiles()
-    .map((file) => ({ file, size: Number(capture(`git cat-file -s ":${file}"`).trim()) }))
+  const fields = capture("git diff --cached --raw -z --no-abbrev --diff-filter=ACMR").split("\0");
+  const staged = [];
+  for (let index = 0; index + 1 < fields.length; index += 2) {
+    staged.push({ blob: fields[index].split(" ")[3], file: fields[index + 1] });
+  }
+  if (staged.length === 0) return;
+  const sizes = capture("git cat-file --batch-check=%(objectsize)", {
+    input: `${staged.map(({ blob }) => blob).join("\n")}\n`,
+  }).split("\n");
+  const large = staged
+    .map(({ file }, index) => ({ file, size: Number(sizes[index]) }))
     .filter(({ size }) => size > maxStagedBytes);
   if (large.length > 0) {
     fail(
-      large.map(
-        ({ file, size }) => `${file} is ${(size / 1048576).toFixed(1)} MB; the limit is 1 MB`,
-      ),
+      large.map(({ file, size }) => `${file} is ${size} bytes; the limit is 1 MB (1048576 bytes)`),
+      "keep large files out of the repository (06-tooling.md 4.2).",
     );
   }
 }
