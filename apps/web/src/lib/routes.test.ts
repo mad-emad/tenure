@@ -1,4 +1,4 @@
-import { readdirSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { describe, expect, it } from "vitest";
 import { navigation } from "./navigation";
@@ -66,6 +66,50 @@ describe("the route table (05-architecture.md WEB-37)", () => {
       section.items.flatMap((item) => [item.href, ...(item.tabs ?? []).map((entry) => entry.href)]),
     );
     expect(targets.filter((target) => !entries.has(target))).toEqual([]);
+  });
+});
+
+// Every folder under `dir`, `dir` included.
+function folders(dir: string): string[] {
+  return [
+    dir,
+    ...readdirSync(dir, { withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .flatMap((entry) => folders(join(dir, entry.name))),
+  ];
+}
+
+const signedInDir = join(appDir, "(app)");
+const signedInFolders = folders(signedInDir);
+const holding = (file: string) =>
+  signedInFolders.filter((folder) => existsSync(join(folder, file)));
+const inside = (folder: string, parent: string) => folder.startsWith(parent + sep);
+
+// A `loading.tsx` wraps its folder's children in a Suspense boundary, and a layout rendered inside
+// one streams after the 200 status is sent, so a guard's notFound() there could no longer answer
+// 404 (WEB-02, WEB-39, WEB-40).
+describe("the loading boundaries (05-architecture.md WEB-40)", () => {
+  const boundaries = holding("loading.tsx");
+
+  it("puts no layout inside a loading boundary", () => {
+    const wrapped = holding("layout.tsx").filter((layout) =>
+      boundaries.some((boundary) => inside(layout, boundary)),
+    );
+    expect(wrapped.map((folder) => relative(appDir, folder))).toEqual([]);
+  });
+
+  it("covers every signed-in page with a loading boundary", () => {
+    const uncovered = holding("page.tsx").filter(
+      (page) => !boundaries.some((boundary) => page === boundary || inside(page, boundary)),
+    );
+    expect(uncovered.map((folder) => relative(appDir, folder))).toEqual([]);
+  });
+
+  it("would catch a boundary above a guard", () => {
+    const above = [signedInDir, join(signedInDir, "admin")];
+    for (const boundary of above) {
+      expect(holding("layout.tsx").some((layout) => inside(layout, boundary))).toBe(true);
+    }
   });
 });
 
