@@ -59,15 +59,15 @@ public sealed class ProblemResponseTests
     }
 
     // The failures column of the Departments table in 05-architecture.md §4, plus what every
-    // endpoint of its shape can answer: 401 without a session, 415 for a body of another type,
-    // 500 for anything unexpected.
+    // endpoint of its shape can answer: 401 without a session, 413 for a body over its limit,
+    // 415 for a body of another type, 500 for anything unexpected.
     [Theory]
     [Trait("Req", "API-17")]
     [InlineData("ListDepartments", "400,401,500")]
     [InlineData("ListDepartmentOptions", "401,500")]
     [InlineData("GetDepartment", "401,404,500")]
-    [InlineData("CreateDepartment", "400,401,403,409,415,500")]
-    [InlineData("UpdateDepartment", "400,401,403,404,409,415,500")]
+    [InlineData("CreateDepartment", "400,401,403,409,413,415,500")]
+    [InlineData("UpdateDepartment", "400,401,403,404,409,413,415,500")]
     [InlineData("DeleteDepartment", "401,403,404,409,500")]
     public void The_departments_operations_list_the_failures_of_the_reference_slice(
         string operationId,
@@ -78,6 +78,25 @@ public sealed class ProblemResponseTests
             .Single(o => string.Equals(o.Id, operationId, StringComparison.Ordinal));
 
         Assert.Equal(statuses, string.Join(",", ErrorStatuses(operation.Value)));
+    }
+
+    [Fact]
+    [Trait("Req", "API-17")]
+    [Trait("Req", "SEC-44")]
+    public void Exactly_the_operations_that_read_a_body_list_413()
+    {
+        var mismatched = Operations(Contract)
+            .Where(o =>
+                o.Value.TryGetProperty("requestBody", out _)
+                != ErrorStatuses(o.Value).Contains("413", StringComparer.Ordinal)
+            )
+            .Select(o => o.Id);
+
+        Assert.Contains(Operations(Contract), o =>
+            string.Equals(o.Id, "SignIn", StringComparison.Ordinal)
+            && ErrorStatuses(o.Value).Contains("413", StringComparer.Ordinal)
+        );
+        Assert.Empty(mismatched);
     }
 
     [Fact]

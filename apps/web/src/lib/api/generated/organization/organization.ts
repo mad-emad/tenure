@@ -91,6 +91,9 @@ export const getListDepartmentsUrl = (params?: ListDepartmentsParams,) => {
   return stringifiedParams.length > 0 ? `/api/v1/departments?${stringifiedParams}` : `/api/v1/departments`
 }
 
+/**
+ * `q` searches the department name.
+ */
 export const listDepartments = async (params?: ListDepartmentsParams, options?: Parameters<typeof apiFetch>[1]): Promise<PagedResponseOfListDepartmentsItem> => {
 
   return apiFetch<PagedResponseOfListDepartmentsItem>(getListDepartmentsUrl(params),
@@ -135,6 +138,7 @@ export type ListDepartmentsQueryResult = NonNullable<Awaited<ReturnType<typeof l
 export type ListDepartmentsQueryError = ErrorType<ProblemDetails>
 
 
+/** `q` searches the department name. */
 export function useListDepartments<TData = Awaited<ReturnType<typeof listDepartments>>, TError = ErrorType<ProblemDetails>>(
  params: undefined |  ListDepartmentsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listDepartments>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -145,6 +149,7 @@ export function useListDepartments<TData = Awaited<ReturnType<typeof listDepartm
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** `q` searches the department name. */
 export function useListDepartments<TData = Awaited<ReturnType<typeof listDepartments>>, TError = ErrorType<ProblemDetails>>(
  params?: ListDepartmentsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listDepartments>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -155,10 +160,12 @@ export function useListDepartments<TData = Awaited<ReturnType<typeof listDepartm
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** `q` searches the department name. */
 export function useListDepartments<TData = Awaited<ReturnType<typeof listDepartments>>, TError = ErrorType<ProblemDetails>>(
  params?: ListDepartmentsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listDepartments>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** `q` searches the department name. */
 export function useListDepartments<TData = Awaited<ReturnType<typeof listDepartments>>, TError = ErrorType<ProblemDetails>>(
  params?: ListDepartmentsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listDepartments>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient

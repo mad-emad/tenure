@@ -34,4 +34,41 @@ public sealed class QueryParameterTests
         Assert.Contains("pageSize", names, StringComparer.Ordinal);
         Assert.DoesNotContain(names, name => name.Length == 0 || char.IsUpper(name[0]));
     }
+
+    [Fact]
+    [Trait("Req", "API-59")]
+    public void Every_list_that_takes_q_says_what_it_searches()
+    {
+        var document = JsonElement.Parse(
+            File.ReadAllText(Path.Combine(RepositoryPaths.Root, "contracts", "openapi.json"))
+        );
+
+        var lists = document
+            .GetProperty("paths")
+            .EnumerateObject()
+            .SelectMany(path => path.Value.EnumerateObject())
+            .Where(o =>
+                o.Value.TryGetProperty("parameters", out var parameters)
+                && parameters
+                    .EnumerateArray()
+                    .Any(p =>
+                        string.Equals(
+                            p.GetProperty("name").GetString(),
+                            "q",
+                            StringComparison.Ordinal
+                        )
+                    )
+            )
+            .ToList();
+        var undocumented = lists
+            .Where(o =>
+                !o.Value.TryGetProperty("description", out var description)
+                || description.GetString()?.Contains("`q` searches", StringComparison.Ordinal)
+                    != true
+            )
+            .Select(o => o.Value.GetProperty("operationId").GetString());
+
+        Assert.NotEmpty(lists);
+        Assert.Empty(undocumented);
+    }
 }

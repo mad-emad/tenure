@@ -22,6 +22,7 @@ public static class ListDepartments
         group
             .MapGet("", Handle)
             .WithName(nameof(ListDepartments))
+            .WithDescription("`q` searches the department name.")
             .RequireAuthorization(Policies.SignedIn);
 
     internal static async Task<Ok<PagedResponse<Item>>> Handle(

@@ -70,7 +70,8 @@ public static class ProblemResponses
     /// The statuses §3.5 gives an endpoint because of its shape, whatever its handler does: 400
     /// when it reads a body or a query string; 401 when a session is required; 403 when its policy
     /// is narrower than "signed in", or when its method is unsafe (the same-origin check of SEC-27
-    /// and the demo refusals); 415 when it reads a body; 429 when a rate limit applies; 500 always.
+    /// and the demo refusals); 413 and 415 when it reads a body (the body limit of SEC-44, D76); 429
+    /// when a rate limit applies; 500 always.
     /// A status the handler raises itself (404, a 409 or 422 rule) comes from its typed results or
     /// its <c>ProducesProblem</c> declaration, because only the handler knows it.
     /// </summary>
@@ -112,6 +113,7 @@ public static class ProblemResponses
 
         if (readsBody)
         {
+            statuses.Add(StatusCodes.Status413PayloadTooLarge);
             statuses.Add(StatusCodes.Status415UnsupportedMediaType);
         }
 
