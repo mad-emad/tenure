@@ -72,6 +72,13 @@ public static class Platform
         var generating = BuildContext.IsGeneratingDocument;
         services.AddSingleton(TimeProvider.System);
         services.AddTenureOptions(validateOnStart: !generating);
+        // Hosted services start in registration order, so the checks of HOST-12, HOST-65 and
+        // HOST-43 are registered before every service, ours or the framework's, that may touch
+        // the database at start (StartupTests pins this).
+        if (!generating)
+        {
+            services.AddHostedService<StartupChecks>();
+        }
 
         // Numbers are JSON numbers, enums camelCase strings, unknown members refused (API-60, API-61).
         services.ConfigureHttpJsonOptions(options =>
@@ -100,7 +107,6 @@ public static class Platform
         services.AddSingleton<DailyTaskHost>();
         if (!generating)
         {
-            services.AddHostedService<StartupChecks>();
             services.AddHostedService<EmailOutboxService>();
             services.AddHostedService(provider => provider.GetRequiredService<DailyTaskHost>());
         }

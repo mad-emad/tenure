@@ -9,6 +9,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Time.Testing;
 using Tenure.Api.Common.Contracts;
 using Tenure.Api.Common.Email;
+using Tenure.Api.Common.Hosting;
 
 namespace Tenure.Api.Tests.Support;
 
@@ -21,7 +22,8 @@ public sealed class ApiFactory(
     string connectionString,
     FakeTimeProvider? clock = null,
     Action<IServiceCollection>? configure = null,
-    IReadOnlyDictionary<string, string>? settings = null
+    IReadOnlyDictionary<string, string>? settings = null,
+    bool runStartupChecks = false
 ) : WebApplicationFactory<Program>
 {
     public const string SetupCode = "TEST-SETUP-CODE-0001";
@@ -55,7 +57,7 @@ public sealed class ApiFactory(
 
         builder.ConfigureServices(services =>
         {
-            RemoveTenureHostedServices(services);
+            RemoveTenureHostedServices(services, runStartupChecks);
             services.RemoveAll<TimeProvider>();
             services.AddSingleton<TimeProvider>(Clock);
             services.RemoveAll<IMailDelivery>();
@@ -71,8 +73,12 @@ public sealed class ApiFactory(
     }
 
     // TEST-19: the work of a hosted service is a public method the tests call. The daily-task host
-    // stays registered as a singleton so tests can run it once.
-    private static void RemoveTenureHostedServices(IServiceCollection services)
+    // stays registered as a singleton so tests can run it once. StartupTests keeps the start-up
+    // checks, which only read.
+    private static void RemoveTenureHostedServices(
+        IServiceCollection services,
+        bool keepStartupChecks
+    )
     {
         var hosted = services
             .Where(d =>
@@ -81,6 +87,7 @@ public sealed class ApiFactory(
                     d.ImplementationType?.Assembly == typeof(Program).Assembly
                     || d.ImplementationFactory is not null
                 )
+                && !(keepStartupChecks && d.ImplementationType == typeof(StartupChecks))
             )
             .ToList();
         foreach (var descriptor in hosted)

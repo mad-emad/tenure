@@ -12,6 +12,7 @@ public static class OptionsRegistration
         bool validateOnStart
     )
     {
+        Bind<DatabaseOptions>(services, DatabaseOptions.Section, validateOnStart);
         Bind<TenureOptions>(services, TenureOptions.Section, validateOnStart);
         Bind<SetupOptions>(services, SetupOptions.Section, validateOnStart);
         Bind<DemoOptions>(services, DemoOptions.Section, validateOnStart);
