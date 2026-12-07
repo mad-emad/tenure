@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { Combobox } from "@/components/shared/combobox";
 import { DateField } from "@/components/shared/date-fields";
+import { useDiscardChanges } from "@/components/shared/discard-changes";
 import { ErrorState } from "@/components/shared/error-state";
 import { Field, FormSection } from "@/components/shared/field";
 import { FormActions } from "@/components/shared/form-actions";
@@ -92,15 +93,16 @@ function CompanyForm({ company }: { company: CompanyResponse | null }) {
   const create = useCreateCompany({ mutation: { onSuccess: invalidate } });
   const update = useUpdateCompany({ mutation: { onSuccess: invalidate } });
   const options = useListCompanyOptions();
+  const back = company === null ? routes.admin.companies : routes.admin.company(company.id);
   const form = useForm<CompanyFormValues>({
     resolver: zodResolver(companySchema(today)),
     defaultValues: valuesOf(company),
   });
+  const discard = useDiscardChanges(form.formState.isDirty, () => router.push(back));
   // A company cannot be its own parent (ORG-11); the API refuses a longer loop.
   const parents = (options.data ?? [])
     .filter((c) => c.id !== company?.id)
     .map((c) => ({ value: c.id, label: c.name }));
-  const back = company === null ? routes.admin.companies : routes.admin.company(company.id);
 
   async function submit(values: CompanyFormValues) {
     try {
@@ -157,8 +159,9 @@ function CompanyForm({ company }: { company: CompanyResponse | null }) {
       <FormActions
         submitLabel={company === null ? "Add company" : "Save"}
         pending={form.formState.isSubmitting}
-        onCancel={() => router.push(back)}
+        onCancel={discard.cancel}
       />
+      {discard.dialog}
     </form>
   );
 }

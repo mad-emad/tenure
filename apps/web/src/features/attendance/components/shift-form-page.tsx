@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { type UseFormReturn, useForm } from "react-hook-form";
 import type { z } from "zod";
 import { MultiSelect } from "@/components/shared/combobox";
+import { useDiscardChanges } from "@/components/shared/discard-changes";
 import { ErrorState } from "@/components/shared/error-state";
 import { Field, FormSection } from "@/components/shared/field";
 import { FormActions } from "@/components/shared/form-actions";
@@ -212,6 +213,7 @@ function ShiftForm({ shift }: { shift: ShiftResponse | null }) {
     resolver: zodResolver(shiftSchema),
     defaultValues: defaults(shift),
   });
+  const discard = useDiscardChanges(form.formState.isDirty, () => router.push(routes.admin.shifts));
 
   async function submit(values: z.output<typeof shiftSchema>) {
     const data = toShiftRequest(values);
@@ -239,8 +241,9 @@ function ShiftForm({ shift }: { shift: ShiftResponse | null }) {
       <FormActions
         submitLabel={shift === null ? "Add shift" : "Save shift"}
         pending={form.formState.isSubmitting}
-        onCancel={() => router.push(routes.admin.shifts)}
+        onCancel={discard.cancel}
       />
+      {discard.dialog}
     </form>
   );
 }

@@ -4,6 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
+import { useDiscardChanges } from "@/components/shared/discard-changes";
 import { FormActions } from "@/components/shared/form-actions";
 import { notify } from "@/components/shared/notify";
 import { Page } from "@/components/shared/page";
@@ -54,6 +55,9 @@ export function PersonFormPage() {
     resolver: zodResolver(newPersonSchema),
     defaultValues: newPersonDefaults,
   });
+  const discard = useDiscardChanges(form.formState.isDirty, () =>
+    router.push(routes.admin.employees),
+  );
 
   async function submit(values: PersonOutput) {
     try {
@@ -83,8 +87,9 @@ export function PersonFormPage() {
         <FormActions
           submitLabel="Add person"
           pending={form.formState.isSubmitting}
-          onCancel={() => router.push(routes.admin.employees)}
+          onCancel={discard.cancel}
         />
+        {discard.dialog}
       </form>
       {issued !== null && (
         <LinkDeliveryDialog
