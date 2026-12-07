@@ -15,6 +15,7 @@ import { useMemo } from "react";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
 import { CardSkeleton, TableSkeleton } from "@/components/shared/skeletons";
+import { Button } from "@/components/ui/button";
 import { useIsMobile } from "@/components/ui/use-is-mobile";
 import { DataTableFooter } from "./data-table-footer";
 import { CardList, DesktopTable, type RowView, type SelectAll } from "./data-table-views";
@@ -130,6 +131,19 @@ function Body<T extends RowData>({
       <CardSkeleton />
     ) : (
       <TableSkeleton columns={columns.map((column) => column.header)} />
+    );
+  }
+  if (query.data !== undefined && query.data.items.length === 0 && query.data.total > 0) {
+    // A page past the end (an old bookmark, rows deleted meanwhile): the list is not empty.
+    return (
+      <EmptyState
+        title="This page is past the end of the list."
+        action={
+          <Button variant="outline" onClick={() => state.setPage(1)}>
+            Go to the first page
+          </Button>
+        }
+      />
     );
   }
   if (query.data === undefined || query.data.items.length === 0) {

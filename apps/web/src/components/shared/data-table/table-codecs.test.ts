@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  clampPage,
   formatSort,
   isActiveFilter,
   nextSort,
@@ -79,6 +80,19 @@ describe("rangeText (UI-40)", () => {
     expect(rangeText(2, 25, 153)).toBe("Showing 26–50 of 153");
     expect(rangeText(7, 25, 153)).toBe("Showing 151–153 of 153");
     expect(rangeText(1, 25, 0)).toBe("Showing 0 of 0");
+  });
+
+  it("shows no rows for a page past the end, with the real total", () => {
+    expect(rangeText(99, 25, 10)).toBe("Showing 0 of 10");
+    expect(rangeText(2, 25, 25)).toBe("Showing 0 of 25");
+  });
+});
+
+describe("clampPage (X-20)", () => {
+  it("makes a page below 1 page 1", () => {
+    expect(clampPage(0)).toBe(1);
+    expect(clampPage(-3)).toBe(1);
+    expect(clampPage(4)).toBe(4);
   });
 });
 

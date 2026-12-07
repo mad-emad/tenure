@@ -133,6 +133,27 @@ describe("DataTable URL state (WEB-28, UI-39)", () => {
     expect(onUrlUpdate.mock.calls.at(-1)?.[0].queryString).toBe("");
   });
 
+  it.each(["?page=0", "?page=-2"])("asks for page 1 when the URL says %s", (search) => {
+    renderTable(listQuery(page2), search);
+    const params = screen.getByRole("status", { name: "Request parameters" }).textContent;
+    expect(JSON.parse(params)).toMatchObject({ page: 1 });
+  });
+
+  it("says a page past the end is past the end and leads back", async () => {
+    const onUrlUpdate = vi.fn<(event: UrlUpdateEvent) => void>();
+    renderTable(
+      listQuery({ items: [], total: 10, page: 99, pageSize: 25 }),
+      "?page=99",
+      onUrlUpdate,
+    );
+    expect(screen.getByText("Showing 0 of 10")).toBeTruthy();
+    expect(screen.getByText("This page is past the end of the list.")).toBeTruthy();
+    expect(screen.queryByText("No departments yet.")).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "Previous page" }));
+    await vi.waitFor(() => expect(onUrlUpdate).toHaveBeenCalled());
+    expect(onUrlUpdate.mock.calls.at(-1)?.[0].searchParams.get("page") ?? "1").toBe("1");
+  });
+
   it("shows the no-data empty state when nothing narrows the list", () => {
     renderTable(listQuery({ items: [], total: 0, page: 1, pageSize: 25 }));
     expect(screen.getByText("No departments yet.")).toBeTruthy();

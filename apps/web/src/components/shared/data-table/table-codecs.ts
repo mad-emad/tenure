@@ -58,12 +58,18 @@ export function toParams(state: {
   return params;
 }
 
-/** "Showing 26–50 of 153" (UI-40). */
+/** The page of a `page` parameter: 1-based, so anything below 1 is page 1 (X-20). */
+export function clampPage(page: number): number {
+  return Math.max(1, page);
+}
+
+/** "Showing 26–50 of 153" (UI-40); a page past the end shows none of them. */
 export function rangeText(page: number, pageSize: number, total: number): string {
-  if (total === 0) {
-    return "Showing 0 of 0";
+  const offset = (page - 1) * pageSize;
+  if (offset >= total) {
+    return `Showing 0 of ${String(total)}`;
   }
-  const first = Math.min((page - 1) * pageSize + 1, total);
+  const first = offset + 1;
   const last = Math.min(page * pageSize, total);
   return `Showing ${String(first)}–${String(last)} of ${String(total)}`;
 }

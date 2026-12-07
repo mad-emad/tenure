@@ -54,7 +54,7 @@ export function DataTableFooter({ table, total }: { table: TableState; total: nu
             size="sm"
             aria-label="Previous page"
             disabled={table.page <= 1}
-            onClick={() => table.setPage(table.page - 1)}
+            onClick={() => table.setPage(Math.min(table.page - 1, pageCount))}
           >
             <ChevronLeftIcon aria-hidden className="rtl:rotate-180" />
           </Button>

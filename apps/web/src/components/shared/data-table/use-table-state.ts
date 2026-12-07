@@ -10,6 +10,7 @@ import {
 } from "nuqs";
 import { useMemo } from "react";
 import {
+  clampPage,
   defaultPageSize,
   type FilterValue,
   isActiveFilter,
@@ -85,7 +86,9 @@ export function useTableState(options: TableStateOptions) {
     () => parseAsString.withDefault(options.defaultSort),
     [options.defaultSort],
   );
-  const [{ page, pageSize, q }, setCore] = useQueryStates(coreParsers);
+  const [core, setCore] = useQueryStates(coreParsers);
+  const { pageSize, q } = core;
+  const page = clampPage(core.page);
   const [sort, setSort] = useQueryStates({ sort: sortParser });
   const { filters, activeFilterCount, setLists } = useFilters(options.filters ?? {});
   const names = Object.keys(filters);
