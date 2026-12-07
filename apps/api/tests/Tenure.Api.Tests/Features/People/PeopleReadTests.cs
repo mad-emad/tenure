@@ -142,6 +142,28 @@ public sealed class PeopleReadTests(TestHost host)
     }
 
     [Fact]
+    [Trait("Req", "COMP-21")]
+    public async Task The_pay_and_history_tabs_follow_the_compensation_permission_and_admin()
+    {
+        var org = await TestOrganization.CreateAsync(await host.ApiAsync(), Ct);
+        var sam = await org.AddPersonAsync(Ct);
+        var bo = await org.AddPersonAsync(Ct, "Bo Admin", admin: true);
+        using var self = await AuthedClient.ForAsync(sam, Ct);
+        using var holder = await AuthedClient.ForAsync(org.Admin, Ct);
+        using var nonHolder = await AuthedClient.ForAsync(bo, Ct);
+
+        var flags = new List<(bool ViewPay, bool ViewHistory)>();
+        foreach (var client in new[] { self, holder, nonHolder })
+        {
+            using var response = await client.GetAsync($"{Employees}/{sam.Id}/profile", Ct);
+            var can = (await response.BodyAsync<GetEmployeeProfile.Response>()).Can;
+            flags.Add((can.ViewPay, can.ViewHistory));
+        }
+
+        Assert.Equal([(true, false), (true, true), (false, true)], flags);
+    }
+
+    [Fact]
     [Trait("Req", "SEC-56")]
     public async Task The_export_carries_the_list_columns_and_pay_only_for_a_holder()
     {

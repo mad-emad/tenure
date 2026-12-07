@@ -69,7 +69,9 @@ public static class GetEmployeeProfile
         bool RestoreAccess,
         bool ChangeAccountKind,
         bool ChangeCompensationPermission,
-        bool Comment
+        bool Comment,
+        bool ViewPay,
+        bool ViewHistory
     );
 
     public static RouteHandlerBuilder Map(RouteGroupBuilder group) =>
@@ -212,7 +214,9 @@ public static class GetEmployeeProfile
                 && !self
                 && !ended
                 && r.Kind == AccountKind.Admin,
-            Comment: admin
+            Comment: admin,
+            ViewPay: access.CanViewPayOf(r.Id),
+            ViewHistory: admin
         );
     }
 }

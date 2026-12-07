@@ -11558,7 +11558,9 @@
           "restoreAccess",
           "changeAccountKind",
           "changeCompensationPermission",
-          "comment"
+          "comment",
+          "viewPay",
+          "viewHistory"
         ],
         "type": "object",
         "properties": {
@@ -11599,6 +11601,12 @@
             "type": "boolean"
           },
           "comment": {
+            "type": "boolean"
+          },
+          "viewPay": {
+            "type": "boolean"
+          },
+          "viewHistory": {
             "type": "boolean"
           }
         },

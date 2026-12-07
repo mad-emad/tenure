@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { Avatar } from "@/components/shared/avatar";
 import { DateText } from "@/components/shared/format";
 import { ErrorState } from "@/components/shared/error-state";
@@ -33,38 +34,84 @@ function StateLine({ profile }: { profile: GetEmployeeProfileResponse }) {
   );
 }
 
-// The private profile (PPL-62) in tabs (M13). Attendance, leave, pay and the other modules' tabs
-// join here when their packages land; comments load only when their tab opens (PERF-11).
+/**
+ * The other modules' profile tabs (D79), placed by the route as the shell places its slots
+ * (WEB-33), because a feature does not import another feature.
+ */
+export type ModuleTabs = {
+  attendance: ReactNode;
+  leave: ReactNode;
+  compensation: ReactNode;
+  loans: ReactNode;
+  expenses: ReactNode;
+  documents: ReactNode;
+  assets: ReactNode;
+  history: ReactNode;
+};
+
+type ProfileTab = {
+  value: string;
+  label: string;
+  /** Whether the API lets the caller see it; absent means everyone who sees the profile. */
+  shown?: boolean;
+  content: ReactNode;
+};
+
+// The private profile (PPL-62) in M13's tab order. The API's `can` flags decide which tabs show,
+// and each tab's endpoint enforces its own access. A tab's content loads only when it opens
+// (PERF-11).
 function PrivateProfile({
   person,
   profile,
+  moduleTabs,
 }: {
   person: GetEmployeeResponse;
   profile: GetEmployeeProfileResponse;
+  moduleTabs: ModuleTabs;
 }) {
   const [tab, setTab] = useTabParam("tab", "overview");
-  const tabs = [
-    { value: "overview", label: "Overview" },
-    { value: "employment", label: "Employment" },
-    { value: "contact", label: "Contact" },
-    ...(profile.can.comment ? [{ value: "comments", label: "Comments" }] : []),
+  const id = profile.id;
+  const all: ProfileTab[] = [
+    {
+      value: "overview",
+      label: "Overview",
+      content: <OverviewSection person={person} profile={profile} />,
+    },
+    { value: "employment", label: "Employment", content: <EmploymentSection profile={profile} /> },
+    { value: "contact", label: "Contact", content: <ContactSection profile={profile} /> },
+    { value: "attendance", label: "Attendance", content: moduleTabs.attendance },
+    { value: "leave", label: "Leave", content: moduleTabs.leave },
+    {
+      value: "compensation",
+      label: "Compensation",
+      shown: profile.can.viewPay,
+      content: moduleTabs.compensation,
+    },
+    { value: "loans", label: "Loans", content: moduleTabs.loans },
+    { value: "expenses", label: "Expenses", content: moduleTabs.expenses },
+    { value: "documents", label: "Documents", content: moduleTabs.documents },
+    { value: "assets", label: "Assets", content: moduleTabs.assets },
+    {
+      value: "comments",
+      label: "Comments",
+      shown: profile.can.comment,
+      content: <RecordComments employeeId={id} />,
+    },
+    {
+      value: "history",
+      label: "History",
+      shown: profile.can.viewHistory,
+      content: moduleTabs.history,
+    },
   ];
+  const tabs = all.filter((t) => t.shown !== false);
   return (
     <Tabs label="Profile sections" tabs={tabs} value={tab} onValueChange={setTab}>
-      <TabsContent value="overview">
-        <OverviewSection person={person} profile={profile} />
-      </TabsContent>
-      <TabsContent value="employment">
-        <EmploymentSection profile={profile} />
-      </TabsContent>
-      <TabsContent value="contact">
-        <ContactSection profile={profile} />
-      </TabsContent>
-      {profile.can.comment && (
-        <TabsContent value="comments">
-          <RecordComments employeeId={profile.id} />
+      {tabs.map((t) => (
+        <TabsContent key={t.value} value={t.value}>
+          {t.content}
         </TabsContent>
-      )}
+      ))}
     </Tabs>
   );
 }
@@ -83,7 +130,7 @@ function usePerson(id: string) {
   return { person: person.data, details, pending, error, retry };
 }
 
-export function PersonDetailPage({ id }: { id: string }) {
+export function PersonDetailPage({ id, moduleTabs }: { id: string; moduleTabs: ModuleTabs }) {
   const { person, details, pending, error, retry } = usePerson(id);
   if (pending) {
     return <PageSkeleton />;
@@ -115,7 +162,7 @@ export function PersonDetailPage({ id }: { id: string }) {
       ) : (
         <>
           <StateLine profile={details} />
-          <PrivateProfile person={person} profile={details} />
+          <PrivateProfile person={person} profile={details} moduleTabs={moduleTabs} />
         </>
       )}
     </Page>

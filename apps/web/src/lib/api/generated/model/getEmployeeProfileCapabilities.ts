@@ -22,4 +22,6 @@ export interface GetEmployeeProfileCapabilities {
   changeAccountKind: boolean;
   changeCompensationPermission: boolean;
   comment: boolean;
+  viewPay: boolean;
+  viewHistory: boolean;
 }
