@@ -202,6 +202,28 @@ public sealed class AttendanceCorrectionsEndpointsTests(TestHost host)
     }
 
     [Fact]
+    [Trait("Req", "SHF-41")]
+    public async Task A_weekend_day_takes_a_correction_because_work_on_it_counts()
+    {
+        var (org, _, riley) = await TeamAsync();
+        var sundayToThursday = await org.AddShiftAsync(
+            "Sun-Thu",
+            "08:00",
+            "16:00",
+            Ct,
+            [0, 1, 2, 3, 4]
+        );
+        await org.AssignShiftAsync(riley, sundayToThursday, new DateOnly(2027, 3, 1), Ct);
+        using var self = await AuthedClient.ForAsync(riley, Ct);
+
+        var friday = new DateOnly(2027, 3, 5);
+        using var filed = await FileAsync(self, friday, "10:00", "14:00");
+
+        var waiting = await ReadAsync<CorrectionResponse>(filed, HttpStatusCode.Created);
+        Assert.Equal(AttendanceCorrectionStatus.Waiting, waiting.Status);
+    }
+
+    [Fact]
     [Trait("Req", "ATT-53")]
     public async Task Approval_is_refused_when_the_day_became_leave_after_filing()
     {
