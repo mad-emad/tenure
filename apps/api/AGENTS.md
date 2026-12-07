@@ -68,6 +68,8 @@ Copy the Departments slice: `src/Tenure.Api/Features/Organization/Departments/` 
   3. Bodies are limited to 1 MB. Mark a file upload endpoint with `.AcceptsUpload()` and the
      employee import with `.AcceptsEmployeeImport()` (`Common/Endpoints/RequestBodyLimits.cs`);
      every other endpoint keeps 1 MB and answers 413 `common.payload_too_large` past it.
+     A body of a type the endpoint does not accept answers 415 `common.unsupported_media_type`;
+     the permission matrix sends an upload endpoint a small multipart body, so it needs no change.
   4. Load a route id with `db.RequireAsync<T>(id, ct)` (404), like `UpdateDepartment.cs`, and a
      body id with `db.RequireReferenceAsync<T>(id, "<field>", ct)` or `RequireReferencesAsync`
      (422 `common.invalid_reference`). A read that projects filters by id and returns
@@ -119,6 +121,16 @@ Copy the Departments slice: `src/Tenure.Api/Features/Organization/Departments/` 
   a comment, like `OrganizationDemoSeed.Order`); add the rows and
   `context.Register("<entity>:<slug>", id)` each one other seeds refer to, and test the result in
   `<Module>DemoSeedTests.cs`.
+- **Delete a record that owns files:** call `FileUploads.DeleteForOwnerAsync(<kind>, id, ct)` (or
+  `DeleteForOwnersAsync` for cascaded children) before the save, and save with
+  `FileUploads.SaveAsync(ct)`, which removes the uploaded bytes afterwards; a handler that commits
+  its own transaction calls `RemoveReleasedBytesAsync` after the commit. Never delete `StoredFile`
+  rows or bytes yourself.
+- **Add an export:** the endpoint takes `ExportFormat format` from the query (`csv` or `xlsx`) and
+  writes through `Exporter`.
+- **A platform test that needs an endpoint the application lacks:** map it with
+  `new ApiFactory(await TestDatabase.SharedAsync(), endpoints: app => ...)` in a class fixture,
+  like `FrameworkRejectionTests.cs`.
 - **Error codes:** a module with no code in the catalogue of `05-architecture.md` §3.5 has no
   `<Module>Errors.cs`.
 - **Ask for a schema change:** never edit a `*Configuration.cs`, the model snapshot or a
