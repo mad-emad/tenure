@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { PlaceholderPage } from "@/components/shared/placeholder-page";
+import { ShiftFormPage } from "@/features/attendance/components/shift-form-page";
 
-export const metadata: Metadata = { title: "Add a shift" };
+export const metadata: Metadata = { title: "Add shift" };
 
-export default function AdminShiftsNewPage() {
-  return <PlaceholderPage title="Add a shift" />;
+export default function Page() {
+  return <ShiftFormPage />;
 }

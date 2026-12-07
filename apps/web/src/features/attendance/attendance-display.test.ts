@@ -5,6 +5,7 @@ import {
   monthParamRange,
   monthRange,
   percentageText,
+  punchIntervals,
   shiftMonth,
   timelineOffset,
   todayText,
@@ -101,5 +102,24 @@ describe("timelineOffset", () => {
   it("places a punch on the work date's line, an overnight one past midnight capped at the end", () => {
     expect(timelineOffset("2027-03-08", "2027-03-08", "12:00:00")).toBe(50);
     expect(timelineOffset("2027-03-08", "2027-03-09", "06:00:00")).toBe(100);
+  });
+});
+
+const at = (id: string, kind: "checkIn" | "checkOut") => ({
+  id,
+  kind,
+  occurredAt: "2027-03-08T14:00:00Z",
+  localDate: "2027-03-08",
+  localTime: "09:00:00",
+  source: "self" as const,
+});
+
+describe("punchIntervals", () => {
+  it("pairs each check-in with the next check-out and leaves the last one open", () => {
+    const pairs = punchIntervals([at("a", "checkIn"), at("b", "checkOut"), at("c", "checkIn")]);
+    expect(pairs.map((p) => [p.start.id, p.end?.id ?? null])).toEqual([
+      ["a", "b"],
+      ["c", null],
+    ]);
   });
 });

@@ -3,6 +3,7 @@ import type {
   AttendanceStatus,
   DayOfWeek,
   NullableOfFullDaySkipReason,
+  PunchResponse,
   TodayResponse,
 } from "@/lib/api/generated/model";
 import { formatHours } from "@/lib/format";
@@ -10,9 +11,14 @@ import { formatHours } from "@/lib/format";
 // Pure helpers for the attendance pages: the month a range covers, the words of a state and the
 // labels of the API's enums. The API decides every status; these only name what it sent.
 
+/** The year and month (1–12) of a `YYYY-MM-DD` date. */
+function yearMonth(date: string): { year: number; month: number } {
+  return { year: Number(date.slice(0, 4)), month: Number(date.slice(5, 7)) };
+}
+
 /** The first and last date (`YYYY-MM-DD`) of the month that holds `date`. */
 export function monthRange(date: string): { from: string; to: string } {
-  const [year, month] = date.split("-").map(Number);
+  const { year, month } = yearMonth(date);
   const last = new Date(Date.UTC(year, month, 0)).getUTCDate();
   const mm = String(month).padStart(2, "0");
   return { from: `${year}-${mm}-01`, to: `${year}-${mm}-${String(last).padStart(2, "0")}` };
@@ -20,14 +26,14 @@ export function monthRange(date: string): { from: string; to: string } {
 
 /** The first date of the month `delta` months from the one that holds `date`. */
 export function shiftMonth(date: string, delta: number): string {
-  const [year, month] = date.split("-").map(Number);
+  const { year, month } = yearMonth(date);
   const moved = new Date(Date.UTC(year, month - 1 + delta, 1));
   return moved.toISOString().slice(0, 10);
 }
 
 /** "March 2027" for the month that holds `date`. */
 export function monthLabel(date: string): string {
-  const [year, month] = date.split("-").map(Number);
+  const { year, month } = yearMonth(date);
   return new Intl.DateTimeFormat("en", { month: "long", year: "numeric", timeZone: "UTC" }).format(
     new Date(Date.UTC(year, month - 1, 1)),
   );
@@ -114,9 +120,12 @@ export const weekFromMonday: DayOfWeek[] = [
 export function workingDaysText(days: DayOfWeek[]): string {
   const ordered = weekFromMonday.filter((d) => days.includes(d));
   const indexes = ordered.map((d) => weekFromMonday.indexOf(d));
-  const isRun = indexes.length > 2 && indexes.every((n, i) => i === 0 || n === indexes[i - 1] + 1);
-  if (isRun) {
-    return `${dayNames[ordered[0]]}–${dayNames[ordered.at(-1) ?? ordered[0]]}`;
+  const isRun =
+    indexes.length > 2 && indexes.every((n, i) => i === 0 || n === (indexes[i - 1] ?? -2) + 1);
+  const first = ordered[0];
+  const last = ordered.at(-1);
+  if (isRun && first !== undefined && last !== undefined) {
+    return `${dayNames[first]}–${dayNames[last]}`;
   }
   return ordered.map((d) => dayNames[d]).join(", ");
 }
@@ -149,7 +158,24 @@ export function monthParamRange(month: string | null, today: string): { from: st
 
 /** Where a punch falls on a 24-hour line, as a percentage from the start of the work date. */
 export function timelineOffset(workDate: string, localDate: string, localTime: string): number {
-  const [h, m] = localTime.split(":").map(Number);
+  const minutes = Number(localTime.slice(0, 2)) * 60 + Number(localTime.slice(3, 5));
   const nextDay = localDate > workDate ? 24 * 60 : 0;
-  return Math.min(100, ((nextDay + h * 60 + m) / (24 * 60)) * 100);
+  return Math.min(100, ((nextDay + minutes) / (24 * 60)) * 100);
+}
+
+/**
+ * The worked intervals of a day's punches for its timeline: each check-in with the check-out after
+ * it; an open check-in (an Incomplete or running day) has no end.
+ */
+export function punchIntervals(punches: PunchResponse[]) {
+  const result: { start: PunchResponse; end: PunchResponse | null }[] = [];
+  for (const punch of punches) {
+    const open = result.at(-1);
+    if (punch.kind === "checkIn") {
+      result.push({ start: punch, end: null });
+    } else if (open !== undefined && open.end === null) {
+      open.end = punch;
+    }
+  }
+  return result;
 }

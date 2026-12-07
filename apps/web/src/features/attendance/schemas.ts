@@ -16,13 +16,37 @@ import type {
 // feedback; the API stays the authority. Each schema is typed against the generated request, so
 // an API change breaks this file.
 
-const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Pick a date.");
+const isoDate = z.string({ error: "Pick a date." }).regex(/^\d{4}-\d{2}-\d{2}$/, "Pick a date.");
 
 // The time input gives HH:mm; the API takes a time of day as HH:mm:ss.
 const timeOfDay = z
-  .string()
+  .string({ error: "Enter a time." })
   .regex(/^\d{2}:\d{2}(:\d{2})?$/, "Enter a time.")
   .transform((value) => (value.length === 5 ? `${value}:00` : value));
+
+// SHF-03: hours are entered as hours and minutes ("8:00") and sent as whole minutes. The form keeps
+// the text, because a field's value and its submitted value have one type; `toShiftRequest`
+// converts it.
+const hoursPattern = /^(\d{1,2}):([0-5]\d)$/;
+
+/** Whole minutes of "8:00", or null when the text is not hours and minutes. */
+export function parseHoursAndMinutes(value: string): number | null {
+  const match = hoursPattern.exec(value.trim());
+  return match === null ? null : Number(match[1]) * 60 + Number(match[2]);
+}
+
+/** "8:00" for 480 minutes, the form's value for a stored figure. */
+export function toHoursAndMinutes(minutes: number): string {
+  return `${String(Math.floor(minutes / 60))}:${String(minutes % 60).padStart(2, "0")}`;
+}
+
+const hoursAndMinutes = (min: number, tooShort: string) =>
+  z
+    .string()
+    .trim()
+    .regex(hoursPattern, "Enter hours and minutes, like 8:00.")
+    .refine((value) => (parseHoursAndMinutes(value) ?? 0) >= min, tooShort)
+    .refine((value) => (parseHoursAndMinutes(value) ?? 0) <= 1440, "At most 24:00.");
 
 const reason = z
   .string()
@@ -86,7 +110,15 @@ const weekDays = [
 
 const tagColor = z.enum(tagColors) satisfies z.ZodType<TagColor>;
 
-/** SHF-01 to SHF-04: a shift's times, hours, allowance and working days. */
+const minutes = (value: string) => parseHoursAndMinutes(value) ?? 0;
+
+// The request with the two hour figures as the text the person types.
+type ShiftFormShape = Omit<ShiftRequest, "fullDayMinutes" | "halfDayMinutes"> & {
+  fullDayMinutes: string;
+  halfDayMinutes: string;
+};
+
+/** SHF-01 to SHF-05: a shift's times, hours, allowance and working days. */
 export const shiftSchema = z
   .object({
     name: z.string().trim().min(1, "Enter a name.").max(100, "Use 100 characters or fewer."),
@@ -94,9 +126,13 @@ export const shiftSchema = z
     color: tagColor,
     startTime: timeOfDay,
     endTime: timeOfDay,
-    fullDayMinutes: z.number().int().min(30, "At least 30 minutes.").max(1440),
-    halfDayMinutes: z.number().int().min(1, "More than zero.").max(1440),
-    shortfallAllowanceMinutes: z.number().int().min(0).max(180, "At most 180 minutes."),
+    fullDayMinutes: hoursAndMinutes(30, "At least 0:30."),
+    halfDayMinutes: hoursAndMinutes(1, "More than 0:00."),
+    shortfallAllowanceMinutes: z
+      .number({ error: "Enter minutes." })
+      .int()
+      .min(0)
+      .max(180, "At most 180 minutes."),
     workingDays: z.array(z.enum(weekDays)).min(1, "Choose at least one day."),
     holidaySetIds: z.array(z.string()),
   })
@@ -104,16 +140,25 @@ export const shiftSchema = z
     path: ["endTime"],
     message: "The end time must differ from the start time.",
   })
-  .refine((s) => s.halfDayMinutes <= s.fullDayMinutes, {
+  .refine((s) => minutes(s.halfDayMinutes) <= minutes(s.fullDayMinutes), {
     path: ["halfDayMinutes"],
     message: "Not more than the full-day hours.",
   })
-  .refine((s) => s.shortfallAllowanceMinutes < s.fullDayMinutes, {
+  .refine((s) => s.shortfallAllowanceMinutes < minutes(s.fullDayMinutes), {
     path: ["shortfallAllowanceMinutes"],
     message: "Less than the full-day hours.",
-  }) satisfies z.ZodType<ShiftRequest>;
+  }) satisfies z.ZodType<ShiftFormShape>;
 
 export type ShiftFormValues = z.input<typeof shiftSchema>;
+
+/** The shift request from the form's values, with the hours as whole minutes. */
+export function toShiftRequest(values: z.output<typeof shiftSchema>): ShiftRequest {
+  return {
+    ...values,
+    fullDayMinutes: minutes(values.fullDayMinutes),
+    halfDayMinutes: minutes(values.halfDayMinutes),
+  };
+}
 
 /** SHF-30, SHF-31: a holiday set's dates appear once each; the multiplier has two decimals. */
 export const holidaySetSchema = z
@@ -121,7 +166,7 @@ export const holidaySetSchema = z
     name: z.string().trim().min(1, "Enter a name.").max(100, "Use 100 characters or fewer."),
     description: z.string().trim().max(500, "Use 500 characters or fewer."),
     payMultiplier: z
-      .number()
+      .number({ error: "Enter a multiplier." })
       .min(1, "At least 1.00.")
       .max(10, "At most 10.00.")
       .refine((n) => Math.round(n * 100) === n * 100, "Use at most two decimals."),
@@ -144,7 +189,7 @@ export type HolidaySetFormValues = z.input<typeof holidaySetSchema>;
 
 /** SHF-20, SHF-22: a shift from a date for chosen people. */
 export const changeShiftSchema = z.object({
-  shiftId: z.string().min(1, "Choose a shift."),
+  shiftId: z.string({ error: "Choose a shift." }).min(1, "Choose a shift."),
   startsOn: isoDate,
   employeeIds: z.array(z.string()).min(1, "Choose at least one person.").max(500),
   note: z.string().trim().max(500, "Use 500 characters or fewer."),

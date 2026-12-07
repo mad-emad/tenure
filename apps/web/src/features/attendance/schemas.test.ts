@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   changeShiftSchema,
+  toHoursAndMinutes,
+  toShiftRequest,
   correctionSchema,
   editDaySchema,
   holidaySetSchema,
@@ -15,8 +17,8 @@ const shift = {
   color: "blue" as const,
   startTime: "09:00",
   endTime: "17:00",
-  fullDayMinutes: 480,
-  halfDayMinutes: 240,
+  fullDayMinutes: "8:00",
+  halfDayMinutes: "4:00",
   shortfallAllowanceMinutes: 15,
   workingDays: ["monday" as const],
   holidaySetIds: [],
@@ -76,8 +78,15 @@ describe("shiftSchema", () => {
     expect(shiftSchema.safeParse({ ...shift, endTime: "09:00" }).success).toBe(false);
   });
 
-  it("SHF-02 the half-day hours are not more than the full-day hours", () => {
-    expect(shiftSchema.safeParse({ ...shift, halfDayMinutes: 481 }).success).toBe(false);
+  it("SHF-03 takes hours and minutes and sends whole minutes", () => {
+    const parsed = toShiftRequest(shiftSchema.parse({ ...shift, fullDayMinutes: " 7:45 " }));
+    expect([parsed.fullDayMinutes, parsed.halfDayMinutes]).toEqual([465, 240]);
+    expect(shiftSchema.safeParse({ ...shift, fullDayMinutes: "0:20" }).success).toBe(false);
+    expect(shiftSchema.safeParse({ ...shift, fullDayMinutes: "8h" }).success).toBe(false);
+  });
+
+  it("SHF-03 the half-day minimum is not more than the full-day hours", () => {
+    expect(shiftSchema.safeParse({ ...shift, halfDayMinutes: "8:01" }).success).toBe(false);
   });
 
   it("SHF-04 the allowance is 0 to 180 and less than the full day", () => {
@@ -91,7 +100,7 @@ describe("shiftSchema", () => {
     expect(shiftSchema.safeParse(short).success).toBe(false);
   });
 
-  it("SHF-03 needs a working day", () => {
+  it("SHF-05 needs a working day", () => {
     expect(shiftSchema.safeParse({ ...shift, workingDays: [] }).success).toBe(false);
   });
 });
@@ -118,5 +127,15 @@ describe("changeShiftSchema", () => {
     const change = { shiftId: "s1", startsOn: "2027-03-15", employeeIds: ["e1"], note: "" };
     expect(changeShiftSchema.safeParse(change).success).toBe(true);
     expect(changeShiftSchema.safeParse({ ...change, employeeIds: [] }).success).toBe(false);
+  });
+});
+
+describe("toHoursAndMinutes", () => {
+  it("SHF-03 shows stored minutes as hours and minutes", () => {
+    expect([toHoursAndMinutes(480), toHoursAndMinutes(245), toHoursAndMinutes(30)]).toEqual([
+      "8:00",
+      "4:05",
+      "0:30",
+    ]);
   });
 });
