@@ -65,7 +65,7 @@ public sealed class ExportFormatTests(ExportFormatTests.ProbeApi probe)
 
         var document = JsonElement.Parse(await client.GetStringAsync("/api/v1/openapi.json", Ct));
 
-        var format = document
+        var parameter = document
             .GetProperty("paths")
             .GetProperty(Export)
             .GetProperty("get")
@@ -73,8 +73,9 @@ public sealed class ExportFormatTests(ExportFormatTests.ProbeApi probe)
             .EnumerateArray()
             .Single(p =>
                 string.Equals(p.GetProperty("name").GetString(), "format", StringComparison.Ordinal)
-            )
-            .GetProperty("schema");
+            );
+        var format = parameter.GetProperty("schema");
+        Assert.False(string.IsNullOrEmpty(parameter.GetProperty("description").GetString()));
         Assert.Equal("string", format.GetProperty("type").GetString());
         Assert.Equal(
             ["csv", "xlsx"],

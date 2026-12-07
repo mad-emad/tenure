@@ -220,6 +220,8 @@ public static class OpenApiConventions
                 [
                     .. ExportFormat.All.Select(f => (JsonNode)JsonValue.Create(f.Value)),
                 ];
+                parameter.Description ??=
+                    "The file format of the export (05-architecture.md API-64).";
             }
         }
 
