@@ -1,8 +1,11 @@
 using System.Collections.Concurrent;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Tenure.Api.Common.Contracts;
 using Tenure.Api.Common.Jobs;
+using Tenure.Api.Common.Persistence;
 using Tenure.Api.Common.Tenancy;
+using Tenure.Api.Features.Organization.Domain;
 using Tenure.Api.Tests.Support;
 
 namespace Tenure.Api.Tests.Architecture;
@@ -60,6 +63,63 @@ public sealed class DailyTaskHostTests : IAsyncLifetime
             ],
             _runs.Entries.OrderBy(r => r.Date).ThenBy(r => r.Organization == tokyo)
         );
+    }
+
+    [Fact]
+    [Trait("Req", "API-39")]
+    public async Task An_unknown_time_zone_is_skipped_and_the_others_still_run()
+    {
+        var broken = await CreateAsync(OrganizationProfile.Minimal, "America/New_York");
+        var healthy = await CreateAsync(OrganizationProfile.Demo, "Asia/Tokyo");
+        await ChangeOrganizationAsync(broken, (db, organization) =>
+            db.Entry(organization).Property(o => o.TimeZone).CurrentValue = "Nowhere/Unknown"
+        );
+
+        await _api.Services.GetRequiredService<DailyTaskHost>().RunOnceAsync(Ct);
+
+        Assert.Equal([healthy], _runs.Entries.Select(r => r.Organization));
+    }
+
+    [Fact]
+    [Trait("Req", "API-39")]
+    public async Task A_deleted_organization_is_forgotten()
+    {
+        var kept = await CreateAsync(OrganizationProfile.Minimal, "America/New_York");
+        var deleted = await CreateAsync(OrganizationProfile.Demo, "Asia/Tokyo");
+        var host = _api.Services.GetRequiredService<DailyTaskHost>();
+        await host.RunOnceAsync(Ct);
+        // Each organization remembers one run per registered task.
+        var perOrganization = host.RememberedRuns / 2;
+        await ChangeOrganizationAsync(deleted, (db, organization) => db.Remove(organization));
+
+        await host.RunOnceAsync(Ct);
+
+        Assert.Equal(perOrganization, host.RememberedRuns);
+        Assert.Contains(_runs.Entries, r => r.Organization == kept);
+    }
+
+    [Fact]
+    [Trait("Req", "API-39")]
+    public async Task A_database_that_cannot_be_reached_is_logged_not_thrown()
+    {
+        await using var unreachable = new ApiFactory(
+            "Host=127.0.0.1;Port=1;Database=none;Timeout=1"
+        );
+
+        var failure = await Record.ExceptionAsync(() =>
+            unreachable.Services.GetRequiredService<DailyTaskHost>().RunOnceAsync(Ct)
+        );
+
+        Assert.Null(failure);
+    }
+
+    // Organizations are a global type, so a plain scope loads and saves one.
+    private async Task ChangeOrganizationAsync(Guid id, Action<AppDbContext, Organization> change)
+    {
+        await using var scope = _api.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        change(db, await db.Set<Organization>().SingleAsync(o => o.Id == id, Ct));
+        await db.SaveChangesAsync(Ct);
     }
 
     private async Task<Guid> CreateAsync(OrganizationProfile profile, string timeZone)

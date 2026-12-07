@@ -11,8 +11,9 @@ namespace Tenure.Api.Common.Jobs;
 /// <summary>
 /// The daily-task host (05-architecture.md API-38 to API-40): every 15 minutes it runs each
 /// registered <see cref="IDailyTask"/> once per organization and local date, in a scope of its
-/// own that enters that organization (ISO-14). The last date run is kept in memory; a failure is
-/// logged and does not stop the others.
+/// own that enters that organization (ISO-14). The last date run is kept in memory, for the
+/// organizations that still exist; a failure (listing the organizations, resolving a time zone,
+/// a task) is logged and never stops the host or the other organizations (API-39).
 /// </summary>
 public sealed partial class DailyTaskHost(
     IServiceScopeFactory scopes,
@@ -29,16 +30,28 @@ public sealed partial class DailyTaskHost(
         using var timer = new PeriodicTimer(Interval, clock);
         do
         {
-            await RunOnceAsync(stoppingToken);
+            try
+            {
+                await RunOnceAsync(stoppingToken);
+            }
+            catch (Exception exception) when (exception is not OperationCanceledException)
+            {
+                // An unhandled exception would stop the whole host; the next tick tries again.
+                LogTickFailed(logger, exception);
+            }
         } while (await timer.WaitForNextTickAsync(stoppingToken));
     }
+
+    /// <summary>The number of (task, organization) pairs whose last run is remembered.</summary>
+    internal int RememberedRuns => lastRun.Count;
 
     /// <summary>One tick: every organization, every task not yet run for its local date.</summary>
     public async Task RunOnceAsync(CancellationToken ct)
     {
         List<(Guid Id, string TimeZone)> organizations;
-        await using (var scope = scopes.CreateAsyncScope())
+        try
         {
+            await using var scope = scopes.CreateAsyncScope();
             var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
             // Organizations are a global type: listing them needs no filter bypass (ISO-11).
             organizations = (
@@ -50,11 +63,33 @@ public sealed partial class DailyTaskHost(
                 .Select(o => (o.Id, o.TimeZone))
                 .ToList();
         }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            LogListingFailed(logger, exception);
+            return;
+        }
+
+        // A deleted organization (a cleaned-up demo) is forgotten, so memory does not grow.
+        var existing = organizations.Select(o => o.Id).ToHashSet();
+        foreach (var key in lastRun.Keys.Where(key => !existing.Contains(key.Organization)))
+        {
+            lastRun.TryRemove(key, out _);
+        }
 
         var now = clock.GetUtcNow();
         foreach (var (organizationId, timeZone) in organizations)
         {
-            var today = OrgClock.LocalDate(now, timeZone);
+            DateOnly today;
+            try
+            {
+                today = OrgClock.LocalDate(now, timeZone);
+            }
+            catch (Exception exception) when (exception is not OperationCanceledException)
+            {
+                LogTimeZoneFailed(logger, exception, organizationId);
+                continue;
+            }
+
             await RunForOrganizationAsync(organizationId, today, ct);
         }
     }
@@ -93,6 +128,25 @@ public sealed partial class DailyTaskHost(
             }
         }
     }
+
+    [LoggerMessage(
+        Level = LogLevel.Error,
+        Message = "Daily tasks could not list the organizations"
+    )]
+    private static partial void LogListingFailed(ILogger logger, Exception exception);
+
+    [LoggerMessage(
+        Level = LogLevel.Error,
+        Message = "Daily tasks could not resolve the time zone of organization {OrganizationId}"
+    )]
+    private static partial void LogTimeZoneFailed(
+        ILogger logger,
+        Exception exception,
+        Guid organizationId
+    );
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "A daily-task tick failed")]
+    private static partial void LogTickFailed(ILogger logger, Exception exception);
 
     [LoggerMessage(
         Level = LogLevel.Error,
