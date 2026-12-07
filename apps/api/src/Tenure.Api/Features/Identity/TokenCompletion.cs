@@ -15,12 +15,15 @@ namespace Tenure.Api.Features.Identity;
 /// The token checks shared by reset completion, invitation preview and acceptance (04-security.md
 /// SEC-24, SEC-87): the allow-listed lookup by hash, the demo refusal, then inside that
 /// organization the token and the account state. Any failed check is the one generic
-/// <c>identity.link_invalid</c>.
+/// <c>identity.link_invalid</c>. Inside the transaction of <see cref="BeginAsync"/> the token row
+/// is locked before it is read, so two completions of one token run one after the other and the
+/// second finds it used (SEC-19, TEST-30).
 /// </summary>
 public sealed class TokenCompletion(
     AccountLookup lookup,
     AppDbContext db,
     TenantContext tenant,
+    RowLocks locks,
     CurrentUser user,
     OrgClock clock,
     IPasswordHasher<Account> hasher
@@ -40,6 +43,11 @@ public sealed class TokenCompletion(
         }
 
         tenant.Enter(owner.OrganizationId);
+        if (db.Database.CurrentTransaction is not null)
+        {
+            await locks.LockAsync<AccountToken>(owner.TokenId, ct);
+        }
+
         var found = await (
             from row in db.Set<AccountToken>()
             join account in db.Set<Account>() on row.AccountId equals account.Id
@@ -73,7 +81,10 @@ public sealed class TokenCompletion(
         return new OpenedToken(found.row, found.account, found.employee);
     }
 
-    /// <summary>Sets the password, marks the token used and ends every session, in one transaction.</summary>
+    /// <summary>
+    /// Opens the transaction a completion runs in; call it before <see cref="OpenAsync"/>, so the
+    /// token row is locked and its checks are made inside the lock.
+    /// </summary>
     public async Task<IDbContextTransaction> BeginAsync(CancellationToken ct) =>
         await db.Database.BeginTransactionAsync(ct);
 

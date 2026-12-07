@@ -63,6 +63,53 @@ public sealed partial class LinkTests(TestHost host)
     }
 
     [Fact]
+    [Trait("Req", "SEC-19")]
+    [Trait("Req", "TEST-30")]
+    public async Task A_link_completed_twice_at_once_works_exactly_once()
+    {
+        var organization = await TestOrganization.CreateAsync(await host.ApiAsync(), Ct);
+        var person = await organization.AddPersonAsync(Ct);
+        var token = await IssueAsync(
+            organization,
+            person,
+            TokenPurpose.PasswordReset,
+            organization.Api.Clock.GetUtcNow()
+        );
+        using var first = AuthedClient.Anonymous(organization.Api);
+        using var second = AuthedClient.Anonymous(organization.Api);
+
+        var responses = await Task.WhenAll(
+            CompleteResetAsync(first, token),
+            CompleteResetAsync(second, token)
+        );
+
+        try
+        {
+            Assert.Single(responses, r => r.StatusCode == HttpStatusCode.NoContent);
+            await Problems.AssertAsync(
+                Assert.Single(responses, r => r.StatusCode != HttpStatusCode.NoContent),
+                HttpStatusCode.BadRequest,
+                "identity.link_invalid"
+            );
+            var resets = await organization.ReadAsync(db =>
+                db.Set<AuditEvent>()
+                    .CountAsync(
+                        e => e.EntityId == person.Id && e.Action == "employee.password-reset",
+                        Ct
+                    )
+            );
+            Assert.Equal(1, resets);
+        }
+        finally
+        {
+            foreach (var response in responses)
+            {
+                response.Dispose();
+            }
+        }
+    }
+
+    [Fact]
     [Trait("Req", "SEC-24")]
     public async Task Expired_reset_link_is_refused()
     {
