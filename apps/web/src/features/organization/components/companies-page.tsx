@@ -1,0 +1,117 @@
+"use client";
+
+import { DownloadIcon } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { Combobox } from "@/components/shared/combobox";
+import { DataTable, type DataTableColumn } from "@/components/shared/data-table/data-table";
+import { useTableState } from "@/components/shared/data-table/use-table-state";
+import { Page } from "@/components/shared/page";
+import { PageHeader } from "@/components/shared/page-header";
+import { Button } from "@/components/ui/button";
+import type { ListCompaniesItem } from "@/lib/api/generated/model";
+import { ExportCompaniesFormat } from "@/lib/api/generated/model/exportCompaniesFormat";
+import {
+  getExportCompaniesUrl,
+  useListCompanies,
+  useListCompanyOptions,
+} from "@/lib/api/generated/organization/organization";
+import { routes } from "@/lib/routes";
+import { DeleteCompanyDialog } from "./delete-company-dialog";
+
+const columns: DataTableColumn<ListCompaniesItem>[] = [
+  { id: "name", header: "Name", sortKey: "name", cell: (c) => c.name },
+  { id: "legalName", header: "Legal name", sortKey: "legalName", cell: (c) => c.legalName },
+  {
+    id: "registrationNumber",
+    header: "Identification number",
+    hideable: true,
+    card: "hidden",
+    cell: (c) => c.registrationNumber,
+  },
+  {
+    id: "parent",
+    header: "Parent company",
+    hideable: true,
+    cell: (c) => c.parentCompany?.name ?? "",
+  },
+  { id: "people", header: "People", align: "end", cell: (c) => c.peopleCount },
+];
+
+// The companies of the organization (02-rules/organization.md ORG-10 to ORG-16): searched,
+// sorted and filtered by parent on the server, exported with the same filters (X-51). The page
+// is in the Organization area, so every person who opens it is an Admin (API-25).
+export function CompaniesPage() {
+  const router = useRouter();
+  const table = useTableState({ defaultSort: "name", filters: { parentCompanyId: {} } });
+  const companies = useListCompanies(table.params);
+  const options = useListCompanyOptions();
+  const [deleting, setDeleting] = useState<ListCompaniesItem | null>(null);
+  const parent = table.filters.parentCompanyId;
+  const parentId = typeof parent === "string" ? parent : null;
+  const exportParams = {
+    q: table.q === "" ? undefined : table.q,
+    parentCompanyId: parentId ?? undefined,
+    sort: table.sort,
+  };
+
+  const addButton = (
+    <Button asChild>
+      <Link href={routes.admin.companyNew}>Add company</Link>
+    </Button>
+  );
+
+  return (
+    <Page>
+      <PageHeader
+        title="Companies"
+        actions={
+          <>
+            {[ExportCompaniesFormat.Csv, ExportCompaniesFormat.Xlsx].map((format) => (
+              <Button key={format} variant="outline" asChild>
+                {/* A plain link: the browser downloads the file through the one origin (API-64). */}
+                <a href={getExportCompaniesUrl({ format, ...exportParams })} download>
+                  <DownloadIcon aria-hidden />
+                  {format === ExportCompaniesFormat.Csv ? "Export CSV" : "Export Excel"}
+                </a>
+              </Button>
+            ))}
+            {addButton}
+          </>
+        }
+      />
+      <DataTable
+        columns={columns}
+        query={companies}
+        table={table}
+        searchLabel="Search companies"
+        filters={
+          <div className="w-full sm:w-64">
+            <Combobox
+              placeholder="Any parent company"
+              searchPlaceholder="Search companies"
+              options={(options.data ?? []).map((c) => ({ value: c.id, label: c.name }))}
+              loading={options.isPending}
+              value={parentId}
+              onChange={(value) => table.setFilter("parentCompanyId", value)}
+            />
+          </div>
+        }
+        emptyState={{ title: "No companies yet", action: addButton }}
+        rowHref={(c) => routes.admin.company(c.id)}
+        rowActions={(c) => [
+          { label: "Edit", onSelect: () => router.push(routes.admin.companyEdit(c.id)) },
+          { label: "Delete", onSelect: () => setDeleting(c), destructive: true },
+        ]}
+      />
+      {deleting !== null && (
+        <DeleteCompanyDialog
+          company={deleting}
+          onClose={() => setDeleting(null)}
+          onDeleted={() => setDeleting(null)}
+        />
+      )}
+    </Page>
+  );
+}

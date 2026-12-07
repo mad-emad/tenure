@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { PlaceholderPage } from "@/components/shared/placeholder-page";
+import { OrgChartPage } from "@/features/organization/components/org-chart-page";
 
 export const metadata: Metadata = { title: "Org chart" };
 
-export default function OrgChartPage() {
-  return <PlaceholderPage title="Org chart" />;
+export default function Page() {
+  return <OrgChartPage />;
 }

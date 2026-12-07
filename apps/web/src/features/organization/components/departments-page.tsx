@@ -8,6 +8,7 @@ import { PageHeader } from "@/components/shared/page-header";
 import { Button } from "@/components/ui/button";
 import type { ListDepartmentsItem } from "@/lib/api/generated/model";
 import { useListDepartments } from "@/lib/api/generated/organization/organization";
+import { AssignPeopleDialog } from "./assign-people-dialog";
 import { DeleteDepartmentDialog } from "./delete-department-dialog";
 import { DepartmentFormDialog } from "./department-form-dialog";
 
@@ -25,6 +26,7 @@ export function DepartmentsPage() {
   const departments = useListDepartments(table.params);
   const [editing, setEditing] = useState<ListDepartmentsItem | "new" | null>(null);
   const [deleting, setDeleting] = useState<ListDepartmentsItem | null>(null);
+  const [assigning, setAssigning] = useState<ListDepartmentsItem | null>(null);
 
   const addButton = <Button onClick={() => setEditing("new")}>Add department</Button>;
 
@@ -39,6 +41,7 @@ export function DepartmentsPage() {
         emptyState={{ title: "No departments yet", action: addButton }}
         rowActions={(d) => [
           { label: "Edit", onSelect: () => setEditing(d) },
+          { label: "Assign people", onSelect: () => setAssigning(d) },
           { label: "Delete", onSelect: () => setDeleting(d), destructive: true },
         ]}
       />
@@ -47,6 +50,9 @@ export function DepartmentsPage() {
           department={editing === "new" ? null : editing}
           onClose={() => setEditing(null)}
         />
+      )}
+      {assigning !== null && (
+        <AssignPeopleDialog department={assigning} onClose={() => setAssigning(null)} />
       )}
       {deleting !== null && (
         <DeleteDepartmentDialog department={deleting} onClose={() => setDeleting(null)} />
