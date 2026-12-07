@@ -11,7 +11,7 @@ import { applyProblemDetails } from "@/lib/api/problem";
 import { cn } from "@/lib/utils";
 import { type ThreadComment, replyParentOf, threadOf } from "./comment-thread";
 import { ConfirmDialog } from "./confirm-dialog";
-import { Field } from "./field";
+import { Field, FormError } from "./field";
 import { DateText } from "./format";
 import { MentionInput, MentionText } from "./mention-input";
 import type { PersonOption } from "./person-picker";
@@ -104,6 +104,7 @@ function Composer({
           />
         )}
       />
+      <FormError message={form.formState.errors.root?.["server"]?.message} />
       <div className="flex justify-end gap-2">
         {onCancel === undefined ? null : (
           <Button variant="ghost" size="sm" onClick={onCancel}>
