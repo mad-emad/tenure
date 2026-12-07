@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.OpenApi;
 using Microsoft.OpenApi;
 using Tenure.Api.Common.Auth;
+using Tenure.Api.Common.Export;
 using Tenure.Api.Features.Organization.Domain;
 
 namespace Tenure.Api.Common.OpenApi;
@@ -42,6 +43,7 @@ public static class OpenApiConventions
             }
         );
         options.AddOperationTransformer(CamelCaseQueryNames);
+        options.AddOperationTransformer(ListExportFormats);
         options.AddOperationTransformer(ProblemResponses.Describe);
         options.AddDocumentTransformer(ProblemResponses.AddSchemas);
     }
@@ -187,6 +189,36 @@ public static class OpenApiConventions
                     .. Currencies
                         .Allowed.Order(StringComparer.Ordinal)
                         .Select(code => (JsonNode)JsonValue.Create(code)),
+                ];
+            }
+        }
+
+        return Task.CompletedTask;
+    }
+
+    // A parameter bound with TryParse is described as a plain string; the generated client gets
+    // the union of the formats instead.
+    private static Task ListExportFormats(
+        OpenApiOperation operation,
+        OpenApiOperationTransformerContext context,
+        CancellationToken ct
+    )
+    {
+        var names = context
+            .Description.ParameterDescriptions.Where(p => p.Type == typeof(ExportFormat))
+            .Select(p => JsonNamingPolicy.CamelCase.ConvertName(p.Name))
+            .ToHashSet(StringComparer.Ordinal);
+        foreach (var parameter in operation.Parameters?.OfType<OpenApiParameter>() ?? [])
+        {
+            if (
+                parameter is { Name: { } name, Schema: OpenApiSchema schema }
+                && names.Contains(name)
+            )
+            {
+                schema.Type = JsonSchemaType.String;
+                schema.Enum =
+                [
+                    .. ExportFormat.All.Select(f => (JsonNode)JsonValue.Create(f.Value)),
                 ];
             }
         }
