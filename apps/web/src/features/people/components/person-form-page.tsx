@@ -17,7 +17,7 @@ import { type IssuedLink, LinkDeliveryDialog } from "./link-delivery-dialog";
 import { PersonFormFields } from "./person-form-fields";
 
 /** A new person's form: nothing chosen yet, invited at once (PPL-30, PPL-40). */
-export const newPersonDefaults: NewPersonValues = {
+const newPersonDefaults: NewPersonValues = {
   name: "",
   workEmail: "",
   companyId: "",

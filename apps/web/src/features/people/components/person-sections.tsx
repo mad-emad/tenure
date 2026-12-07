@@ -54,7 +54,7 @@ function PersonLink({ person }: { person: EmployeeCard }) {
 }
 
 /** The reporting line: the manager and the direct reports (PPL-62, ORG-30). */
-export function ReportingLine({
+function ReportingLine({
   manager,
   reports,
 }: {
