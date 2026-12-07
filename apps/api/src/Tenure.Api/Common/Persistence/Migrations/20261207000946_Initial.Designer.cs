@@ -12,8 +12,8 @@ using Tenure.Api.Common.Persistence;
 namespace Tenure.Api.Common.Persistence.Migrations;
 
 [DbContext(typeof(AppDbContext))]
-[Migration("20261206235439_Initial")]
-partial class _20261206235439_Initial
+[Migration("20261207000946_Initial")]
+partial class _20261207000946_Initial
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -1418,7 +1418,7 @@ partial class _20261206235439_Initial
                     {
                         t.HasCheckConstraint("ck_loans_amount", "amount > 0");
 
-                        t.HasCheckConstraint("ck_loans_dates", "completed_on IS NULL OR completed_on >= paid_out_on");
+                        t.HasCheckConstraint("ck_loans_dates", "completed_on IS NULL OR (paid_out_on IS NOT NULL AND completed_on >= paid_out_on)");
 
                         t.HasCheckConstraint("ck_loans_state", "(status = 'Waiting' AND decided_at IS NULL AND paid_out_on IS NULL AND completed_on IS NULL) OR (status IN ('Approved','Rejected') AND decided_at IS NOT NULL AND paid_out_on IS NULL AND completed_on IS NULL) OR (status = 'PaidOut' AND decided_at IS NOT NULL AND paid_out_on IS NOT NULL AND completed_on IS NULL) OR (status = 'Completed' AND decided_at IS NOT NULL AND paid_out_on IS NOT NULL AND completed_on IS NOT NULL)");
                     });
@@ -3281,7 +3281,7 @@ partial class _20261206235439_Initial
                     {
                         t.HasCheckConstraint("ck_leave_policies_audience", "(audience_scope = 'Everyone') = (cardinality(audience_ids) = 0)");
 
-                        t.HasCheckConstraint("ck_leave_policies_carry_forward", "carry_forward_days IS NULL OR (carry_forward_days >= 0 AND reset_frequency = 'Yearly')");
+                        t.HasCheckConstraint("ck_leave_policies_carry_forward", "carry_forward_days IS NULL OR (carry_forward_days >= 0 AND reset_frequency IS NOT NULL AND reset_frequency = 'Yearly')");
 
                         t.HasCheckConstraint("ck_leave_policies_entitlement", "entitlement_days IS NULL OR (entitlement_days > 0 AND entitlement_days <= 366)");
 

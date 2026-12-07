@@ -44,7 +44,7 @@ internal sealed class LeavePolicyConfiguration : IEntityTypeConfiguration<LeaveP
             );
             t.HasCheckConstraint(
                 "ck_leave_policies_carry_forward",
-                "carry_forward_days IS NULL OR (carry_forward_days >= 0 AND reset_frequency = 'Yearly')"
+                "carry_forward_days IS NULL OR (carry_forward_days >= 0 AND reset_frequency IS NOT NULL AND reset_frequency = 'Yearly')"
             );
             t.HasCheckConstraint("ck_leave_policies_waiting_period", "waiting_period_value >= 0");
             t.HasCheckConstraint(

@@ -7,7 +7,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Tenure.Api.Common.Persistence.Migrations;
 
 /// <inheritdoc />
-public partial class _20261206235439_Initial : Migration
+public partial class _20261207000946_Initial : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
@@ -674,7 +674,7 @@ public partial class _20261206235439_Initial : Migration
                 );
                 table.CheckConstraint(
                     "ck_leave_policies_carry_forward",
-                    "carry_forward_days IS NULL OR (carry_forward_days >= 0 AND reset_frequency = 'Yearly')"
+                    "carry_forward_days IS NULL OR (carry_forward_days >= 0 AND reset_frequency IS NOT NULL AND reset_frequency = 'Yearly')"
                 );
                 table.CheckConstraint(
                     "ck_leave_policies_entitlement",
@@ -2296,7 +2296,7 @@ public partial class _20261206235439_Initial : Migration
                 table.CheckConstraint("ck_loans_amount", "amount > 0");
                 table.CheckConstraint(
                     "ck_loans_dates",
-                    "completed_on IS NULL OR completed_on >= paid_out_on"
+                    "completed_on IS NULL OR (paid_out_on IS NOT NULL AND completed_on >= paid_out_on)"
                 );
                 table.CheckConstraint(
                     "ck_loans_state",

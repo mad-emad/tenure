@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261206235439_Initial";
+    public override string LastMigrationId => "20261207000946_Initial";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1420,7 +1420,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     {
                         t.HasCheckConstraint("ck_loans_amount", "amount > 0");
 
-                        t.HasCheckConstraint("ck_loans_dates", "completed_on IS NULL OR completed_on >= paid_out_on");
+                        t.HasCheckConstraint("ck_loans_dates", "completed_on IS NULL OR (paid_out_on IS NOT NULL AND completed_on >= paid_out_on)");
 
                         t.HasCheckConstraint("ck_loans_state", "(status = 'Waiting' AND decided_at IS NULL AND paid_out_on IS NULL AND completed_on IS NULL) OR (status IN ('Approved','Rejected') AND decided_at IS NOT NULL AND paid_out_on IS NULL AND completed_on IS NULL) OR (status = 'PaidOut' AND decided_at IS NOT NULL AND paid_out_on IS NOT NULL AND completed_on IS NULL) OR (status = 'Completed' AND decided_at IS NOT NULL AND paid_out_on IS NOT NULL AND completed_on IS NOT NULL)");
                     });
@@ -3283,7 +3283,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     {
                         t.HasCheckConstraint("ck_leave_policies_audience", "(audience_scope = 'Everyone') = (cardinality(audience_ids) = 0)");
 
-                        t.HasCheckConstraint("ck_leave_policies_carry_forward", "carry_forward_days IS NULL OR (carry_forward_days >= 0 AND reset_frequency = 'Yearly')");
+                        t.HasCheckConstraint("ck_leave_policies_carry_forward", "carry_forward_days IS NULL OR (carry_forward_days >= 0 AND reset_frequency IS NOT NULL AND reset_frequency = 'Yearly')");
 
                         t.HasCheckConstraint("ck_leave_policies_entitlement", "entitlement_days IS NULL OR (entitlement_days > 0 AND entitlement_days <= 366)");
 

@@ -45,7 +45,6 @@ public sealed partial class ActivityActionTests
         "Rejected entity.rejected",
         "Cancelled entity.cancelled",
         "Withdrawn entity.withdrawn",
-        "ResignationWithdrawn resignation.withdrawn",
         "AutoApproved approval.auto-approved",
         "Verified entity.verified",
         "Paid entity.paid",
@@ -56,7 +55,6 @@ public sealed partial class ActivityActionTests
         "FullDayMarked entity.full-day-marked",
         "ShiftChanged entity.shift-changed",
         "CompensationUpdated compensation.updated",
-        "ExpenseApproved expense.approved",
         "BalanceAdjusted entity.balance-adjusted",
         "Assigned entity.assigned",
         "Returned entity.returned",
@@ -76,13 +74,13 @@ public sealed partial class ActivityActionTests
     ];
 
     // Every action the specification names, with the member and entity that produce it. The
-    // rules chapters name all but resignation.withdrawn, which is in 09-demo.md SEED-62.
+    // rules chapters name all but exit-request.withdrawn, which is in 09-demo.md SEED-62.
     public static TheoryData<string, string, ActivityAction> NamedInTheSpecification =>
         new()
         {
             { "approval.auto-approved", nameof(LeaveRequest), ActivityAction.AutoApproved },
             { "asset.returned", nameof(Asset), ActivityAction.Returned },
-            { "compensation.updated", nameof(PayStructure), ActivityAction.CompensationUpdated },
+            { "compensation.updated", nameof(Employee), ActivityAction.CompensationUpdated },
             { "employee.activated", nameof(Employee), ActivityAction.InvitationAccepted },
             { "employee.employment-ended", nameof(Employee), ActivityAction.EmploymentEnded },
             {
@@ -90,9 +88,9 @@ public sealed partial class ActivityActionTests
                 nameof(Employee),
                 ActivityAction.PasswordResetLinkIssued
             },
-            { "expense.approved", nameof(ExpenseRequest), ActivityAction.ExpenseApproved },
+            { "expense-request.approved", nameof(ExpenseRequest), ActivityAction.Approved },
             { "loan-type.deleted", nameof(LoanType), ActivityAction.Deleted },
-            { "resignation.withdrawn", nameof(ExitRequest), ActivityAction.ResignationWithdrawn },
+            { "exit-request.withdrawn", nameof(ExitRequest), ActivityAction.Withdrawn },
         };
 
     [Fact]

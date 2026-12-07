@@ -205,6 +205,12 @@ public sealed partial class ConstraintTests(TestHost host)
         ("ux_attendance_corrections_employee_id_date_waiting", Copy("attendance_corrections")),
         ("ck_leave_policies_audience", Update("leave_policies", "audience_scope = 'Company'")),
         ("ck_leave_policies_carry_forward", Update("leave_policies", "carry_forward_days = -1")),
+        // Without its IS NOT NULL term this check would pass on unknown; Postgres tests checks in
+        // name order, so _carry_forward answers before _type_fields (D74).
+        (
+            "ck_leave_policies_carry_forward",
+            Update("leave_policies", "carry_forward_days = 1, reset_frequency = NULL")
+        ),
         ("ck_leave_policies_entitlement", Update("leave_policies", "entitlement_days = 400")),
         ("ck_leave_policies_type_fields", Update("leave_policies", "entitlement_days = NULL")),
         ("ck_leave_policies_validity", Update("leave_policies", "valid_until = valid_from - 1")),
@@ -267,6 +273,14 @@ public sealed partial class ConstraintTests(TestHost host)
             Update(
                 "loans",
                 "status = 'Completed', decided_at = now(), paid_out_on = '2027-03-10', completed_on = '2027-03-09'"
+            )
+        ),
+        // A completion date with no pay-out date; _dates answers before _state (D74).
+        (
+            "ck_loans_dates",
+            Update(
+                "loans",
+                "status = 'Completed', decided_at = now(), paid_out_on = NULL, completed_on = '2027-03-09'"
             )
         ),
         ("ck_loans_state", Update("loans", "status = 'Approved'")),

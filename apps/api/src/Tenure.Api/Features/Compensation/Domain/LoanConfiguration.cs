@@ -30,7 +30,7 @@ internal sealed class LoanConfiguration : IEntityTypeConfiguration<Loan>
             );
             t.HasCheckConstraint(
                 "ck_loans_dates",
-                "completed_on IS NULL OR completed_on >= paid_out_on"
+                "completed_on IS NULL OR (paid_out_on IS NOT NULL AND completed_on >= paid_out_on)"
             );
         });
 

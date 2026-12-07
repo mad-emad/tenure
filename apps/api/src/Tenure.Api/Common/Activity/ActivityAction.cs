@@ -5,8 +5,9 @@ namespace Tenure.Api.Common.Activity;
 /// lower-case kebab form, built from the recorded entity's type and the member (for example
 /// <c>Employee</c> and <see cref="EmploymentEnded"/> give <c>employee.employment-ended</c>,
 /// 02-rules/dashboard-and-activity.md ACT-01). Where a rules chapter names the action
-/// differently, its name is authoritative and the member carries it in
+/// differently (only three, D74), the member carries that name in
 /// <see cref="ActionNameAttribute"/>; such a member gives that name whatever the entity.
+/// Every other name, such as <c>expense-request.approved</c>, comes from the entity type.
 /// This is the one enum of every module's actions (ACT-06); a missing one is an integrator
 /// request. ActivityActionTests pins every name.
 /// </summary>
@@ -48,10 +49,6 @@ public enum ActivityAction
     Cancelled,
     Withdrawn,
 
-    /// <summary>A resignation withdrawn while Waiting (EXIT-05, 09-demo.md SEED-62).</summary>
-    [ActionName("resignation.withdrawn")]
-    ResignationWithdrawn,
-
     /// <summary>A step taken by the system because no one else may decide it (X-47).</summary>
     [ActionName("approval.auto-approved")]
     AutoApproved,
@@ -66,13 +63,11 @@ public enum ActivityAction
     FullDayMarked,
     ShiftChanged,
 
-    // Compensation: a person's pay structure or salary components changed (ACT edge cases).
+    // Compensation: a person's pay structure or component assignments changed. It is recorded
+    // on the Employee, because a pay structure has no ID of its own, and the compensation filter
+    // of ACT-07 finds it by this name.
     [ActionName("compensation.updated")]
     CompensationUpdated,
-
-    // Expenses: an expense request approved (ACT-01).
-    [ActionName("expense.approved")]
-    ExpenseApproved,
 
     // Leave balances (LEAVE-38).
     BalanceAdjusted,
