@@ -9,6 +9,6 @@ export type ExportCompaniesFormat = typeof ExportCompaniesFormat[keyof typeof Ex
 
 
 export const ExportCompaniesFormat = {
-  Csv: 'Csv',
-  Xlsx: 'Xlsx',
+  csv: 'csv',
+  xlsx: 'xlsx',
 } as const;

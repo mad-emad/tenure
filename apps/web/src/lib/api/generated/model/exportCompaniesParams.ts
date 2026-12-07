@@ -7,7 +7,7 @@
 import type { ExportCompaniesFormat } from './exportCompaniesFormat';
 
 export type ExportCompaniesParams = {
-  /** The `format` of an export (05-architecture.md API-64). */
+  /** The file format of the export (05-architecture.md API-64). */
   format: ExportCompaniesFormat;
   /**
    * 1-based page number.

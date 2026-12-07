@@ -1237,13 +1237,14 @@
           {
             "name": "format",
             "in": "query",
+            "description": "The file format of the export (05-architecture.md API-64).",
             "required": true,
             "schema": {
               "enum": [
-                "Csv",
-                "Xlsx"
+                "csv",
+                "xlsx"
               ],
-              "description": "The `format` of an export (05-architecture.md API-64)."
+              "type": "string"
             }
           },
           {

@@ -68,12 +68,12 @@ export function CompaniesPage() {
         title="Companies"
         actions={
           <>
-            {[ExportCompaniesFormat.Csv, ExportCompaniesFormat.Xlsx].map((format) => (
+            {[ExportCompaniesFormat.csv, ExportCompaniesFormat.xlsx].map((format) => (
               <Button key={format} variant="outline" asChild>
                 {/* A plain link: the browser downloads the file through the one origin (API-64). */}
                 <a href={getExportCompaniesUrl({ format, ...exportParams })} download>
                   <DownloadIcon aria-hidden />
-                  {format === ExportCompaniesFormat.Csv ? "Export CSV" : "Export Excel"}
+                  {format === ExportCompaniesFormat.csv ? "Export CSV" : "Export Excel"}
                 </a>
               </Button>
             ))}

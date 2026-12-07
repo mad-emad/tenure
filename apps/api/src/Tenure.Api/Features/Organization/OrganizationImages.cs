@@ -1,7 +1,4 @@
-using Microsoft.EntityFrameworkCore;
-using Tenure.Api.Common.Contracts;
 using Tenure.Api.Common.Files;
-using Tenure.Api.Common.Persistence;
 
 namespace Tenure.Api.Features.Organization;
 
@@ -12,10 +9,8 @@ namespace Tenure.Api.Features.Organization;
 /// row in the owner's unit of work; the bytes of an uploaded file are removed after the save, and
 /// sample bytes never (DM-111, X-63, X-64).
 /// </summary>
-public sealed class OrganizationImages(AppDbContext db, FileUploads uploads, IFileStore store)
+public sealed class OrganizationImages(FileUploads uploads)
 {
-    private readonly List<string> _removedKeys = [];
-
     /// <summary>The download address of the owner's image, or null (API-64).</summary>
     public static string? Url(Guid? fileId) => fileId is { } id ? $"/api/v1/files/{id}" : null;
 
@@ -41,24 +36,9 @@ public sealed class OrganizationImages(AppDbContext db, FileUploads uploads, IFi
     }
 
     /// <summary>Removes the owner's image, if it has one, from the current unit of work.</summary>
-    public async Task RemoveAsync(FileOwnerKind kind, Guid ownerId, CancellationToken ct)
-    {
-        var rows = await db.Set<StoredFile>()
-            .Where(f => f.OwnerKind == kind && f.OwnerId == ownerId)
-            .ToListAsync(ct);
-        db.RemoveRange(rows);
-        _removedKeys.AddRange(rows.Where(r => !r.IsSample).Select(r => r.StorageKey));
-    }
+    public Task RemoveAsync(FileOwnerKind kind, Guid ownerId, CancellationToken ct) =>
+        uploads.DeleteForOwnerAsync(kind, ownerId, ct);
 
     /// <summary>Saves the unit of work, then removes the bytes of the uploads it let go.</summary>
-    public async Task SaveAsync(CancellationToken ct)
-    {
-        await db.SaveChangesAsync(ct);
-        foreach (var key in _removedKeys)
-        {
-            await store.DeleteAsync(key, ct);
-        }
-
-        _removedKeys.Clear();
-    }
+    public Task SaveAsync(CancellationToken ct) => uploads.SaveAsync(ct);
 }
