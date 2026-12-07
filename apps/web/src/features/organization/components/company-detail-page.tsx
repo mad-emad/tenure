@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type ReactNode, useState } from "react";
 import { ErrorState } from "@/components/shared/error-state";
+import { DateText } from "@/components/shared/format";
 import { Page } from "@/components/shared/page";
 import { PageHeader } from "@/components/shared/page-header";
 import { CardSkeleton } from "@/components/shared/skeletons";
@@ -15,9 +16,9 @@ import {
   useRemoveCompanyLogo,
   useReplaceCompanyLogo,
 } from "@/lib/api/generated/organization/organization";
-import { formatDate } from "@/lib/format";
 import { routes } from "@/lib/routes";
 import { useInvalidateCompanies } from "../hooks/use-invalidate-companies";
+import { CompanyComments } from "./company-comments";
 import { DeleteCompanyDialog } from "./delete-company-dialog";
 import { ImageControl } from "./image-control";
 
@@ -72,7 +73,7 @@ function CompanyDetails({ company }: { company: CompanyResponse }) {
             ],
             [
               "Date of establishment",
-              company.establishedOn === null ? "" : formatDate(company.establishedOn, "UTC"),
+              company.establishedOn === null ? "" : <DateText value={company.establishedOn} />,
             ],
             ["People", String(company.peopleCount)],
           ]}
@@ -113,8 +114,7 @@ function CompanyDetails({ company }: { company: CompanyResponse }) {
   );
 }
 
-// One company's full record, Admin-only (ORG-14). Its comments (ORG-15) come with the People
-// module's record comments.
+// One company's full record, Admin-only (ORG-14), with Admins' comments on it (ORG-15).
 export function CompanyDetailPage({ id }: { id: string }) {
   const router = useRouter();
   const company = useGetCompany(id);
@@ -142,7 +142,13 @@ export function CompanyDetailPage({ id }: { id: string }) {
       ) : company.isError ? (
         <ErrorState variant="page" error={company.error} onRetry={() => void company.refetch()} />
       ) : (
-        <CompanyDetails company={company.data} />
+        <div className="flex flex-col gap-6">
+          <CompanyDetails company={company.data} />
+          <div className="flex flex-col gap-4">
+            <h2 className="text-lg font-semibold">Comments</h2>
+            <CompanyComments companyId={id} />
+          </div>
+        </div>
       )}
       {deleting && company.data !== undefined && (
         <DeleteCompanyDialog
