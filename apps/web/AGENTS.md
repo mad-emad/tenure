@@ -48,3 +48,43 @@ Read the root `AGENTS.md` first. This file adds what is specific to the web app.
 - A component test only for a component with logic, opting into the DOM with
   `// @vitest-environment happy-dom` at the top. No markup snapshots.
 - Run `pnpm test:web -- related --run <changed files>`.
+
+## Recipes
+
+Copy the Departments slice: `src/app/(app)/admin/departments/` and
+`src/features/organization/`. The root `AGENTS.md` lists every file of a slice.
+
+- **Add a page:**
+  1. Confirm the path is in `src/lib/routes.ts` and the route table; a missing route is a
+     request to the integrator.
+  2. Keep `src/app/(app)/<path>/page.tsx` thin: `metadata` with the title and one feature
+     component, like `admin/departments/page.tsx`. Keep the folder's `loading.tsx`, which
+     re-exports `PageSkeleton`.
+  3. Write the component in `src/features/<module>/components/<aggregate>-page.tsx` as a client
+     component, like `departments-page.tsx`: `Page`, then `PageHeader` with the main action, then
+     `DataTable` fed by `useTableState({ defaultSort })` and the generated list hook
+     (`useListDepartments(table.params)`), with `searchLabel`, `emptyState` and `rowActions`.
+     Show actions from the API's `can…` flags; a page inside a guarded area needs none.
+  4. Check it with `pnpm --filter web build` and `next start` (or `pnpm dev`) at 360, 768, 1024
+     and 1440 px, light and dark, in its loading, empty, error and success states, with a long
+     name.
+- **Add a form:**
+  1. Put the zod schema in `src/features/<module>/schemas.ts`, typed against the generated
+     request with `satisfies z.ZodType<Create<Entity>Request>`, and test it in `schemas.test.ts`.
+  2. Write the dialog in `components/<entity>-form-dialog.tsx`, like `department-form-dialog.tsx`:
+     `useForm` with `zodResolver`, the generated mutation hooks with
+     `{ mutation: { onSuccess: invalidate } }`, `FormDialog` around one `Field` per input,
+     `notify.success(...)` and close on success, `applyProblemDetails(form, error)` on failure.
+     A long form gets its own `new` or `[id]/edit` page instead (UI-45).
+  3. Put the cache invalidation of a mutation in `hooks/use-invalidate-<aggregate>.ts`, which
+     invalidates every list and options query the change affects.
+  4. A delete is `ConfirmDialog` with `variant="typed"` and `recordName` when it cannot be undone,
+     showing `problemMessage(error, "<entity>")` so an in-use refusal stays in the dialog
+     (`delete-department-dialog.tsx`).
+- **Ask for a shared component:** if `src/components/shared/` has nothing that fits and another
+  module would need it, do not build it in your feature (WP-107). Write a request to the
+  integrator in your report: the component, its props, and one line on why the existing ones do
+  not fit.
+- **Ask for an API or schema change:** the web app never works around the contract. Ask the API
+  side (your own module's endpoint) or the integrator (`Common/`, a mapped shape) for it, then
+  run `pnpm gen:api`.

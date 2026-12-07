@@ -48,6 +48,45 @@ Read the root `AGENTS.md` first. This file adds what is specific to the API.
 - Run your module's tests with
   `pnpm test:api -- --filter-namespace "*Features.<Module>*"`.
 
+## Recipes
+
+Copy the Departments slice: `src/Tenure.Api/Features/Organization/Departments/` and its tests in
+`tests/Tenure.Api.Tests/Features/Organization/`. The root `AGENTS.md` lists every file of a slice.
+
+- **Add an endpoint:**
+  1. Create `Features/<Module>/<Aggregate>/<VerbNoun>.cs`, one static class per endpoint, like
+     `CreateDepartment.cs`: a nested `Request` record with data annotations, a `Map` method that
+     returns `group.Map<Verb>(...).WithName(nameof(<VerbNoun>)).RequireAuthorization(Policies.<Policy>)`,
+     and an `internal static async Task<Results<...>> Handle(...)` that takes the
+     `CancellationToken` last and returns `TypedResults`.
+  2. A list endpoint takes `[AsParameters] PagedRequest`, declares its `SortKeys<T>`, and ends
+     with `WhereSearch`, `SortBy` and `ToPagedResponseAsync` (`ListDepartments.cs`). A picker
+     list is a separate `/options` endpoint (`ListDepartmentOptions.cs`).
+  3. Throw `DomainException` for a broken rule: `DomainException.Taken("<field>")` for a taken
+     unique value, `DomainException.InUse(EntityReferences.Of(...))` for a refused delete, or
+     `new DomainException(<Module>Errors.<Code>)` for a rule of your module. Record the change with `IActivityLog.Record(...)` before the
+     one `SaveChangesAsync`.
+  4. Call its `Map` in `<Module>Endpoints.cs` inside the right `app.MapApiGroup(...)` group;
+     a new module's `<Module>Endpoints` implements `IEndpointGroup` and is found on start-up.
+  5. Add tests to `<Aggregate>EndpointsTests.cs` (`[Trait("Kind", "Integration")]`, the
+     `TestHost` from the constructor, `TestOrganization.CreateAsync`, `AuthedClient.ForAsync`,
+     `Problems.AssertAsync` for each error code); put new test data helpers in
+     `<Entity>Builders.cs` as extension methods on `TestOrganization`.
+  6. Add its rows to `<Module>AccessMatrix` in `AccessMatrix.cs` and the entity behind each new
+     id in a route or request member to `<Module>SweepMap` in `SweepMap.cs`.
+  7. Run `pnpm gen:api` and commit `contracts/openapi.json`, `apps/web/src/lib/api/generated/`
+     and `tests/Tenure.Api.Tests/Architecture/permissions.golden.txt`; then run
+     `pnpm test:api -- --filter-namespace "*Features.<Module>*" --filter-namespace "*Architecture*"`
+     and `pnpm check`.
+- **Add demo data:** in `<Module>DemoSeed.cs`, an `IDemoSeed` registered in
+  `<Module>Endpoints.AddServices`; add the rows and `context.Register("<entity>:<slug>", id)`
+  each one other seeds refer to, and test the result in `<Module>DemoSeedTests.cs`.
+- **Ask for a schema change:** never edit a `*Configuration.cs`, the model snapshot or a
+  migration. In your report's requests to the integrator, name the entity, the column, key,
+  index or mapping, and one line on why; until it lands, add only entity methods.
+- **Ask for a change to `Common/` or a dependency:** write the file in `Common/` (or the package)
+  and one line on why the existing code cannot do it, in the same requests section.
+
 ## Never
 
 - `IgnoreQueryFilters`, `DateTime.UtcNow`, `Console` (outside `Common/Hosting/ConsoleOutput.cs`),
