@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { PlaceholderPage } from "@/components/shared/placeholder-page";
+import { ExpenseFormPage } from "@/features/expenses/components/expense-form-page";
 
 export const metadata: Metadata = { title: "New expense request" };
 
-export default function ExpensesNewPage() {
-  return <PlaceholderPage title="New expense request" />;
+export default function RoutePage() {
+  return <ExpenseFormPage />;
 }
