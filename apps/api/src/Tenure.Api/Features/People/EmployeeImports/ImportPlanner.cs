@@ -261,7 +261,7 @@ public sealed class ImportPlanner(AppDbContext db, PeopleGuards guards, OrgClock
 
         foreach (var plan in plans.Where(p => p.Values.ManagerId is not null))
         {
-            if (PeopleRules.CreatesCycle(plan.PersonId, plan.Values.ManagerId!.Value, managers))
+            if (Hierarchy.WouldCycle(plan.PersonId, plan.Values.ManagerId, managers))
             {
                 plan.Error(C.ReportingManager, "This reporting line would form a loop.");
             }

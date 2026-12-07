@@ -5,7 +5,7 @@
  * OpenAPI spec version: 1.0.0
  */
 import type { ExportEmployeesAccountKind } from './exportEmployeesAccountKind';
-import type { ExportFormat } from './exportFormat';
+import type { ExportEmployeesFormat } from './exportEmployeesFormat';
 import type { LifecycleState } from './lifecycleState';
 
 export type ExportEmployeesParams = {
@@ -32,7 +32,8 @@ export type ExportEmployeesParams = {
    * @maxLength 100
    */
   q?: string;
-  format: ExportFormat;
+  /** The file format of the export (05-architecture.md API-64). */
+  format: ExportEmployeesFormat;
   companyId?: string;
   departmentId?: string;
   /** @maxItems 3 */

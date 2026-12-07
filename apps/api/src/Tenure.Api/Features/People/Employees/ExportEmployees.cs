@@ -35,7 +35,7 @@ public static class ExportEmployees
 
     internal static async Task<FileContentHttpResult> Handle(
         [AsParameters] PagedRequest paging,
-        [FromQuery] ExportFormat format,
+        ExportFormat format,
         [FromQuery] Guid? companyId,
         [FromQuery] Guid? departmentId,
         [FromQuery, MaxLength(3)] LifecycleState[]? state,

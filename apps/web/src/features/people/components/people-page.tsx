@@ -119,7 +119,7 @@ export function PeoplePage() {
 
   const exportParams: ExportEmployeesParams = {
     ...table.params,
-    format: "Csv",
+    format: "csv",
   };
   const actions = (
     <>
@@ -242,12 +242,12 @@ function ExportMenu({ params }: { params: ExportEmployeesParams }) {
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         <DropdownMenuItem asChild>
-          <a href={getExportEmployeesUrl({ ...params, format: "Csv" })} download>
+          <a href={getExportEmployeesUrl({ ...params, format: "csv" })} download>
             CSV
           </a>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
-          <a href={getExportEmployeesUrl({ ...params, format: "Xlsx" })} download>
+          <a href={getExportEmployeesUrl({ ...params, format: "xlsx" })} download>
             Excel
           </a>
         </DropdownMenuItem>

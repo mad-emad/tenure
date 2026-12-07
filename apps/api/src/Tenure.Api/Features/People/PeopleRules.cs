@@ -102,32 +102,6 @@ public static partial class PeopleRules
     public static bool CanAct(bool isAdmin, bool activated, bool suspended, DateOnly? endDate) =>
         isAdmin && activated && !suspended && endDate is null;
 
-    /// <summary>
-    /// The reporting line would loop: walking up from the proposed manager reaches the person
-    /// (ORG-31). The walk stops after as many steps as there are people, so a corrupt chain
-    /// cannot loop forever.
-    /// </summary>
-    // Interim: moves to WP-10's Hierarchy.WouldCycle (Features/Organization/Domain) once it lands.
-    internal static bool CreatesCycle(
-        Guid personId,
-        Guid proposedManagerId,
-        IReadOnlyDictionary<Guid, Guid?> managerOf
-    )
-    {
-        Guid? current = proposedManagerId;
-        for (var steps = 0; current is { } id && steps <= managerOf.Count; steps++)
-        {
-            if (id == personId)
-            {
-                return true;
-            }
-
-            current = managerOf.GetValueOrDefault(id);
-        }
-
-        return false;
-    }
-
     /// <summary>The invitation state an Admin sees for an Invited person (PPL-24).</summary>
     public static InvitationState InvitationStateOf(
         DateTimeOffset? latestOpenInvitationExpiresAt,

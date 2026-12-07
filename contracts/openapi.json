@@ -7110,9 +7110,14 @@
           {
             "name": "format",
             "in": "query",
+            "description": "The file format of the export (05-architecture.md API-64).",
             "required": true,
             "schema": {
-              "$ref": "#/components/schemas/ExportFormat"
+              "enum": [
+                "csv",
+                "xlsx"
+              ],
+              "type": "string"
             }
           },
           {
@@ -11467,20 +11472,6 @@
           }
         },
         "additionalProperties": false
-      },
-      "ExportFormat": {
-        "required": [
-          "value"
-        ],
-        "type": "object",
-        "properties": {
-          "value": {
-            "type": "string",
-            "description": "The wire value; empty for `default`, which no request can bind."
-          }
-        },
-        "additionalProperties": false,
-        "description": "The `format` of an export, `csv` or `xlsx` (05-architecture.md API-64): camelCase\r\non the wire, as every enum is (API-61). It is a value rather than an enum because minimal APIs\r\nbind an enum from the query only by its C# name, case-sensitively, and accept a number too."
       },
       "FileAttendanceCorrectionRequest": {
         "required": [

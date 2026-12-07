@@ -7,6 +7,7 @@ using Tenure.Api.Common.Time;
 using Tenure.Api.Features.Attendance.Domain;
 using Tenure.Api.Features.Identity.Domain;
 using Tenure.Api.Features.Leave.Domain;
+using Tenure.Api.Features.Organization.Domain;
 using Tenure.Api.Features.People.Domain;
 using OrganizationRow = Tenure.Api.Features.Organization.Domain.Organization;
 
@@ -191,7 +192,7 @@ public sealed class PeopleGuards(
         }
 
         await LockAsync(ct);
-        if (PeopleRules.CreatesCycle(personId, managerId, await ManagerMapAsync(ct)))
+        if (Hierarchy.WouldCycle(personId, managerId, await ManagerMapAsync(ct)))
         {
             throw new DomainException(PeopleErrors.HierarchyCycle);
         }

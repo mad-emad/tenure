@@ -393,7 +393,6 @@ export function useListDirectory<TData = Awaited<ReturnType<typeof listDirectory
 
 export const getExportEmployeesUrl = (params: ExportEmployeesParams,) => {
   const normalizedParams = new URLSearchParams();
-  const formObjectParameters = new Map<string, string>([["format","flatten"]]);
 
   Object.entries(params || {}).forEach(([key, value]) => {
     const explodeParameters = ["state"];
@@ -402,23 +401,6 @@ export const getExportEmployeesUrl = (params: ExportEmployeesParams,) => {
       value.forEach((v) => {
         normalizedParams.append(key, v === null ? 'null' : String(v));
       });
-      return;
-    }
-      if (typeof value === 'object' && value !== null && !Array.isArray(value) && !(value instanceof Date) && formObjectParameters.has(key)) {
-      const commaParts: string[] = [];
-      Object.entries(value).forEach(([subKey, subValue]) => {
-        const items = (Array.isArray(subValue) ? subValue : [subValue])
-          .filter((v) => v !== undefined)
-          .map((v) => v === null ? 'null' : v instanceof Date ? v.toISOString() : typeof v === 'object' ? JSON.stringify(v) : String(v));
-        if (formObjectParameters.get(key) === 'flatten') {
-          items.forEach((item) => normalizedParams.append(subKey, item));
-        } else if (items.length > 0) {
-          commaParts.push(subKey, ...items);
-        }
-      });
-      if (commaParts.length > 0) {
-        normalizedParams.append(key, commaParts.join(','));
-      }
       return;
     }
 

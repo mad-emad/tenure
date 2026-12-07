@@ -38,13 +38,12 @@ public static class ChangeMyPicture
         AppDbContext db,
         CurrentUser user,
         FileUploads uploads,
-        IFileStore store,
         IActivityLog activity,
         CancellationToken ct
     )
     {
         var employee = await db.RequireAsync<Employee>(user.EmployeeId, ct);
-        var previous = await PictureFiles.RemoveAsync(db, employee.Id, ct);
+        await uploads.DeleteForOwnerAsync(FileOwnerKind.EmployeePicture, employee.Id, ct);
         var stored = await uploads.AttachAsync(
             file,
             TextInput.Clean(sampleKey),
@@ -59,9 +58,7 @@ public static class ChangeMyPicture
             employee,
             new ActivityDetails([new FieldChange("picture", null, null, Sensitive: true)])
         );
-        await db.SaveChangesAsync(ct);
-
-        await PictureFiles.DeleteBytesAsync(store, previous, ct);
+        await uploads.SaveAsync(ct);
         return TypedResults.Ok(new Response(EmployeeRows.FileUrl(stored.Id)));
     }
 }

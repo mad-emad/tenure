@@ -1,7 +1,9 @@
 using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.EntityFrameworkCore;
 using Tenure.Api.Common.Activity;
 using Tenure.Api.Common.Auth;
 using Tenure.Api.Common.Contracts;
+using Tenure.Api.Common.Files;
 using Tenure.Api.Common.Persistence;
 using Tenure.Api.Features.People.Domain;
 
@@ -19,25 +21,30 @@ public static class RemoveMyPicture
     internal static async Task<NoContent> Handle(
         AppDbContext db,
         CurrentUser user,
-        IFileStore store,
+        FileUploads uploads,
         IActivityLog activity,
         CancellationToken ct
     )
     {
         var employee = await db.RequireAsync<Employee>(user.EmployeeId, ct);
-        var removed = await PictureFiles.RemoveAsync(db, employee.Id, ct);
-        if (removed.Count == 0 && !db.ChangeTracker.HasChanges())
+        var hasPicture = await db.Set<StoredFile>()
+            .AnyAsync(
+                f => f.OwnerKind == FileOwnerKind.EmployeePicture && f.OwnerId == employee.Id,
+                ct
+            );
+        if (!hasPicture)
         {
             return TypedResults.NoContent();
         }
+
+        await uploads.DeleteForOwnerAsync(FileOwnerKind.EmployeePicture, employee.Id, ct);
 
         activity.Record(
             ActivityAction.Updated,
             employee,
             new ActivityDetails([new FieldChange("picture", null, null, Sensitive: true)])
         );
-        await db.SaveChangesAsync(ct);
-        await PictureFiles.DeleteBytesAsync(store, removed, ct);
+        await uploads.SaveAsync(ct);
         return TypedResults.NoContent();
     }
 }

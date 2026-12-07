@@ -4,6 +4,7 @@ using Tenure.Api.Common.Activity;
 using Tenure.Api.Common.Auth;
 using Tenure.Api.Common.Contracts;
 using Tenure.Api.Common.Errors;
+using Tenure.Api.Common.Files;
 using Tenure.Api.Common.Persistence;
 using Tenure.Api.Features.Attendance.Domain;
 using Tenure.Api.Features.Compensation.Domain;
@@ -32,7 +33,7 @@ public static class CancelInvitation
         AppDbContext db,
         Access access,
         PeopleGuards guards,
-        IFileStore store,
+        FileUploads uploads,
         IActivityLog activity,
         CancellationToken ct
     )
@@ -64,14 +65,14 @@ public static class CancelInvitation
             await db.Set<PayStructureComponent>().Where(p => p.EmployeeId == id).ToListAsync(ct)
         );
         db.RemoveRange(await db.Set<PayStructure>().Where(p => p.EmployeeId == id).ToListAsync(ct));
-        var pictureKeys = await PictureFiles.RemoveAsync(db, id, ct);
+        await uploads.DeleteForOwnerAsync(FileOwnerKind.EmployeePicture, id, ct);
         db.Remove(person.Account);
         db.Remove(person.Employee);
         activity.Record(ActivityAction.InvitationCancelled, person.Employee);
         await db.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
 
-        await PictureFiles.DeleteBytesAsync(store, pictureKeys, ct);
+        await uploads.RemoveReleasedBytesAsync(ct);
         return TypedResults.NoContent();
     }
 }

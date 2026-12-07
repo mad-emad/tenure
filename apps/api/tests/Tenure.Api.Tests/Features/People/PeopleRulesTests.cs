@@ -104,41 +104,6 @@ public sealed class PeopleRulesTests
         );
 
     [Fact]
-    [Trait("Req", "ORG-31")]
-    public void A_manager_whose_chain_reaches_the_person_creates_a_cycle()
-    {
-        Guid a = Guid.NewGuid(),
-            b = Guid.NewGuid(),
-            c = Guid.NewGuid(),
-            d = Guid.NewGuid();
-        // c reports to b, b reports to a.
-        var managerOf = new Dictionary<Guid, Guid?>
-        {
-            [a] = null,
-            [b] = a,
-            [c] = b,
-            [d] = null,
-        };
-
-        Assert.True(PeopleRules.CreatesCycle(a, c, managerOf));
-        Assert.True(PeopleRules.CreatesCycle(a, a, managerOf));
-        Assert.False(PeopleRules.CreatesCycle(c, a, managerOf));
-        Assert.False(PeopleRules.CreatesCycle(a, d, managerOf));
-    }
-
-    [Fact]
-    [Trait("Req", "ORG-31")]
-    public void A_corrupt_loop_above_the_person_ends_the_walk()
-    {
-        Guid a = Guid.NewGuid(),
-            b = Guid.NewGuid(),
-            c = Guid.NewGuid();
-        var managerOf = new Dictionary<Guid, Guid?> { [b] = c, [c] = b };
-
-        Assert.False(PeopleRules.CreatesCycle(a, b, managerOf));
-    }
-
-    [Fact]
     [Trait("Req", "PPL-24")]
     public void The_invitation_state_follows_the_latest_open_link()
     {
