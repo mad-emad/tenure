@@ -34,8 +34,9 @@ export function toFormPath(jsonPath: string): string {
 
 /**
  * Puts a failed submit's problem on the form (05-architecture.md WEB-26): field errors on their
- * fields, a conflict on the field it names, a mapped module code on its field, anything else as
- * the form's own error. An error that is not an `ApiError` is thrown again for the boundary.
+ * fields, a conflict or module code on the field it names, a mapped module code on its field,
+ * anything else as the form's own error. An error that is not an `ApiError` is thrown again for
+ * the boundary.
  */
 export function applyProblemDetails<T extends FieldValues>(
   form: Pick<UseFormReturn<T>, "setError">,
@@ -58,7 +59,8 @@ export function applyProblemDetails<T extends FieldValues>(
     return;
   }
   const title = error.title ?? error.detail ?? "";
-  if (code === "common.conflict" && error.field !== undefined && error.field !== "") {
+  // A conflict names its taken field (X-44); a module rule may name its field too (ATT-51).
+  if (error.field !== undefined && error.field !== "") {
     setField(error.field, title, true);
     return;
   }

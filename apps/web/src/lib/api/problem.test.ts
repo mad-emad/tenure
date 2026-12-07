@@ -69,6 +69,23 @@ describe("applyProblemDetails (05-architecture.md WEB-26)", () => {
     );
   });
 
+  it("puts a module code on the field it names (ATT-51)", () => {
+    const { form, setError } = fakeForm();
+    applyProblemDetails<Values>(
+      form,
+      new ApiError(422, {
+        code: "attendance.punch_in_future",
+        title: "This time is in the future.",
+        field: "name",
+      }),
+    );
+    expect(setError).toHaveBeenCalledWith(
+      "name",
+      { type: "server", message: "This time is in the future." },
+      { shouldFocus: true },
+    );
+  });
+
   it("puts a mapped module code on its field", () => {
     const { form, setError } = fakeForm();
     applyProblemDetails<Values>(
