@@ -60,7 +60,8 @@ public static class Platform
             builder.Logging.AddJsonConsole(options =>
             {
                 options.UseUtcTimestamp = true;
-                options.TimestampFormat = "yyyy-MM-ddTHH:mm:ss.fffZ ";
+                // A JSON value: no separator space, unlike the console format above (HOST-85).
+                options.TimestampFormat = "yyyy-MM-ddTHH:mm:ss.fffZ";
                 options.IncludeScopes = true;
             });
         }
