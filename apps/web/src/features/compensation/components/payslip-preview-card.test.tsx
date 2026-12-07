@@ -65,6 +65,7 @@ describe("PayslipPreviewCard (COMP-30 to COMP-36)", () => {
         paymentMethod: "bankTransfer",
         basicSalary: 4000,
         earnings: [
+          { name: "Basic salary", percentage: null, amount: 4000 },
           { name: "Housing allowance", percentage: null, amount: 800 },
           { name: "Transport allowance", percentage: 10, amount: 400 },
         ],
@@ -87,6 +88,7 @@ describe("PayslipPreviewCard (COMP-30 to COMP-36)", () => {
         "Preview computed from the current pay structure. This is not a payslip of record.",
       ),
     ).toBeTruthy();
+    expect(screen.getAllByText("Basic salary")).toHaveLength(1);
     expect(screen.getByText("Transport allowance (10%)")).toBeTruthy();
     expect(screen.getByText("No proration is applied.")).toBeTruthy();
     expect(screen.getByText("Deductions exceed gross pay.")).toBeTruthy();

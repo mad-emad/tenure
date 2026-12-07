@@ -65,10 +65,6 @@ function LinesSection({
 }
 
 function PreviewFigures({ figures }: { figures: PayslipPreviewResponsePreview }) {
-  const earningLines: PayLine[] = [
-    { name: "Basic salary", percentage: null, amount: figures.basicSalary },
-    ...figures.earnings,
-  ];
   return (
     <div className="flex flex-col gap-6">
       {figures.partialMonth ? (
@@ -80,7 +76,7 @@ function PreviewFigures({ figures }: { figures: PayslipPreviewResponsePreview })
       <div className="grid gap-6 md:grid-cols-2">
         <LinesSection
           title="Earnings"
-          lines={earningLines}
+          lines={figures.earnings}
           emptyText="No earnings."
           totalLabel="Gross pay"
           totalAmount={figures.grossPay}
