@@ -1,0 +1,159 @@
+"use client";
+
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import { Field } from "@/components/shared/field";
+import { FileUpload } from "@/components/shared/file-upload";
+import { FormDialog } from "@/components/shared/form-dialog";
+import { notify } from "@/components/shared/notify";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import type { GetEmployeeProfileResponse } from "@/lib/api/generated/model";
+import {
+  useChangeMyPicture,
+  useRemoveMyPicture,
+  useUpdateMyProfile,
+} from "@/lib/api/generated/people/people";
+import { applyProblemDetails } from "@/lib/api/problem";
+import { useSession } from "@/lib/session/session-provider";
+import { useInvalidatePeople } from "../hooks/use-invalidate-people";
+import { type ContactValues, contactSchema } from "../schemas";
+
+type DialogProps = { profile: GetEmployeeProfileResponse; onClose: () => void };
+
+/** A person's own contact details and emergency contact (PPL-03). */
+export function ContactDialog({ profile, onClose }: DialogProps) {
+  const invalidate = useInvalidatePeople(profile.id);
+  const update = useUpdateMyProfile({ mutation: { onSuccess: invalidate } });
+  const form = useForm({
+    resolver: zodResolver(contactSchema),
+    defaultValues: {
+      phone: profile.phone,
+      personalEmail: profile.personalEmail,
+      address: profile.address,
+      emergencyContactName: profile.emergencyContactName,
+      emergencyContactPhone: profile.emergencyContactPhone,
+      emergencyContactRelation: profile.emergencyContactRelation,
+    } satisfies ContactValues,
+  });
+  async function submit(values: ContactValues) {
+    try {
+      await update.mutateAsync({ data: values });
+      notify.success("Contact details saved.");
+      onClose();
+    } catch (error) {
+      applyProblemDetails(form, error);
+    }
+  }
+  const { control } = form;
+  return (
+    <FormDialog
+      open
+      onOpenChange={(open) => (open ? undefined : onClose())}
+      title="Edit contact details"
+      form={form}
+      onSubmit={submit}
+      submitLabel="Save"
+    >
+      <Field variant="text" type="tel" control={control} name="phone" label="Phone" />
+      <Field
+        variant="text"
+        type="email"
+        control={control}
+        name="personalEmail"
+        label="Personal email"
+      />
+      <Field variant="textarea" control={control} name="address" label="Address" />
+      <Field
+        variant="text"
+        control={control}
+        name="emergencyContactName"
+        label="Emergency contact name"
+      />
+      <Field
+        variant="text"
+        type="tel"
+        control={control}
+        name="emergencyContactPhone"
+        label="Emergency contact phone"
+      />
+      <Field
+        variant="text"
+        control={control}
+        name="emergencyContactRelation"
+        label="Emergency contact relationship"
+      />
+    </FormDialog>
+  );
+}
+
+/** The avatar samples a demo organization picks from instead of uploading (DEMO-43, DEMO-44). */
+const avatarSamples = [1, 2, 3, 4].map((n) => `sample/avatar-${String(n)}.png`);
+
+// A person's own picture (PPL-03): upload an image, or in a demo organization pick a sample.
+export function PictureDialog({ profile, onClose }: DialogProps) {
+  const demo = useSession().organization.isDemo;
+  const invalidate = useInvalidatePeople(profile.id);
+  const change = useChangeMyPicture({ mutation: { onSuccess: invalidate } });
+  const remove = useRemoveMyPicture({ mutation: { onSuccess: invalidate } });
+
+  async function save(data: { file: File } | { sampleKey: string }) {
+    await change.mutateAsync({ data });
+    notify.success("Picture changed.");
+    onClose();
+  }
+  async function clear() {
+    try {
+      await remove.mutateAsync();
+      notify.success("Picture removed.");
+      onClose();
+    } catch (error) {
+      notify.problem(error);
+    }
+  }
+
+  return (
+    <Dialog open onOpenChange={(open) => (open ? undefined : onClose())}>
+      <DialogContent size="sm">
+        <DialogHeader>
+          <DialogTitle>Change picture</DialogTitle>
+          <DialogDescription>
+            {demo ? "Choose a sample picture." : "Your picture is shown wherever your name is."}
+          </DialogDescription>
+        </DialogHeader>
+        {demo ? (
+          <div className="flex flex-wrap gap-2">
+            {avatarSamples.map((key, index) => (
+              <Button
+                key={key}
+                variant="outline"
+                disabled={change.isPending}
+                onClick={() => void save({ sampleKey: key }).catch(notify.problem)}
+              >
+                Sample {index + 1}
+              </Button>
+            ))}
+          </div>
+        ) : (
+          <FileUpload kind="image" label="Upload picture" onUpload={(file) => save({ file })} />
+        )}
+        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+          {profile.pictureUrl === null ? null : (
+            <Button variant="outline" pending={remove.isPending} onClick={() => void clear()}>
+              Remove picture
+            </Button>
+          )}
+          <Button variant="outline" onClick={onClose}>
+            Done
+          </Button>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}

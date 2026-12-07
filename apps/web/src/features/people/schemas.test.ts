@@ -124,14 +124,21 @@ describe("endEmploymentSchema", () => {
     ]);
   });
 
-  it("PPL-81 sends no manager as null", () => {
+  it("PPL-81 sends no manager as null and leaves out the reports that keep theirs", () => {
     const parsed = endEmploymentSchema.parse({
       endDate: "2027-03-31",
       reason: "resigned",
       note: "",
-      reassignments: [{ employeeId: "r1", reportingManagerId: "" }],
+      reassignments: [
+        { employeeId: "r1", reportingManagerId: "none" },
+        { employeeId: "r2", reportingManagerId: "keep" },
+        { employeeId: "r3", reportingManagerId: "m1" },
+      ],
     });
-    expect(parsed.reassignments).toEqual([{ employeeId: "r1", reportingManagerId: null }]);
+    expect(parsed.reassignments).toEqual([
+      { employeeId: "r1", reportingManagerId: null },
+      { employeeId: "r3", reportingManagerId: "m1" },
+    ]);
   });
 });
 

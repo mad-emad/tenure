@@ -45,7 +45,7 @@ const date = (empty: string) => z.string({ error: empty }).min(1, empty);
 export const noneValue = "none";
 
 /** An optional choice or date: "None", an empty value or a cleared date is null. */
-const optional = <T extends string>(schema: z.ZodType<T>) =>
+const optional = <T extends string>(schema: z.ZodType<T, T>) =>
   z
     .union([z.literal(noneValue), z.literal(""), z.null(), schema])
     .transform((value) => (value === "" || value === null || value === noneValue ? null : value));
@@ -137,12 +137,29 @@ export const accountKindSchema = z.object({
   kind: z.enum(AccountKind),
 }) satisfies z.ZodType<ChangeAccountKindRequest>;
 
-/** "End employment" (PPL-80, PPL-81); each direct report gets a new manager or none. */
+/** A direct report left with their manager: nothing is sent for them (PPL-81). */
+export const keepValue = "keep";
+
+/**
+ * "End employment" (PPL-80, PPL-81). Each direct report keeps the person as manager, gets a new
+ * one or gets none; only the changed ones are sent.
+ */
 export const endEmploymentSchema = z.object({
   endDate: date("Choose the last working day."),
   reason: z.enum(EmploymentEndReason, { error: "Choose a reason." }),
   note: text(500),
-  reassignments: z.array(z.object({ employeeId: z.string(), reportingManagerId: optionalId })),
+  reassignments: z
+    .array(
+      z.object({
+        employeeId: z.string(),
+        reportingManagerId: z.union([z.literal(keepValue), optionalId]),
+      }),
+    )
+    .transform((rows) =>
+      rows.flatMap(({ employeeId, reportingManagerId }) =>
+        reportingManagerId === keepValue ? [] : [{ employeeId, reportingManagerId }],
+      ),
+    ),
 }) satisfies z.ZodType<EndEmploymentRequest>;
 
 /** "Reactivate" (PPL-85). */
