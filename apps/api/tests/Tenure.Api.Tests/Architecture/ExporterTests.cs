@@ -95,10 +95,36 @@ public sealed class ExporterTests
         Assert.Equal("=SUM(A1)", name.GetText());
     }
 
+    [Fact]
+    [Trait("Req", "X-52")]
+    public void An_enum_value_is_its_member_name_in_sentence_case()
+    {
+        ExportColumn<Payout>[] columns = [new("Status", p => p)];
+        Payout[] rows = [Payout.PaidOut, Payout.Waiting, Payout.PartlyPaidBack];
+
+        var text = Encoding.UTF8.GetString(Exporter.Csv(rows, columns, Zone)[3..]);
+        using var stream = new MemoryStream(Exporter.Xlsx(rows, columns, Zone));
+        using var workbook = new XLWorkbook(stream);
+
+        Assert.Equal(
+            ["Status", "Paid out", "Waiting", "Partly paid back", ""],
+            text.Split("\r\n"),
+            StringComparer.Ordinal
+        );
+        Assert.Equal("Paid out", workbook.Worksheet(1).Cell(2, 1).GetText());
+    }
+
     private static string[] CsvLines()
     {
         var text = Encoding.UTF8.GetString(Exporter.Csv(Rows, Columns, Zone)[3..]);
         return text.Split("\r\n");
+    }
+
+    private enum Payout
+    {
+        Waiting,
+        PaidOut,
+        PartlyPaidBack,
     }
 
     private sealed record Row(

@@ -9,7 +9,8 @@ namespace Tenure.Api.Common.Export;
 /// <summary>
 /// The CSV and Excel writers (04-security.md SEC-56, 02-rules/cross-cutting.md X-52 to X-54): at
 /// most 10,000 rows; calendar dates as <c>YYYY-MM-DD</c>, instants as the organization-local
-/// <c>YYYY-MM-DD HH:mm</c>, amounts (<see cref="decimal"/>) as plain numbers with two decimals; a
+/// <c>YYYY-MM-DD HH:mm</c>, amounts (<see cref="decimal"/>) as plain numbers with two decimals, enum
+/// values as their member name in sentence case; a
 /// text cell that a spreadsheet would read as a formula is written with a leading apostrophe,
 /// numbers never are. In Excel, numbers are numeric cells, dates are date cells and everything
 /// else is text, never a formula.
@@ -127,10 +128,33 @@ public static class Exporter
                 .ConvertTime(instant, zone)
                 .ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture),
             decimal amount => amount.ToString("F2", CultureInfo.InvariantCulture),
-            Enum e => Errors.JsonNaming.EnumValue(e).ToString() ?? "",
+            Enum e => EnumLabel(e),
             IFormattable formattable => formattable.ToString(null, CultureInfo.InvariantCulture),
             _ => value.ToString() ?? "",
         };
+
+    /// <summary>
+    /// An enum value as its member name in sentence case, words split at each capital: <c>PaidOut</c>
+    /// is written "Paid out" (X-52, D76).
+    /// </summary>
+    public static string EnumLabel(Enum value)
+    {
+        var name = value.ToString();
+        var label = new StringBuilder(name.Length + 4);
+        foreach (var c in name)
+        {
+            if (char.IsUpper(c) && label.Length > 0)
+            {
+                label.Append(' ').Append(char.ToLowerInvariant(c));
+            }
+            else
+            {
+                label.Append(c);
+            }
+        }
+
+        return label.ToString();
+    }
 
     // Numbers are written as numbers; only text can be read as a formula.
     private static string CsvValue(object? value, TimeZoneInfo zone) =>
