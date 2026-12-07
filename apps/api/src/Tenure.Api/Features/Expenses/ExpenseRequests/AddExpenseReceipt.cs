@@ -40,12 +40,15 @@ public static class AddExpenseReceipt
         IFormFile? file,
         [FromForm, StringLength(SampleKeyMaxLength)] string? sampleKey,
         AppDbContext db,
+        RowLocks locks,
         Access access,
         FileUploads uploads,
         IActivityLog activity,
         CancellationToken ct
     )
     {
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        await locks.LockAsync<ExpenseRequest>(id, ct);
         var expense = await ExpenseDecision.RequireOwnWaitingAsync(db, access, id, ct);
         var item = await db.Set<ExpenseItem>()
             .SingleOrDefaultAsync(i => i.Id == itemId && i.ExpenseRequestId == id, ct)
@@ -78,7 +81,8 @@ public static class AddExpenseReceipt
                 new FieldChange("receiptAdded", null, $"{item.Title}: {stored.FileName}"),
             ])
         );
-        await uploads.SaveAsync(ct);
+        await db.SaveChangesAsync(ct);
+        await transaction.CommitAsync(ct);
 
         return TypedResults.Created(
             ExpenseRequestResponse.FileUrl(stored.Id),

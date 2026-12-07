@@ -27,12 +27,15 @@ public static class WithdrawExpenseRequest
     internal static async Task<NoContent> Handle(
         Guid id,
         AppDbContext db,
+        RowLocks locks,
         Access access,
         FileUploads uploads,
         IActivityLog activity,
         CancellationToken ct
     )
     {
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        await locks.LockAsync<ExpenseRequest>(id, ct);
         var expense = await ExpenseDecision.RequireOwnWaitingAsync(db, access, id, ct);
         var itemIds = await db.Set<ExpenseItem>()
             .Where(i => i.ExpenseRequestId == id)
@@ -41,7 +44,9 @@ public static class WithdrawExpenseRequest
         await uploads.DeleteForOwnersAsync(FileOwnerKind.ExpenseItemAttachment, itemIds, ct);
         db.Remove(expense);
         activity.Record(ActivityAction.Withdrawn, expense);
-        await uploads.SaveAsync(ct);
+        await db.SaveChangesAsync(ct);
+        await transaction.CommitAsync(ct);
+        await uploads.RemoveReleasedBytesAsync(ct);
         return TypedResults.NoContent();
     }
 }

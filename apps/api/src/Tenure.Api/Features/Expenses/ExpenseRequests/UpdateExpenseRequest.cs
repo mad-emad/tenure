@@ -5,6 +5,7 @@ using Tenure.Api.Common.Contracts;
 using Tenure.Api.Common.Files;
 using Tenure.Api.Common.Persistence;
 using Tenure.Api.Common.Time;
+using Tenure.Api.Features.Expenses.Domain;
 
 namespace Tenure.Api.Features.Expenses.ExpenseRequests;
 
@@ -29,6 +30,7 @@ public static class UpdateExpenseRequest
         Guid id,
         ExpenseRequestInput request,
         AppDbContext db,
+        RowLocks locks,
         Access access,
         OrgClock clock,
         FileUploads uploads,
@@ -36,6 +38,8 @@ public static class UpdateExpenseRequest
         CancellationToken ct
     )
     {
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        await locks.LockAsync<ExpenseRequest>(id, ct);
         var expense = await ExpenseDecision.RequireOwnWaitingAsync(db, access, id, ct);
         var changes = await request.ApplyAsync(db, uploads, expense, isNew: false, clock.Today, ct);
         if (changes.Count > 0)
@@ -45,8 +49,11 @@ public static class UpdateExpenseRequest
             // fails this save on the status (X-43).
             db.Entry(expense).Property(e => e.Title).IsModified = true;
             activity.Record(ActivityAction.Updated, expense, new ActivityDetails(changes));
-            await uploads.SaveAsync(ct);
+            await db.SaveChangesAsync(ct);
         }
+
+        await transaction.CommitAsync(ct);
+        await uploads.RemoveReleasedBytesAsync(ct);
 
         return TypedResults.Ok(
             await ExpenseRequestResponse.LoadAsync(db, access, clock, expense, ct)

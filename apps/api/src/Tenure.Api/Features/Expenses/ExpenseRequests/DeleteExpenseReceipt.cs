@@ -30,12 +30,15 @@ public static class DeleteExpenseReceipt
         Guid itemId,
         Guid receiptId,
         AppDbContext db,
+        RowLocks locks,
         Access access,
         IFileStore store,
         IActivityLog activity,
         CancellationToken ct
     )
     {
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        await locks.LockAsync<ExpenseRequest>(id, ct);
         var expense = await ExpenseDecision.RequireOwnWaitingAsync(db, access, id, ct);
         var item = await db.Set<ExpenseItem>()
             .SingleOrDefaultAsync(i => i.Id == itemId && i.ExpenseRequestId == id, ct)
@@ -61,6 +64,7 @@ public static class DeleteExpenseReceipt
             ])
         );
         await db.SaveChangesAsync(ct);
+        await transaction.CommitAsync(ct);
         if (!stored.IsSample)
         {
             await store.DeleteAsync(stored.StorageKey, ct);
