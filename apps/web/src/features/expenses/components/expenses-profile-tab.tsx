@@ -8,7 +8,7 @@ export function ExpensesProfileTab({ employeeId }: { employeeId: string }) {
   const scope =
     user.employeeId === employeeId ? "mine" : capabilities.isAdmin ? "organization" : "team";
   return (
-    <section aria-labelledby="expenses-profile-title" className="grid min-w-0 gap-4">
+    <section aria-labelledby="expenses-profile-title" className="flex min-w-0 flex-col gap-4">
       <h2 id="expenses-profile-title" className="text-lg font-semibold">
         Expenses
       </h2>
