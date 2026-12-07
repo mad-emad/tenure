@@ -88,15 +88,12 @@ export function personStatus(state: LifecycleState, accessSuspended: boolean): S
 }
 
 /** The invitation line of an Invited person (PPL-24). */
-export function invitationText(
-  state: NullableOfInvitationState,
-  expiresOn: string | null,
-): string | null {
+export function invitationText(state: NullableOfInvitationState): string | null {
   if (state === null) {
     return null;
   }
   if (state === "sent") {
-    return expiresOn === null ? "Invitation sent" : `Invitation sent, expires ${expiresOn}`;
+    return "Invitation sent";
   }
   return state === "expired" ? "Invitation expired" : "Not invited";
 }

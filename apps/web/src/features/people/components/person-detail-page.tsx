@@ -11,7 +11,8 @@ import { Tabs, useTabParam } from "@/components/shared/url-tabs";
 import { TabsContent } from "@/components/ui/tabs";
 import type { GetEmployeeProfileResponse, GetEmployeeResponse } from "@/lib/api/generated/model";
 import { useGetEmployee, useGetEmployeeProfile } from "@/lib/api/generated/people/people";
-import { invitationText, personStatus } from "../labels";
+import { personStatus } from "../labels";
+import { InvitationLine } from "./invitation-line";
 import { PersonActions } from "./person-actions";
 import { CardSection, ContactSection, EmploymentSection, OverviewSection } from "./person-sections";
 import { RecordComments } from "./record-comments";
@@ -26,7 +27,7 @@ function StateLine({ profile }: { profile: GetEmployeeProfileResponse }) {
         </span>
       )}
       {profile.state === "invited" && (
-        <span>{invitationText(profile.invitationState, profile.invitationExpiresAt)}</span>
+        <InvitationLine state={profile.invitationState} expiresAt={profile.invitationExpiresAt} />
       )}
     </div>
   );

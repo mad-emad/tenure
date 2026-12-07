@@ -16,10 +16,10 @@ describe("personStatus", () => {
 
 describe("invitationText", () => {
   it("PPL-24 names the three invitation states", () => {
-    expect(invitationText("notInvited", null)).toBe("Not invited");
-    expect(invitationText("sent", "Mar 17, 2027")).toBe("Invitation sent, expires Mar 17, 2027");
-    expect(invitationText("expired", null)).toBe("Invitation expired");
-    expect(invitationText(null, null)).toBeNull();
+    expect(invitationText("notInvited")).toBe("Not invited");
+    expect(invitationText("sent")).toBe("Invitation sent");
+    expect(invitationText("expired")).toBe("Invitation expired");
+    expect(invitationText(null)).toBeNull();
   });
 });
 

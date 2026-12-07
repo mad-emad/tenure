@@ -33,7 +33,8 @@ import {
 } from "@/lib/api/generated/people/people";
 import { routes } from "@/lib/routes";
 import { useInvalidatePeople } from "../hooks/use-invalidate-people";
-import { invitationText, personStatus } from "../labels";
+import { personStatus } from "../labels";
+import { InvitationLine } from "./invitation-line";
 import { type IssuedLink, LinkDeliveryDialog } from "./link-delivery-dialog";
 
 const columns: DataTableColumn<ListEmployeesItem>[] = [
@@ -66,7 +67,7 @@ const columns: DataTableColumn<ListEmployeesItem>[] = [
         )}
         {p.state === "invited" && (
           <span className="text-xs text-muted-foreground">
-            {invitationText(p.invitationState, p.invitationExpiresAt)}
+            <InvitationLine state={p.invitationState} expiresAt={p.invitationExpiresAt} />
           </span>
         )}
       </span>
