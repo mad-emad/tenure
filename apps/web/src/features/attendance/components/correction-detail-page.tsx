@@ -32,6 +32,14 @@ function Item({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
+// X-47: an automatic approval has a time and a note but no decider.
+function decisionLabel(correction: CorrectionResponse): string {
+  if (correction.status === "rejected") {
+    return "Rejected by";
+  }
+  return correction.decidedBy === null ? "Approved automatically" : "Approved by";
+}
+
 function Details({ correction }: { correction: CorrectionResponse }) {
   const current = correction.currentPunches;
   return (
@@ -63,15 +71,21 @@ function Details({ correction }: { correction: CorrectionResponse }) {
             </ul>
           )}
         </Item>
+        {correction.employmentEndsOn === null ? null : (
+          <Item label="Employment">
+            Employment ends on <DateText value={correction.employmentEndsOn} />
+          </Item>
+        )}
         {correction.status === "waiting" && correction.waitingFor.length > 0 ? (
           <Item label="Waiting for">{correction.waitingFor.map((p) => p.name).join(", ")}</Item>
         ) : null}
         <Item label="Reason">
           <p className="whitespace-pre-line">{correction.reason}</p>
         </Item>
-        {correction.decidedBy === null || correction.decidedAt === null ? null : (
-          <Item label={correction.status === "approved" ? "Approved by" : "Rejected by"}>
-            {correction.decidedBy.name}, <DateText value={correction.decidedAt} show="dateTime" />
+        {correction.decidedAt === null ? null : (
+          <Item label={decisionLabel(correction)}>
+            {correction.decidedBy === null ? null : `${correction.decidedBy.name}, `}
+            <DateText value={correction.decidedAt} show="dateTime" />
             {correction.decisionNote === "" ? null : (
               <p className="whitespace-pre-line text-muted-foreground">{correction.decisionNote}</p>
             )}

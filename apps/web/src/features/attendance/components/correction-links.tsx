@@ -48,6 +48,11 @@ export function CorrectionLinks({ query, emptyTitle, showName = false }: Correct
                 <DateText value={c.date} />
               </span>
               <span className="truncate text-sm text-muted-foreground">{c.reason}</span>
+              {c.employmentEndsOn === null ? null : (
+                <span className="text-sm text-muted-foreground">
+                  Employment ends on <DateText value={c.employmentEndsOn} />
+                </span>
+              )}
             </span>
             <StatusBadge status={c.status} />
           </Link>

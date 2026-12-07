@@ -16,7 +16,22 @@ import {
 import { routes } from "@/lib/routes";
 
 const columns: DataTableColumn<CorrectionListItem>[] = [
-  { id: "name", header: "Person", sortKey: "name", cell: (c) => c.employee.name },
+  {
+    id: "name",
+    header: "Person",
+    sortKey: "name",
+    cell: (c) =>
+      c.employmentEndsOn === null ? (
+        c.employee.name
+      ) : (
+        <span className="flex flex-col">
+          <span>{c.employee.name}</span>
+          <span className="text-sm text-muted-foreground">
+            Employment ends on <DateText value={c.employmentEndsOn} />
+          </span>
+        </span>
+      ),
+  },
   { id: "status", header: "Status", card: "badge", cell: (c) => <StatusBadge status={c.status} /> },
   { id: "date", header: "Work date", sortKey: "date", cell: (c) => <DateText value={c.date} /> },
   {
