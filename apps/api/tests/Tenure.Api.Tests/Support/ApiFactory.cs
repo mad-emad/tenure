@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
@@ -16,14 +17,16 @@ namespace Tenure.Api.Tests.Support;
 /// <summary>
 /// The in-memory API of the integration tests (07-testing.md section 3): the real application on
 /// the test database, with one fixed clock, the two fakes, password hashing at one iteration and
-/// no hosted service started (TEST-02, TEST-16, TEST-17, TEST-19).
+/// no hosted service started (TEST-02, TEST-16, TEST-17, TEST-19). A platform test may map
+/// endpoints of its own on top of the application's (<paramref name="endpoints"/>).
 /// </summary>
 public sealed class ApiFactory(
     string connectionString,
     FakeTimeProvider? clock = null,
     Action<IServiceCollection>? configure = null,
     IReadOnlyDictionary<string, string>? settings = null,
-    bool runStartupChecks = false
+    bool runStartupChecks = false,
+    Action<IEndpointRouteBuilder>? endpoints = null
 ) : WebApplicationFactory<Program>
 {
     public const string SetupCode = "TEST-SETUP-CODE-0001";
@@ -68,6 +71,11 @@ public sealed class ApiFactory(
             services.AddScoped<IFileStore, InMemoryFileStore>();
             services.Configure<PasswordHasherOptions>(options => options.IterationCount = 1);
             services.AddSingleton<IStartupFilter, LoopbackPeer>();
+            if (endpoints is not null)
+            {
+                services.AddSingleton<IStartupFilter>(new TestEndpoints(endpoints));
+            }
+
             configure?.Invoke(services);
         });
     }
@@ -111,6 +119,18 @@ public sealed class ApiFactory(
                     }
                 );
                 next(app);
+            };
+    }
+
+    // Program has mapped every endpoint before the host starts, and the route table is read on
+    // the first request, so endpoints added here join the same routing as the application's.
+    private sealed class TestEndpoints(Action<IEndpointRouteBuilder> map) : IStartupFilter
+    {
+        public Action<IApplicationBuilder> Configure(Action<IApplicationBuilder> next) =>
+            app =>
+            {
+                next(app);
+                map(app.Properties.Values.OfType<IEndpointRouteBuilder>().First());
             };
     }
 }
