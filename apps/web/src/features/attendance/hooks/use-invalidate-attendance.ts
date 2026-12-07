@@ -16,7 +16,7 @@ const correctionPaths = [
 ];
 
 /** Whether a query key's path starts with one of the paths (a record's path included). */
-export function keyStartsWith(key: QueryKey, paths: string[]): boolean {
+function keyStartsWith(key: QueryKey, paths: string[]): boolean {
   const path = key[0];
   return (
     typeof path === "string" &&

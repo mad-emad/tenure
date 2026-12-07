@@ -4,7 +4,7 @@ import { invalidatePaths } from "./use-invalidate-attendance";
 // A shift, its holiday sets or an assignment changes which days are working days, so the shift
 // lists and options, the holiday sets (their shift counts) and every attendance read refresh
 // (WEB-18).
-export const shiftPaths = [
+const shiftPaths = [
   "/api/v1/shifts",
   "/api/v1/shift-assignments",
   "/api/v1/holiday-sets",

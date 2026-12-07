@@ -30,7 +30,7 @@ const timeOfDay = z
 const hoursPattern = /^(\d{1,2}):([0-5]\d)$/;
 
 /** Whole minutes of "8:00", or null when the text is not hours and minutes. */
-export function parseHoursAndMinutes(value: string): number | null {
+function parseHoursAndMinutes(value: string): number | null {
   const match = hoursPattern.exec(value.trim());
   return match === null ? null : Number(match[1]) * 60 + Number(match[2]);
 }

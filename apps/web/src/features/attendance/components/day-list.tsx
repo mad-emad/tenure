@@ -8,7 +8,7 @@ import type { DayResponse, PunchResponse } from "@/lib/api/generated/model";
 import { cn } from "@/lib/utils";
 import { dayStatus, punchIntervals, timelineOffset } from "../attendance-display";
 
-export type DayAction = {
+type DayAction = {
   label: string;
   icon: ReactNode;
   onSelect: (day: DayResponse) => void;
