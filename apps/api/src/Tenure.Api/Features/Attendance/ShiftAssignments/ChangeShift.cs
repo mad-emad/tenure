@@ -120,6 +120,18 @@ public static class ChangeShift
         CancellationToken ct
     )
     {
+        if (
+            request.EmployeeIds is not { Count: > 0 }
+            && request.DepartmentId is null
+            && request.CompanyId is null
+        )
+        {
+            throw new InvalidRequestException(
+                "employeeIds",
+                "Choose people, a department or a company."
+            );
+        }
+
         var people = (
             await db.RequireReferencesAsync<Employee>(request.EmployeeIds ?? [], "employeeIds", ct)
         ).ToList();

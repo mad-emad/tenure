@@ -140,13 +140,31 @@ public sealed class AttendanceDaysEndpointsTests(TestHost host)
         await org.AddApprovedLeaveAsync(away, Monday, Ct);
         using var admin = await AuthedClient.ForAsync(org.Admin, Ct);
 
-        async Task AssertRefusedAsync(
-            TestPerson person,
-            DateOnly date,
-            object[] punches,
-            HttpStatusCode status,
-            string code
-        )
+        const HttpStatusCode Rule = HttpStatusCode.UnprocessableEntity;
+        var thursday = Monday.AddDays(3);
+        (TestPerson, DateOnly, object[], HttpStatusCode, string)[] cases =
+        [
+            (
+                sam,
+                Monday,
+                [Punch("checkOut", Monday, "09:00")],
+                Rule,
+                "attendance.invalid_sequence"
+            ),
+            (
+                sam,
+                Monday,
+                [In(Monday, "10:00"), In(Monday, "11:00")],
+                Rule,
+                "attendance.invalid_sequence"
+            ),
+            (sam, Monday, [In(Tuesday, "10:00")], Rule, "attendance.punch_outside_work_date"),
+            (sam, thursday, [In(thursday, "09:00")], Rule, "attendance.punch_in_future"),
+            (away, Monday, [In(Monday, "09:00")], HttpStatusCode.Conflict, "attendance.leave_day"),
+            (org.Admin, Monday, [], HttpStatusCode.Forbidden, "people.self_change"),
+        ];
+
+        foreach (var (person, date, punches, status, code) in cases)
         {
             using var response = await PutAsync(
                 admin,
@@ -156,48 +174,6 @@ public sealed class AttendanceDaysEndpointsTests(TestHost host)
             await Problems.AssertAsync(response, status, code);
         }
 
-        await AssertRefusedAsync(
-            sam,
-            Monday,
-            [Punch("checkOut", Monday, "09:00")],
-            HttpStatusCode.UnprocessableEntity,
-            "attendance.invalid_sequence"
-        );
-        await AssertRefusedAsync(
-            sam,
-            Monday,
-            [Punch("checkIn", Monday, "10:00"), Punch("checkIn", Monday, "11:00")],
-            HttpStatusCode.UnprocessableEntity,
-            "attendance.invalid_sequence"
-        );
-        await AssertRefusedAsync(
-            sam,
-            Monday,
-            [Punch("checkIn", Tuesday, "10:00")],
-            HttpStatusCode.UnprocessableEntity,
-            "attendance.punch_outside_work_date"
-        );
-        await AssertRefusedAsync(
-            sam,
-            Monday.AddDays(3),
-            [Punch("checkIn", Monday.AddDays(3), "09:00")],
-            HttpStatusCode.UnprocessableEntity,
-            "attendance.punch_in_future"
-        );
-        await AssertRefusedAsync(
-            away,
-            Monday,
-            [Punch("checkIn", Monday, "09:00")],
-            HttpStatusCode.Conflict,
-            "attendance.leave_day"
-        );
-        await AssertRefusedAsync(
-            org.Admin,
-            Monday,
-            [],
-            HttpStatusCode.Forbidden,
-            "people.self_change"
-        );
         Assert.Empty(await org.PunchesAsync(sam, Monday));
     }
 
@@ -242,6 +218,16 @@ public sealed class AttendanceDaysEndpointsTests(TestHost host)
             ],
             await org.PunchesAsync(ana, Monday)
         );
+    }
+
+    [Fact]
+    [Trait("Req", "ATT-42")]
+    public async Task Mark_full_day_replaces_existing_punches_only_when_asked_and_never_ahead()
+    {
+        var org = await TestOrganization.CreateAsync(await host.ApiAsync(), Ct);
+        var ben = await org.AddStaffAsync(Ct, "Ben Busy");
+        await org.AddPunchesAsync(ben, Monday, "10:00-12:00", Ct);
+        using var admin = await AuthedClient.ForAsync(org.Admin, Ct);
 
         using var replaced = await PostAsync(
             admin,
@@ -253,20 +239,17 @@ public sealed class AttendanceDaysEndpointsTests(TestHost host)
                 replaceExisting = true,
             }
         );
-        Assert.True(
-            Assert
-                .Single(
-                    (await ReadAsync<MarkFullDay.Response>(replaced, HttpStatusCode.OK)).Results
-                )
-                .Marked
-        );
-        Assert.All(await org.PunchesAsync(ben, Monday), p =>
-            Assert.Equal(PunchSource.FullDay, p.Source)
+
+        var result = await ReadAsync<MarkFullDay.Response>(replaced, HttpStatusCode.OK);
+        Assert.True(Assert.Single(result.Results).Marked);
+        Assert.Equal(
+            [PunchSource.FullDay, PunchSource.FullDay],
+            (await org.PunchesAsync(ben, Monday)).Select(p => p.Source)
         );
         using var future = await PostAsync(
             admin,
             $"{Days}/mark-full-day",
-            new { date = Monday.AddDays(3), employeeIds = new[] { ana.Id } }
+            new { date = Monday.AddDays(3), employeeIds = new[] { ben.Id } }
         );
         await Problems.AssertAsync(future, HttpStatusCode.BadRequest, "common.validation_failed");
     }
@@ -310,6 +293,8 @@ public sealed class AttendanceDaysEndpointsTests(TestHost host)
             report.Today.State
         );
     }
+
+    private static object In(DateOnly date, string time) => Punch("checkIn", date, time);
 
     private static object Punch(string kind, DateOnly date, string time) =>
         new
