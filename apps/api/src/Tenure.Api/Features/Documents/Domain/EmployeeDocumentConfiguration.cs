@@ -37,6 +37,8 @@ internal sealed class EmployeeDocumentConfiguration : IEntityTypeConfiguration<E
             .IsUnique()
             .HasFilter("status = 'Waiting'")
             .HasDatabaseName("ux_employee_documents_employee_id_document_type_id_waiting");
+        // The filtered index above would replace the foreign-key index (DM-13).
+        builder.HasIndex(d => d.EmployeeId, "ix_employee_documents_employee_id");
         builder
             .HasIndex(d => new { d.OrganizationId, d.ExpiresOn })
             .HasFilter("expires_on IS NOT NULL");

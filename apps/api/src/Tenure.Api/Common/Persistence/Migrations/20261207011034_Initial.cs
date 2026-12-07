@@ -7,7 +7,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Tenure.Api.Common.Persistence.Migrations;
 
 /// <inheritdoc />
-public partial class _20261207005200_Initial : Migration
+public partial class _20261207011034_Initial : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
@@ -1323,7 +1323,8 @@ public partial class _20261207005200_Initial : Migration
                 name = table.Column<string>(
                     type: "character varying(100)",
                     maxLength: 100,
-                    nullable: false
+                    nullable: false,
+                    collation: "case_insensitive"
                 ),
                 field_type = table.Column<string>(
                     type: "character varying(32)",
@@ -2545,7 +2546,8 @@ public partial class _20261207005200_Initial : Migration
                 name = table.Column<string>(
                     type: "character varying(100)",
                     maxLength: 100,
-                    nullable: false
+                    nullable: false,
+                    collation: "case_insensitive"
                 ),
                 field_type = table.Column<string>(
                     type: "character varying(32)",
@@ -3616,6 +3618,12 @@ public partial class _20261207005200_Initial : Migration
         );
 
         migrationBuilder.CreateIndex(
+            name: "ix_account_tokens_account_id",
+            table: "account_tokens",
+            column: "account_id"
+        );
+
+        migrationBuilder.CreateIndex(
             name: "ix_account_tokens_organization_id",
             table: "account_tokens",
             column: "organization_id"
@@ -3791,6 +3799,12 @@ public partial class _20261207005200_Initial : Migration
             table: "assets",
             columns: new[] { "organization_id", "tag" },
             unique: true
+        );
+
+        migrationBuilder.CreateIndex(
+            name: "ix_attendance_corrections_employee_id",
+            table: "attendance_corrections",
+            column: "employee_id"
         );
 
         migrationBuilder.CreateIndex(
@@ -4006,6 +4020,12 @@ public partial class _20261207005200_Initial : Migration
         );
 
         migrationBuilder.CreateIndex(
+            name: "ix_employee_documents_employee_id",
+            table: "employee_documents",
+            column: "employee_id"
+        );
+
+        migrationBuilder.CreateIndex(
             name: "ix_employee_documents_organization_id_expires_on",
             table: "employee_documents",
             columns: new[] { "organization_id", "expires_on" },
@@ -4055,6 +4075,12 @@ public partial class _20261207005200_Initial : Migration
             table: "employees",
             columns: new[] { "organization_id", "employee_number" },
             unique: true
+        );
+
+        migrationBuilder.CreateIndex(
+            name: "ix_exit_requests_employee_id",
+            table: "exit_requests",
+            column: "employee_id"
         );
 
         migrationBuilder.CreateIndex(
@@ -4221,6 +4247,12 @@ public partial class _20261207005200_Initial : Migration
             name: "ix_leave_request_days_leave_request_id_employee_id",
             table: "leave_request_days",
             columns: new[] { "leave_request_id", "employee_id" }
+        );
+
+        migrationBuilder.CreateIndex(
+            name: "ix_leave_request_days_organization_id",
+            table: "leave_request_days",
+            column: "organization_id"
         );
 
         migrationBuilder.CreateIndex(

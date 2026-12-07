@@ -12,8 +12,8 @@ using Tenure.Api.Common.Persistence;
 namespace Tenure.Api.Common.Persistence.Migrations;
 
 [DbContext(typeof(AppDbContext))]
-[Migration("20261207005200_Initial")]
-partial class _20261207005200_Initial
+[Migration("20261207011034_Initial")]
+partial class _20261207011034_Initial
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -913,6 +913,9 @@ partial class _20261207005200_Initial
                 b.HasIndex("OrganizationId", "Status")
                     .HasDatabaseName("ix_attendance_corrections_organization_id_status");
 
+                b.HasIndex(new[] { "EmployeeId" }, "ix_attendance_corrections_employee_id")
+                    .HasDatabaseName("ix_attendance_corrections_employee_id");
+
                 b.ToTable("attendance_corrections", t =>
                     {
                         t.HasCheckConstraint("ck_attendance_corrections_decision", "(status IN ('Approved','Rejected')) = (decided_at IS NOT NULL)");
@@ -1204,7 +1207,7 @@ partial class _20261207005200_Initial
                     .HasColumnType("uuid")
                     .HasColumnName("updated_by");
 
-                b.Property<int[]>("WorkingDays")
+                b.PrimitiveCollection<int[]>("WorkingDays")
                     .IsRequired()
                     .ValueGeneratedOnAdd()
                     .HasColumnType("integer[]")
@@ -1839,7 +1842,8 @@ partial class _20261207005200_Initial
                     .IsRequired()
                     .HasMaxLength(100)
                     .HasColumnType("character varying(100)")
-                    .HasColumnName("name");
+                    .HasColumnName("name")
+                    .UseCollation("case_insensitive");
 
                 b.Property<Guid>("OrganizationId")
                     .HasColumnType("uuid")
@@ -1949,6 +1953,9 @@ partial class _20261207005200_Initial
 
                 b.HasIndex("OrganizationId", "Status")
                     .HasDatabaseName("ix_employee_documents_organization_id_status");
+
+                b.HasIndex(new[] { "EmployeeId" }, "ix_employee_documents_employee_id")
+                    .HasDatabaseName("ix_employee_documents_employee_id");
 
                 b.ToTable("employee_documents", t =>
                     {
@@ -2169,6 +2176,9 @@ partial class _20261207005200_Initial
                 b.HasIndex("OrganizationId", "Status")
                     .HasDatabaseName("ix_exit_requests_organization_id_status");
 
+                b.HasIndex(new[] { "EmployeeId" }, "ix_exit_requests_employee_id")
+                    .HasDatabaseName("ix_exit_requests_employee_id");
+
                 b.ToTable("exit_requests", t =>
                     {
                         t.HasCheckConstraint("ck_exit_requests_decision", "(status IN ('Approved','Rejected')) = (decided_at IS NOT NULL)");
@@ -2276,7 +2286,8 @@ partial class _20261207005200_Initial
                     .IsRequired()
                     .HasMaxLength(100)
                     .HasColumnType("character varying(100)")
-                    .HasColumnName("name");
+                    .HasColumnName("name")
+                    .UseCollation("case_insensitive");
 
                 b.Property<Guid>("OrganizationId")
                     .HasColumnType("uuid")
@@ -3050,6 +3061,9 @@ partial class _20261207005200_Initial
                     .HasDatabaseName("ux_account_tokens_account_id_purpose_open")
                     .HasFilter("used_at IS NULL AND revoked_at IS NULL");
 
+                b.HasIndex(new[] { "AccountId" }, "ix_account_tokens_account_id")
+                    .HasDatabaseName("ix_account_tokens_account_id");
+
                 b.ToTable("account_tokens", t =>
                     {
                         t.HasCheckConstraint("ck_account_tokens_used_or_revoked", "used_at IS NULL OR revoked_at IS NULL");
@@ -3467,6 +3481,9 @@ partial class _20261207005200_Initial
                 b.HasIndex("LeaveRequestId", "Date", "Half")
                     .IsUnique()
                     .HasDatabaseName("ux_leave_request_days_leave_request_id_date_half");
+
+                b.HasIndex(new[] { "OrganizationId" }, "ix_leave_request_days_organization_id")
+                    .HasDatabaseName("ix_leave_request_days_organization_id");
 
                 b.ToTable("leave_request_days");
             });

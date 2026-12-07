@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261207005200_Initial";
+    public override string LastMigrationId => "20261207011034_Initial";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -915,6 +915,9 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("OrganizationId", "Status")
                     .HasDatabaseName("ix_attendance_corrections_organization_id_status");
 
+                b.HasIndex(new[] { "EmployeeId" }, "ix_attendance_corrections_employee_id")
+                    .HasDatabaseName("ix_attendance_corrections_employee_id");
+
                 b.ToTable("attendance_corrections", t =>
                     {
                         t.HasCheckConstraint("ck_attendance_corrections_decision", "(status IN ('Approved','Rejected')) = (decided_at IS NOT NULL)");
@@ -1206,7 +1209,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("uuid")
                     .HasColumnName("updated_by");
 
-                b.Property<int[]>("WorkingDays")
+                b.PrimitiveCollection<int[]>("WorkingDays")
                     .IsRequired()
                     .ValueGeneratedOnAdd()
                     .HasColumnType("integer[]")
@@ -1841,7 +1844,8 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .IsRequired()
                     .HasMaxLength(100)
                     .HasColumnType("character varying(100)")
-                    .HasColumnName("name");
+                    .HasColumnName("name")
+                    .UseCollation("case_insensitive");
 
                 b.Property<Guid>("OrganizationId")
                     .HasColumnType("uuid")
@@ -1951,6 +1955,9 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("OrganizationId", "Status")
                     .HasDatabaseName("ix_employee_documents_organization_id_status");
+
+                b.HasIndex(new[] { "EmployeeId" }, "ix_employee_documents_employee_id")
+                    .HasDatabaseName("ix_employee_documents_employee_id");
 
                 b.ToTable("employee_documents", t =>
                     {
@@ -2171,6 +2178,9 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("OrganizationId", "Status")
                     .HasDatabaseName("ix_exit_requests_organization_id_status");
 
+                b.HasIndex(new[] { "EmployeeId" }, "ix_exit_requests_employee_id")
+                    .HasDatabaseName("ix_exit_requests_employee_id");
+
                 b.ToTable("exit_requests", t =>
                     {
                         t.HasCheckConstraint("ck_exit_requests_decision", "(status IN ('Approved','Rejected')) = (decided_at IS NOT NULL)");
@@ -2278,7 +2288,8 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .IsRequired()
                     .HasMaxLength(100)
                     .HasColumnType("character varying(100)")
-                    .HasColumnName("name");
+                    .HasColumnName("name")
+                    .UseCollation("case_insensitive");
 
                 b.Property<Guid>("OrganizationId")
                     .HasColumnType("uuid")
@@ -3052,6 +3063,9 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasDatabaseName("ux_account_tokens_account_id_purpose_open")
                     .HasFilter("used_at IS NULL AND revoked_at IS NULL");
 
+                b.HasIndex(new[] { "AccountId" }, "ix_account_tokens_account_id")
+                    .HasDatabaseName("ix_account_tokens_account_id");
+
                 b.ToTable("account_tokens", t =>
                     {
                         t.HasCheckConstraint("ck_account_tokens_used_or_revoked", "used_at IS NULL OR revoked_at IS NULL");
@@ -3469,6 +3483,9 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("LeaveRequestId", "Date", "Half")
                     .IsUnique()
                     .HasDatabaseName("ux_leave_request_days_leave_request_id_date_half");
+
+                b.HasIndex(new[] { "OrganizationId" }, "ix_leave_request_days_organization_id")
+                    .HasDatabaseName("ix_leave_request_days_organization_id");
 
                 b.ToTable("leave_request_days");
             });

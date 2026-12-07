@@ -20,7 +20,7 @@ internal sealed class ShiftConfiguration : IEntityTypeConfiguration<Shift>
             .HasDefaultValue("");
         builder.Property(s => s.Color).HasDefaultValue(TagColor.Blue).HasSentinel(TagColor.Blue);
         builder.Property(s => s.ShortfallAllowanceMinutes).HasDefaultValue(0);
-        builder.Property(s => s.WorkingDays).HasDefaultValueSql("'{1,2,3,4,5}'");
+        builder.PrimitiveCollection(s => s.WorkingDays).HasDefaultValueSql("'{1,2,3,4,5}'");
 
         builder.ToTable(t =>
         {

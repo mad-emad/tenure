@@ -35,6 +35,8 @@ internal sealed class ExitRequestConfiguration : IEntityTypeConfiguration<ExitRe
             .IsUnique()
             .HasFilter("status = 'Waiting'")
             .HasDatabaseName("ux_exit_requests_employee_id_waiting");
+        // The filtered index above would replace the foreign-key index (DM-13).
+        builder.HasIndex(r => r.EmployeeId, "ix_exit_requests_employee_id");
         builder.HasIndex(r => new { r.OrganizationId, r.Status });
     }
 }

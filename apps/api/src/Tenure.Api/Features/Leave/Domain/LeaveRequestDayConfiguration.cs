@@ -39,5 +39,7 @@ internal sealed class LeaveRequestDayConfiguration : IEntityTypeConfiguration<Le
             .HasIndex(d => new { d.OrganizationId, d.Date })
             .HasFilter("is_active")
             .HasDatabaseName("ix_leave_request_days_organization_id_date");
+        // The filtered index above would replace the foreign-key index; the cascade needs it (DM-13).
+        builder.HasIndex(d => d.OrganizationId, "ix_leave_request_days_organization_id");
     }
 }

@@ -38,6 +38,8 @@ internal sealed class AttendanceCorrectionConfiguration
             .IsUnique()
             .HasFilter("status = 'Waiting'")
             .HasDatabaseName("ux_attendance_corrections_employee_id_date_waiting");
+        // The filtered index above would replace the foreign-key index (DM-13).
+        builder.HasIndex(c => c.EmployeeId, "ix_attendance_corrections_employee_id");
         builder.HasIndex(c => new { c.OrganizationId, c.Status });
     }
 }

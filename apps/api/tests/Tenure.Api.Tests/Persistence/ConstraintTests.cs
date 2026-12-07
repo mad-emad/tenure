@@ -96,7 +96,7 @@ public sealed partial class ConstraintTests(TestHost host)
         + $"UPDATE twin_{table} SET id = gen_random_uuid(){(set.Length > 0 ? ", " + set : "")};"
         + $"INSERT INTO {table} SELECT * FROM twin_{table};";
 
-    // Names compare case-insensitively where the column has the ICU collation (DM-26).
+    // Names compare case-insensitively where the column has the ICU collation (DM-25).
     private static string CopyName(string table) => Copy(table, "name = upper(name)");
 
     /// <summary>The constraint each case expects, for the completeness test.</summary>
@@ -285,7 +285,10 @@ public sealed partial class ConstraintTests(TestHost host)
         ),
         ("ck_loans_state", Update("loans", "status = 'Approved'")),
         ("ux_expense_categories_organization_id_name", CopyName("expense_categories")),
-        ("ux_expense_category_fields_expense_category_id_name", Copy("expense_category_fields")),
+        (
+            "ux_expense_category_fields_expense_category_id_name",
+            CopyName("expense_category_fields")
+        ),
         ("ck_expense_requests_decision", Update("expense_requests", "status = 'Approved'")),
         (
             "ck_expense_requests_paid",
@@ -300,8 +303,8 @@ public sealed partial class ConstraintTests(TestHost host)
         ("ux_assets_organization_id_tag", Copy("assets")),
         ("ux_document_folders_organization_id_kind_name", CopyName("document_folders")),
         ("ux_document_types_organization_id_name", CopyName("document_types")),
-        ("ux_document_type_fields_document_type_id_name", Copy("document_type_fields")),
-        ("ck_employee_documents_decision", Update("employee_documents", "status = 'Approved'")),
+        ("ux_document_type_fields_document_type_id_name", CopyName("document_type_fields")),
+        ("ck_employee_documents_decision", Update("employee_documents", "status = 'Verified'")),
         (
             "ck_employee_documents_rejection",
             Update("employee_documents", "rejection_reason = 'Unreadable'")

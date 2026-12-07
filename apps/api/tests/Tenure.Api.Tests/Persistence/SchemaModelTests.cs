@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
+using Tenure.Api.Common.Persistence;
 
 namespace Tenure.Api.Tests.Persistence;
 
@@ -101,6 +102,57 @@ public sealed class SchemaModelTests
         Assert.Empty(
             named.Except(model, StringComparer.Ordinal).Except(foreignKeys, StringComparer.Ordinal)
         );
+    }
+
+    // EF Core drops its own foreign-key index when a configured index starts with the same column,
+    // even a filtered one; a filtered index cannot serve a cascade or an "every status" read. A
+    // filter of "<column> IS NOT NULL" can, because every lookup by a value already implies it.
+    [Fact]
+    [Trait("Req", "DM-13")]
+    public void Every_foreign_key_column_leads_an_unfiltered_index()
+    {
+        var violations =
+            from entity in SchemaModel.Tables
+            from fk in entity.GetForeignKeys()
+            let column = fk.Properties[0]
+            where
+                !entity
+                    .GetIndexes()
+                    .Any(i =>
+                        i.Properties[0] == column
+                        && (
+                            i.GetFilter() is null
+                            || string.Equals(
+                                i.GetFilter(),
+                                $"{column.GetColumnName()} IS NOT NULL",
+                                StringComparison.Ordinal
+                            )
+                        )
+                    ) && !entity.GetKeys().Any(k => k.Properties[0] == column)
+            select $"{entity.GetTableName()}.{column.GetColumnName()}";
+
+        Assert.Empty(violations.Distinct(StringComparer.Ordinal));
+    }
+
+    [Fact]
+    [Trait("Req", "DM-25")]
+    public void Every_unique_name_compares_case_insensitively()
+    {
+        var violations =
+            from entity in SchemaModel.Tables
+            from index in entity.GetIndexes()
+            where index.IsUnique
+            from property in index.Properties.OfType<IProperty>()
+            where
+                string.Equals(property.Name, "Name", StringComparison.Ordinal)
+                && !string.Equals(
+                    property.GetCollation(),
+                    ModelConventions.CaseInsensitive,
+                    StringComparison.Ordinal
+                )
+            select index.GetDatabaseName();
+
+        Assert.Empty(violations);
     }
 
     private static IEnumerable<string> Identifiers(IEntityType entity)

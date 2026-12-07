@@ -29,5 +29,7 @@ internal sealed class AccountTokenConfiguration : IEntityTypeConfiguration<Accou
             .IsUnique()
             .HasFilter("used_at IS NULL AND revoked_at IS NULL")
             .HasDatabaseName("ux_account_tokens_account_id_purpose_open");
+        // The filtered index above would replace the foreign-key index (DM-13).
+        builder.HasIndex(t => t.AccountId, "ix_account_tokens_account_id");
     }
 }
