@@ -12,8 +12,8 @@ using Tenure.Api.Common.Persistence;
 namespace Tenure.Api.Common.Persistence.Migrations;
 
 [DbContext(typeof(AppDbContext))]
-[Migration("20261207000946_Initial")]
-partial class _20261207000946_Initial
+[Migration("20261207005200_Initial")]
+partial class _20261207005200_Initial
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -270,7 +270,7 @@ partial class _20261207000946_Initial
                     .HasColumnType("uuid")
                     .HasColumnName("id");
 
-                b.Property<Guid[]>("AudienceIds")
+                b.PrimitiveCollection<Guid[]>("AudienceIds")
                     .IsRequired()
                     .ValueGeneratedOnAdd()
                     .HasColumnType("uuid[]")
@@ -3164,7 +3164,7 @@ partial class _20261207000946_Initial
                     .HasColumnType("character varying(32)")
                     .HasColumnName("accrual_frequency");
 
-                b.Property<Guid[]>("AudienceIds")
+                b.PrimitiveCollection<Guid[]>("AudienceIds")
                     .IsRequired()
                     .ValueGeneratedOnAdd()
                     .HasColumnType("uuid[]")

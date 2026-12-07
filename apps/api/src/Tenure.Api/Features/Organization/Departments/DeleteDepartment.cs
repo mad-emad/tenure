@@ -45,23 +45,23 @@ public static class DeleteDepartment
             ("JobOffer", await db.Set<JobOffer>().CountAsync(o => o.DepartmentId == id, ct)),
             (
                 "LeavePolicy",
-                CountNaming(
-                    id,
-                    await db.Set<LeavePolicy>()
-                        .Where(p => p.AudienceScope == AudienceScope.Department)
-                        .Select(p => p.AudienceIds)
-                        .ToListAsync(ct)
-                )
+                await db.Set<LeavePolicy>()
+                    .CountAsync(
+                        p =>
+                            p.AudienceScope == AudienceScope.Department
+                            && p.AudienceIds.Contains(id),
+                        ct
+                    )
             ),
             (
                 "Announcement",
-                CountNaming(
-                    id,
-                    await db.Set<Announcement>()
-                        .Where(a => a.AudienceScope == AudienceScope.Department)
-                        .Select(a => a.AudienceIds)
-                        .ToListAsync(ct)
-                )
+                await db.Set<Announcement>()
+                    .CountAsync(
+                        a =>
+                            a.AudienceScope == AudienceScope.Department
+                            && a.AudienceIds.Contains(id),
+                        ct
+                    )
             )
         );
         if (references.Count > 0)
@@ -74,10 +74,4 @@ public static class DeleteDepartment
         await db.SaveChangesAsync(ct);
         return TypedResults.NoContent();
     }
-
-    // The audience columns are mapped as plain arrays, not primitive collections, so EF Core cannot
-    // test membership in SQL; the department audiences are counted here. They are few per
-    // organization. Once the mapping is a primitive collection, this becomes a CountAsync.
-    private static int CountNaming(Guid id, List<Guid[]> audiences) =>
-        audiences.Count(ids => ids.Contains(id));
 }

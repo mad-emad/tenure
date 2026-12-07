@@ -30,7 +30,7 @@ internal sealed class LeavePolicyConfiguration : IEntityTypeConfiguration<LeaveP
             .Property(p => p.AudienceScope)
             .HasDefaultValue(AudienceScope.Everyone)
             .HasSentinel(AudienceScope.Everyone);
-        builder.Property(p => p.AudienceIds).HasDefaultValueSql("'{}'");
+        builder.PrimitiveCollection(p => p.AudienceIds).HasDefaultValueSql("'{}'");
 
         builder.ToTable(t =>
         {

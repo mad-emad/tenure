@@ -7,7 +7,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Tenure.Api.Common.Persistence.Migrations;
 
 /// <inheritdoc />
-public partial class _20261207000946_Initial : Migration
+public partial class _20261207005200_Initial : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)

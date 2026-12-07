@@ -16,7 +16,7 @@ internal sealed class AnnouncementConfiguration : IEntityTypeConfiguration<Annou
             .Property(a => a.AudienceScope)
             .HasDefaultValue(AudienceScope.Everyone)
             .HasSentinel(AudienceScope.Everyone);
-        builder.Property(a => a.AudienceIds).HasDefaultValueSql("'{}'");
+        builder.PrimitiveCollection(a => a.AudienceIds).HasDefaultValueSql("'{}'");
         builder.HasOne<Employee>().WithMany().HasForeignKey(a => a.AuthorId);
         builder.ToTable(t =>
             t.HasCheckConstraint(
