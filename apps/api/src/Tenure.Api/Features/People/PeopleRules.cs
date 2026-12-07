@@ -22,18 +22,6 @@ public static partial class PeopleRules
     /// <summary>PPL-80: an end-of-employment note is 0–500 characters.</summary>
     public const int EndNoteMaxLength = 500;
 
-    /// <summary>
-    /// The distinct ids of the <c>@[id]</c> mention tokens in a text, in order of first
-    /// appearance (X-83).
-    /// </summary>
-    public static IReadOnlyList<Guid> MentionedIds(string text) =>
-        [
-            .. MentionToken()
-                .Matches(text)
-                .Select(m => Guid.Parse(m.Groups["id"].Value, CultureInfo.InvariantCulture))
-                .Distinct(),
-        ];
-
     /// <summary>A demo roster number r as the employee number prefix + (1000 + r) (09-demo.md §5.2).</summary>
     public static string DemoNumber(string prefix, int rosterNumber) =>
         prefix + (1000 + rosterNumber).ToString(CultureInfo.InvariantCulture);
@@ -142,11 +130,4 @@ public static partial class PeopleRules
         matchTimeoutMilliseconds: 1000
     )]
     private static partial Regex ImportableNumber();
-
-    [GeneratedRegex(
-        @"@\[(?<id>[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})\]",
-        RegexOptions.ExplicitCapture,
-        matchTimeoutMilliseconds: 1000
-    )]
-    private static partial Regex MentionToken();
 }

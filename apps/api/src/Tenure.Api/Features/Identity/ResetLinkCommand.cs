@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Tenure.Api.Common.Activity;
+using Tenure.Api.Common.Auth;
 using Tenure.Api.Common.Configuration;
 using Tenure.Api.Common.Contracts;
 using Tenure.Api.Common.Hosting;
@@ -84,7 +85,7 @@ public sealed class ResetLinkCommand : IConsoleCommand
         }
 
         await using var transaction = await db.Database.BeginTransactionAsync(ct);
-        var token = await AccountTokens.IssueAsync(
+        var issued = await AccountTokens.IssueAsync(
             db,
             found.account,
             TokenPurpose.PasswordReset,
@@ -102,7 +103,7 @@ public sealed class ResetLinkCommand : IConsoleCommand
         await transaction.CommitAsync(ct);
 
         var publicUrl = services.GetRequiredService<IOptions<TenureOptions>>().Value.PublicUri;
-        ConsoleOutput.Line(AccountTokens.Link(publicUrl, TokenPurpose.PasswordReset, token));
+        ConsoleOutput.Line(AccountTokens.Link(publicUrl, TokenPurpose.PasswordReset, issued.Token));
         return 0;
     }
 }

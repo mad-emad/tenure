@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Tenure.Api.Common.Contracts;
+using Tenure.Api.Common.Endpoints;
 using Tenure.Api.Common.Errors;
 using Tenure.Api.Common.Notifications;
 using Tenure.Api.Common.Persistence;
@@ -16,7 +17,7 @@ public sealed class RecordCommentWriter(AppDbContext db, INotifier notifier, Tim
 {
     public async Task SyncMentionsAsync(Comment comment, CancellationToken ct)
     {
-        var mentioned = PeopleRules.MentionedIds(comment.Body);
+        var mentioned = Mentions.IdsIn(comment.Body);
         var admins = await db.Set<Account>()
             .Where(a => mentioned.Contains(a.Id) && a.Kind == AccountKind.Admin)
             .Select(a => a.Id)

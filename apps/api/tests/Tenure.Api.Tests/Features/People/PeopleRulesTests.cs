@@ -1,4 +1,5 @@
 using System.Globalization;
+using Tenure.Api.Common.Endpoints;
 using Tenure.Api.Features.People;
 using Tenure.Api.Features.People.Domain;
 
@@ -159,7 +160,7 @@ public sealed class PeopleRulesTests
         Guid first = Guid.NewGuid(),
             second = Guid.NewGuid();
 
-        var ids = PeopleRules.MentionedIds(
+        var ids = Mentions.IdsIn(
             $"Ask @[{first}] and @[{second}], then @[{first}] again; @[not-an-id] and @{second} are text."
         );
 

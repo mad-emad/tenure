@@ -1,5 +1,5 @@
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
+using Tenure.Api.Common.Auth;
 using Tenure.Api.Common.Configuration;
 using Tenure.Api.Common.Contracts;
 using Tenure.Api.Common.Email;
@@ -32,11 +32,10 @@ public enum LinkDeliveryKind
 public sealed record PendingLink(string Link, DateTimeOffset ExpiresAt, EmailMessage Message);
 
 /// <summary>
-/// Issues invitation and password-reset links for an Admin (PPL-20 to PPL-25, SEC-19 to SEC-22):
-/// every earlier open token of the same purpose is revoked, not deleted, so only the newest link
-/// works. The revocations are saved before the new row, because the open-token index allows one
-/// per account and purpose; the caller runs both saves in its transaction and delivers the link
-/// after it commits, so no email carries a link that was never stored.
+/// Issues invitation and password-reset links for an Admin (PPL-20 to PPL-25, SEC-19 to SEC-22)
+/// through <see cref="AccountTokens"/>, which revokes every earlier open token of the purpose.
+/// The caller runs the saves in its transaction and delivers the link after it commits, so no
+/// email carries a link that was never stored.
 /// </summary>
 public sealed class LinkIssuer(
     AppDbContext db,
@@ -53,34 +52,14 @@ public sealed class LinkIssuer(
         CancellationToken ct
     )
     {
-        var now = clock.GetUtcNow();
-        var open = await db.Set<AccountToken>()
-            .Where(t =>
-                t.AccountId == account.Id
-                && t.Purpose == purpose
-                && t.UsedAt == null
-                && t.RevokedAt == null
-            )
-            .ToListAsync(ct);
-        if (open.Count > 0)
-        {
-            foreach (var token in open)
-            {
-                token.Revoke(now);
-            }
-
-            await db.SaveChangesAsync(ct);
-        }
-
-        var (row, plain) = AccountToken.Create(account, purpose, now);
-        db.Add(row);
-        var link = LinkFor(purpose, plain);
+        var issued = await AccountTokens.IssueAsync(db, account, purpose, clock.GetUtcNow(), ct);
+        var link = AccountTokens.Link(options.Value.PublicUri, purpose, issued.Token);
         var to = account.Email ?? "";
         var message =
             purpose == TokenPurpose.Invitation
                 ? EmailTemplates.Invitation(to, employee.Name, organizationName, link)
                 : EmailTemplates.PasswordReset(to, employee.Name, link);
-        return new PendingLink(link, row.ExpiresAt, message);
+        return new PendingLink(link, issued.ExpiresAt, message);
     }
 
     /// <summary>
@@ -91,8 +70,4 @@ public sealed class LinkIssuer(
         await email.TrySendAsync(pending.Message, ct)
             ? LinkDelivery.Emailed()
             : new LinkDelivery(LinkDeliveryKind.Link, pending.Link, pending.ExpiresAt);
-
-    // SEC-22: the token sits in the fragment, so no server log sees it.
-    private string LinkFor(TokenPurpose purpose, string token) =>
-        $"{options.Value.Origin}/{(purpose == TokenPurpose.Invitation ? "activate" : "reset-password")}#token={token}";
 }

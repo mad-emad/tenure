@@ -4,6 +4,7 @@ using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Tenure.Api.Common.Activity;
+using Tenure.Api.Common.Auth;
 using Tenure.Api.Common.Email;
 using Tenure.Api.Features.Identity;
 using Tenure.Api.Features.Identity.Domain;
@@ -302,7 +303,7 @@ public sealed partial class LinkTests(TestHost host)
             async (_, db) =>
             {
                 var account = await db.Set<Account>().SingleAsync(a => a.Id == person.Id, Ct);
-                token = await AccountTokens.IssueAsync(db, account, purpose, issuedAt, Ct);
+                token = (await AccountTokens.IssueAsync(db, account, purpose, issuedAt, Ct)).Token;
             },
             Ct
         );

@@ -108,7 +108,13 @@ public static class RequestPasswordReset
 
         services.GetRequiredService<CurrentUser>().ActAs(person.Id, person.Name);
         await using var transaction = await db.Database.BeginTransactionAsync(ct);
-        var token = await AccountTokens.IssueAsync(db, target, TokenPurpose.PasswordReset, now, ct);
+        var issued = await AccountTokens.IssueAsync(
+            db,
+            target,
+            TokenPurpose.PasswordReset,
+            now,
+            ct
+        );
         services
             .GetRequiredService<IActivityLog>()
             .Record(ActivityAction.PasswordResetLinkIssued, person);
@@ -116,7 +122,7 @@ public static class RequestPasswordReset
         await transaction.CommitAsync(ct);
 
         var publicUrl = services.GetRequiredService<IOptions<TenureOptions>>().Value.PublicUri;
-        var link = AccountTokens.Link(publicUrl, TokenPurpose.PasswordReset, token);
+        var link = AccountTokens.Link(publicUrl, TokenPurpose.PasswordReset, issued.Token);
         await services
             .GetRequiredService<IEmailSender>()
             .TrySendAsync(EmailTemplates.PasswordReset(target.Email!, person.Name, link), ct);
