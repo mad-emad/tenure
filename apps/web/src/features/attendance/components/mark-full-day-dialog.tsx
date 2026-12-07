@@ -7,7 +7,6 @@ import type { z } from "zod";
 import { DateField } from "@/components/shared/date-fields";
 import { Field } from "@/components/shared/field";
 import { FormDialog } from "@/components/shared/form-dialog";
-import { notify } from "@/components/shared/notify";
 import { PersonMultiPicker, type PersonOption } from "@/components/shared/person-picker";
 import { Button } from "@/components/ui/button";
 import {
@@ -74,7 +73,6 @@ export function MarkFullDayDialog({ today, onClose }: { today: string; onClose: 
   async function submit(values: z.output<typeof markFullDaySchema>) {
     try {
       setResult(await mark.mutateAsync({ data: values }));
-      notify.success("Full days marked.");
     } catch (error) {
       applyProblemDetails(form, error);
     }

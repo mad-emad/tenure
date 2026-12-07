@@ -120,6 +120,13 @@ describe("holidaySetSchema", () => {
       false,
     );
   });
+
+  it("SHF-30 two empty rows are not a repeated date", () => {
+    const empty = { date: "", name: "" };
+    const result = holidaySetSchema.safeParse({ ...set, holidays: [empty, empty] });
+    const messages = result.error?.issues.map((i) => i.message) ?? [];
+    expect(messages).not.toContain("A date appears at most once in a set.");
+  });
 });
 
 describe("changeShiftSchema", () => {

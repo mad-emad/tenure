@@ -160,6 +160,8 @@ export function toShiftRequest(values: z.output<typeof shiftSchema>): ShiftReque
   };
 }
 
+const isUnique = (values: string[]) => new Set(values).size === values.length;
+
 /** SHF-30, SHF-31: a holiday set's dates appear once each; the multiplier has two decimals. */
 export const holidaySetSchema = z
   .object({
@@ -180,7 +182,8 @@ export const holidaySetSchema = z
       .max(200),
     shiftIds: z.array(z.string()),
   })
-  .refine((s) => new Set(s.holidays.map((h) => h.date)).size === s.holidays.length, {
+  // An empty row already says "Pick a date."; only filled dates can repeat.
+  .refine((s) => isUnique(s.holidays.map((h) => h.date).filter((d) => d !== "")), {
     path: ["holidays"],
     message: "A date appears at most once in a set.",
   }) satisfies z.ZodType<HolidaySetRequest>;
