@@ -4,7 +4,7 @@ import { useState } from "react";
 import { type CommentItem, Comments } from "@/components/shared/comments";
 import { ErrorState } from "@/components/shared/error-state";
 import { CardSkeleton } from "@/components/shared/skeletons";
-import type { RecordCommentResponse } from "@/lib/api/generated/model";
+import { ListEmployeesAccountKind, type RecordCommentResponse } from "@/lib/api/generated/model";
 import {
   useCreateRecordComment,
   useDeleteRecordComment,
@@ -43,7 +43,11 @@ export function RecordComments({ employeeId }: { employeeId: string }) {
     page: 1,
     pageSize: Math.min(pageSize * pages, maxPageSize),
   });
-  const admins = useListEmployees({ accountKind: "Admin", q: query, pageSize: 10 });
+  const admins = useListEmployees({
+    accountKind: ListEmployeesAccountKind.admin,
+    q: query,
+    pageSize: 10,
+  });
   const invalidate = useInvalidateRecordComments();
   const mutation = { mutation: { onSuccess: invalidate } };
   const create = useCreateRecordComment(mutation);

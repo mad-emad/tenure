@@ -25,7 +25,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import type { ExportEmployeesParams, ListEmployeesItem } from "@/lib/api/generated/model";
+import {
+  type ExportEmployeesParams,
+  ExportEmployeesFormat,
+  LifecycleState,
+  type ListEmployeesItem,
+} from "@/lib/api/generated/model";
 import {
   getExportEmployeesUrl,
   useListEmployees,
@@ -104,9 +109,9 @@ const columns: DataTableColumn<ListEmployeesItem>[] = [
 
 const stateFilters = [
   { value: "current", label: "Invited and active" },
-  { value: "invited", label: "Invited" },
-  { value: "active", label: "Active" },
-  { value: "ended", label: "Ended" },
+  { value: LifecycleState.invited, label: "Invited" },
+  { value: LifecycleState.active, label: "Active" },
+  { value: LifecycleState.ended, label: "Ended" },
 ] as const;
 
 // The people list of the Organization area (02-rules/people.md PPL-61): filters, export of what
@@ -120,7 +125,7 @@ export function PeoplePage() {
 
   const exportParams: ExportEmployeesParams = {
     ...table.params,
-    format: "csv",
+    format: ExportEmployeesFormat.csv,
   };
   const actions = (
     <>
@@ -243,12 +248,18 @@ function ExportMenu({ params }: { params: ExportEmployeesParams }) {
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         <DropdownMenuItem asChild>
-          <a href={getExportEmployeesUrl({ ...params, format: "csv" })} download>
+          <a
+            href={getExportEmployeesUrl({ ...params, format: ExportEmployeesFormat.csv })}
+            download
+          >
             CSV
           </a>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
-          <a href={getExportEmployeesUrl({ ...params, format: "xlsx" })} download>
+          <a
+            href={getExportEmployeesUrl({ ...params, format: ExportEmployeesFormat.xlsx })}
+            download
+          >
             Excel
           </a>
         </DropdownMenuItem>

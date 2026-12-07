@@ -9,6 +9,6 @@ export type ListEmployeesAccountKind = typeof ListEmployeesAccountKind[keyof typ
 
 
 export const ListEmployeesAccountKind = {
-  Employee: 'Employee',
-  Admin: 'Admin',
+  employee: 'employee',
+  admin: 'admin',
 } as const;

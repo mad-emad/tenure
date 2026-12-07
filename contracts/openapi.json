@@ -6777,9 +6777,10 @@
             "in": "query",
             "schema": {
               "enum": [
-                "Employee",
-                "Admin"
-              ]
+                "employee",
+                "admin"
+              ],
+              "type": "string"
             }
           }
         ],
@@ -7152,9 +7153,10 @@
             "in": "query",
             "schema": {
               "enum": [
-                "Employee",
-                "Admin"
-              ]
+                "employee",
+                "admin"
+              ],
+              "type": "string"
             }
           }
         ],
