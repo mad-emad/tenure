@@ -2,10 +2,18 @@
 // database, then run the API with `dotnet watch` and the web app with `next dev` side by side,
 // each line prefixed with its source. Ctrl+C stops both.
 import { spawn } from "node:child_process";
+import { mkdirSync } from "node:fs";
+import { join } from "node:path";
 import { apiProject, devConnectionString } from "./lib/dev-db.mjs";
 import { repoRoot, runOrExit } from "./lib/proc.mjs";
 
 const apiUrl = "http://127.0.0.1:8080";
+// The development file store (TOOL-45 ignores `.data/`). The API refuses to start when the
+// folder is missing (08-self-hosting.md HOST-65), and a clean clone has none, so create it here
+// and hand the API its absolute path, which does not depend on the directory `dotnet watch`
+// starts the API in.
+const storagePath = join(repoRoot, ".data", "files");
+mkdirSync(storagePath, { recursive: true });
 
 await runOrExit("docker compose -f compose.dev.yaml up -d --wait");
 await runOrExit("node scripts/db.mjs migrate", {
@@ -37,6 +45,7 @@ start("api", `dotnet watch --project ${apiProject} run --no-launch-profile`, {
   ConnectionStrings__Tenure: devConnectionString,
   ASPNETCORE_ENVIRONMENT: "Development",
   ASPNETCORE_URLS: apiUrl,
+  Tenure__Storage__Path: storagePath,
   DOTNET_WATCH_RESTART_ON_RUDE_EDIT: "true",
 });
 start("web", "pnpm --filter web dev", { API_INTERNAL_URL: apiUrl });
