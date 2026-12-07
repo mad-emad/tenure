@@ -131,6 +131,21 @@ describe("problemMessage", () => {
     );
   });
 
+  it("adds -ies only after a consonant and y (X-32)", () => {
+    const error = new ApiError(409, {
+      code: "common.in_use",
+      references: [
+        { entityType: "Holiday", count: 2 },
+        { entityType: "Survey", count: 1 },
+        { entityType: "ExpenseCategory", count: 4 },
+        { entityType: "PublicHoliday", count: 3 },
+      ],
+    });
+    expect(problemMessage(error, "calendar")).toBe(
+      "This calendar is used by 2 holidays, 1 survey, 4 expense categories and 3 public holidays.",
+    );
+  });
+
   it("uses the detail, then the title", () => {
     expect(problemMessage(new ApiError(400, { title: "Bad.", detail: "Too long." }))).toBe(
       "Too long.",

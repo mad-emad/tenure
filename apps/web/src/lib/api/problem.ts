@@ -113,7 +113,8 @@ function nounFor(entityType: string, count: number): string {
   if (count === 1) {
     return words;
   }
-  return words.endsWith("y") ? `${words.slice(0, -1)}ies` : `${words}s`;
+  // "policy" becomes "policies", but "holiday" becomes "holidays": only a consonant before the y.
+  return /[^aeiou]y$/.test(words) ? `${words.slice(0, -1)}ies` : `${words}s`;
 }
 
 /**
