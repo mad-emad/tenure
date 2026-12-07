@@ -6,6 +6,7 @@
 //   --message <file>  a commit message
 //   --tree            the working tree, through git grep (pnpm verify)
 //   --history         every commit of every branch (before the repository goes public)
+import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { capture, repoRoot } from "./lib/proc.mjs";
@@ -82,10 +83,15 @@ function checkMessage(terms) {
 function checkTree(terms) {
   const problems = [];
   for (const { term, line } of terms) {
-    const pattern = term.replaceAll('"', '\\"');
     let files = "";
     try {
-      files = capture(`git grep --untracked -I -i -F -l -e "${pattern}"`, { quiet: true });
+      // No shell: the term goes to git as one argument, whatever characters it holds.
+      files = execFileSync("git", ["grep", "--untracked", "-I", "-i", "-F", "-l", "-e", term], {
+        cwd: repoRoot,
+        encoding: "utf8",
+        maxBuffer: 256 * 1024 * 1024,
+        stdio: ["ignore", "pipe", "ignore"],
+      });
     } catch {
       continue; // git grep exits 1 when nothing matches
     }

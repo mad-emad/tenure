@@ -91,7 +91,11 @@ if (csharp.length > 0) {
   const before = contractHash();
   await step("api build", `dotnet build ${testProject} --no-restore --nologo -v q`);
 
-  const touchesCommon = apiSource.some((file) => file.includes("/Common/"));
+  // Common code, Program.cs and the shared test support are under every test, so a change to
+  // any of them runs the whole suite.
+  const touchesCommon =
+    apiSource.some((file) => file.includes("/Common/") || file.endsWith("/Program.cs")) ||
+    apiTests.some((file) => file.startsWith("apps/api/tests/Tenure.Api.Tests/Support/"));
   const modules = [
     ...new Set(
       apiSource
@@ -111,7 +115,7 @@ if (csharp.length > 0) {
   ];
   if (touchesCommon) {
     await step(
-      "api tests (all: Common changed)",
+      "api tests (all: shared code changed)",
       `dotnet test --project ${testProject} --no-build`,
     );
   } else if (modules.length > 0 || testNamespaces.length > 0) {
