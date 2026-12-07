@@ -49,12 +49,15 @@ public sealed class InvitationAndAccessTests(TestHost host)
         // A demo organization sends no email (DEMO-40), so the link is shown instead.
         await org.MakeDemoAsync(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), Ct);
 
+        // The host's clock is shared, and other tests may move it while this request runs.
+        var before = org.Api.Clock.GetUtcNow();
         using var sent = await admin.PostAsync($"{Employees}/{nia.Id}/invitation", null, Ct);
+        var after = org.Api.Clock.GetUtcNow();
 
         var delivery = await sent.BodyAsync<LinkDelivery>();
         Assert.Equal(LinkDeliveryKind.Link, delivery.Delivery);
         Assert.StartsWith("http://localhost/", delivery.Link, StringComparison.Ordinal);
-        Assert.Equal(org.Api.Clock.GetUtcNow().AddDays(7), delivery.ExpiresAt);
+        Assert.InRange(delivery.ExpiresAt!.Value, before.AddDays(7), after.AddDays(7));
         Assert.Empty(org.Api.Mail.To(nia.Email));
     }
 

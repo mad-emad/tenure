@@ -3,10 +3,8 @@ using System.Text;
 using Microsoft.EntityFrameworkCore;
 using Tenure.Api.Common.Contracts;
 using Tenure.Api.Common.Persistence;
-using Tenure.Api.Features.Attendance.Domain;
 using Tenure.Api.Features.Compensation.Domain;
 using Tenure.Api.Features.Identity.Domain;
-using Tenure.Api.Features.Organization.Domain;
 using Tenure.Api.Features.People.Domain;
 using OrganizationRow = Tenure.Api.Features.Organization.Domain.Organization;
 
@@ -15,14 +13,12 @@ namespace Tenure.Api.Features.People;
 /// <summary>
 /// The People module's part of the demo story (09-demo.md §5.2, SEED-04, SEED-05, SEED-11): the
 /// 56 people of Northstar Labs with their accounts, numbers <c>NSL-1001</c> to <c>NSL-1056</c>,
-/// reporting tree, pay structure with the roster's basic salary and, when the shifts are in the
-/// unit of work, the first shift assignment. Each person is registered as
-/// <c>employee:&lt;roster number&gt;</c> for the later seeds.
+/// reporting tree and pay structure with the roster's basic salary, in the Organization seed's two
+/// companies. Each person is registered as <c>employee:&lt;roster number&gt;</c> for the later
+/// seeds; their shifts come from the Attendance seed, which runs after this one.
 /// </summary>
 public sealed class PeopleDemoSeed(AppDbContext db, TimeProvider clock) : IDemoSeed
 {
-    public const string IncName = "Northstar Labs, Inc.";
-    public const string IntlName = "Northstar Labs International Ltd.";
     public const string Prefix = "NSL-";
 
     /// <summary>
@@ -35,8 +31,7 @@ public sealed class PeopleDemoSeed(AppDbContext db, TimeProvider clock) : IDemoS
     {
         var today = context.Today;
         var now = clock.GetUtcNow();
-        var companies = Companies();
-        var shifts = db.ChangeTracker.Entries<Shift>().Select(e => e.Entity).ToList();
+        var companies = (context.Get("company:inc"), context.Get("company:intl"));
         var ids = new Dictionary<int, Guid>();
         foreach (var person in DemoRoster.People)
         {
@@ -71,7 +66,6 @@ public sealed class PeopleDemoSeed(AppDbContext db, TimeProvider clock) : IDemoS
             var pay = new PayStructure(id);
             PendingEntityMethods.SetBasicSalary(db, pay, person.BasicSalary);
             db.AddRange(employee, account, pay);
-            AssignShift(shifts, id, person.Number, joined);
             context.Register($"employee:{person.Number}", id);
         }
 
@@ -136,36 +130,6 @@ public sealed class PeopleDemoSeed(AppDbContext db, TimeProvider clock) : IDemoS
                 EmploymentEndReason.Resigned
             );
         }
-    }
-
-    // "Late shift" for #50 to #56, "Day shift" for everyone else, from the joining date (§5.2).
-    private void AssignShift(List<Shift> shifts, Guid id, int number, DateOnly joined)
-    {
-        var name = number is >= 50 and <= 56 ? "Late shift" : "Day shift";
-        if (shifts.Find(s => string.Equals(s.Name, name, StringComparison.Ordinal)) is { } shift)
-        {
-            db.Add(new ShiftAssignment(id, shift.Id, joined, ""));
-        }
-    }
-
-    // The companies are the Organization seed's. Until that seed adds them, People adds the two
-    // itself; this fallback is removed when WP-10 lands (integrator request in the WP-11 report).
-    private (Guid Inc, Guid Intl) Companies()
-    {
-        var added = db.ChangeTracker.Entries<Company>().Select(e => e.Entity).ToList();
-        return (Find(added, IncName, "INC"), Find(added, IntlName, "INTL"));
-    }
-
-    private Guid Find(List<Company> added, string name, string code)
-    {
-        if (added.Find(c => string.Equals(c.Name, name, StringComparison.Ordinal)) is { } found)
-        {
-            return found.Id;
-        }
-
-        var company = new Company(name, $"{name} ({code})");
-        db.Add(company);
-        return company.Id;
     }
 }
 
