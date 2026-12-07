@@ -8,7 +8,6 @@ using Tenure.Api.Common.Configuration;
 using Tenure.Api.Common.Email;
 using Tenure.Api.Common.Endpoints;
 using Tenure.Api.Common.Errors;
-using Tenure.Api.Common.Files;
 using Tenure.Api.Common.Health;
 using Tenure.Api.Common.Jobs;
 using Tenure.Api.Common.OpenApi;
@@ -20,9 +19,6 @@ namespace Tenure.Api.Common.Hosting;
 /// <summary>The platform registration and pipeline that <c>Program.cs</c> calls (05-architecture.md API-02).</summary>
 public static class Platform
 {
-    // The largest body: a 5 MB upload plus its multipart framing (SEC-54).
-    private const long MaxRequestBodyBytes = FileContent.MaxBytes + (64 * 1024);
-
     public static WebApplicationBuilder AddPlatformServices(this WebApplicationBuilder builder)
     {
         // An empty Compose variable leaves the option's default (CFG-03, API-46).
@@ -31,7 +27,8 @@ public static class Platform
 
         builder.WebHost.ConfigureKestrel(options =>
         {
-            options.Limits.MaxRequestBodySize = MaxRequestBodyBytes;
+            // 1 MB unless the endpoint raises it (SEC-44, RequestBodyLimits).
+            options.Limits.MaxRequestBodySize = RequestBodyLimits.DefaultBytes;
             options.AddServerHeader = false;
         });
 
@@ -92,7 +89,7 @@ public static class Platform
         // Binding failures reach the one exception handler, which gives them their codes (§3.5).
         services.Configure<RouteHandlerOptions>(options => options.ThrowOnBadRequest = true);
         services.Configure<FormOptions>(options =>
-            options.MultipartBodyLengthLimit = MaxRequestBodyBytes
+            options.MultipartBodyLengthLimit = RequestBodyLimits.UploadBytes
         );
         services.AddValidation();
         services.AddTenureProblemDetails();
@@ -118,6 +115,7 @@ public static class Platform
         app.UseStatusCodePages();
         app.UseSecurityHeaders();
         app.UseRouting();
+        app.UseRequestBodyLimits();
         app.UseAuthentication();
         app.UseRequestLogScope();
         app.UseAuthorization();
