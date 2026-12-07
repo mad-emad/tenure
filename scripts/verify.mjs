@@ -3,6 +3,7 @@
 // stops everything still running and the command exits non-zero. A step's output is shown only
 // when it fails, so parallel steps do not interleave.
 import { spawn } from "node:child_process";
+import { clearOpenApiCache } from "./lib/dev-db.mjs";
 import { repoRoot, seconds } from "./lib/proc.mjs";
 
 const running = new Set();
@@ -67,6 +68,8 @@ await serial(
   ]),
   step("2 Format", ["pnpm exec oxfmt --check .", "dotnet csharpier check ."]),
   step("3 Deny-list", ["node scripts/deny-list.mjs --tree"]),
+  // Step 4 must write the contract from this build, because step 6a only reads it.
+  async () => clearOpenApiCache(),
   step("4 API build", ["dotnet build Tenure.slnx --no-restore"]),
   parallel(
     serial(
