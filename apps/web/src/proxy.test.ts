@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 import { describe, expect, it } from "vitest";
-import { config, contentSecurityPolicy, pageHeaders, proxy } from "./proxy";
+import { routes } from "@/lib/routes";
+import { config, contentSecurityPolicy, isSignedInPath, pageHeaders, proxy } from "./proxy";
 
 const request = (path: string, cookie?: string) =>
   new NextRequest(new URL(path, "http://localhost:3000"), {
@@ -36,6 +37,28 @@ describe("proxy (05-architecture.md WEB-16)", () => {
     "/demo/ended",
   ])("lets the public page %s through", (path) => {
     expect(proxy(request(path)).headers.get("location")).toBeNull();
+  });
+
+  it.each(["/does-not-exist", "/sign-in/extra", "/components"])(
+    "lets the unknown or public URL %s through to its page or the not-found page",
+    (path) => {
+      const response = proxy(request(path));
+      expect(response.headers.get("location")).toBeNull();
+      expect(response.headers.get("x-middleware-request-x-tenure-path")).toBe(path);
+    },
+  );
+
+  it.each([routes.home, routes.admin.dashboard, routes.team.calendar, routes.person("p1")])(
+    "treats %s as a signed-in page",
+    (path) => {
+      expect(isSignedInPath(path)).toBe(true);
+    },
+  );
+
+  it("sends an unknown URL inside a signed-in area to sign in", () => {
+    expect(proxy(request("/admin/nothing-here")).headers.get("location")).toBe(
+      "http://localhost:3000/sign-in?next=%2Fadmin%2Fnothing-here",
+    );
   });
 
   it("gives every page a fresh nonce in its CSP", () => {

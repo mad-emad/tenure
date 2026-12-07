@@ -7,7 +7,7 @@ import { hasSessionCookie, nonceHeader, pathHeader } from "@/lib/session/cookie"
 // response headers of 04-security.md SEC-63, and the sign-in redirect for a signed-in page asked
 // for without the session cookie. It never calls the API and never decodes the cookie.
 
-const publicPaths = new Set<string>([
+const publicPaths: string[] = [
   routes.landing,
   routes.demo,
   routes.demoEnded,
@@ -16,8 +16,36 @@ const publicPaths = new Set<string>([
   routes.resetPassword,
   routes.activate,
   routes.setup,
-  "/components",
-]);
+];
+
+const firstSegment = (path: string): string => path.split("/")[1] ?? "";
+
+type RouteTree = string | ((id: string) => string) | { [key: string]: RouteTree };
+
+function routePaths(value: RouteTree): string[] {
+  if (typeof value === "string") {
+    return [value];
+  }
+  if (typeof value === "function") {
+    return [value("id")];
+  }
+  return Object.values(value).flatMap(routePaths);
+}
+
+// The first path segments of the signed-in group (`home`, `leave`, `admin`, ...), from the route
+// registry. Only these redirect without the cookie; any other unknown URL reaches the root
+// not-found page with a 404 (WEB-39).
+const publicSegments = new Set(publicPaths.map(firstSegment));
+const signedInSegments = new Set(
+  routePaths(routes)
+    .map(firstSegment)
+    .filter((segment) => !publicSegments.has(segment)),
+);
+
+/** Whether a path lies inside the signed-in group `(app)` (WEB-16). */
+export function isSignedInPath(pathname: string): boolean {
+  return signedInSegments.has(firstSegment(pathname));
+}
 
 export function contentSecurityPolicy(nonce: string, development: boolean): string {
   const script = `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${development ? " 'unsafe-eval'" : ""}`;
@@ -55,7 +83,7 @@ export function proxy(request: NextRequest): NextResponse {
   const csp = contentSecurityPolicy(nonce, isDevelopment);
   const headers = pageHeaders(pathname, csp);
 
-  if (!publicPaths.has(pathname) && !hasSessionCookie(request.cookies)) {
+  if (isSignedInPath(pathname) && !hasSessionCookie(request.cookies)) {
     const response = NextResponse.redirect(
       new URL(signInWithNext(`${pathname}${search}`), request.url),
     );
