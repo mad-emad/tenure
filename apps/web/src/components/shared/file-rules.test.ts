@@ -27,6 +27,30 @@ describe("fileProblem (X-61)", () => {
   });
 });
 
+describe("fileProblem for the employee import's workbook (PPL-50)", () => {
+  const xlsx = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+
+  it("accepts an .xlsx file by its type or, without a type, by its name", () => {
+    expect(fileProblem(file("people.xlsx", xlsx, 10), "xlsx")).toBeNull();
+    expect(fileProblem(file("People.XLSX", "", 2 * 1024 * 1024), "xlsx")).toBeNull();
+  });
+
+  it("refuses another type and a workbook over 2 MB", () => {
+    expect(fileProblem(file("people.csv", "text/csv", 10), "xlsx")).toBe(
+      "people.csv is not an Excel workbook (.xlsx).",
+    );
+    expect(fileProblem(file("people.xlsx", xlsx, 2 * 1024 * 1024 + 1), "xlsx")).toBe(
+      "people.xlsx is larger than 2 MB.",
+    );
+  });
+
+  it("never takes a workbook as a document (X-61)", () => {
+    expect(fileProblem(file("people.xlsx", xlsx, 10), "document")).toBe(
+      "people.xlsx is not a PDF, PNG, JPEG or WebP file.",
+    );
+  });
+});
+
 describe("formatFileSize", () => {
   it("uses bytes, KB or MB", () => {
     expect(formatFileSize(1)).toBe("1 byte");

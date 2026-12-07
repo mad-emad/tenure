@@ -2,14 +2,15 @@
 
 import { DownloadIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { type ChangeEvent, useId, useState } from "react";
+import { useState } from "react";
 import { EmptyState } from "@/components/shared/empty-state";
+import { FileUpload } from "@/components/shared/file-upload";
 import { notify } from "@/components/shared/notify";
 import { Page } from "@/components/shared/page";
 import { PageHeader } from "@/components/shared/page-header";
+import { SamplePicker } from "@/components/shared/sample-picker";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import {
   Table,
   TableBody,
@@ -31,7 +32,7 @@ import { problemMessage } from "@/lib/api/problem";
 import { routes } from "@/lib/routes";
 import { useSession } from "@/lib/session/session-provider";
 import { useInvalidatePeople } from "../hooks/use-invalidate-people";
-import { importProblems, workbookProblem, xlsxType } from "../import-file";
+import { importProblems } from "../import-file";
 import { importActionLabels } from "../labels";
 
 /** The one sample a demo organization imports (DEMO-45). */
@@ -96,41 +97,36 @@ function PreviewTable({ preview }: { preview: PreviewEmployeeImportResponse }) {
   );
 }
 
-function SourcePicker({ onPick }: { onPick: (source: Source | null) => void }) {
+// The workbook to import: a file, or in a demo organization the built-in sample (DEMO-43, DEMO-45).
+function SourcePicker({
+  source,
+  onPick,
+}: {
+  source: Source | null;
+  onPick: (source: Source) => void;
+}) {
   const demo = useSession().organization.isDemo;
-  const inputId = useId();
-  const [problem, setProblem] = useState<string | null>(null);
-  function choose(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0] ?? null;
-    const found = file === null ? null : workbookProblem(file);
-    setProblem(found);
-    onPick(file === null || found !== null ? null : { file });
-  }
-  if (demo) {
-    return (
-      <div className="flex flex-col gap-2">
-        <p className="text-sm text-muted-foreground">
-          A demo organization imports the sample file new-hires.xlsx: five new people in two
-          departments.
-        </p>
-        <Button variant="outline" className="w-fit" onClick={() => onPick({ sampleKey })}>
-          Use the sample file
-        </Button>
-      </div>
-    );
-  }
+  const chosen = source === null ? null : "file" in source ? source.file.name : "new-hires.xlsx";
   return (
     <div className="flex flex-col gap-2">
-      <label htmlFor={inputId} className="text-sm font-medium">
-        Workbook
-      </label>
-      <Input id={inputId} type="file" accept={`.xlsx,${xlsxType}`} onChange={choose} />
-      <p className="text-xs text-muted-foreground">An Excel workbook (.xlsx), up to 2 MB.</p>
-      {problem === null ? null : (
-        <p role="alert" className="text-sm text-danger-foreground">
-          {problem}
-        </p>
+      {demo ? (
+        <SamplePicker
+          description="A demo organization imports this sample: five new people in two departments."
+          samples={[{ key: sampleKey, label: "new-hires.xlsx" }]}
+          onPick={(key) => onPick({ sampleKey: key })}
+        />
+      ) : (
+        <FileUpload
+          kind="xlsx"
+          label="Choose workbook"
+          remaining={1}
+          onUpload={(file) => {
+            onPick({ file });
+            return Promise.resolve();
+          }}
+        />
       )}
+      {chosen === null ? null : <p className="text-sm">Chosen: {chosen}</p>}
     </div>
   );
 }
@@ -146,13 +142,11 @@ export function EmployeeImportPage() {
   const [problems, setProblems] = useState<string[]>([]);
   const result = preview.data ?? null;
 
-  function pick(next: Source | null) {
+  function pick(next: Source) {
     setSource(next);
     setProblems([]);
     preview.reset();
-    if (next !== null) {
-      preview.mutate({ data: next }, { onError: (error) => setProblems([problemMessage(error)]) });
-    }
+    preview.mutate({ data: next }, { onError: (error) => setProblems([problemMessage(error)]) });
   }
   async function confirm() {
     if (source === null) {
@@ -182,7 +176,7 @@ export function EmployeeImportPage() {
         }
       />
       <Card className="gap-4 p-4 md:p-6">
-        <SourcePicker onPick={pick} />
+        <SourcePicker source={source} onPick={pick} />
         {preview.isPending && <p className="text-sm text-muted-foreground">Checking the file…</p>}
         {problems.length > 0 && (
           <ul role="alert" className="flex flex-col gap-1 text-sm text-danger-foreground">

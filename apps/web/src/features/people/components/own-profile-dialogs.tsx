@@ -8,6 +8,7 @@ import { Field } from "@/components/shared/field";
 import { FileUpload } from "@/components/shared/file-upload";
 import { FormDialog } from "@/components/shared/form-dialog";
 import { notify } from "@/components/shared/notify";
+import { SamplePicker } from "@/components/shared/sample-picker";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -96,7 +97,10 @@ export function ContactDialog({ profile, onClose }: DialogProps) {
 }
 
 /** The avatar samples a demo organization picks from instead of uploading (DEMO-43, DEMO-44). */
-const avatarSamples = [1, 2, 3, 4].map((n) => `sample/avatar-${String(n)}.png`);
+const avatarSamples = [1, 2, 3, 4].map((n) => ({
+  key: `sample/avatar-${String(n)}.png`,
+  label: `Sample ${String(n)}`,
+}));
 
 // A person's own picture (PPL-03): upload an image, or in a demo organization pick a sample.
 export function PictureDialog({ profile, onClose }: DialogProps) {
@@ -128,18 +132,11 @@ export function PictureDialog({ profile, onClose }: DialogProps) {
           </DialogDescription>
         </DialogHeader>
         {demo ? (
-          <div className="flex flex-wrap gap-2">
-            {avatarSamples.map((key, index) => (
-              <Button
-                key={key}
-                variant="outline"
-                disabled={change.isPending}
-                onClick={() => void save({ sampleKey: key }).catch(notify.problem)}
-              >
-                Sample {index + 1}
-              </Button>
-            ))}
-          </div>
+          <SamplePicker
+            samples={avatarSamples}
+            pending={change.isPending}
+            onPick={(key) => void save({ sampleKey: key }).catch(notify.problem)}
+          />
         ) : (
           <FileUpload kind="image" label="Upload picture" onUpload={(file) => save({ file })} />
         )}

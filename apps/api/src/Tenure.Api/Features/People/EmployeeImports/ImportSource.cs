@@ -37,6 +37,7 @@ public static class ImportSource
             }
 
             await using var upload = file.OpenReadStream();
+            await EnsureWorkbookAsync(upload, ct);
             return (ImportSheet.Read(upload), FileNames.Clean(file.FileName));
         }
 
@@ -49,6 +50,19 @@ public static class ImportSource
 
         await using var sample = await OpenSampleAsync(store, ct);
         return (ImportSheet.Read(sample), "new-hires.xlsx");
+    }
+
+    // The type comes from the content, never the name (SEC-54).
+    private static async Task EnsureWorkbookAsync(Stream upload, CancellationToken ct)
+    {
+        var head = new byte[8];
+        var read = await upload.ReadAtLeastAsync(head, head.Length, throwOnEndOfStream: false, ct);
+        if (FileContent.Detect(head.AsSpan(0, read)) is not FileContent.Xlsx)
+        {
+            throw new InvalidRequestException("file", "Choose an Excel workbook (.xlsx).");
+        }
+
+        upload.Position = 0;
     }
 
     private static async Task<Stream> OpenSampleAsync(IFileStore store, CancellationToken ct)

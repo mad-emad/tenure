@@ -1,21 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ApiError } from "@/lib/api/problem";
-import { importProblems, workbookProblem } from "./import-file";
-
-describe("workbookProblem", () => {
-  it("PPL-50 accepts an .xlsx workbook up to 2 MB", () => {
-    expect(workbookProblem({ name: "People.XLSX", size: 2 * 1024 * 1024 })).toBeNull();
-  });
-
-  it("PPL-50 refuses another format and a larger file", () => {
-    expect(workbookProblem({ name: "people.csv", size: 10 })).toBe(
-      "people.csv is not an Excel workbook (.xlsx).",
-    );
-    expect(workbookProblem({ name: "people.xlsx", size: 2 * 1024 * 1024 + 1 })).toBe(
-      "people.xlsx is larger than 2 MB.",
-    );
-  });
-});
+import { importProblems } from "./import-file";
 
 describe("importProblems", () => {
   it("PPL-51 lists each row error of a refused commit", () => {

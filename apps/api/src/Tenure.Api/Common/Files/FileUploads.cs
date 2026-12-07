@@ -141,7 +141,11 @@ public sealed class FileUploads(AppDbContext db, IFileStore store, CurrentUser u
 
     private static void EnsureAllowed(string contentType, FilePurpose purpose)
     {
-        if (purpose == FilePurpose.Picture && !FileContent.IsPicture(contentType))
+        var allowed =
+            purpose == FilePurpose.Picture
+                ? FileContent.IsPicture(contentType)
+                : FileContent.IsDocument(contentType);
+        if (!allowed)
         {
             throw new DomainException(CommonErrors.FileTypeNotAllowed);
         }
