@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { type CustomNodeElementProps, type RawNodeDatum, Tree } from "react-d3-tree";
 import { type OrgNode, reportsText } from "./org-chart-types";
 import { UserCell } from "./user-cell";
@@ -47,6 +47,17 @@ export function OrgChartTree({
   organizationName: string;
 }) {
   const [width, setWidth] = useState(0);
+  // The tree is centred on the container's width, so it is fitted again whenever the container
+  // resizes (a window resize, the sidebar opening), not only on the first render.
+  const measure = useCallback((element: HTMLDivElement | null) => {
+    if (element === null) {
+      return undefined;
+    }
+    setWidth(element.clientWidth);
+    const observer = new ResizeObserver(() => setWidth(element.clientWidth));
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
   const byId = index(roots);
   const data: RawNodeDatum = { name: "", children: roots.map(toDatum) };
   const renderNode = ({ nodeDatum }: CustomNodeElementProps) => {
@@ -70,7 +81,7 @@ export function OrgChartTree({
   };
   return (
     <div
-      ref={(element) => setWidth(element?.clientWidth ?? 0)}
+      ref={measure}
       className="h-[70dvh] min-h-96 w-full overflow-hidden rounded-lg border bg-muted/30 [&_.rd3t-link]:stroke-border"
     >
       {width === 0 ? null : (
