@@ -1,7 +1,8 @@
 "use client";
 
-import { FilePenIcon } from "lucide-react";
+import { CalendarXIcon, FilePenIcon } from "lucide-react";
 import { useState } from "react";
+import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
 import { Page } from "@/components/shared/page";
 import { PageHeader } from "@/components/shared/page-header";
@@ -69,7 +70,7 @@ export function MyAttendancePage() {
           </div>
           <SummaryCards summary={data.summary} />
           {days.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No days to show in this month.</p>
+            <EmptyState icon={CalendarXIcon} title="No days to show in this month." />
           ) : (
             <DayList
               days={days}
@@ -77,7 +78,9 @@ export function MyAttendancePage() {
                 label: "Request correction",
                 icon: <FilePenIcon aria-hidden />,
                 onSelect: setCorrecting,
-                appliesTo: (day) => day.status !== "weekend" && day.status !== "leave",
+                // Work on a weekend day or a holiday counts (SHF-41, ATT-25); only a full-day
+                // leave day refuses a correction (ATT-51).
+                appliesTo: (day) => day.status !== "leave",
               }}
             />
           )}
