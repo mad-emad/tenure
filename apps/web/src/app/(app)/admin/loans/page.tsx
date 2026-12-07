@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { PlaceholderPage } from "@/components/shared/placeholder-page";
+import { AdminLoansPage } from "@/features/compensation/components/admin-loans-page";
 
 export const metadata: Metadata = { title: "Loans" };
 
-export default function AdminLoansPage() {
-  return <PlaceholderPage title="Loans" />;
+export default function AdminLoansPageRoute() {
+  return <AdminLoansPage />;
 }

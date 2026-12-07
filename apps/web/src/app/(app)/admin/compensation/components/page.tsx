@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { PlaceholderPage } from "@/components/shared/placeholder-page";
+import { SalaryComponentsPage } from "@/features/compensation/components/salary-components-page";
 
 export const metadata: Metadata = { title: "Salary components" };
 
 export default function AdminCompensationComponentsPage() {
-  return <PlaceholderPage title="Salary components" />;
+  return <SalaryComponentsPage />;
 }
