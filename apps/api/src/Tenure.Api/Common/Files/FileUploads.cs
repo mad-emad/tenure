@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using Tenure.Api.Common.Auth;
 using Tenure.Api.Common.Contracts;
 using Tenure.Api.Common.Errors;
@@ -9,12 +10,16 @@ namespace Tenure.Api.Common.Files;
 /// <summary>
 /// The upload helper (04-security.md SEC-50 to SEC-54): checks the demo rule, the size and the
 /// detected type, stores the bytes under a server key and adds the stored-file row to the
-/// current unit of work, so the row is saved with its owner (DM-111). The caller has already
-/// applied the owning record's edit rule.
+/// current unit of work, so the row is saved with its owner (DM-111). It is also the one helper
+/// that deletes an owner's files: <see cref="DeleteForOwnerAsync"/> removes the rows in the
+/// owner's unit of work and <see cref="SaveAsync"/> removes the uploaded bytes after the save.
+/// The caller has already applied the owning record's edit rule.
 /// </summary>
 public sealed class FileUploads(AppDbContext db, IFileStore store, CurrentUser user)
 {
     private const int HeadLength = 16;
+
+    private readonly List<string> _releasedKeys = [];
 
     /// <summary>
     /// Attaches either an uploaded file or a built-in sample. In a demo organization a file body
@@ -54,6 +59,59 @@ public sealed class FileUploads(AppDbContext db, IFileStore store, CurrentUser u
 
         db.Add(row);
         return row;
+    }
+
+    /// <summary>
+    /// Removes every stored file of the owner from the current unit of work (DM-111): when the
+    /// owner is deleted, or before its one file is replaced. The bytes stay until
+    /// <see cref="SaveAsync"/> has saved, so a failed save loses nothing.
+    /// </summary>
+    public Task DeleteForOwnerAsync(FileOwnerKind ownerKind, Guid ownerId, CancellationToken ct) =>
+        DeleteForOwnersAsync(ownerKind, [ownerId], ct);
+
+    /// <summary>
+    /// As <see cref="DeleteForOwnerAsync"/>, for several owners of one kind: the children deleted
+    /// with their parent by cascade (DM-111).
+    /// </summary>
+    public async Task DeleteForOwnersAsync(
+        FileOwnerKind ownerKind,
+        IReadOnlyCollection<Guid> ownerIds,
+        CancellationToken ct
+    )
+    {
+        if (ownerIds.Count == 0)
+        {
+            return;
+        }
+
+        var rows = await db.Set<StoredFile>()
+            .Where(f => f.OwnerKind == ownerKind && ownerIds.Contains(f.OwnerId))
+            .ToListAsync(ct);
+        db.RemoveRange(rows);
+        // Sample bytes are shared by every demo organization and never deleted (X-64).
+        _releasedKeys.AddRange(rows.Where(r => !r.IsSample).Select(r => r.StorageKey));
+    }
+
+    /// <summary>
+    /// Saves the unit of work, then removes the bytes of the uploads deleted in it (DM-111). A
+    /// handler that commits its own transaction calls <see cref="RemoveReleasedBytesAsync"/>
+    /// after the commit instead.
+    /// </summary>
+    public async Task SaveAsync(CancellationToken ct)
+    {
+        await db.SaveChangesAsync(ct);
+        await RemoveReleasedBytesAsync(ct);
+    }
+
+    /// <summary>Removes the bytes of the uploads deleted since the last call; call it after the commit.</summary>
+    public async Task RemoveReleasedBytesAsync(CancellationToken ct)
+    {
+        foreach (var key in _releasedKeys)
+        {
+            await store.DeleteAsync(key, ct);
+        }
+
+        _releasedKeys.Clear();
     }
 
     private async Task<StoredFile> StoreAsync(
