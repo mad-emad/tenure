@@ -110,6 +110,7 @@ Every decision the owner has made about Tenure, in the order it was settled, and
 | D71 | 2026-12-06 | The typed-ESLint fallback (TypeScript 6 alias) is dropped. Linting is Oxlint with `oxlint-tsgolint` only; if a rule or plugin does not work under the pinned versions, a focused test or a native import ban replaces it, and the replacement is recorded as a decision. Amends D59. |
 | D72 | 2026-12-07 | The README may link the hosted demo at `hrms.madnest.studio`; it is the only place a real domain may appear, and the deny-list keeps refusing it everywhere else. |
 | D73 | 2026-12-07 | Accepted as built in WP-00 and WP-19: the licence holder is "Emad Naeim"; `SECURITY.md` promises an acknowledgement within 7 days and an assessment within 30; the commit-msg hook may take about 2 s (commitlint's start-up) instead of under 1 s; ESLint may sit in the lockfile as an unused peer of the boundaries plugin and its resolver, and is never run. |
+| D74 | 2026-12-07 | Integrator, after WP-03: an audit action's `<entity>` part is the entity type in kebab case (`expense-request.approved`, `exit-request.withdrawn`), and only `employee.activated`, `approval.auto-approved` and `compensation.updated` are named otherwise (ACT-01). Pay changes are recorded on the employee, and the compensation filter of ACT-07 works by action name. Checks that compare a nullable column state `IS NOT NULL` themselves instead of relying on a sibling check (DM-72, DM-80, DM-74). |
 
 ## Open
 

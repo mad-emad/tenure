@@ -36,7 +36,7 @@ Then, depending on the package: the rules chapter of your module, [03 Data model
 | [09 Demo](09-demo.md) | Provisioning a demo organization, the three demo people, the seeded story, lifetime, limits, what is disabled | `DEMO`, `SEED` |
 | [10 Interface](10-interface.md) | Visual identity tokens, shared components, page rules, responsive and right-to-left rules, accessibility, frontend performance | `UI`, `A11Y`, `PERF` |
 | [11 Work packages](11-work-packages.md) | The parallel build plan: packages, owned paths, dependencies, merge order | `WP` |
-| [Decisions](decisions.md) | The owner's goals (G1-G13) and decisions (D1-D73), with their reasons | `G`, `D` |
+| [Decisions](decisions.md) | The owner's goals (G1-G13) and decisions (D1-D74), with their reasons | `G`, `D` |
 
 ### Rules chapters
 

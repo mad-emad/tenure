@@ -532,7 +532,7 @@ Checks:
 
 - `ck_leave_policies_type_fields`: either `type = 'Paid'` and `entitlement_days`, `accrual_frequency`, `grant_timing` and `reset_frequency` are all set, or `type = 'Unpaid'` and those four and `carry_forward_days` are all null.
 - `ck_leave_policies_entitlement`: `entitlement_days IS NULL OR (entitlement_days > 0 AND entitlement_days <= 366)`.
-- `ck_leave_policies_carry_forward`: `carry_forward_days IS NULL OR (carry_forward_days >= 0 AND reset_frequency = 'Yearly')`.
+- `ck_leave_policies_carry_forward`: `carry_forward_days IS NULL OR (carry_forward_days >= 0 AND reset_frequency IS NOT NULL AND reset_frequency = 'Yearly')`.
 - `ck_leave_policies_waiting_period`: `waiting_period_value >= 0`.
 - `ck_leave_policies_validity`: `valid_until IS NULL OR valid_until >= valid_from`.
 - `ck_leave_policies_audience`: `(audience_scope = 'Everyone') = (cardinality(audience_ids) = 0)`.
@@ -688,7 +688,7 @@ Checks:
   | `Completed` | set | set | set |
   | `Rejected` | set | null | null |
 
-- `ck_loans_dates`: `completed_on IS NULL OR completed_on >= paid_out_on`.
+- `ck_loans_dates`: `completed_on IS NULL OR (paid_out_on IS NOT NULL AND completed_on >= paid_out_on)`.
 
 Index `ix_loans_organization_id_status` on `(organization_id, status)`. There is no instalment, interest or repayment table.
 
@@ -1122,7 +1122,7 @@ The change log: one row per change or decision, append-only. Its content (which 
 | `occurred_at` | `timestamptz` | no | | Server time. |
 | `actor_id` | `uuid` | yes | | Plain id of the signed-in person, or, in a token flow (invitation acceptance, reset completion), of the person the token is for; null for "System" (provisioning, setup, automatic approval, background services, the recovery command). |
 | `actor_name` | `varchar(100)` | no | | The actor's name at that moment, or `System`. |
-| `action` | `varchar(64)` | no | | Lower-case dotted `<entity>.<verb>` name as defined in ACT-01 (for example `expense.approved`, `employee.employment-ended`). |
+| `action` | `varchar(64)` | no | | Lower-case dotted `<entity>.<verb>` name as defined in ACT-01 (for example `expense-request.approved`, `employee.employment-ended`). |
 | `entity_type` | `varchar(64)` | no | | Entity class name. |
 | `entity_id` | `uuid` | no | | Plain id, no foreign key: the event outlives the record. |
 | `entity_label` | `varchar(200)` | no | | The record's name, title or number at that moment, so the event stays readable after the record is deleted. |
