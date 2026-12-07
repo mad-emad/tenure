@@ -23,21 +23,18 @@ public static class DeleteDepartment
         group
             .MapDelete("/{id:guid}", Handle)
             .WithName(nameof(DeleteDepartment))
+            .ProducesProblem(StatusCodes.Status404NotFound)
             .ProducesProblem(StatusCodes.Status409Conflict)
             .RequireAuthorization(Policies.Admin);
 
-    internal static async Task<Results<NoContent, NotFound>> Handle(
+    internal static async Task<NoContent> Handle(
         Guid id,
         AppDbContext db,
         IActivityLog activity,
         CancellationToken ct
     )
     {
-        var department = await db.Set<Department>().SingleOrDefaultAsync(d => d.Id == id, ct);
-        if (department is null)
-        {
-            return TypedResults.NotFound();
-        }
+        var department = await db.RequireAsync<Department>(id, ct);
 
         // Audiences are arrays without foreign keys (DM-23), so for them this count is the only guard.
         var references = EntityReferences.Of(

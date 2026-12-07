@@ -38,10 +38,11 @@ public static class UpdateDepartment
         group
             .MapPut("/{id:guid}", Handle)
             .WithName(nameof(UpdateDepartment))
+            .ProducesProblem(StatusCodes.Status404NotFound)
             .ProducesProblem(StatusCodes.Status409Conflict)
             .RequireAuthorization(Policies.Admin);
 
-    internal static async Task<Results<Ok<DepartmentResponse>, NotFound>> Handle(
+    internal static async Task<Ok<DepartmentResponse>> Handle(
         Guid id,
         Request request,
         AppDbContext db,
@@ -49,12 +50,8 @@ public static class UpdateDepartment
         CancellationToken ct
     )
     {
-        var department = await db.Set<Department>().SingleOrDefaultAsync(d => d.Id == id, ct);
-        if (department is null)
-        {
-            return TypedResults.NotFound();
-        }
-
+        // A route id that does not resolve in the organization is 404 (05-architecture.md §3.6).
+        var department = await db.RequireAsync<Department>(id, ct);
         var name = request.Name;
         var description = request.Description ?? "";
         if (await db.Set<Department>().AnyAsync(d => d.Id != id && d.Name == name, ct))
