@@ -941,10 +941,11 @@
             "in": "query",
             "schema": {
               "enum": [
-                "Waiting",
-                "Approved",
-                "Rejected"
-              ]
+                "waiting",
+                "approved",
+                "rejected"
+              ],
+              "type": "string"
             }
           }
         ],
@@ -1156,10 +1157,11 @@
             "in": "query",
             "schema": {
               "enum": [
-                "Waiting",
-                "Approved",
-                "Rejected"
-              ]
+                "waiting",
+                "approved",
+                "rejected"
+              ],
+              "type": "string"
             }
           }
         ],
@@ -1272,10 +1274,11 @@
             "in": "query",
             "schema": {
               "enum": [
-                "Waiting",
-                "Approved",
-                "Rejected"
-              ]
+                "waiting",
+                "approved",
+                "rejected"
+              ],
+              "type": "string"
             }
           }
         ],

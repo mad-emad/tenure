@@ -9,7 +9,10 @@ import { RouteTabs } from "@/components/shared/route-tabs";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { Tabs } from "@/components/shared/url-tabs";
 import { useListAttendanceCorrections } from "@/lib/api/generated/attendance/attendance";
-import type { CorrectionListItem } from "@/lib/api/generated/model";
+import {
+  type CorrectionListItem,
+  ListAttendanceCorrectionsStatus,
+} from "@/lib/api/generated/model";
 import { routes } from "@/lib/routes";
 
 const columns: DataTableColumn<CorrectionListItem>[] = [
@@ -37,9 +40,9 @@ const columns: DataTableColumn<CorrectionListItem>[] = [
 
 const statusTabs = [
   { value: "all", label: "All" },
-  { value: "Waiting", label: "Waiting" },
-  { value: "Approved", label: "Approved" },
-  { value: "Rejected", label: "Rejected" },
+  { value: ListAttendanceCorrectionsStatus.waiting, label: "Waiting" },
+  { value: ListAttendanceCorrectionsStatus.approved, label: "Approved" },
+  { value: ListAttendanceCorrectionsStatus.rejected, label: "Rejected" },
 ];
 
 // Every attendance correction (ATT-57), newest first; a row opens the correction's record, where

@@ -270,12 +270,51 @@ public sealed class AttendanceCorrectionsEndpointsTests(TestHost host)
         );
         var all = await GetAsync<PagedResponse<CorrectionList.Item>>(
             admin,
-            $"{Corrections}?status=Waiting"
+            $"{Corrections}?status=waiting"
         );
 
         Assert.Equal([riley.Id], mine.Items.Select(i => i.Employee.Id));
         Assert.Equal([riley.Id], team.Items.Select(i => i.Employee.Id));
         Assert.Equal(2, all.Total);
+    }
+
+    [Fact]
+    [Trait("Req", "API-61")]
+    public async Task Each_list_filters_by_the_camel_case_status()
+    {
+        var (org, morgan, riley) = await TeamAsync();
+        using var self = await AuthedClient.ForAsync(riley, Ct);
+        using var manager = await AuthedClient.ForAsync(morgan, Ct);
+        using var admin = await AuthedClient.ForAsync(org.Admin, Ct);
+        using var first = await FileAsync(self, Monday, "09:00", "17:00");
+        using var second = await FileAsync(self, Tuesday, "09:00", "17:00");
+        var approved = await ReadAsync<CorrectionResponse>(first, HttpStatusCode.Created);
+        var waiting = await ReadAsync<CorrectionResponse>(second, HttpStatusCode.Created);
+        using var decided = await PostAsync(
+            manager,
+            $"{Corrections}/{approved.Id}/approve",
+            new { }
+        );
+        Assert.Equal(HttpStatusCode.OK, decided.StatusCode);
+
+        var all = await GetAsync<PagedResponse<CorrectionList.Item>>(
+            admin,
+            $"{Corrections}?status=waiting"
+        );
+        var mine = await GetAsync<PagedResponse<CorrectionList.Item>>(
+            self,
+            $"{Mine}?status=approved"
+        );
+        var team = await GetAsync<PagedResponse<CorrectionList.Item>>(
+            manager,
+            "/api/v1/team/attendance-corrections?status=waiting"
+        );
+        using var number = await admin.GetAsync($"{Corrections}?status=0", Ct);
+
+        Assert.Equal([waiting.Id], all.Items.Select(i => i.Id));
+        Assert.Equal([approved.Id], mine.Items.Select(i => i.Id));
+        Assert.Equal([waiting.Id], team.Items.Select(i => i.Id));
+        await Problems.AssertAsync(number, HttpStatusCode.BadRequest, "common.malformed_request");
     }
 
     private async Task<(TestOrganization Org, TestPerson Morgan, TestPerson Riley)> TeamAsync()

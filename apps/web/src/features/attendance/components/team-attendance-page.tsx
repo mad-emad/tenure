@@ -10,7 +10,10 @@ import {
   useListTeamAttendanceCorrections,
   useListTeamAttendanceDays,
 } from "@/lib/api/generated/attendance/attendance";
-import type { ListTeamAttendanceDaysItem } from "@/lib/api/generated/model";
+import {
+  ListTeamAttendanceCorrectionsStatus,
+  type ListTeamAttendanceDaysItem,
+} from "@/lib/api/generated/model";
 import { formatTime } from "@/lib/format";
 import { useSession } from "@/lib/session/session-provider";
 import { percentageText, todayText } from "../attendance-display";
@@ -58,7 +61,10 @@ export function TeamAttendancePage() {
   const month = useAttendanceMonth();
   const table = useTableState({ defaultSort: "name" });
   const team = useListTeamAttendanceDays({ ...table.params, ...month.range });
-  const waiting = useListTeamAttendanceCorrections({ status: "Waiting", pageSize: 10 });
+  const waiting = useListTeamAttendanceCorrections({
+    status: ListTeamAttendanceCorrectionsStatus.waiting,
+    pageSize: 10,
+  });
   const [person, setPerson] = useQueryState(
     "person",
     parseAsString.withOptions({ history: "push" }),

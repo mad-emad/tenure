@@ -9,7 +9,7 @@ export type ListMyAttendanceCorrectionsStatus = typeof ListMyAttendanceCorrectio
 
 
 export const ListMyAttendanceCorrectionsStatus = {
-  Waiting: 'Waiting',
-  Approved: 'Approved',
-  Rejected: 'Rejected',
+  waiting: 'waiting',
+  approved: 'approved',
+  rejected: 'rejected',
 } as const;
