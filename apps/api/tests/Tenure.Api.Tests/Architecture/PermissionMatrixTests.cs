@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text;
 using System.Text.RegularExpressions;
+using Microsoft.AspNetCore.Http.Metadata;
 using Microsoft.AspNetCore.Routing;
 using Tenure.Api.Tests.Support;
 
@@ -9,6 +10,8 @@ namespace Tenure.Api.Tests.Architecture;
 /// <summary>
 /// Every endpoint answers each of the five callers as its module's matrix says
 /// (04-security.md AUTHZ-18 to AUTHZ-20, 07-testing.md TEST-27), and no endpoint lacks an entry.
+/// A body goes in the form the endpoint accepts, so the answer comes from its own policy and
+/// handler, never from the framework's 415 endpoint.
 /// </summary>
 [Trait("Kind", "Integration")]
 public sealed partial class PermissionMatrixTests(TestHost host)
@@ -22,7 +25,20 @@ public sealed partial class PermissionMatrixTests(TestHost host)
         Compensation,
     }
 
+    private const string FormContentType = "multipart/form-data";
+
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
+    // The endpoints that read a form (an upload), by "METHOD /route" as the matrix rows print.
+    private static readonly IReadOnlySet<string> FormEndpoints = EndpointCatalog
+        .All.Where(e =>
+            e.Endpoint.Metadata.GetOrderedMetadata<IAcceptsMetadata>()
+                .Any(a =>
+                    a.ContentTypes.Contains(FormContentType, StringComparer.OrdinalIgnoreCase)
+                )
+        )
+        .Select(e => e.ToString())
+        .ToHashSet(StringComparer.Ordinal);
 
     [Fact]
     [Trait("Req", "AUTHZ-20")]
@@ -167,7 +183,9 @@ public sealed partial class PermissionMatrixTests(TestHost host)
             );
             if (row.Method is "POST" or "PUT" or "PATCH")
             {
-                request.Content = new StringContent("{}", Encoding.UTF8, "application/json");
+                request.Content = FormEndpoints.Contains(row.ToString())
+                    ? SmallForm()
+                    : new StringContent("{}", Encoding.UTF8, "application/json");
             }
 
             using var response = await client.SendAsync(request, Ct);
@@ -178,6 +196,15 @@ public sealed partial class PermissionMatrixTests(TestHost host)
             }
 
             return response.StatusCode;
+        }
+
+        // One small file in the field every upload names "file"; the handler may refuse its
+        // content, which is not a refusal of the caller.
+        private static MultipartFormDataContent SmallForm()
+        {
+            var file = new ByteArrayContent("probe"u8.ToArray());
+            file.Headers.ContentType = new("application/octet-stream");
+            return new MultipartFormDataContent { { file, "file", "probe.bin" } };
         }
 
         public ValueTask DisposeAsync()
