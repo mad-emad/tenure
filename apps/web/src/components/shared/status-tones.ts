@@ -26,6 +26,8 @@ export const statuses = {
   leave: { label: "Leave", tone: "info" },
   halfDayLeave: { label: "Half-day leave", tone: "info" },
   halfDay: { label: "Half day", tone: "info" },
+  checkedOut: { label: "Checked out", tone: "info" },
+  onLeave: { label: "On leave", tone: "info" },
   rejected: { label: "Rejected", tone: "danger" },
   expired: { label: "Expired", tone: "danger" },
   absent: { label: "Absent", tone: "danger" },
@@ -38,6 +40,7 @@ export const statuses = {
   ended: { label: "Ended", tone: "neutral" },
   weekend: { label: "Weekend", tone: "neutral" },
   notCheckedIn: { label: "Not checked in", tone: "neutral" },
+  notScheduled: { label: "Not scheduled", tone: "neutral" },
   disposed: { label: "Disposed", tone: "neutral" },
   underMaintenance: { label: "Under maintenance", tone: "neutral" },
 } as const satisfies Record<string, { label: string; tone: StatusTone }>;

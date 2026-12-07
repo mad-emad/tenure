@@ -6,7 +6,7 @@ import { DateText, Duration } from "@/components/shared/format";
 import { StatusBadge } from "@/components/shared/status-badge";
 import type { DayResponse, PunchResponse } from "@/lib/api/generated/model";
 import { cn } from "@/lib/utils";
-import { dayStatus, punchIntervals, timelineOffset } from "../attendance-display";
+import { dayBadge, halfDayText, punchIntervals, timelineOffset } from "../attendance-display";
 
 type DayAction = {
   label: string;
@@ -53,12 +53,14 @@ function PunchTime({ punch }: { punch: PunchResponse | undefined }) {
 }
 
 function DayLabel({ day }: { day: DayResponse }) {
+  const half = halfDayText(day);
   return (
     <div className="flex flex-wrap items-center gap-2">
       <span className="font-medium">
         <DateText value={day.date} />
       </span>
-      <StatusBadge status={dayStatus[day.status]} />
+      <StatusBadge status={dayBadge(day)} />
+      {half === null ? null : <span className="text-sm text-muted-foreground">{half}</span>}
       {day.holiday === null ? null : (
         <span className="text-sm text-muted-foreground">{day.holiday.name}</span>
       )}

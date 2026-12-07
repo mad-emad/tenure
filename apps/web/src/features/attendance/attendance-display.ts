@@ -2,6 +2,7 @@ import type { Status } from "@/components/shared/status-tones";
 import type {
   AttendanceStatus,
   DayOfWeek,
+  DayResponse,
   NullableOfFullDaySkipReason,
   PunchResponse,
   TodayResponse,
@@ -40,7 +41,7 @@ export function monthLabel(date: string): string {
 }
 
 /** Every attendance status has a row in the status table (UI-25). */
-export const dayStatus = {
+const dayStatus = {
   present: "present",
   halfDay: "halfDay",
   absent: "absent",
@@ -51,6 +52,37 @@ export const dayStatus = {
   holiday: "holiday",
   weekend: "weekend",
 } as const satisfies Record<AttendanceStatus, Status>;
+
+/**
+ * A day's status label (ATT-22): an Incomplete day reads "Checked in" while it is the person's
+ * current work date, because the check-in is still running.
+ */
+export function dayBadge(day: Pick<DayResponse, "status" | "isCurrentWorkDate">): Status {
+  return day.isCurrentWorkDate && day.status === "incomplete" ? "checkedIn" : dayStatus[day.status];
+}
+
+/**
+ * The rest of a Half-day leave label (ATT-27): which half is leave, then how the other half went,
+ * as in "Half-day leave (morning) · worked 4 h 5 min". Null on any other day.
+ */
+export function halfDayText(
+  day: Pick<DayResponse, "leaveHalf" | "otherHalf" | "workedMinutes" | "isCurrentWorkDate">,
+): string | null {
+  if (day.leaveHalf === null) {
+    return null;
+  }
+  const worked = `worked ${formatHours(day.workedMinutes)}`;
+  const other =
+    day.otherHalf === null
+      ? null
+      : {
+          worked,
+          absent: "absent",
+          incomplete: day.isCurrentWorkDate ? "checked in" : "incomplete",
+          pending: day.workedMinutes > 0 ? worked : "not checked in",
+        }[day.otherHalf];
+  return other === null ? `(${day.leaveHalf})` : `(${day.leaveHalf}) · ${other}`;
+}
 
 /**
  * Today's state in words (ATT-62): "Checked in at 9:02 AM", "Checked out, 7 h 50 min",

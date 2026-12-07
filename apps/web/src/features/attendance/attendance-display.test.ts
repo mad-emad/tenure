@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { TodayResponse } from "@/lib/api/generated/model";
 import {
+  dayBadge,
+  halfDayText,
   monthLabel,
   monthParamRange,
   monthRange,
@@ -121,5 +123,42 @@ describe("punchIntervals", () => {
       ["a", "b"],
       ["c", null],
     ]);
+  });
+});
+
+describe("dayBadge (ATT-22)", () => {
+  it("reads an open check-in on the current work date as Checked in", () => {
+    expect(dayBadge({ status: "incomplete", isCurrentWorkDate: true })).toBe("checkedIn");
+  });
+
+  it("keeps Incomplete once the work date has passed, and every other status as sent", () => {
+    expect(dayBadge({ status: "incomplete", isCurrentWorkDate: false })).toBe("incomplete");
+    expect(dayBadge({ status: "notCheckedIn", isCurrentWorkDate: true })).toBe("notCheckedIn");
+    expect(dayBadge({ status: "weekend", isCurrentWorkDate: false })).toBe("weekend");
+  });
+});
+
+const half = (
+  leaveHalf: "morning" | "afternoon" | null,
+  otherHalf: "worked" | "absent" | "incomplete" | "pending" | null,
+  workedMinutes = 0,
+  isCurrentWorkDate = false,
+) => ({ leaveHalf, otherHalf, workedMinutes, isCurrentWorkDate });
+
+describe("halfDayText (ATT-27)", () => {
+  it("names the leave half and how the other half went", () => {
+    expect(halfDayText(half("morning", "worked", 245))).toBe("(morning) · worked 4 h 5 min");
+    expect(halfDayText(half("afternoon", "absent"))).toBe("(afternoon) · absent");
+    expect(halfDayText(half("morning", "incomplete"))).toBe("(morning) · incomplete");
+  });
+
+  it("reads the current work date as it stands", () => {
+    expect(halfDayText(half("afternoon", "incomplete", 0, true))).toBe("(afternoon) · checked in");
+    expect(halfDayText(half("afternoon", "pending", 0, true))).toBe("(afternoon) · not checked in");
+    expect(halfDayText(half("morning", "pending", 90, true))).toBe("(morning) · worked 1 h 30 min");
+  });
+
+  it("is empty on a day without half-day leave", () => {
+    expect(halfDayText(half(null, null, 480))).toBeNull();
   });
 });
