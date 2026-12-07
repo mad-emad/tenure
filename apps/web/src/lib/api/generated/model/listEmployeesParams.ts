@@ -4,8 +4,8 @@
  * Tenure.Api | v1
  * OpenAPI spec version: 1.0.0
  */
-import type { LifecycleState } from './lifecycleState';
 import type { ListEmployeesAccountKind } from './listEmployeesAccountKind';
+import type { ListEmployeesStateItem } from './listEmployeesStateItem';
 
 export type ListEmployeesParams = {
   /**
@@ -34,6 +34,6 @@ export type ListEmployeesParams = {
   companyId?: string;
   departmentId?: string;
   /** @maxItems 3 */
-  state?: LifecycleState[];
+  state?: ListEmployeesStateItem[];
   accountKind?: ListEmployeesAccountKind;
 };

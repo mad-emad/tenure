@@ -31,7 +31,10 @@ public sealed class PeopleReadTests(TestHost host)
         using var admin = await AuthedClient.ForAsync(org.Admin, Ct);
 
         using var current = await admin.GetAsync(Employees, Ct);
-        using var ended = await admin.GetAsync($"{Employees}?state=Ended", Ct);
+        using var ended = await admin.GetAsync($"{Employees}?state=ended", Ct);
+        using var both = await admin.GetAsync($"{Employees}?state=ended&state=invited", Ct);
+        using var numbered = await admin.GetAsync($"{Employees}?state=0", Ct);
+        using var exported = await admin.GetAsync($"{Employees}/export?format=csv&state=ended", Ct);
         using var searched = await admin.GetAsync($"{Employees}?q=lou", Ct);
 
         var items = (await current.BodyAsync<PagedResponse<ListEmployees.Item>>()).Items;
@@ -49,6 +52,17 @@ public sealed class PeopleReadTests(TestHost host)
             gone.Id,
             Assert.Single((await ended.BodyAsync<PagedResponse<ListEmployees.Item>>()).Items).Id
         );
+        Assert.Equal(
+            ["Gus Gone", "Nia Invited"],
+            (await both.BodyAsync<PagedResponse<ListEmployees.Item>>())
+                .Items.Select(i => i.Name)
+                .ToArray()
+        );
+        await Problems.AssertAsync(numbered, HttpStatusCode.BadRequest, "common.malformed_request");
+        var csv = await exported.Content.ReadAsStringAsync(Ct);
+        Assert.Equal(HttpStatusCode.OK, exported.StatusCode);
+        Assert.Contains("Gus Gone", csv, StringComparison.Ordinal);
+        Assert.DoesNotContain("Lou Leaving", csv, StringComparison.Ordinal);
         Assert.Equal(
             leaving.Id,
             Assert.Single((await searched.BodyAsync<PagedResponse<ListEmployees.Item>>()).Items).Id

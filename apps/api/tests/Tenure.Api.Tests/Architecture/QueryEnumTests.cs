@@ -20,12 +20,16 @@ public sealed class QueryEnumTests(QueryEnumTests.ProbeApi probe)
 {
     private const string Direct = "/api/v1/probe/enums/direct";
     private const string Record = "/api/v1/probe/enums/record";
+    private const string Many = "/api/v1/probe/enums/many";
+    private const string ManyRecord = "/api/v1/probe/enums/many-record";
 
     private static readonly string[] Values = ["waiting", "paidOut", "partlyPaidBack"];
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
     public static TheoryData<string> Routes => new(Direct, Record);
+
+    public static TheoryData<string> ArrayRoutes => new(Many, ManyRecord);
 
     [Theory]
     [Trait("Req", "API-61")]
@@ -132,6 +136,69 @@ public sealed class QueryEnumTests(QueryEnumTests.ProbeApi probe)
         }
     }
 
+    [Theory]
+    [Trait("Req", "API-61")]
+    [MemberData(nameof(ArrayRoutes))]
+    public async Task Every_value_of_an_enum_array_binds_by_its_camel_case_value(string route)
+    {
+        using var client = AuthedClient.Anonymous(probe.Api);
+
+        var many = await client.GetStringAsync($"{route}?status=paidOut&status=WAITING", Ct);
+        var none = await client.GetStringAsync(route, Ct);
+
+        Assert.Equal("PaidOut,Waiting", many);
+        Assert.Equal("", none);
+    }
+
+    [Theory]
+    [Trait("Req", "API-61")]
+    [InlineData(Many, "0")]
+    [InlineData(Many, "99")]
+    [InlineData(Many, "paid")]
+    [InlineData(ManyRecord, "0")]
+    [InlineData(ManyRecord, "99")]
+    [InlineData(ManyRecord, "paid")]
+    public async Task A_number_or_an_unknown_value_in_an_enum_array_is_a_malformed_request(
+        string route,
+        string value
+    )
+    {
+        using var client = AuthedClient.Anonymous(probe.Api);
+
+        using var response = await client.GetAsync($"{route}?status=waiting&status={value}", Ct);
+
+        await Problems.AssertAsync(response, HttpStatusCode.BadRequest, "common.malformed_request");
+    }
+
+    [Theory]
+    [Trait("Req", "API-61")]
+    [MemberData(nameof(ArrayRoutes))]
+    public async Task The_contract_lists_an_enum_arrays_camel_case_values(string route)
+    {
+        using var client = AuthedClient.Anonymous(probe.Api);
+
+        var document = JsonElement.Parse(await client.GetStringAsync("/api/v1/openapi.json", Ct));
+
+        var schema = Assert
+            .Single(
+                document
+                    .GetProperty("paths")
+                    .GetProperty(route)
+                    .GetProperty("get")
+                    .GetProperty("parameters")
+                    .EnumerateArray()
+            )
+            .GetProperty("schema");
+        Assert.Equal("array", schema.GetProperty("type").GetString());
+        var items = schema.GetProperty("items");
+        Assert.Equal("string", items.GetProperty("type").GetString());
+        Assert.Equal(
+            Values,
+            items.GetProperty("enum").EnumerateArray().Select(v => v.GetString()),
+            StringComparer.Ordinal
+        );
+    }
+
     public enum Payout
     {
         Waiting,
@@ -144,6 +211,11 @@ public sealed class QueryEnumTests(QueryEnumTests.ProbeApi probe)
         public required Payout Status { get; init; }
 
         public Payout? Previous { get; init; }
+    }
+
+    public sealed record ManyFilter
+    {
+        public Payout[]? Status { get; init; }
     }
 
     /// <summary>The real API, with its document served, and two test-only endpoints.</summary>
@@ -169,6 +241,11 @@ public sealed class QueryEnumTests(QueryEnumTests.ProbeApi probe)
                 .AllowAnonymous();
             app.MapGet(Record, ([AsParameters] Filter filter) =>
                     $"{filter.Status}|{filter.Previous}"
+                )
+                .AllowAnonymous();
+            app.MapGet(Many, (Payout[]? status) => string.Join(',', status ?? [])).AllowAnonymous();
+            app.MapGet(ManyRecord, ([AsParameters] ManyFilter filter) =>
+                    string.Join(',', filter.Status ?? [])
                 )
                 .AllowAnonymous();
         }

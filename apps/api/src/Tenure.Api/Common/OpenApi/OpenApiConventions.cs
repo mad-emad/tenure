@@ -207,12 +207,15 @@ public static class OpenApiConventions
         CancellationToken ct
     )
     {
-        var enums = new Dictionary<string, Type>(StringComparer.Ordinal);
+        var enums = new Dictionary<string, (Type Enum, bool IsArray)>(StringComparer.Ordinal);
         foreach (var description in context.Description.ParameterDescriptions)
         {
             if (QueryEnums.EnumOf(description.Type) is { } enumType)
             {
-                enums[JsonNamingPolicy.CamelCase.ConvertName(description.Name)] = enumType;
+                enums[JsonNamingPolicy.CamelCase.ConvertName(description.Name)] = (
+                    enumType,
+                    description.Type.IsArray
+                );
             }
         }
 
@@ -221,14 +224,28 @@ public static class OpenApiConventions
             if (
                 parameter
                     is { In: ParameterLocation.Query, Name: { } name, Schema: OpenApiSchema schema }
-                && enums.TryGetValue(name, out var enumType)
+                && enums.TryGetValue(name, out var found)
             )
             {
-                schema.Type = JsonSchemaType.String;
-                schema.Enum =
-                [
-                    .. QueryEnums.WireValues(enumType).Select(v => (JsonNode)JsonValue.Create(v)),
-                ];
+                var values = new OpenApiSchema
+                {
+                    Type = JsonSchemaType.String,
+                    Enum =
+                    [
+                        .. QueryEnums
+                            .WireValues(found.Enum)
+                            .Select(v => (JsonNode)JsonValue.Create(v)),
+                    ],
+                };
+                if (found.IsArray)
+                {
+                    // An array names its enum by reference; its items list the values instead.
+                    schema.Items = values;
+                    continue;
+                }
+
+                schema.Type = values.Type;
+                schema.Enum = values.Enum;
                 parameter.Description ??= schema.Description;
                 schema.Description = null;
             }

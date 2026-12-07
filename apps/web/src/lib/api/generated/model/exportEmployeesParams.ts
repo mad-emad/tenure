@@ -6,7 +6,7 @@
  */
 import type { ExportEmployeesAccountKind } from './exportEmployeesAccountKind';
 import type { ExportEmployeesFormat } from './exportEmployeesFormat';
-import type { LifecycleState } from './lifecycleState';
+import type { ExportEmployeesStateItem } from './exportEmployeesStateItem';
 
 export type ExportEmployeesParams = {
   /**
@@ -37,6 +37,6 @@ export type ExportEmployeesParams = {
   companyId?: string;
   departmentId?: string;
   /** @maxItems 3 */
-  state?: LifecycleState[];
+  state?: ExportEmployeesStateItem[];
   accountKind?: ExportEmployeesAccountKind;
 };

@@ -13,7 +13,8 @@ namespace Tenure.Api.Common.Endpoints;
 /// decision D78). Minimal APIs bind an enum only by its C# name, case-sensitively, and accept a
 /// number too, so this middleware rewrites each enum query value to its C# name before the
 /// endpoint binds it. It covers a direct parameter and a property of an <c>[AsParameters]</c>
-/// record, nullable or not; a module declares a plain enum and writes no binding code.
+/// record, nullable or not, and an array of an enum (<c>?state=active&amp;state=ended</c>), whose
+/// every value is rewritten; a module declares a plain enum and writes no binding code.
 /// <c>OpenApiConventions</c> lists the same camelCase values in the contract.
 /// </summary>
 public static class QueryEnums
@@ -44,11 +45,14 @@ public static class QueryEnums
             }
         );
 
-    /// <summary>The enum a query parameter of this type binds, or null.</summary>
-    public static Type? EnumOf(Type type) =>
-        (Nullable.GetUnderlyingType(type) ?? type) is { IsEnum: true } underlying
+    /// <summary>The enum a query parameter of this type binds, alone or as an array, or null.</summary>
+    public static Type? EnumOf(Type type)
+    {
+        var single = type.IsArray ? type.GetElementType()! : type;
+        return (Nullable.GetUnderlyingType(single) ?? single) is { IsEnum: true } underlying
             ? underlying
             : null;
+    }
 
     /// <summary>Each value's wire name, in declaration order.</summary>
     public static IEnumerable<string> WireValues(Type enumType) =>

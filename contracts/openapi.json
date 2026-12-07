@@ -6768,7 +6768,12 @@
               "maxItems": 3,
               "type": "array",
               "items": {
-                "$ref": "#/components/schemas/LifecycleState"
+                "enum": [
+                  "invited",
+                  "active",
+                  "ended"
+                ],
+                "type": "string"
               }
             }
           },
@@ -7144,7 +7149,12 @@
               "maxItems": 3,
               "type": "array",
               "items": {
-                "$ref": "#/components/schemas/LifecycleState"
+                "enum": [
+                  "invited",
+                  "active",
+                  "ended"
+                ],
+                "type": "string"
               }
             }
           },
