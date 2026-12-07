@@ -134,7 +134,7 @@ The worst failures a multi-organization HR system can have are one organization 
 
 ## 6. API tests: what each must not do
 
-**TEST-33.** An API test never: sleeps or waits on a timer; depends on another test's data or on execution order; reads the real clock; calls the network (mail and files go to the fakes); asserts on log text; uses a fixed id or a fixed unique value (names are generated per test and emails are unique across the run, TEST-11, because tests share a database); or leaves a test marked as skipped without a reason that names an open point.
+**TEST-33.** An API test never: sleeps or waits on a timer; depends on another test's data or on execution order; reads the real clock; calls the network (mail and files go to the fakes); asserts on log text (a test may assert on the structured values of a log entry, such as the status of a request line, D76); uses a fixed id or a fixed unique value (names are generated per test and emails are unique across the run, TEST-11, because tests share a database); or leaves a test marked as skipped without a reason that names an open point.
 
 ## 7. Frontend tests
 
