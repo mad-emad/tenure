@@ -126,6 +126,10 @@ Copy the Departments slice: `src/Tenure.Api/Features/Organization/Departments/` 
   `FileUploads.SaveAsync(ct)`, which removes the uploaded bytes afterwards; a handler that commits
   its own transaction calls `RemoveReleasedBytesAsync` after the commit. Never delete `StoredFile`
   rows or bytes yourself.
+- **Filter by an enum:** take a plain C# enum from the query (nullable when optional), as a parameter
+  or in an `[AsParameters]` record. The platform binds its camelCase value in any case, answers 400
+  to anything else and lists the values in the contract (D78), so write no binding code. The web
+  sends the generated constants (`ListAttendanceCorrectionsStatus.waiting`), never a typed string.
 - **Add an export:** the endpoint takes `ExportFormat format` from the query (`csv` or `xlsx`) and
   writes through `Exporter`.
 - **A platform test that needs an endpoint the application lacks:** map it with
