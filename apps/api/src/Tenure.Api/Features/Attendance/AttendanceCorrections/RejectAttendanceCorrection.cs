@@ -4,6 +4,7 @@ using Tenure.Api.Common.Activity;
 using Tenure.Api.Common.Auth;
 using Tenure.Api.Common.Contracts;
 using Tenure.Api.Common.Endpoints;
+using Tenure.Api.Common.Errors;
 using Tenure.Api.Common.Notifications;
 using Tenure.Api.Common.Persistence;
 using Tenure.Api.Common.Time;
@@ -18,13 +19,15 @@ namespace Tenure.Api.Features.Attendance.AttendanceCorrections;
 /// </summary>
 public static class RejectAttendanceCorrection
 {
+    // The note is required, but its absence is reported after the access check, so a caller who
+    // may not decide gets 403 rather than 400 (AUTHZ-18): no policy covers "manager or Admin".
     public sealed record Request
     {
-        [Required, StringLength(AttendanceCorrection.DecisionNoteMaxLength, MinimumLength = 1)]
-        public required string Note
+        [StringLength(AttendanceCorrection.DecisionNoteMaxLength)]
+        public string? Note
         {
             get;
-            init => field = TextInput.Clean(value);
+            init => field = value is null ? null : TextInput.Clean(value);
         }
     }
 
@@ -49,6 +52,11 @@ public static class RejectAttendanceCorrection
     )
     {
         var correction = await CorrectionDecision.RequireDecidableAsync(db, access, id, ct);
+        if (string.IsNullOrEmpty(request.Note))
+        {
+            throw new InvalidRequestException("note", "A rejection needs a note.");
+        }
+
         correction.Reject(user.EmployeeId, clock.Now, request.Note);
         activity.Record(ActivityAction.Rejected, correction, request.Note);
         notifier.Notify(

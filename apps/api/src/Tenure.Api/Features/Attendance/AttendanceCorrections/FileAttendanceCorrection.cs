@@ -95,24 +95,8 @@ public static class FileAttendanceCorrection
             date.AddDays(1),
             ct
         );
-        var schedule = data.Schedule(me);
-
-        EnsureMayFile(schedule, data.Leave(me, date), date, checkIn, checkOut, clock);
-
-        // ATT-52: one Waiting correction per date; the unique index is the final guard (X-44).
-        if (
-            await db.Set<AttendanceCorrection>()
-                .AnyAsync(
-                    c =>
-                        c.EmployeeId == me
-                        && c.Date == date
-                        && c.Status == AttendanceCorrectionStatus.Waiting,
-                    ct
-                )
-        )
-        {
-            throw DomainException.Taken("date");
-        }
+        EnsureMayFile(data.Schedule(me), data.Leave(me, date), date, checkIn, checkOut, clock);
+        await EnsureNoneWaitingAsync(db, me, date, ct);
 
         var correction = new AttendanceCorrection(me, date, request.Reason, checkIn, checkOut);
         db.Add(correction);
@@ -141,6 +125,28 @@ public static class FileAttendanceCorrection
             $"/api/v1/attendance-corrections/{correction.Id}",
             await CorrectionResponse.LoadAsync(db, access, clock, correction, ct)
         );
+    }
+
+    // ATT-52: one Waiting correction per date; the unique index is the final guard (X-44).
+    private static async Task EnsureNoneWaitingAsync(
+        AppDbContext db,
+        Guid employeeId,
+        DateOnly date,
+        CancellationToken ct
+    )
+    {
+        var waiting = await db.Set<AttendanceCorrection>()
+            .AnyAsync(
+                c =>
+                    c.EmployeeId == employeeId
+                    && c.Date == date
+                    && c.Status == AttendanceCorrectionStatus.Waiting,
+                ct
+            );
+        if (waiting)
+        {
+            throw DomainException.Taken("date");
+        }
     }
 
     // ATT-51, in the order it lists the refusals.
