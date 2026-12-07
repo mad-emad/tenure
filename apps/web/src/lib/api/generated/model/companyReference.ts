@@ -7,9 +7,8 @@
 
 /**
  * A company's parent, by id and name.
- * @nullable
  */
-export type CompanyReference = {
+export interface CompanyReference {
   id: string;
   name: string;
-} | null;
+}

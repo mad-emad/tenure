@@ -9,9 +9,8 @@ import type { TagColor } from './tagColor';
 
 /**
  * A person's shift as it is now (SHF-07): times, thresholds and working days.
- * @nullable
  */
-export type CurrentShiftResponse = {
+export interface CurrentShiftResponse {
   id: string;
   name: string;
   color: TagColor;
@@ -22,4 +21,4 @@ export type CurrentShiftResponse = {
   shortfallAllowanceMinutes: number;
   workingDays: DayOfWeek[];
   since: string;
-} | null;
+}

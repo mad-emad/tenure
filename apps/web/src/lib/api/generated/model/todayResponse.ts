@@ -17,6 +17,6 @@ export interface TodayResponse {
   state: TodayState;
   nextAction: NextAction;
   workedMinutes: number;
-  holiday: null | HolidayLabel;
+  holiday: HolidayLabel | null;
   punches: PunchResponse[];
 }

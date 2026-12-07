@@ -15,5 +15,5 @@ export interface GetMyAttendanceResponse {
   to: string;
   days: DayResponse[];
   summary: AttendanceSummary;
-  shift: null | CurrentShiftResponse;
+  shift: CurrentShiftResponse | null;
 }

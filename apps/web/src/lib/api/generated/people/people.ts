@@ -971,9 +971,9 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return `/api/v1/employees/${id}/invitation`
 }
 
-export const sendInvitation = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<LinkDelivery | null> => {
+export const sendInvitation = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<LinkDelivery> => {
 
-  return apiFetch<LinkDelivery | null>(getSendInvitationUrl(id),
+  return apiFetch<LinkDelivery>(getSendInvitationUrl(id),
   {
     ...options,
     method: 'POST'
@@ -1105,9 +1105,9 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return `/api/v1/employees/${id}/password-reset-link`
 }
 
-export const issuePasswordResetLink = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<LinkDelivery | null> => {
+export const issuePasswordResetLink = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<LinkDelivery> => {
 
-  return apiFetch<LinkDelivery | null>(getIssuePasswordResetLinkUrl(id),
+  return apiFetch<LinkDelivery>(getIssuePasswordResetLinkUrl(id),
   {
     ...options,
     method: 'POST'

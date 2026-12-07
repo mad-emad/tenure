@@ -9,7 +9,7 @@ import type { GetEmployeeCapabilities } from './getEmployeeCapabilities';
 
 export interface GetEmployeeResponse {
   card: EmployeeCard;
-  reportingManager: null | EmployeeCard;
+  reportingManager: EmployeeCard | null;
   directReports: EmployeeCard[];
   can: GetEmployeeCapabilities;
 }

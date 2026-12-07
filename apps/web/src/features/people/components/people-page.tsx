@@ -195,12 +195,9 @@ function useInviteSelected() {
       const result = await invite.mutateAsync({
         data: { employeeIds: selected },
       });
-      const shown = result.items.flatMap((item) => {
-        const delivery = item.delivery ?? null;
-        return delivery === null || delivery.link === null
-          ? []
-          : [{ name: item.name, link: delivery.link, expiresAt: delivery.expiresAt }];
-      });
+      const shown = result.items.flatMap(({ name, delivery: { link, expiresAt } }) =>
+        link === null ? [] : [{ name, link, expiresAt }],
+      );
       setSelected([]);
       if (shown.length > 0) {
         setLinks(shown);

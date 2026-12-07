@@ -9,5 +9,5 @@ import type { LinkDelivery } from './linkDelivery';
 export interface CreateEmployeeResponse {
   id: string;
   employeeNumber: string;
-  invitation: null | LinkDelivery;
+  invitation: LinkDelivery | null;
 }

@@ -7,9 +7,8 @@
 
 /**
  * The holiday of a date and its multiplier, shown beside hours worked (ATT-25).
- * @nullable
  */
-export type HolidayLabel = {
+export interface HolidayLabel {
   name: string;
   multiplier: number;
-} | null;
+}

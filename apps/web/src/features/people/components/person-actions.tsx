@@ -96,8 +96,8 @@ const demoNoteOf = (profile: GetEmployeeProfileResponse): string | null =>
 
 /** The link to show when the API did not email it (PPL-22, M05); null once emailed. */
 function shownLink(name: string, delivery: LinkDelivery): IssuedLink | null {
-  const link = delivery?.link ?? null;
-  return link === null ? null : { name, link, expiresAt: delivery?.expiresAt ?? null };
+  const { link, expiresAt } = delivery;
+  return link === null ? null : { name, link, expiresAt };
 }
 
 // The linking actions: an invitation (PPL-20 to PPL-22) and a reset link (M05). Emailed, they

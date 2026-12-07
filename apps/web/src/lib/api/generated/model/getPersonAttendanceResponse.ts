@@ -18,6 +18,6 @@ export interface GetPersonAttendanceResponse {
   currentWorkDate: string;
   days: DayResponse[];
   summary: AttendanceSummary;
-  shift: null | CurrentShiftResponse;
+  shift: CurrentShiftResponse | null;
   can: GetPersonAttendanceCan;
 }

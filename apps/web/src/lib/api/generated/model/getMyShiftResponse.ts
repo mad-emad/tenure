@@ -9,7 +9,7 @@ import type { GetMyShiftHolidayItem } from './getMyShiftHolidayItem';
 import type { ShiftPeriodResponse } from './shiftPeriodResponse';
 
 export interface GetMyShiftResponse {
-  current: null | CurrentShiftResponse;
+  current: CurrentShiftResponse | null;
   history: ShiftPeriodResponse[];
   holidays: GetMyShiftHolidayItem[];
 }

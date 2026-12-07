@@ -10285,10 +10285,7 @@
           "id",
           "name"
         ],
-        "type": [
-          "null",
-          "object"
-        ],
+        "type": "object",
         "properties": {
           "id": {
             "type": "string",
@@ -10448,10 +10445,10 @@
           "parentCompany": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/CompanyReference"
               },
               {
-                "$ref": "#/components/schemas/CompanyReference"
+                "type": "null"
               }
             ]
           },
@@ -10804,10 +10801,10 @@
           "decidedBy": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/PersonName"
               },
               {
-                "$ref": "#/components/schemas/PersonName"
+                "type": "null"
               }
             ]
           },
@@ -11071,10 +11068,10 @@
           "invitation": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/LinkDelivery"
               },
               {
-                "$ref": "#/components/schemas/LinkDelivery"
+                "type": "null"
               }
             ]
           }
@@ -11122,10 +11119,7 @@
           "workingDays",
           "since"
         ],
-        "type": [
-          "null",
-          "object"
-        ],
+        "type": "object",
         "properties": {
           "id": {
             "type": "string",
@@ -11232,10 +11226,10 @@
           "holiday": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/HolidayLabel"
               },
               {
-                "$ref": "#/components/schemas/HolidayLabel"
+                "type": "null"
               }
             ]
           },
@@ -11585,10 +11579,7 @@
           "id",
           "name"
         ],
-        "type": [
-          "null",
-          "object"
-        ],
+        "type": "object",
         "properties": {
           "id": {
             "type": "string",
@@ -11819,10 +11810,10 @@
           "currentShift": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/GetEmployeeProfileCurrentShift"
               },
               {
-                "$ref": "#/components/schemas/GetEmployeeProfileCurrentShift"
+                "type": "null"
               }
             ]
           },
@@ -11850,10 +11841,10 @@
           "reportingManager": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/EmployeeCard"
               },
               {
-                "$ref": "#/components/schemas/EmployeeCard"
+                "type": "null"
               }
             ]
           },
@@ -11925,10 +11916,10 @@
           "shift": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/CurrentShiftResponse"
               },
               {
-                "$ref": "#/components/schemas/CurrentShiftResponse"
+                "type": "null"
               }
             ]
           }
@@ -11968,10 +11959,10 @@
           "current": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/CurrentShiftResponse"
               },
               {
-                "$ref": "#/components/schemas/CurrentShiftResponse"
+                "type": "null"
               }
             ]
           },
@@ -12100,10 +12091,10 @@
           "shift": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/CurrentShiftResponse"
               },
               {
-                "$ref": "#/components/schemas/CurrentShiftResponse"
+                "type": "null"
               }
             ]
           },
@@ -12245,10 +12236,7 @@
           "name",
           "multiplier"
         ],
-        "type": [
-          "null",
-          "object"
-        ],
+        "type": "object",
         "properties": {
           "name": {
             "type": "string"
@@ -12471,10 +12459,7 @@
           "link",
           "expiresAt"
         ],
-        "type": [
-          "null",
-          "object"
-        ],
+        "type": "object",
         "properties": {
           "delivery": {
             "$ref": "#/components/schemas/LinkDeliveryKind"
@@ -12611,10 +12596,10 @@
           "parentCompany": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/CompanyReference"
               },
               {
-                "$ref": "#/components/schemas/CompanyReference"
+                "type": "null"
               }
             ]
           },
@@ -13889,10 +13874,10 @@
           "invitation": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/LinkDelivery"
               },
               {
-                "$ref": "#/components/schemas/LinkDelivery"
+                "type": "null"
               }
             ]
           }
@@ -14366,10 +14351,10 @@
           "holiday": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/HolidayLabel"
               },
               {
-                "$ref": "#/components/schemas/HolidayLabel"
+                "type": "null"
               }
             ]
           },

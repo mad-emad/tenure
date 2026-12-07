@@ -23,7 +23,7 @@ export interface CorrectionResponse {
   proposedCheckIn: ProposedTime;
   proposedCheckOut: ProposedTime;
   status: AttendanceCorrectionStatus;
-  decidedBy: null | PersonName;
+  decidedBy: PersonName | null;
   /** @nullable */
   decidedAt: string | null;
   decisionNote: string;

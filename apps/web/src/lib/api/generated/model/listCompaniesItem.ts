@@ -11,6 +11,6 @@ export interface ListCompaniesItem {
   name: string;
   legalName: string;
   registrationNumber: string;
-  parentCompany: null | CompanyReference;
+  parentCompany: CompanyReference | null;
   peopleCount: number;
 }

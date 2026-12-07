@@ -62,7 +62,7 @@ export interface GetEmployeeProfileResponse {
   /** @nullable */
   invitationExpiresAt: string | null;
   directReports: EmployeeCard[];
-  currentShift: null | GetEmployeeProfileCurrentShift;
+  currentShift: GetEmployeeProfileCurrentShift | null;
   isDemoPerson: boolean;
   can: GetEmployeeProfileCapabilities;
 }

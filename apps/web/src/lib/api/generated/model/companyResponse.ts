@@ -15,7 +15,7 @@ export interface CompanyResponse {
   name: string;
   legalName: string;
   registrationNumber: string;
-  parentCompany: null | CompanyReference;
+  parentCompany: CompanyReference | null;
   /** @nullable */
   establishedOn: string | null;
   businessType: string;

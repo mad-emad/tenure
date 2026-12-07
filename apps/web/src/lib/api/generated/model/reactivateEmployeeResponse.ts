@@ -9,5 +9,5 @@ import type { LinkDelivery } from './linkDelivery';
 
 export interface ReactivateEmployeeResponse {
   state: LifecycleState;
-  invitation: null | LinkDelivery;
+  invitation: LinkDelivery | null;
 }

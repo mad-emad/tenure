@@ -142,14 +142,7 @@ public static class OpenApiConventions
 
             if (IsNullable(property, nullability))
             {
-                if (
-                    member is OpenApiSchema inline
-                    && inline.Type is { } type
-                    && !type.HasFlag(JsonSchemaType.Null)
-                )
-                {
-                    inline.Type = type | JsonSchemaType.Null;
-                }
+                schema.Properties[property.Name] = AllowNull(member);
             }
             else
             {
@@ -159,6 +152,32 @@ public static class OpenApiConventions
         }
 
         return Task.CompletedTask;
+    }
+
+    // An object becomes a shared component, so marking it nullable would make every use of it
+    // nullable (R-12); a nullable object member is "the object or null" instead.
+    private static IOpenApiSchema AllowNull(IOpenApiSchema member)
+    {
+        if (member is not OpenApiSchema inline || inline.Type is not { } type)
+        {
+            return member;
+        }
+
+        if (type.HasFlag(JsonSchemaType.Null))
+        {
+            return member;
+        }
+
+        if (type.HasFlag(JsonSchemaType.Object))
+        {
+            return new OpenApiSchema
+            {
+                OneOf = [member, new OpenApiSchema { Type = JsonSchemaType.Null }],
+            };
+        }
+
+        inline.Type = type | JsonSchemaType.Null;
+        return member;
     }
 
     private static Task ListCurrencies(

@@ -21,6 +21,6 @@ export interface DayResponse {
   isCurrentWorkDate: boolean;
   leaveHalf: null | NullableOfDayHalf;
   otherHalf: null | NullableOfOtherHalf;
-  holiday: null | HolidayLabel;
+  holiday: HolidayLabel | null;
   punches: PunchResponse[];
 }

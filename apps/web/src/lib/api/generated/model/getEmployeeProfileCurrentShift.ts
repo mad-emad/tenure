@@ -7,9 +7,8 @@
 
 /**
  * The shift in force today (PPL-02 profile table, SHF-21).
- * @nullable
  */
-export type GetEmployeeProfileCurrentShift = {
+export interface GetEmployeeProfileCurrentShift {
   id: string;
   name: string;
-} | null;
+}

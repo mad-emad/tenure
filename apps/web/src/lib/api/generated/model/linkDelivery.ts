@@ -9,12 +9,11 @@ import type { LinkDeliveryKind } from './linkDeliveryKind';
 /**
  * How an issued link reached the person (04-security.md SEC-22, 08-self-hosting.md HOST-72):
  * `email` with no link, or `link` with the link to copy and its expiry.
- * @nullable
  */
-export type LinkDelivery = {
+export interface LinkDelivery {
   delivery: LinkDeliveryKind;
   /** @nullable */
   link: string | null;
   /** @nullable */
   expiresAt: string | null;
-} | null;
+}
