@@ -7,9 +7,12 @@ using Tenure.Api.Common.Errors;
 namespace Tenure.Api.Common.Export;
 
 /// <summary>
-/// The CSV and Excel writers (04-security.md SEC-56): at most 10,000 rows, a text cell that a
-/// spreadsheet would read as a formula is written with a leading apostrophe, and Excel cells are
-/// text or numbers, never formulas.
+/// The CSV and Excel writers (04-security.md SEC-56, 02-rules/cross-cutting.md X-52 to X-54): at
+/// most 10,000 rows; calendar dates as <c>YYYY-MM-DD</c>, instants as the organization-local
+/// <c>YYYY-MM-DD HH:mm</c>, amounts (<see cref="decimal"/>) as plain numbers with two decimals; a
+/// text cell that a spreadsheet would read as a formula is written with a leading apostrophe,
+/// numbers never are. In Excel, numbers are numeric cells, dates are date cells and everything
+/// else is text, never a formula.
 /// </summary>
 public static class Exporter
 {
@@ -30,33 +33,46 @@ public static class Exporter
         IReadOnlyList<T> rows,
         IReadOnlyList<ExportColumn<T>> columns,
         ExportFormat format,
-        string fileName
+        string fileName,
+        TimeZoneInfo zone
     )
     {
         EnsureFits(rows.Count);
         return format == ExportFormat.Xlsx
             ? TypedResults.File(
-                Xlsx(rows, columns),
+                Xlsx(rows, columns, zone),
                 "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                 fileName + ".xlsx"
             )
-            : TypedResults.File(Csv(rows, columns), "text/csv; charset=utf-8", fileName + ".csv");
+            : TypedResults.File(
+                Csv(rows, columns, zone),
+                "text/csv; charset=utf-8",
+                fileName + ".csv"
+            );
     }
 
-    public static byte[] Csv<T>(IReadOnlyList<T> rows, IReadOnlyList<ExportColumn<T>> columns)
+    public static byte[] Csv<T>(
+        IReadOnlyList<T> rows,
+        IReadOnlyList<ExportColumn<T>> columns,
+        TimeZoneInfo zone
+    )
     {
         var text = new StringBuilder();
         text.AppendJoin(',', columns.Select(c => CsvCell(c.Header))).Append("\r\n");
         foreach (var row in rows)
         {
-            text.AppendJoin(',', columns.Select(c => CsvCell(Format(c.Value(row))))).Append("\r\n");
+            text.AppendJoin(',', columns.Select(c => CsvValue(c.Value(row), zone))).Append("\r\n");
         }
 
         // A byte-order mark lets spreadsheet programs read UTF-8 names correctly.
         return [.. Encoding.UTF8.GetPreamble(), .. Encoding.UTF8.GetBytes(text.ToString())];
     }
 
-    public static byte[] Xlsx<T>(IReadOnlyList<T> rows, IReadOnlyList<ExportColumn<T>> columns)
+    public static byte[] Xlsx<T>(
+        IReadOnlyList<T> rows,
+        IReadOnlyList<ExportColumn<T>> columns,
+        TimeZoneInfo zone
+    )
     {
         using var workbook = new XLWorkbook();
         var sheet = workbook.AddWorksheet("Export");
@@ -74,12 +90,20 @@ public static class Exporter
                 {
                     case null:
                         break;
-                    case var number when number is int or long or decimal or double:
+                    case decimal amount:
+                        cell.SetValue(amount);
+                        cell.Style.NumberFormat.Format = "0.00";
+                        break;
+                    case var number when number is int or long or double:
                         cell.SetValue(Convert.ToDecimal(number, CultureInfo.InvariantCulture));
+                        break;
+                    case DateOnly date:
+                        cell.SetValue(date.ToDateTime(TimeOnly.MinValue));
+                        cell.Style.DateFormat.Format = "yyyy-mm-dd";
                         break;
                     case var value:
                         // SetValue with a string stores text; a leading "=" is never a formula.
-                        cell.SetValue(Neutralize(Format(value)));
+                        cell.SetValue(Neutralize(Format(value, zone)));
                         break;
                 }
             }
@@ -94,22 +118,25 @@ public static class Exporter
     public static string Neutralize(string text) =>
         text.Length > 0 && FormulaStarts.Contains(text[0]) ? "'" + text : text;
 
-    private static string Format(object? value) =>
+    private static string Format(object? value, TimeZoneInfo zone) =>
         value switch
         {
             null => "",
             DateOnly date => date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
-            DateTimeOffset instant => instant
-                .ToUniversalTime()
-                .ToString("yyyy-MM-ddTHH:mm:ssK", CultureInfo.InvariantCulture),
+            DateTimeOffset instant => TimeZoneInfo
+                .ConvertTime(instant, zone)
+                .ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture),
+            decimal amount => amount.ToString("F2", CultureInfo.InvariantCulture),
             Enum e => Errors.JsonNaming.EnumValue(e).ToString() ?? "",
             IFormattable formattable => formattable.ToString(null, CultureInfo.InvariantCulture),
             _ => value.ToString() ?? "",
         };
 
     // Numbers are written as numbers; only text can be read as a formula.
-    private static string CsvValue(object? value) =>
-        value is int or long or decimal or double ? Format(value) : CsvCell(Format(value));
+    private static string CsvValue(object? value, TimeZoneInfo zone) =>
+        value is int or long or decimal or double
+            ? Format(value, zone)
+            : CsvCell(Format(value, zone));
 
     private static string CsvCell(string text)
     {
