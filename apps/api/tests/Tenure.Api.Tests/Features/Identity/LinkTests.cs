@@ -134,6 +134,14 @@ public sealed partial class LinkTests(TestHost host)
     {
         var organization = await TestOrganization.CreateAsync(await host.ApiAsync(), Ct);
         var invited = await organization.AddPersonAsync(Ct, name: "Ivy Invited", activated: false);
+        Assert.Null(
+            await organization.ReadAsync(db =>
+                db.Set<Account>()
+                    .Where(a => a.Id == invited.Id)
+                    .Select(a => a.PasswordHash)
+                    .SingleAsync(Ct)
+            )
+        );
         var token = await IssueAsync(
             organization,
             invited,

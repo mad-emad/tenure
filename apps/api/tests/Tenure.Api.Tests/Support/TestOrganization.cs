@@ -87,7 +87,9 @@ public sealed class TestOrganization
 
     /// <summary>
     /// Adds an Active person with a password and the default pay structure every person has
-    /// (03-data-model.md DM-70); the account kind and manager are optional.
+    /// (03-data-model.md DM-70); the account kind and manager are optional. With
+    /// <paramref name="activated"/> false the person is Invited and has no password, so
+    /// <see cref="TestPerson.Password"/> does not sign them in.
     /// </summary>
     public async Task<TestPerson> AddPersonAsync(
         CancellationToken ct,
@@ -124,10 +126,11 @@ public sealed class TestOrganization
                     admin ? AccountKind.Admin : AccountKind.Employee,
                     compensation
                 );
-                var hasher = services.GetRequiredService<IPasswordHasher<Account>>();
-                account.SetPasswordHash(hasher.HashPassword(account, Password));
+                // An Invited account has no password until it accepts its invitation (SEC-13).
                 if (activated)
                 {
+                    var hasher = services.GetRequiredService<IPasswordHasher<Account>>();
+                    account.SetPasswordHash(hasher.HashPassword(account, Password));
                     account.Activate(Api.Clock.GetUtcNow());
                 }
 
