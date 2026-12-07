@@ -24,6 +24,8 @@ public sealed class AttendanceEndpoints : IEndpointGroup
         services.AddScoped<WaitingSteps>();
         services.AddScoped<IWaitingSteps>(sp => sp.GetRequiredService<WaitingSteps>());
         services.AddScoped<IDailyTask, AttendanceDailyTask>();
+        services.AddScoped<IDemoSeed, AttendanceDemoSeed>();
+        services.AddScoped<IDemoSeed, AttendanceRecordsDemoSeed>();
     }
 
     public void Map(IEndpointRouteBuilder app)
