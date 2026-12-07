@@ -47,6 +47,41 @@ public sealed class CreateEmployeeTests(TestHost host)
     }
 
     [Fact]
+    [Trait("Req", "PPL-02")]
+    public async Task An_empty_personal_email_is_no_address_and_a_malformed_one_is_refused()
+    {
+        var org = await TestOrganization.CreateAsync(await host.ApiAsync(), Ct);
+        var shiftId = await org.AddShiftAsync(Ct);
+        using var admin = await AuthedClient.ForAsync(org.Admin, Ct);
+
+        using var empty = await admin.PostAsJsonAsync(
+            Employees,
+            org.NewPerson(shiftId) with
+            {
+                PersonalEmail = " ",
+            },
+            Ct
+        );
+        using var malformed = await admin.PostAsJsonAsync(
+            Employees,
+            org.NewPerson(shiftId) with
+            {
+                PersonalEmail = "not-an-email",
+            },
+            Ct
+        );
+
+        Assert.Equal(HttpStatusCode.Created, empty.StatusCode);
+        var created = await empty.BodyAsync<CreateEmployee.Response>();
+        Assert.Equal("", (await org.EmployeeAsync(created.Id)).PersonalEmail);
+        await Problems.AssertAsync(
+            malformed,
+            HttpStatusCode.BadRequest,
+            "common.validation_failed"
+        );
+    }
+
+    [Fact]
     [Trait("Req", "PPL-20")]
     public async Task A_person_added_without_an_invitation_gets_no_email()
     {

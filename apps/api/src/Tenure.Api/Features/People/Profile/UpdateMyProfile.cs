@@ -29,7 +29,7 @@ public static class UpdateMyProfile
         public string? PersonalEmail
         {
             get;
-            init => field = TextInput.Clean(value);
+            init => field = PeopleRules.OptionalEmail(value);
         }
 
         [StringLength(Employee.AddressMaxLength)]
@@ -81,7 +81,7 @@ public static class UpdateMyProfile
         changes.Add(
             "personalEmail",
             employee.PersonalEmail,
-            request.PersonalEmail,
+            request.PersonalEmail ?? "",
             sensitive: true
         );
         changes.Add("address", employee.Address, request.Address, sensitive: true);

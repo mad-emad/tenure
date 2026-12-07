@@ -138,6 +138,7 @@ public sealed record NewPerson(
     public Guid? ReportingManagerId { get; init; }
     public Guid? DepartmentId { get; init; }
     public string JobTitle { get; init; } = "";
+    public string PersonalEmail { get; init; } = "";
     public DateOnly? DateOfBirth { get; init; }
     public bool SendInvitation { get; init; } = true;
 }

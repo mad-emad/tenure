@@ -75,6 +75,28 @@ public sealed class MyProfileTests(TestHost host)
     }
 
     [Fact]
+    [Trait("Req", "PPL-03")]
+    public async Task A_person_clears_their_personal_email_with_an_empty_value()
+    {
+        var org = await TestOrganization.CreateAsync(await host.ApiAsync(), Ct);
+        var sam = await org.AddPersonAsync(Ct);
+        using var client = await AuthedClient.ForAsync(sam, Ct);
+        using var set = await client.PutAsJsonAsync(
+            Profile,
+            new { personalEmail = "sam@example.com" },
+            Ct
+        );
+
+        using var cleared = await client.PutAsJsonAsync(Profile, new { personalEmail = "" }, Ct);
+
+        Assert.Equal(
+            (HttpStatusCode.NoContent, HttpStatusCode.NoContent),
+            (set.StatusCode, cleared.StatusCode)
+        );
+        Assert.Equal("", (await org.EmployeeAsync(sam.Id)).PersonalEmail);
+    }
+
+    [Fact]
     [Trait("Req", "PPL-02")]
     public async Task A_phone_with_letters_is_refused()
     {

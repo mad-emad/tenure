@@ -70,7 +70,7 @@ public abstract record PersonDetailsRequest
     public string? PersonalEmail
     {
         get;
-        init => field = TextInput.Clean(value);
+        init => field = PeopleRules.OptionalEmail(value);
     }
 
     [StringLength(Employee.AddressMaxLength)]
