@@ -120,6 +120,7 @@ public static class Platform
         app.UseRequestLogScope();
         app.UseAuthorization();
         app.UseRateLimiter();
+        app.UseEndpointGates();
 
         app.MapHealth();
         if (app.Services.GetRequiredService<IOptions<ApiReferenceOptions>>().Value.Enabled)

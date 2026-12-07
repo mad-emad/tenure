@@ -23,7 +23,14 @@ public sealed class SetupEndpoints : IEndpointGroup
         var instance = app.MapApiGroup("instance", tag: "setup");
         GetInstance.Map(instance);
 
-        var setup = app.MapApiGroup("setup", tag: "setup");
+        // Setup exists only while it is open; otherwise every request answers 404, whatever its
+        // body (SEC-31).
+        var setup = app.MapApiGroup("setup", tag: "setup")
+            .OnlyWhen(context =>
+                context
+                    .RequestServices.GetRequiredService<SetupAvailability>()
+                    .IsOpenAsync(context.RequestAborted)
+            );
         CheckSetupCode.Map(setup);
         CompleteSetup.Map(setup);
     }

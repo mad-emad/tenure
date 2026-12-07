@@ -27,20 +27,9 @@ public static class CheckSetupCode
             .IgnoreSession()
             .RequireRateLimiting(RateLimits.Setup);
 
-    internal static async Task<NoContent> Handle(
-        Request request,
-        SetupAvailability setup,
-        SetupCode code,
-        CancellationToken ct
-    )
-    {
-        if (!await setup.IsOpenAsync(ct))
-        {
-            throw new DomainException(CommonErrors.NotFound);
-        }
-
-        return code.Matches(request.Code)
+    // Reached only while setup is open: the group's gate answers 404 otherwise (SEC-31).
+    internal static NoContent Handle(Request request, SetupCode code) =>
+        code.Matches(request.Code)
             ? TypedResults.NoContent()
             : throw new DomainException(SetupErrors.InvalidCode);
-    }
 }

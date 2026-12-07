@@ -134,7 +134,6 @@ public static class CompleteSetup
 
     internal static async Task<Created> Handle(
         Request request,
-        SetupAvailability setup,
         SetupCode code,
         IOrganizationFactory factory,
         AppDbContext db,
@@ -143,11 +142,6 @@ public static class CompleteSetup
         CancellationToken ct
     )
     {
-        if (!await setup.IsOpenAsync(ct))
-        {
-            throw new DomainException(CommonErrors.NotFound);
-        }
-
         if (!code.Matches(request.Code))
         {
             throw new DomainException(SetupErrors.InvalidCode);
