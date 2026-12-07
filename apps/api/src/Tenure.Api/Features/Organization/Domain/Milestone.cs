@@ -16,9 +16,7 @@ public sealed class Milestone : ITenantOwned, IAudited
     public Milestone(int year, string title, string description)
     {
         Id = Guid.CreateVersion7();
-        Year = year;
-        Title = title;
-        Description = description;
+        Change(year, title, description);
     }
 
     public Guid Id { get; private set; }
@@ -31,4 +29,12 @@ public sealed class Milestone : ITenantOwned, IAudited
     public Guid? CreatedBy { get; private set; }
     public DateTimeOffset UpdatedAt { get; private set; }
     public Guid? UpdatedBy { get; private set; }
+
+    /// <summary>Sets the editable fields; the handler has checked the year (ORG-42).</summary>
+    public void Change(int year, string title, string description)
+    {
+        Year = year;
+        Title = title;
+        Description = description;
+    }
 }

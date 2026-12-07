@@ -13,8 +13,7 @@ public sealed class BoardMember : ITenantOwned, IAudited
     public BoardMember(string name, BoardMemberRole role)
     {
         Id = Guid.CreateVersion7();
-        Name = name;
-        Role = role;
+        Change(name, role);
     }
 
     public Guid Id { get; private set; }
@@ -26,4 +25,10 @@ public sealed class BoardMember : ITenantOwned, IAudited
     public Guid? CreatedBy { get; private set; }
     public DateTimeOffset UpdatedAt { get; private set; }
     public Guid? UpdatedBy { get; private set; }
+
+    public void Change(string name, BoardMemberRole role)
+    {
+        Name = name;
+        Role = role;
+    }
 }

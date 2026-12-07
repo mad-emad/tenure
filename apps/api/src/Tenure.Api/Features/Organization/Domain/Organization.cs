@@ -75,6 +75,36 @@ public sealed class Organization : IAudited
             DemoStartKey = startKey,
         };
 
+    /// <summary>
+    /// Sets the settings an Admin edits (ORG-02 to ORG-05); the handler has cleaned and checked
+    /// them. The next employee number is never edited here (ORG-05).
+    /// </summary>
+    public void ChangeSettings(string name, string timeZone, string currency, string prefix)
+    {
+        Name = name;
+        TimeZone = timeZone;
+        Currency = currency;
+        EmployeeNumberPrefix = prefix;
+    }
+
+    /// <summary>Sets the three texts of the About page (ORG-41).</summary>
+    public void ChangeAbout(string heroText, string missionText, string valuesText)
+    {
+        HeroText = heroText;
+        MissionText = missionText;
+        ValuesText = valuesText;
+    }
+
+    /// <summary>
+    /// The demo story's numbering (09-demo.md §5.2): its roster carries fixed numbers, so the
+    /// counter continues after them. Only the demo seed calls this.
+    /// </summary>
+    public void UseDemoNumbering(string prefix, int nextEmployeeNumber)
+    {
+        EmployeeNumberPrefix = prefix;
+        NextEmployeeNumber = nextEmployeeNumber;
+    }
+
     /// <summary>True for a demo organization whose expiry has passed (DEMO-26).</summary>
     public bool IsExpiredDemo(DateTimeOffset now) => IsDemo && DemoExpiresAt <= now;
 

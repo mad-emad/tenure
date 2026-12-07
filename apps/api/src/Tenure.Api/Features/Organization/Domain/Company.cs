@@ -43,4 +43,48 @@ public sealed class Company : ITenantOwned, IAudited
     public Guid? CreatedBy { get; private set; }
     public DateTimeOffset UpdatedAt { get; private set; }
     public Guid? UpdatedBy { get; private set; }
+
+    /// <summary>A company with its editable fields set (ORG-10).</summary>
+    public static Company Create(CompanyDetails details)
+    {
+        var company = new Company(details.Name, details.LegalName);
+        company.Change(details);
+        return company;
+    }
+
+    /// <summary>The editable fields as they stand, to compare an edit against (ACT-01).</summary>
+    public CompanyDetails Details =>
+        new(
+            Name,
+            LegalName,
+            RegistrationNumber,
+            ParentCompanyId,
+            EstablishedOn,
+            BusinessType,
+            Sector,
+            BusinessDescription,
+            Country,
+            Region,
+            City,
+            Address,
+            PostalCode
+        );
+
+    /// <summary>Sets the editable fields; the handler has checked the name, the parent and the date.</summary>
+    public void Change(CompanyDetails details)
+    {
+        Name = details.Name;
+        LegalName = details.LegalName;
+        RegistrationNumber = details.RegistrationNumber;
+        ParentCompanyId = details.ParentCompanyId;
+        EstablishedOn = details.EstablishedOn;
+        BusinessType = details.BusinessType;
+        Sector = details.Sector;
+        BusinessDescription = details.BusinessDescription;
+        Country = details.Country;
+        Region = details.Region;
+        City = details.City;
+        Address = details.Address;
+        PostalCode = details.PostalCode;
+    }
 }
