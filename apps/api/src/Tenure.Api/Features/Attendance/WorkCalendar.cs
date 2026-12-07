@@ -24,8 +24,7 @@ public sealed class WorkCalendar(AppDbContext db) : IWorkCalendar
         }
 
         var window = await AttendanceWrites.WindowAsync(db, employeeId, ct);
-        var data = await AttendanceData.LoadAsync(db, window, from, to, ct);
-        var schedule = data.Schedule(employeeId);
+        var schedule = await AttendanceData.LoadScheduleAsync(db, window, from, to, ct);
         return
         [
             .. new DateRange(from, to)

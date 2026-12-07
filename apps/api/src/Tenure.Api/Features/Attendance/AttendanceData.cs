@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Tenure.Api.Common.Contracts;
 using Tenure.Api.Common.Persistence;
 using Tenure.Api.Features.Attendance.Domain;
 using Tenure.Api.Features.Leave.Domain;
@@ -50,6 +51,48 @@ public sealed class AttendanceData
     )
     {
         var ids = people.Select(p => p.Id).Distinct().ToList();
+        var schedules = await SchedulesAsync(db, people, from, to, ct);
+        var leave = await ApprovedLeaveAsync(db, ids, from, to, ct);
+        var punches = await PunchesAsync(db, ids, from, to, ct);
+
+        return new AttendanceData(
+            schedules,
+            punches.ToLookup(p => (p.EmployeeId, p.Date)),
+            leave.ToLookup(l => (l.EmployeeId, l.Date), l => l.Half)
+        );
+    }
+
+    /// <summary>Loads one person.</summary>
+    public static Task<AttendanceData> LoadAsync(
+        AppDbContext db,
+        PersonWindow person,
+        DateOnly from,
+        DateOnly to,
+        CancellationToken ct
+    ) => LoadAsync(db, [person], from, to, ct);
+
+    /// <summary>
+    /// One person's shifts and holidays only, for <see cref="IWorkCalendar"/> callers that need
+    /// no punches or leave (05-architecture.md §3.4): three queries instead of five.
+    /// </summary>
+    public static async Task<PersonSchedule> LoadScheduleAsync(
+        AppDbContext db,
+        PersonWindow person,
+        DateOnly from,
+        DateOnly to,
+        CancellationToken ct
+    ) => (await SchedulesAsync(db, [person], from, to, ct))[person.Id];
+
+    // Each person's shift changes with their shifts, and the holidays of the linked sets.
+    private static async Task<Dictionary<Guid, PersonSchedule>> SchedulesAsync(
+        AppDbContext db,
+        IReadOnlyCollection<PersonWindow> people,
+        DateOnly from,
+        DateOnly to,
+        CancellationToken ct
+    )
+    {
+        var ids = people.Select(p => p.Id).Distinct().ToList();
         var changes = await db.Set<ShiftAssignment>()
             .AsNoTracking()
             .Where(a => ids.Contains(a.EmployeeId))
@@ -67,12 +110,10 @@ public sealed class AttendanceData
             .ToDictionaryAsync(s => s.Id, ct);
         // A work date may start the day before the range (SHF-10), so holidays one day wider.
         var holidays = await HolidaysAsync(db, shiftIds, from.AddDays(-1), to.AddDays(1), ct);
-        var leave = await ApprovedLeaveAsync(db, ids, from, to, ct);
-        var punches = await PunchesAsync(db, ids, from, to, ct);
 
         var byPerson = changes.ToLookup(c => c.EmployeeId);
         var holidaysByShift = holidays.ToLookup(h => h.ShiftId);
-        var schedules = people
+        return people
             .DistinctBy(p => p.Id)
             .ToDictionary(
                 p => p.Id,
@@ -92,22 +133,7 @@ public sealed class AttendanceData
                     );
                 }
             );
-
-        return new AttendanceData(
-            schedules,
-            punches.ToLookup(p => (p.EmployeeId, p.Date)),
-            leave.ToLookup(l => (l.EmployeeId, l.Date), l => l.Half)
-        );
     }
-
-    /// <summary>Loads one person.</summary>
-    public static Task<AttendanceData> LoadAsync(
-        AppDbContext db,
-        PersonWindow person,
-        DateOnly from,
-        DateOnly to,
-        CancellationToken ct
-    ) => LoadAsync(db, [person], from, to, ct);
 
     public PersonSchedule Schedule(Guid employeeId) => _schedules[employeeId];
 

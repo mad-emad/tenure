@@ -1,9 +1,14 @@
+using System.Collections.Concurrent;
+using System.Diagnostics;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 using Tenure.Api.Common.Contracts;
+using Tenure.Api.Common.Persistence;
 using Tenure.Api.Common.Tenancy;
 using Tenure.Api.Features.Attendance;
 using Tenure.Api.Features.Attendance.Domain;
+using Tenure.Api.Features.Leave.Domain;
 using Tenure.Api.Tests.Support;
 using static Tenure.Api.Tests.Features.Attendance.AttendanceBuilders;
 
@@ -118,6 +123,34 @@ public sealed class AttendanceContractsTests(TestHost host)
 
     [Fact]
     [Trait("Req", "SHF-21")]
+    public async Task The_work_calendar_reads_no_punches_or_leave()
+    {
+        var org = await TestOrganization.CreateAsync(await host.ApiAsync(), Ct);
+        var sam = await org.AddStaffAsync(Ct);
+        await org.AddPunchesAsync(sam, Monday, "09:00-17:00", Ct);
+        await using var scope = org.Api.Services.CreateAsyncScope();
+        using var entered = scope.ServiceProvider.GetRequiredService<TenantContext>().Enter(org.Id);
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var calendar = scope.ServiceProvider.GetRequiredService<IWorkCalendar>();
+        string[] unread =
+        [
+            db.Model.FindEntityType(typeof(AttendancePunch))!.GetTableName()!,
+            db.Model.FindEntityType(typeof(AttendanceDay))!.GetTableName()!,
+            db.Model.FindEntityType(typeof(LeaveRequestDay))!.GetTableName()!,
+        ];
+
+        using var sql = SqlRecorder.For(db);
+        var days = await calendar.GetDaysAsync(sam.Id, Monday, Tuesday, Ct);
+
+        Assert.Equal(2, days.Count);
+        Assert.NotEmpty(sql.Commands);
+        Assert.DoesNotContain(sql.Commands, command =>
+            unread.Any(table => command.Contains($"\"{table}\"", StringComparison.Ordinal))
+        );
+    }
+
+    [Fact]
+    [Trait("Req", "SHF-21")]
     public async Task Dates_before_the_first_shift_are_not_working_days()
     {
         var org = await TestOrganization.CreateAsync(await host.ApiAsync(), Ct);
@@ -130,5 +163,75 @@ public sealed class AttendanceContractsTests(TestHost host)
         );
 
         Assert.Equal([WorkDayKind.Weekend, WorkDayKind.Working], days.Select(d => d.Kind));
+    }
+}
+
+/// <summary>
+/// The SQL one context sends while it is recorded, read from EF Core's diagnostic events so that
+/// a test can prove what a query path does not touch.
+/// </summary>
+internal sealed class SqlRecorder
+    : IObserver<DiagnosticListener>,
+        IObserver<KeyValuePair<string, object?>>,
+        IDisposable
+{
+    private readonly DbContext _context;
+    private readonly List<IDisposable> _subscriptions = [];
+    private readonly ConcurrentQueue<string> _commands = new();
+
+    private SqlRecorder(DbContext context) => _context = context;
+
+    public IReadOnlyCollection<string> Commands => _commands;
+
+    public static SqlRecorder For(DbContext context)
+    {
+        var recorder = new SqlRecorder(context);
+        var all = DiagnosticListener.AllListeners.Subscribe(recorder);
+        lock (recorder._subscriptions)
+        {
+            recorder._subscriptions.Add(all);
+        }
+
+        return recorder;
+    }
+
+    public void OnNext(DiagnosticListener value)
+    {
+        if (string.Equals(value.Name, DbLoggerCategory.Name, StringComparison.Ordinal))
+        {
+            lock (_subscriptions)
+            {
+                _subscriptions.Add(value.Subscribe(this));
+            }
+        }
+    }
+
+    public void OnNext(KeyValuePair<string, object?> value)
+    {
+        if (
+            string.Equals(
+                value.Key,
+                RelationalEventId.CommandExecuting.Name,
+                StringComparison.Ordinal
+            )
+            && value.Value is CommandEventData data
+            && ReferenceEquals(data.Context, _context)
+        )
+        {
+            _commands.Enqueue(data.Command.CommandText);
+        }
+    }
+
+    public void OnCompleted() { }
+
+    public void OnError(Exception error) { }
+
+    public void Dispose()
+    {
+        lock (_subscriptions)
+        {
+            _subscriptions.ForEach(s => s.Dispose());
+            _subscriptions.Clear();
+        }
     }
 }
