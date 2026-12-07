@@ -58,7 +58,10 @@ Copy the Departments slice: `src/Tenure.Api/Features/Organization/Departments/` 
      `CreateDepartment.cs`: a nested `Request` record with data annotations, a `Map` method that
      returns `group.Map<Verb>(...).WithName(nameof(<VerbNoun>)).RequireAuthorization(Policies.<Policy>)`,
      and an `internal static async Task<Results<...>> Handle(...)` that takes the
-     `CancellationToken` last and returns `TypedResults`.
+     `CancellationToken` last and returns `TypedResults`. Declare each failure status the
+     handler raises by throwing with `.ProducesProblem(StatusCodes.Status409Conflict)` (or 422),
+     like `CreateDepartment.cs`; the contract adds 400, 401, 403, 415, 429 and 500 from the
+     endpoint's shape, and every failure is a `ProblemDetails` body (`ProblemResponses.cs`).
   2. A list endpoint takes `[AsParameters] PagedRequest`, declares its `SortKeys<T>`, and ends
      with `WhereSearch`, `SortBy` and `ToPagedResponseAsync` (`ListDepartments.cs`). A picker
      list is a separate `/options` endpoint (`ListDepartmentOptions.cs`).
