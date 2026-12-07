@@ -34,6 +34,7 @@ public sealed class EmployeeImportTests(TestHost host)
 
     [Fact]
     [Trait("Req", "PPL-51")]
+    [Trait("Req", "PPL-57")]
     public async Task The_worked_example_previews_then_commits_once_the_error_is_fixed()
     {
         var (org, company, adminNumber) = await SetUpAsync();
@@ -72,6 +73,13 @@ public sealed class EmployeeImportTests(TestHost host)
             new CommitEmployeeImport.Response(2, 1),
             await committed.BodyAsync<CommitEmployeeImport.Response>()
         );
+        await AssertCommittedAsync(org);
+    }
+
+    // After the commit: the update, the counter (PPL-13) and the audit events (PPL-57): one per
+    // created or updated person, and one for the import.
+    private static async Task AssertCommittedAsync(TestOrganization org)
+    {
         Assert.Equal("Head of People", (await org.EmployeeAsync(org.Admin.Id)).JobTitle);
         var counter = await org.ReadAsync(db =>
             db.Set<OrganizationEntity>()
@@ -80,10 +88,17 @@ public sealed class EmployeeImportTests(TestHost host)
                 .SingleAsync(Ct)
         );
         Assert.True(counter >= 201, $"counter {counter}");
-        Assert.True(
-            await org.ReadAsync(db =>
-                db.Set<Employee>().AnyAsync(e => e.EmployeeNumber == "EMP-0200", Ct)
-            )
+        var lena = await org.ReadAsync(db =>
+            db.Set<Employee>()
+                .Where(e => e.EmployeeNumber == "EMP-0200")
+                .Select(e => e.Id)
+                .SingleAsync(Ct)
+        );
+        Assert.Equal(["employee.created"], await org.ActionsAsync(lena));
+        Assert.Contains(
+            "employee.updated",
+            await org.ActionsAsync(org.Admin.Id),
+            StringComparer.Ordinal
         );
         Assert.Contains(
             "organization.imported",
