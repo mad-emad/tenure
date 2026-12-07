@@ -56,8 +56,16 @@ type Variant<T extends FieldValues, N extends FieldPath<T>> =
 export type FieldProps<T extends FieldValues, N extends FieldPath<T>> = Common<T, N> &
   Variant<T, N>;
 
-const asText = (value: unknown): string =>
-  typeof value === "string" || typeof value === "number" ? String(value) : "";
+/** A control's text; a number that is not a number (`NaN`) shows as empty (UI-46). */
+export const asText = (value: unknown): string =>
+  typeof value === "string" || (typeof value === "number" && !Number.isNaN(value))
+    ? String(value)
+    : "";
+
+/** What a number field stores: null for an empty or unreadable entry, never `NaN` (UI-46). */
+export function numberFieldValue(input: { value: string; valueAsNumber: number }): number | null {
+  return input.value === "" || Number.isNaN(input.valueAsNumber) ? null : input.valueAsNumber;
+}
 
 type ChoiceProps<T extends FieldValues, N extends FieldPath<T>> = {
   props: Common<T, N> & { options: FieldOption[]; placeholder?: string };
@@ -147,9 +155,7 @@ function renderControl<T extends FieldValues, N extends FieldPath<T>>(
           max={props.max}
           step={props.step}
           value={asText(field.value)}
-          onChange={(event) =>
-            field.onChange(event.target.value === "" ? null : event.target.valueAsNumber)
-          }
+          onChange={(event) => field.onChange(numberFieldValue(event.target))}
         />
       );
     case "select":
