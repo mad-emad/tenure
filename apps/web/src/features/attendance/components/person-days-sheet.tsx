@@ -1,7 +1,5 @@
 "use client";
 
-import { PencilIcon } from "lucide-react";
-import { useState } from "react";
 import { ErrorState } from "@/components/shared/error-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -12,11 +10,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { useGetPersonAttendance } from "@/lib/api/generated/attendance/attendance";
-import type { DayResponse } from "@/lib/api/generated/model";
-import { DayList } from "./day-list";
-import { EditDayDialog } from "./edit-day-dialog";
-import { ShiftLine } from "./shift-line";
-import { SummaryCards } from "./summary-cards";
+import { PersonDays } from "./person-days";
 
 type PersonDaysSheetProps = {
   employeeId: string;
@@ -24,11 +18,9 @@ type PersonDaysSheetProps = {
   onClose: () => void;
 };
 
-// One person's days of the chosen month (ATT-62, ATT-63 drill-down). "Edit day" appears only when
-// the API's `can.edit` allows it, which it does for Admins and never on their own record.
+// One person's days of the chosen month (ATT-62, ATT-63 drill-down).
 export function PersonDaysSheet({ employeeId, range, onClose }: PersonDaysSheetProps) {
   const attendance = useGetPersonAttendance(employeeId, range);
-  const [editing, setEditing] = useState<DayResponse | null>(null);
   const data = attendance.data;
 
   return (
@@ -43,38 +35,8 @@ export function PersonDaysSheet({ employeeId, range, onClose }: PersonDaysSheetP
           {attendance.isError ? (
             <ErrorState error={attendance.error} onRetry={() => void attendance.refetch()} />
           ) : null}
-          {data === undefined ? null : (
-            <>
-              <ShiftLine shift={data.shift} />
-              <SummaryCards summary={data.summary} />
-              {data.days.length === 0 ? (
-                <p className="text-sm text-muted-foreground">No days to show in this month.</p>
-              ) : (
-                <DayList
-                  days={data.days.toReversed()}
-                  action={
-                    data.can.edit
-                      ? {
-                          label: "Edit day",
-                          icon: <PencilIcon aria-hidden />,
-                          onSelect: setEditing,
-                          appliesTo: (day) => day.status !== "leave",
-                        }
-                      : undefined
-                  }
-                />
-              )}
-            </>
-          )}
+          {data === undefined ? null : <PersonDays attendance={data} />}
         </div>
-        {editing !== null && data !== undefined && (
-          <EditDayDialog
-            employeeId={employeeId}
-            name={data.name}
-            day={editing}
-            onClose={() => setEditing(null)}
-          />
-        )}
       </SheetContent>
     </Sheet>
   );
