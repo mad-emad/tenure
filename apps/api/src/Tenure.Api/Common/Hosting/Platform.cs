@@ -111,6 +111,8 @@ public static class Platform
 
     public static WebApplication UsePlatformPipeline(this WebApplication app)
     {
+        // First, so every request is logged once with its final status (HOST-86).
+        app.UseRequestLog();
         app.UseExceptionHandler();
         app.UseStatusCodePages();
         app.UseSecurityHeaders();
