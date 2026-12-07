@@ -1,41 +1,71 @@
 import { type QueryClient, type QueryKey, useQueryClient } from "@tanstack/react-query";
+import {
+  getGetAttendanceCorrectionQueryKey,
+  getGetMyAttendanceQueryKey,
+  getGetPersonAttendanceQueryKey,
+  getListAttendanceCorrectionsQueryKey,
+  getListAttendanceDaysQueryKey,
+  getListMyAttendanceCorrectionsQueryKey,
+  getListTeamAttendanceCorrectionsQueryKey,
+  getListTeamAttendanceDaysQueryKey,
+} from "@/lib/api/generated/attendance/attendance";
 
-// The query keys of the generated client start with the request path, so a key's first element
-// says which resource it holds. A change to punches, leave, a shift or a holiday can move any
-// day's status, so every attendance read is refreshed together (WEB-18).
-const attendancePaths = [
-  "/api/v1/me/attendance",
-  "/api/v1/attendance-days",
-  "/api/v1/team/attendance-days",
-];
+/**
+ * What a change refreshes, named by the generated key helpers so a renamed route breaks here at
+ * compile time (WEB-18): `lists` are list or single keys, each matching every page and filter of
+ * it; `records` are record helpers, each matching that record for any id, because one change
+ * (a punch, "mark full day", a shift) can move many people's records at once.
+ */
+export type Invalidation = {
+  lists: QueryKey[];
+  records: ((id: string) => QueryKey)[];
+};
 
-const correctionPaths = [
-  "/api/v1/me/attendance-corrections",
-  "/api/v1/team/attendance-corrections",
-  "/api/v1/attendance-corrections",
-];
-
-/** Whether a query key's path starts with one of the paths (a record's path included). */
-function keyStartsWith(key: QueryKey, paths: string[]): boolean {
-  const path = key[0];
-  return (
-    typeof path === "string" &&
-    paths.some((p) => path === p || path.startsWith(`${p}/`) || path.startsWith(`${p}?`))
-  );
+export function invalidate(client: QueryClient, { lists, records }: Invalidation) {
+  const prefixes = records.map((key) => String(key("")[0]));
+  return Promise.all([
+    ...lists.map((queryKey) => client.invalidateQueries({ queryKey })),
+    client.invalidateQueries({
+      predicate: ({ queryKey: [path] }) =>
+        typeof path === "string" && prefixes.some((prefix) => path.startsWith(prefix)),
+    }),
+  ]);
 }
 
-export function invalidatePaths(client: QueryClient, paths: string[]) {
-  return client.invalidateQueries({ predicate: (query) => keyStartsWith(query.queryKey, paths) });
-}
+/**
+ * Every attendance read: a change to punches, leave, a shift or a holiday can move any day's
+ * status, so they refresh together.
+ */
+export const attendanceReads: Invalidation = {
+  lists: [
+    getGetMyAttendanceQueryKey(),
+    getListAttendanceDaysQueryKey(),
+    getListTeamAttendanceDaysQueryKey(),
+  ],
+  records: [getGetPersonAttendanceQueryKey],
+};
+
+const correctionReads: Invalidation = {
+  lists: [
+    getListMyAttendanceCorrectionsQueryKey(),
+    getListTeamAttendanceCorrectionsQueryKey(),
+    getListAttendanceCorrectionsQueryKey(),
+  ],
+  records: [getGetAttendanceCorrectionQueryKey],
+};
 
 /** After a check-in, an admin edit or "mark full day": every attendance read. */
 export function useInvalidateAttendance() {
   const queryClient = useQueryClient();
-  return () => invalidatePaths(queryClient, attendancePaths);
+  return () => invalidate(queryClient, attendanceReads);
 }
 
 /** After a correction is filed or decided: the correction lists, the record, and the days. */
 export function useInvalidateCorrections() {
   const queryClient = useQueryClient();
-  return () => invalidatePaths(queryClient, [...correctionPaths, ...attendancePaths]);
+  return () =>
+    invalidate(queryClient, {
+      lists: [...correctionReads.lists, ...attendanceReads.lists],
+      records: [...correctionReads.records, ...attendanceReads.records],
+    });
 }

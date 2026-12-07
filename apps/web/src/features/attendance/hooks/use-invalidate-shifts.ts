@@ -1,20 +1,33 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { invalidatePaths } from "./use-invalidate-attendance";
+import {
+  getGetHolidaySetQueryKey,
+  getGetMyShiftQueryKey,
+  getGetShiftQueryKey,
+  getListHolidaySetOptionsQueryKey,
+  getListHolidaySetsQueryKey,
+  getListShiftAssignmentsQueryKey,
+  getListShiftOptionsQueryKey,
+  getListShiftsQueryKey,
+} from "@/lib/api/generated/attendance/attendance";
+import { attendanceReads, invalidate } from "./use-invalidate-attendance";
 
 // A shift, its holiday sets or an assignment changes which days are working days, so the shift
-// lists and options, the holiday sets (their shift counts) and every attendance read refresh
-// (WEB-18).
-const shiftPaths = [
-  "/api/v1/shifts",
-  "/api/v1/shift-assignments",
-  "/api/v1/holiday-sets",
-  "/api/v1/me/attendance",
-  "/api/v1/attendance-days",
-  "/api/v1/team/attendance-days",
-];
-
+// lists, records and options, the shift changes, the holiday sets (their shift counts), the
+// person's own shift and every attendance read refresh (WEB-18).
 /** After a shift, holiday set or shift change is saved or deleted. */
 export function useInvalidateShifts() {
   const queryClient = useQueryClient();
-  return () => invalidatePaths(queryClient, shiftPaths);
+  return () =>
+    invalidate(queryClient, {
+      lists: [
+        getListShiftsQueryKey(),
+        getListShiftOptionsQueryKey(),
+        getListShiftAssignmentsQueryKey(),
+        getListHolidaySetsQueryKey(),
+        getListHolidaySetOptionsQueryKey(),
+        getGetMyShiftQueryKey(),
+        ...attendanceReads.lists,
+      ],
+      records: [getGetShiftQueryKey, getGetHolidaySetQueryKey, ...attendanceReads.records],
+    });
 }
