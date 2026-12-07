@@ -33,4 +33,11 @@ public sealed class ShiftAssignment : ITenantOwned, IAudited
     public Guid? CreatedBy { get; private set; }
     public DateTimeOffset UpdatedAt { get; private set; }
     public Guid? UpdatedBy { get; private set; }
+
+    /// <summary>"Change shift" on a date that already has a change replaces its shift (SHF-22).</summary>
+    public void Replace(Guid shiftId, string note)
+    {
+        ShiftId = shiftId;
+        Note = note;
+    }
 }

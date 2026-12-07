@@ -50,4 +50,31 @@ public sealed class AttendanceCorrection : ITenantOwned, IAudited, IHasStatus
     public Guid? CreatedBy { get; private set; }
     public DateTimeOffset UpdatedAt { get; private set; }
     public Guid? UpdatedBy { get; private set; }
+
+    /// <summary>Approved by a person (ATT-54); the handler applies the punches (ATT-55).</summary>
+    public void Approve(Guid deciderId, DateTimeOffset at, string? note)
+    {
+        Status = AttendanceCorrectionStatus.Approved;
+        DecidedBy = deciderId;
+        DecidedAt = at;
+        DecisionNote = note ?? "";
+    }
+
+    /// <summary>Approved by the system because no one else may decide it (X-47).</summary>
+    public void ApproveAutomatically(DateTimeOffset at, string note)
+    {
+        Status = AttendanceCorrectionStatus.Approved;
+        DecidedBy = null;
+        DecidedAt = at;
+        DecisionNote = note;
+    }
+
+    /// <summary>Rejected with a note (ATT-54); attendance is unchanged.</summary>
+    public void Reject(Guid deciderId, DateTimeOffset at, string note)
+    {
+        Status = AttendanceCorrectionStatus.Rejected;
+        DecidedBy = deciderId;
+        DecidedAt = at;
+        DecisionNote = note;
+    }
 }

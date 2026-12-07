@@ -56,4 +56,31 @@ public sealed class Shift : ITenantOwned, IAudited
     public Guid? CreatedBy { get; private set; }
     public DateTimeOffset UpdatedAt { get; private set; }
     public Guid? UpdatedBy { get; private set; }
+
+    /// <summary>Sets the editable fields; the handler validates them (SHF-01 to SHF-05).</summary>
+    public void Change(
+        string name,
+        string? description,
+        TagColor color,
+        TimeOnly startTime,
+        TimeOnly endTime,
+        int fullDayMinutes,
+        int halfDayMinutes,
+        int shortfallAllowanceMinutes,
+        IEnumerable<int> workingDays
+    )
+    {
+        Name = name;
+        Description = description ?? "";
+        Color = color;
+        StartTime = startTime;
+        EndTime = endTime;
+        FullDayMinutes = fullDayMinutes;
+        HalfDayMinutes = halfDayMinutes;
+        ShortfallAllowanceMinutes = shortfallAllowanceMinutes;
+        WorkingDays = [.. workingDays.Distinct().Order()];
+    }
+
+    /// <summary>Whether a shift instance starting on <paramref name="date"/> is a working one (SHF-05).</summary>
+    public bool WorksOn(DateOnly date) => WorkingDays.Contains((int)date.DayOfWeek);
 }

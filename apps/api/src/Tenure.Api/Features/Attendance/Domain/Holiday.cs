@@ -28,4 +28,6 @@ public sealed class Holiday : ITenantOwned, IAudited
     public Guid? CreatedBy { get; private set; }
     public DateTimeOffset UpdatedAt { get; private set; }
     public Guid? UpdatedBy { get; private set; }
+
+    public void Rename(string name) => Name = name;
 }

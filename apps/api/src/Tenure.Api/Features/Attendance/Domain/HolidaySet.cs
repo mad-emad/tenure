@@ -33,4 +33,12 @@ public sealed class HolidaySet : ITenantOwned, IAudited
     public Guid? CreatedBy { get; private set; }
     public DateTimeOffset UpdatedAt { get; private set; }
     public Guid? UpdatedBy { get; private set; }
+
+    /// <summary>Sets the editable fields; the handler validates them (SHF-30).</summary>
+    public void Change(string name, string? description, decimal payMultiplier)
+    {
+        Name = name;
+        Description = description ?? "";
+        PayMultiplier = payMultiplier;
+    }
 }
