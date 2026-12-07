@@ -107,3 +107,6 @@ export function toPersonOption(card: EmployeeCard): PersonOption {
     secondary: card.jobTitle === "" ? card.workEmail : card.jobTitle,
   };
 }
+
+/** The text shown where an action on a demo person would be (09-demo.md DEMO-22). */
+export const demoPersonNote = "Not available for the demo people.";

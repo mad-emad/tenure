@@ -89,6 +89,7 @@ export function EditPersonSheet({
         mode="edit"
         personId={profile.id}
         manager={manager === null ? null : toPersonOption(manager)}
+        managerLocked={!profile.can.changeReportingManager}
       />
     </FormSheet>
   );

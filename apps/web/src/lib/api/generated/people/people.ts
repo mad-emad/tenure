@@ -40,7 +40,6 @@ import type {
   LinkDelivery,
   ListDirectoryParams,
   ListEmployeesParams,
-  ListPersonFormOptionsResponse,
   ListRecordCommentsParams,
   PagedResponseOfEmployeeCard,
   PagedResponseOfListEmployeesItem,
@@ -749,99 +748,6 @@ export function useGetEmployeeProfile<TData = Awaited<ReturnType<typeof getEmplo
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getGetEmployeeProfileQueryOptions(id,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const getListPersonFormOptionsUrl = () => {
-
-
-
-
-  return `/api/v1/employees/form-options`
-}
-
-export const listPersonFormOptions = async ( options?: Parameters<typeof apiFetch>[1]): Promise<ListPersonFormOptionsResponse> => {
-
-  return apiFetch<ListPersonFormOptionsResponse>(getListPersonFormOptionsUrl(),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-);}
-
-
-
-
-
-export const getListPersonFormOptionsQueryKey = () => {
-    return [
-    `/api/v1/employees/form-options`
-    ] as const;
-    }
-
-
-export const getListPersonFormOptionsQueryOptions = <TData = Awaited<ReturnType<typeof listPersonFormOptions>>, TError = ErrorType<ProblemDetails>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPersonFormOptions>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getListPersonFormOptionsQueryKey();
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof listPersonFormOptions>>> = ({ signal }) => listPersonFormOptions({ signal, ...requestOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listPersonFormOptions>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type ListPersonFormOptionsQueryResult = NonNullable<Awaited<ReturnType<typeof listPersonFormOptions>>>
-export type ListPersonFormOptionsQueryError = ErrorType<ProblemDetails>
-
-
-export function useListPersonFormOptions<TData = Awaited<ReturnType<typeof listPersonFormOptions>>, TError = ErrorType<ProblemDetails>>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPersonFormOptions>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof listPersonFormOptions>>,
-          TError,
-          Awaited<ReturnType<typeof listPersonFormOptions>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useListPersonFormOptions<TData = Awaited<ReturnType<typeof listPersonFormOptions>>, TError = ErrorType<ProblemDetails>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPersonFormOptions>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof listPersonFormOptions>>,
-          TError,
-          Awaited<ReturnType<typeof listPersonFormOptions>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useListPersonFormOptions<TData = Awaited<ReturnType<typeof listPersonFormOptions>>, TError = ErrorType<ProblemDetails>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPersonFormOptions>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useListPersonFormOptions<TData = Awaited<ReturnType<typeof listPersonFormOptions>>, TError = ErrorType<ProblemDetails>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPersonFormOptions>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getListPersonFormOptionsQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

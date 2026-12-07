@@ -26,7 +26,6 @@ public sealed class PeopleAccessMatrix : IAccessMatrix
             // PPL-49, PPL-61).
             new("GET", Employees, AccessWords.Admin),
             new("GET", $"{Employees}/export", AccessWords.Admin),
-            new("GET", $"{Employees}/form-options", AccessWords.Admin),
             new("POST", Employees, AccessWords.Admin),
             new("PUT", $"{Employees}/{{id:guid}}", AccessWords.Admin),
             new("PUT", $"{Employees}/{{id:guid}}/work-email", AccessWords.Admin),

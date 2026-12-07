@@ -260,4 +260,39 @@ public sealed class EndEmploymentTests(TestHost host)
 
         await Problems.AssertAsync(response, HttpStatusCode.Conflict, "common.state_changed");
     }
+
+    [Fact]
+    [Trait("Req", "PPL-81")]
+    public async Task A_direct_report_listed_twice_is_refused()
+    {
+        var org = await TestOrganization.CreateAsync(await host.ApiAsync(), Ct);
+        var lead = await org.AddPersonAsync(Ct, "Lee Lead", joiningDate: org.Today.AddDays(-90));
+        var report = await org.AddPersonAsync(Ct, "Rae Report", manager: lead);
+        using var admin = await AuthedClient.ForAsync(org.Admin, Ct);
+
+        using var response = await admin.PostAsJsonAsync(
+            $"{Employees}/{lead.Id}/end-employment",
+            new
+            {
+                endDate = org.Today.AddDays(5),
+                reason = "resigned",
+                reassignments = new[]
+                {
+                    new { employeeId = report.Id, reportingManagerId = (Guid?)org.Admin.Id },
+                    new { employeeId = report.Id, reportingManagerId = (Guid?)null },
+                },
+            },
+            Ct
+        );
+
+        var problem = await Problems.AssertAsync(
+            response,
+            HttpStatusCode.BadRequest,
+            "common.validation_failed"
+        );
+        Assert.True(
+            problem.GetProperty("errors").TryGetProperty("reassignments[1].employeeId", out _)
+        );
+        Assert.Null((await org.EmployeeAsync(lead.Id)).EndDate);
+    }
 }

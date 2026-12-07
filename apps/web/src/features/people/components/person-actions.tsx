@@ -29,6 +29,7 @@ import {
 } from "@/lib/api/generated/people/people";
 import { routes } from "@/lib/routes";
 import { useInvalidatePeople } from "../hooks/use-invalidate-people";
+import { demoPersonNote } from "../labels";
 import { EditPersonSheet } from "./edit-person-sheet";
 import { AccountKindDialog, EndEmploymentDialog, WorkEmailDialog } from "./lifecycle-dialogs";
 import { type IssuedLink, LinkDeliveryDialog } from "./link-delivery-dialog";
@@ -57,7 +58,7 @@ function menuItems(profile: GetEmployeeProfileResponse): Item[][] {
   const groups: Item[][] = [
     [
       { key: "edit", label: "Edit", when: can.edit },
-      { key: "workEmail", label: "Change work email", when: can.edit },
+      { key: "workEmail", label: "Change work email", when: can.changeWorkEmail },
       { key: "accountKind", label: "Change account kind", when: can.changeAccountKind },
       {
         key: "compensation",
@@ -70,7 +71,7 @@ function menuItems(profile: GetEmployeeProfileResponse): Item[][] {
     [
       {
         key: "invite",
-        label: profile.invitationState === null ? "Send invitation" : "Resend invitation",
+        label: profile.invitationState === "notInvited" ? "Send invitation" : "Resend invitation",
         when: can.invite,
       },
       { key: "reset", label: "Send reset link", when: can.issuePasswordResetLink },
@@ -88,6 +89,10 @@ function menuItems(profile: GetEmployeeProfileResponse): Item[][] {
     .map((group) => group.filter((item) => item.when))
     .filter((group) => group.length > 0);
 }
+
+/** The note shown, disabled, in an Admin's menu on a demo person (DEMO-22); null otherwise. */
+const demoNoteOf = (profile: GetEmployeeProfileResponse): string | null =>
+  profile.isDemoPerson && profile.can.edit ? demoPersonNote : null;
 
 /** The link to show when the API did not email it (PPL-22, M05); null once emailed. */
 function shownLink(name: string, delivery: LinkDelivery): IssuedLink | null {
@@ -206,13 +211,16 @@ function Confirmations({
   );
 }
 
+// `note` is shown, disabled, where hidden actions would be (DEMO-22).
 function ActionsMenu({
   groups,
   name,
+  note,
   onPick,
 }: {
   groups: Item[][];
   name: string;
+  note: string | null;
   onPick: (key: Item["key"]) => void;
 }) {
   return (
@@ -234,6 +242,12 @@ function ActionsMenu({
             ))}
           </div>
         ))}
+        {note !== null && (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem disabled>{note}</DropdownMenuItem>
+          </>
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   );
@@ -268,7 +282,9 @@ export function PersonActions({
           </Button>
         </>
       )}
-      {groups.length > 0 && <ActionsMenu groups={groups} name={profile.name} onPick={pick} />}
+      {groups.length > 0 && (
+        <ActionsMenu groups={groups} name={profile.name} note={demoNoteOf(profile)} onPick={pick} />
+      )}
       {open === "edit" && <EditPersonSheet profile={profile} manager={manager} onClose={close} />}
       {open === "workEmail" && <WorkEmailDialog profile={profile} onClose={close} />}
       {open === "accountKind" && <AccountKindDialog profile={profile} onClose={close} />}

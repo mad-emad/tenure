@@ -332,6 +332,15 @@ public sealed class EmployeeImportTests(TestHost host)
 
     internal static MultipartFormDataContent Workbook(string[][] rows, string[]? headers = null)
     {
+        var file = new ByteArrayContent(WorkbookBytes(rows, headers));
+        file.Headers.ContentType = new MediaTypeHeaderValue(
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        );
+        return new MultipartFormDataContent { { file, "file", "people.xlsx" } };
+    }
+
+    internal static byte[] WorkbookBytes(string[][] rows, string[]? headers = null)
+    {
         using var workbook = new XLWorkbook();
         var sheet = workbook.AddWorksheet("People");
         headers ??= Headers;
@@ -350,10 +359,6 @@ public sealed class EmployeeImportTests(TestHost host)
 
         using var stream = new MemoryStream();
         workbook.SaveAs(stream);
-        var file = new ByteArrayContent(stream.ToArray());
-        file.Headers.ContentType = new MediaTypeHeaderValue(
-            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-        );
-        return new MultipartFormDataContent { { file, "file", "people.xlsx" } };
+        return stream.ToArray();
     }
 }

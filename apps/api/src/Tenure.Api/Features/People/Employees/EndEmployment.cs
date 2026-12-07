@@ -121,9 +121,18 @@ public static class EndEmployment
         CancellationToken ct
     )
     {
+        var seen = new HashSet<Guid>();
         for (var i = 0; i < reassignments.Count; i++)
         {
             var (reportId, newManagerId) = reassignments[i];
+            if (!seen.Add(reportId))
+            {
+                throw new InvalidRequestException(
+                    $"reassignments[{i}].employeeId",
+                    "This person is listed more than once."
+                );
+            }
+
             var report = await db.Set<Employee>()
                 .SingleOrDefaultAsync(
                     e => e.Id == reportId && e.ReportingManagerId == managerId,
@@ -133,6 +142,9 @@ public static class EndEmployment
                     $"reassignments[{i}].employeeId",
                     "This person does not report to the person whose employment ends."
                 );
+
+            // DEMO-22: a demo person's manager stays as the story set it.
+            await guards.EnsureNotDemoPersonAsync(report.Id, ct);
             var field = $"reassignments[{i}].reportingManagerId";
             if (newManagerId == managerId)
             {

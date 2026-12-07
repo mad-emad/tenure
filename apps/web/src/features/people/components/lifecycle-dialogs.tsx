@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
-import { type UseFormReturn, useForm } from "react-hook-form";
+import { type UseFormReturn, useForm, useWatch } from "react-hook-form";
 import { DateField } from "@/components/shared/date-fields";
 import { Field } from "@/components/shared/field";
 import { FormDialog } from "@/components/shared/form-dialog";
@@ -31,6 +31,7 @@ import { accountKindLabels, endReasonLabels, optionsOf } from "../labels";
 import {
   type AccountKindValues,
   accountKindSchema,
+  chosenManager,
   type EndEmploymentValues,
   endEmploymentSchema,
   keepValue,
@@ -140,6 +141,7 @@ function Reassignment({
 }) {
   const [mode, setMode] = useState<"keep" | "none" | "person">("keep");
   const name = `reassignments.${index}.reportingManagerId` as const;
+  const chosen = useWatch({ control: form.control, name });
   const choose = (next: string) => {
     if (next === "keep" || next === "none" || next === "person") {
       setMode(next);
@@ -162,9 +164,9 @@ function Reassignment({
       {mode === "person" && (
         <ManagerPicker
           label={`New reporting manager for ${report.name}`}
-          value={null}
+          value={chosenManager(chosen)}
           initial={null}
-          excludeId={leaving.id}
+          excludeIds={[leaving.id, report.id]}
           onChange={(id) => form.setValue(name, id ?? keepValue)}
         />
       )}

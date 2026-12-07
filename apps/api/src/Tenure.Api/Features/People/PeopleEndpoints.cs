@@ -35,7 +35,6 @@ public sealed class PeopleEndpoints : IEndpointGroup
         GetEmployeeProfile.Map(employees);
         CreateEmployee.Map(employees);
         UpdateEmployee.Map(employees);
-        ListPersonFormOptions.Map(employees);
         ChangeWorkEmail.Map(employees);
         ChangeAccountKind.Map(employees);
         SetCompensationHolder.Map(employees);

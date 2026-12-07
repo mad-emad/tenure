@@ -161,12 +161,7 @@ public sealed class PersonWriter(
         return (employee, account);
     }
 
-    /// <summary>Copies the fields one by one (AUTHZ-31).</summary>
-    /// <summary>
-    /// SHF-24: the earliest shift change moves to a new joining date that lies before it. The
-    /// shift assignment has no method to move its date yet, so the row is replaced with one for
-    /// the same shift.
-    /// </summary>
+    /// <summary>SHF-24: the earliest shift change moves to a new joining date that lies before it.</summary>
     public async Task MoveFirstShiftAsync(
         Guid employeeId,
         DateOnly joiningDate,
@@ -179,8 +174,7 @@ public sealed class PersonWriter(
             .FirstOrDefaultAsync(ct);
         if (first is not null && first.StartsOn > joiningDate)
         {
-            db.Remove(first);
-            db.Add(new ShiftAssignment(employeeId, first.ShiftId, joiningDate, first.Note));
+            first.MoveStart(joiningDate);
         }
     }
 
@@ -203,6 +197,7 @@ public sealed class PersonWriter(
         );
     }
 
+    /// <summary>Copies the fields one by one (AUTHZ-31).</summary>
     public static void Apply(Employee employee, PersonFields fields)
     {
         employee.Rename(fields.Name);

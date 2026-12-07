@@ -10,6 +10,8 @@
  */
 export interface GetEmployeeProfileCapabilities {
   edit: boolean;
+  changeWorkEmail: boolean;
+  changeReportingManager: boolean;
   editOwnContact: boolean;
   invite: boolean;
   issuePasswordResetLink: boolean;

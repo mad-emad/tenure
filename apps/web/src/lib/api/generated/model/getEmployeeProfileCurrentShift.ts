@@ -5,7 +5,11 @@
  * OpenAPI spec version: 1.0.0
  */
 
-export interface ListPersonFormOptionsChoice {
+/**
+ * The shift in force today (PPL-02 profile table, SHF-21).
+ * @nullable
+ */
+export type GetEmployeeProfileCurrentShift = {
   id: string;
   name: string;
-}
+} | null;

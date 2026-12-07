@@ -23,6 +23,7 @@ public static class GetMyProfile
         Access access,
         CurrentUser user,
         OrgClock clock,
+        PeopleGuards guards,
         CancellationToken ct
-    ) => GetEmployeeProfile.Handle(user.EmployeeId, db, access, clock, ct);
+    ) => GetEmployeeProfile.Handle(user.EmployeeId, db, access, clock, guards, ct);
 }

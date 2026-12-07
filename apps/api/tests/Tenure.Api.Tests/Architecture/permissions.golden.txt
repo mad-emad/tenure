@@ -44,7 +44,6 @@ GET /api/v1/employees Admin
 POST /api/v1/employees Admin
 GET /api/v1/employees/directory SignedIn
 GET /api/v1/employees/export Admin
-GET /api/v1/employees/form-options Admin
 POST /api/v1/employees/invitations Admin
 GET /api/v1/employees/{id:guid} SignedIn
 PUT /api/v1/employees/{id:guid} Admin

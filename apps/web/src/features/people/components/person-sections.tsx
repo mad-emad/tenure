@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { type DetailRow, DetailList } from "@/components/shared/detail-list";
 import { EmptyState } from "@/components/shared/empty-state";
 import { DateText } from "@/components/shared/format";
 import { UserCell } from "@/components/shared/user-cell";
@@ -19,23 +19,14 @@ import {
   workTypeLabels,
 } from "../labels";
 
-type Row = { label: string; value: ReactNode };
-
 /** Text or "Not given", so an empty field never renders as a blank cell (UI-43). */
 const given = (value: string | null) => (value === null || value === "" ? "Not given" : value);
 
-function Details({ title, rows }: { title: string; rows: Row[] }) {
+function Details({ title, rows }: { title: string; rows: DetailRow[] }) {
   return (
     <Card className="gap-4 p-4 md:p-6">
       <h2 className="text-base font-semibold">{title}</h2>
-      <dl className="grid grid-cols-1 gap-x-6 gap-y-3 text-sm sm:grid-cols-[minmax(10rem,auto)_1fr]">
-        {rows.map((row) => (
-          <div key={row.label} className="contents">
-            <dt className="text-muted-foreground">{row.label}</dt>
-            <dd className="min-w-0 break-words">{row.value}</dd>
-          </div>
-        ))}
-      </dl>
+      <DetailList rows={rows} />
     </Card>
   );
 }
@@ -153,13 +144,14 @@ export function OverviewSection({
 }
 
 export function EmploymentSection({ profile }: { profile: GetEmployeeProfileResponse }) {
-  const rows: Row[] = [
+  const rows: DetailRow[] = [
     { label: "Employee number", value: profile.employeeNumber },
     { label: "Company", value: profile.companyName },
     { label: "Department", value: profile.departmentName ?? "None" },
     { label: "Job title", value: given(profile.jobTitle) },
     { label: "Work email", value: profile.workEmail },
     { label: "Joining date", value: <DateText value={profile.joiningDate} /> },
+    { label: "Shift", value: profile.currentShift?.name ?? "None today" },
     { label: "Work type", value: workTypeLabels[profile.workType] },
     { label: "Time type", value: timeTypeLabels[profile.timeType] },
     { label: "Notice period", value: noticePeriodLabels[profile.noticePeriod] },

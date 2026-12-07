@@ -140,6 +140,12 @@ export const accountKindSchema = z.object({
 /** A direct report left with their manager: nothing is sent for them (PPL-81). */
 export const keepValue = "keep";
 
+/** The new manager a reassignment row names, or null while it keeps theirs or has none. */
+export const chosenManager = (value: string | null | undefined): string | null =>
+  value === undefined || value === null || [keepValue, noneValue, ""].includes(value)
+    ? null
+    : value;
+
 /**
  * "End employment" (PPL-80, PPL-81). Each direct report keeps the person as manager, gets a new
  * one or gets none; only the changed ones are sent.

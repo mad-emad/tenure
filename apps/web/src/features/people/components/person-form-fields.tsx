@@ -12,9 +12,14 @@ import {
   TimeType,
   WorkType,
 } from "@/lib/api/generated/model";
-import { useListDepartmentOptions } from "@/lib/api/generated/organization/organization";
-import { useListDirectory, useListPersonFormOptions } from "@/lib/api/generated/people/people";
+import { useListShiftOptions } from "@/lib/api/generated/attendance/attendance";
 import {
+  useListCompanyOptions,
+  useListDepartmentOptions,
+} from "@/lib/api/generated/organization/organization";
+import { useListDirectory } from "@/lib/api/generated/people/people";
+import {
+  demoPersonNote,
   genderLabels,
   maritalStatusLabels,
   noticePeriodLabels,
@@ -29,25 +34,30 @@ const none = { value: noneValue, label: "None" };
 
 export type PersonForm = UseFormReturn<NewPersonValues, unknown, PersonOutput>;
 
-/** The reporting-manager picker, searching the directory (PPL-60); the form keeps the id. */
+/**
+ * The reporting-manager picker, searching the directory (PPL-60); the form keeps the id.
+ * `excludeIds` are people who cannot be the manager here, such as the person themself.
+ */
 export function ManagerPicker({
   value,
   initial,
   onChange,
   label,
-  excludeId,
+  excludeIds,
+  disabled,
 }: {
   value: string | null;
   initial: PersonOption | null;
   onChange: (id: string | null) => void;
   label: string;
-  excludeId?: string;
+  excludeIds: string[];
+  disabled?: boolean;
 }) {
   const [query, setQuery] = useState("");
   const [picked, setPicked] = useState<PersonOption | null>(initial);
   const people = useListDirectory({ q: query, pageSize: 10 });
   const options = (people.data?.items ?? [])
-    .filter((card) => card.id !== excludeId)
+    .filter((card) => !excludeIds.includes(card.id))
     .map(toPersonOption);
   return (
     <PersonPicker
@@ -57,6 +67,7 @@ export function ManagerPicker({
       loading={people.isFetching}
       onSearch={setQuery}
       placeholder="No manager"
+      disabled={disabled}
       onChange={(person) => {
         setPicked(person);
         onChange(person?.id ?? null);
@@ -68,20 +79,29 @@ export function ManagerPicker({
 // The fields of the person record (02-rules/people.md PPL-02), shared by "Add person" and an Admin's
 // edit. Work email, shift and the invitation are only for a new person (PPL-30); a changed work
 // email and shift have their own actions (PPL-05, SHF-24).
+// `managerLocked` is set when the API's `changeReportingManager` flag is off (DEMO-22).
 export function PersonFormFields({
   form,
   mode,
   personId,
   manager,
+  managerLocked = false,
 }: {
   form: PersonForm;
   mode: "new" | "edit";
   personId?: string;
   manager: PersonOption | null;
+  managerLocked?: boolean;
 }) {
   return (
     <>
-      <WorkSection form={form} mode={mode} personId={personId} manager={manager} />
+      <WorkSection
+        form={form}
+        mode={mode}
+        personId={personId}
+        manager={manager}
+        managerLocked={managerLocked}
+      />
       <PersonalSection form={form} />
       <ContactSections form={form} />
       {mode === "new" && (
@@ -101,14 +121,16 @@ function WorkSection({
   mode,
   personId,
   manager,
+  managerLocked,
 }: {
   form: PersonForm;
   mode: "new" | "edit";
   personId?: string;
   manager: PersonOption | null;
+  managerLocked: boolean;
 }) {
   const { control } = form;
-  const { companies, shifts, departmentOptions } = useWorkOptions();
+  const { companies, shifts, departmentOptions } = useWorkOptions(mode);
 
   return (
     <FormSection title="Work">
@@ -145,12 +167,15 @@ function WorkSection({
         control={control}
         name="reportingManagerId"
         label="Reporting manager"
+        hint={managerLocked ? demoPersonNote : undefined}
+        disabled={managerLocked}
         render={(field) => (
           <ManagerPicker
             label="Reporting manager"
             value={typeof field.value === "string" ? field.value : null}
             initial={manager}
-            excludeId={personId}
+            excludeIds={personId === undefined ? [] : [personId]}
+            disabled={managerLocked}
             onChange={field.onChange}
           />
         )}
@@ -172,12 +197,14 @@ function WorkSection({
   );
 }
 
-// The choices of the Work section: companies and shifts, and departments with "None".
-function useWorkOptions() {
-  const choices = useListPersonFormOptions();
+// The choices of the Work section: companies, departments with "None", and for a new person the
+// shifts (the options endpoints of Organization and Attendance).
+function useWorkOptions(mode: "new" | "edit") {
+  const companyOptions = useListCompanyOptions();
+  const shiftOptions = useListShiftOptions({ query: { enabled: mode === "new" } });
   const departments = useListDepartmentOptions();
-  const companies = (choices.data?.companies ?? []).map((c) => ({ value: c.id, label: c.name }));
-  const shifts = (choices.data?.shifts ?? []).map((s) => ({ value: s.id, label: s.name }));
+  const companies = (companyOptions.data ?? []).map((c) => ({ value: c.id, label: c.name }));
+  const shifts = (shiftOptions.data ?? []).map((s) => ({ value: s.id, label: s.name }));
   const departmentOptions = [
     none,
     ...(departments.data ?? []).map((d) => ({ value: d.id, label: d.name })),

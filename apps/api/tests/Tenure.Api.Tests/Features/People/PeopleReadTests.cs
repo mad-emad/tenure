@@ -1,5 +1,6 @@
 using System.Net;
 using Tenure.Api.Common.Persistence;
+using Tenure.Api.Features.Attendance.Domain;
 using Tenure.Api.Features.People;
 using Tenure.Api.Features.People.Domain;
 using Tenure.Api.Features.People.Employees;
@@ -153,6 +154,52 @@ public sealed class PeopleReadTests(TestHost host)
             (false, false, false),
             (self.Can.SuspendAccess, self.Can.EndEmployment, self.Can.ChangeAccountKind)
         );
+    }
+
+    [Fact]
+    [Trait("Req", "AUTHZ-05")]
+    public async Task An_unknown_profile_is_not_found_before_it_is_forbidden()
+    {
+        var org = await TestOrganization.CreateAsync(await host.ApiAsync(), Ct);
+        var sam = await org.AddPersonAsync(Ct);
+        using var client = await AuthedClient.ForAsync(sam, Ct);
+
+        using var response = await client.GetAsync($"{Employees}/{Guid.NewGuid()}/profile", Ct);
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Fact]
+    [Trait("Req", "PPL-02")]
+    public async Task The_private_profile_shows_the_shift_in_force_today()
+    {
+        var org = await TestOrganization.CreateAsync(await host.ApiAsync(), Ct);
+        var day = await org.AddShiftAsync(Ct);
+        var late = await org.AddShiftAsync(Ct, "Late shift");
+        var sam = await org.AddPersonAsync(Ct, joiningDate: org.Today.AddDays(-10));
+        var nia = await org.AddPersonAsync(Ct, "Nia New", joiningDate: org.Today.AddDays(3));
+        await org.WriteAsync(
+            (_, db) =>
+            {
+                db.AddRange(
+                    new ShiftAssignment(sam.Id, day, org.Today.AddDays(-10), ""),
+                    new ShiftAssignment(sam.Id, late, org.Today.AddDays(5), ""),
+                    new ShiftAssignment(nia.Id, late, org.Today.AddDays(3), "")
+                );
+                return Task.CompletedTask;
+            },
+            Ct
+        );
+        using var admin = await AuthedClient.ForAsync(org.Admin, Ct);
+
+        using var working = await admin.GetAsync($"{Employees}/{sam.Id}/profile", Ct);
+        using var joining = await admin.GetAsync($"{Employees}/{nia.Id}/profile", Ct);
+
+        Assert.Equal(
+            new GetEmployeeProfile.CurrentShift(day, "Day shift"),
+            (await working.BodyAsync<GetEmployeeProfile.Response>()).CurrentShift
+        );
+        Assert.Null((await joining.BodyAsync<GetEmployeeProfile.Response>()).CurrentShift);
     }
 
     [Fact]

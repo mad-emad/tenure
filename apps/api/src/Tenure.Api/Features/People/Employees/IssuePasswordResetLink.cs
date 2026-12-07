@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using Tenure.Api.Common.Activity;
 using Tenure.Api.Common.Auth;
 using Tenure.Api.Common.Contracts;
+using Tenure.Api.Common.Errors;
 using Tenure.Api.Common.Persistence;
 using Tenure.Api.Features.Identity.Domain;
 using Tenure.Api.Features.People.Domain;
@@ -34,6 +35,12 @@ public static class IssuePasswordResetLink
     {
         var person = await guards.LoadAsync(id, ct);
         PeopleGuards.EnsureState(person, LifecycleState.Active);
+        // SEC-19: a reset link is valid only for an account that is not suspended.
+        if (person.Account.AccessSuspendedAt is not null)
+        {
+            throw DomainException.StateChanged(person.State);
+        }
+
         var organization = await guards.OrganizationAsync(ct);
 
         await using var transaction = await db.Database.BeginTransactionAsync(ct);

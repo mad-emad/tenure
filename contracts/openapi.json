@@ -7473,57 +7473,6 @@
         "x-tenure-policy": "SignedIn"
       }
     },
-    "/api/v1/employees/form-options": {
-      "get": {
-        "tags": [
-          "people"
-        ],
-        "operationId": "ListPersonFormOptions",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ListPersonFormOptionsResponse"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal Server Error",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "x-tenure-policy": "Admin"
-      }
-    },
     "/api/v1/employees/{id}/work-email": {
       "put": {
         "tags": [
@@ -11557,6 +11506,8 @@
       "GetEmployeeProfileCapabilities": {
         "required": [
           "edit",
+          "changeWorkEmail",
+          "changeReportingManager",
           "editOwnContact",
           "invite",
           "issuePasswordResetLink",
@@ -11575,6 +11526,12 @@
         "type": "object",
         "properties": {
           "edit": {
+            "type": "boolean"
+          },
+          "changeWorkEmail": {
+            "type": "boolean"
+          },
+          "changeReportingManager": {
             "type": "boolean"
           },
           "editOwnContact": {
@@ -11623,6 +11580,27 @@
         "additionalProperties": false,
         "description": "The actions the caller may take on this person; the web app shows only these."
       },
+      "GetEmployeeProfileCurrentShift": {
+        "required": [
+          "id",
+          "name"
+        ],
+        "type": [
+          "null",
+          "object"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "description": "The shift in force today (PPL-02 profile table, SHF-21)."
+      },
       "GetEmployeeProfileResponse": {
         "required": [
           "id",
@@ -11661,6 +11639,8 @@
           "invitationState",
           "invitationExpiresAt",
           "directReports",
+          "currentShift",
+          "isDemoPerson",
           "can"
         ],
         "type": "object",
@@ -11835,6 +11815,19 @@
             "items": {
               "$ref": "#/components/schemas/EmployeeCard"
             }
+          },
+          "currentShift": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/GetEmployeeProfileCurrentShift"
+              }
+            ]
+          },
+          "isDemoPerson": {
+            "type": "boolean"
           },
           "can": {
             "$ref": "#/components/schemas/GetEmployeeProfileCapabilities"
@@ -12845,45 +12838,6 @@
           "shiftCount": {
             "type": "integer",
             "format": "int32"
-          }
-        },
-        "additionalProperties": false
-      },
-      "ListPersonFormOptionsChoice": {
-        "required": [
-          "id",
-          "name"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "name": {
-            "type": "string"
-          }
-        },
-        "additionalProperties": false
-      },
-      "ListPersonFormOptionsResponse": {
-        "required": [
-          "companies",
-          "shifts"
-        ],
-        "type": "object",
-        "properties": {
-          "companies": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ListPersonFormOptionsChoice"
-            }
-          },
-          "shifts": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ListPersonFormOptionsChoice"
-            }
           }
         },
         "additionalProperties": false

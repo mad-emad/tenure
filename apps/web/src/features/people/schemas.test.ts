@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  chosenManager,
   contactSchema,
   editPersonSchema,
   toUpdateRequest,
@@ -139,6 +140,19 @@ describe("endEmploymentSchema", () => {
       { employeeId: "r1", reportingManagerId: null },
       { employeeId: "r3", reportingManagerId: "m1" },
     ]);
+  });
+});
+
+describe("chosenManager", () => {
+  it.each([
+    ["keep", null],
+    ["none", null],
+    ["", null],
+    [null, null],
+    [undefined, null],
+    ["m1", "m1"],
+  ])("PPL-81 shows %s in the picker as %s", (value, expected) => {
+    expect(chosenManager(value)).toBe(expected);
   });
 });
 

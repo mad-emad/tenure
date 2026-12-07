@@ -10,8 +10,12 @@ import type {
   GetEmployeeProfileResponse,
   ReactivateEmployeeRequest,
 } from "@/lib/api/generated/model";
-import { useListDepartmentOptions } from "@/lib/api/generated/organization/organization";
-import { useListPersonFormOptions, useReactivateEmployee } from "@/lib/api/generated/people/people";
+import { useListShiftOptions } from "@/lib/api/generated/attendance/attendance";
+import {
+  useListCompanyOptions,
+  useListDepartmentOptions,
+} from "@/lib/api/generated/organization/organization";
+import { useReactivateEmployee } from "@/lib/api/generated/people/people";
 import { applyProblemDetails } from "@/lib/api/problem";
 import { useInvalidatePeople } from "../hooks/use-invalidate-people";
 import { noneValue, type ReactivateValues, reactivateSchema } from "../schemas";
@@ -25,7 +29,8 @@ function ReactivateFields({
   control: Control<ReactivateValues>;
   personId: string;
 }) {
-  const choices = useListPersonFormOptions();
+  const companies = useListCompanyOptions();
+  const shifts = useListShiftOptions();
   const departments = useListDepartmentOptions();
   return (
     <>
@@ -35,7 +40,7 @@ function ReactivateFields({
         control={control}
         name="shiftId"
         label="Shift"
-        options={(choices.data?.shifts ?? []).map((s) => ({ value: s.id, label: s.name }))}
+        options={(shifts.data ?? []).map((s) => ({ value: s.id, label: s.name }))}
         required
       />
       <Field
@@ -43,7 +48,7 @@ function ReactivateFields({
         control={control}
         name="companyId"
         label="Company"
-        options={(choices.data?.companies ?? []).map((c) => ({ value: c.id, label: c.name }))}
+        options={(companies.data ?? []).map((c) => ({ value: c.id, label: c.name }))}
         required
       />
       <Field
@@ -67,7 +72,7 @@ function ReactivateFields({
             label="Reporting manager"
             value={typeof field.value === "string" ? field.value : null}
             initial={null}
-            excludeId={personId}
+            excludeIds={[personId]}
             onChange={field.onChange}
           />
         )}

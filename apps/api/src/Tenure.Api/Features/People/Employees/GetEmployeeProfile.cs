@@ -4,6 +4,7 @@ using Tenure.Api.Common.Auth;
 using Tenure.Api.Common.Errors;
 using Tenure.Api.Common.Persistence;
 using Tenure.Api.Common.Time;
+using Tenure.Api.Features.Attendance.Domain;
 using Tenure.Api.Features.Identity.Domain;
 using Tenure.Api.Features.People.Domain;
 
@@ -52,12 +53,19 @@ public static class GetEmployeeProfile
         InvitationState? InvitationState,
         DateTimeOffset? InvitationExpiresAt,
         IReadOnlyList<EmployeeCard> DirectReports,
+        CurrentShift? CurrentShift,
+        bool IsDemoPerson,
         Capabilities Can
     );
+
+    /// <summary>The shift in force today (PPL-02 profile table, SHF-21).</summary>
+    public sealed record CurrentShift(Guid Id, string Name);
 
     /// <summary>The actions the caller may take on this person; the web app shows only these.</summary>
     public sealed record Capabilities(
         bool Edit,
+        bool ChangeWorkEmail,
+        bool ChangeReportingManager,
         bool EditOwnContact,
         bool Invite,
         bool IssuePasswordResetLink,
@@ -85,14 +93,10 @@ public static class GetEmployeeProfile
         AppDbContext db,
         Access access,
         OrgClock clock,
+        PeopleGuards guards,
         CancellationToken ct
     )
     {
-        if (!access.IsAdmin && !access.IsSelf(id))
-        {
-            throw new DomainException(CommonErrors.Forbidden);
-        }
-
         var today = clock.Today;
         var row = await EmployeeRows
             .Query(db)
@@ -101,6 +105,12 @@ public static class GetEmployeeProfile
         if (row is null)
         {
             return TypedResults.NotFound();
+        }
+
+        // AUTHZ-05: existence (404) before authorization (403).
+        if (!access.IsAdmin && !access.IsSelf(id))
+        {
+            throw new DomainException(CommonErrors.Forbidden);
         }
 
         var employee = await db.Set<Employee>().AsNoTracking().SingleAsync(e => e.Id == id, ct);
@@ -116,6 +126,8 @@ public static class GetEmployeeProfile
             .ThenBy(r => r.Id)
             .ToListAsync(ct);
 
+        var shift = await CurrentShiftAsync(db, row, today, ct);
+        var demo = await guards.IsDemoPersonAsync(id, ct);
         var state = row.StateOn(today);
         var invitation =
             state == LifecycleState.Invited
@@ -129,10 +141,30 @@ public static class GetEmployeeProfile
                 reports,
                 state,
                 invitation,
-                CapabilitiesOf(access, row, state, today)
+                shift,
+                demo,
+                CapabilitiesOf(access, row, state, today, demo, holds)
             )
         );
     }
+
+    // SHF-21: the change with the latest date on or before today; none before the first change
+    // and none after the end date.
+    private static Task<CurrentShift?> CurrentShiftAsync(
+        AppDbContext db,
+        EmployeeRow row,
+        DateOnly today,
+        CancellationToken ct
+    ) =>
+        row.EndDate is { } end && end < today
+            ? Task.FromResult<CurrentShift?>(null)
+            : (
+                from assignment in db.Set<ShiftAssignment>()
+                join shift in db.Set<Shift>() on assignment.ShiftId equals shift.Id
+                where assignment.EmployeeId == row.Id && assignment.StartsOn <= today
+                orderby assignment.StartsOn descending
+                select new CurrentShift(shift.Id, shift.Name)
+            ).FirstOrDefaultAsync(ct);
 
     private static Response ToResponse(
         EmployeeRow row,
@@ -141,6 +173,8 @@ public static class GetEmployeeProfile
         IReadOnlyList<EmployeeRow> reports,
         LifecycleState state,
         InvitationState? invitation,
+        CurrentShift? shift,
+        bool demo,
         Capabilities can
     ) =>
         new Response(
@@ -180,18 +214,22 @@ public static class GetEmployeeProfile
             invitation,
             invitation is null ? null : row.InvitationExpiresAt,
             [.. reports.Select(ListDirectory.ToCard)],
+            shift,
+            demo,
             can
         );
 
     /// <summary>
-    /// The lifecycle table of PPL-40 to PPL-47 and the self-change rule (X-48) as flags. The API
-    /// checks each again when the action is sent.
+    /// The lifecycle table of PPL-40 to PPL-47, the self-change rule (X-48) and the demo people's
+    /// protection (DEMO-22) as flags. The API checks each again when the action is sent.
     /// </summary>
     internal static Capabilities CapabilitiesOf(
         Access access,
         EmployeeRow r,
         LifecycleState state,
-        DateOnly today
+        DateOnly today,
+        bool demo,
+        bool holds
     )
     {
         var admin = access.IsAdmin;
@@ -200,20 +238,24 @@ public static class GetEmployeeProfile
         var ended = state == LifecycleState.Ended;
         return new Capabilities(
             Edit: admin,
+            ChangeWorkEmail: admin && !demo,
+            ChangeReportingManager: admin && !demo,
             EditOwnContact: self,
             Invite: admin && state == LifecycleState.Invited,
-            IssuePasswordResetLink: admin && state == LifecycleState.Active,
+            IssuePasswordResetLink: admin && state == LifecycleState.Active && !r.AccessSuspended,
             CancelInvitation: other && state == LifecycleState.Invited,
-            EndEmployment: other && !ended,
+            EndEmployment: other && !ended && !demo,
             ClearEndDate: other && !ended && r.EndDate is { } end && end >= today,
             Reactivate: other && ended,
-            SuspendAccess: other && state == LifecycleState.Active && !r.AccessSuspended,
+            SuspendAccess: other && state == LifecycleState.Active && !r.AccessSuspended && !demo,
             RestoreAccess: other && !ended && r.AccessSuspended,
-            ChangeAccountKind: other && !ended,
+            ChangeAccountKind: other && !ended && !demo,
+            // DEMO-22 protects only removing it from a demo person who holds it.
             ChangeCompensationPermission: access.HasCompensationPermission
                 && !self
                 && !ended
-                && r.Kind == AccountKind.Admin,
+                && r.Kind == AccountKind.Admin
+                && !(demo && holds),
             Comment: admin,
             ViewPay: access.CanViewPayOf(r.Id),
             ViewHistory: admin

@@ -34,6 +34,12 @@ public sealed class ShiftAssignment : ITenantOwned, IAudited
     public DateTimeOffset UpdatedAt { get; private set; }
     public Guid? UpdatedBy { get; private set; }
 
+    /// <summary>
+    /// SHF-24: the first assignment moves to a new joining date that lies before it, so the
+    /// person has a shift from their first day.
+    /// </summary>
+    public void MoveStart(DateOnly startsOn) => StartsOn = startsOn;
+
     /// <summary>"Change shift" on a date that already has a change replaces its shift (SHF-22).</summary>
     public void Replace(Guid shiftId, string note)
     {

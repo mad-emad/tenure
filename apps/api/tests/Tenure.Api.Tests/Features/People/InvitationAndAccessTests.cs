@@ -13,7 +13,7 @@ namespace Tenure.Api.Tests.Features.People;
 /// <summary>
 /// Invitations, password-reset links, cancelling an invitation, access, account kind and the
 /// compensation permission (02-rules/people.md PPL-20 to PPL-25, PPL-41, PPL-43, PPL-45, PPL-46,
-/// PPL-48, PPL-86; 09-demo.md DEMO-22).
+/// PPL-48, PPL-86; 04-security.md SEC-19).
 /// </summary>
 [Trait("Kind", "Integration")]
 public sealed class InvitationAndAccessTests(TestHost host)
@@ -289,32 +289,35 @@ public sealed class InvitationAndAccessTests(TestHost host)
     }
 
     [Fact]
-    [Trait("Req", "DEMO-22")]
-    public async Task The_demo_people_cannot_be_suspended_ended_or_demoted()
+    [Trait("Req", "SEC-19")]
+    public async Task A_password_reset_link_is_refused_for_a_suspended_account()
     {
         var org = await TestOrganization.CreateAsync(await host.ApiAsync(), Ct);
-        var lead = await org.AddPersonAsync(Ct, "Lee Lead", admin: true);
+        var sam = await org.AddPersonAsync(Ct);
         using var admin = await AuthedClient.ForAsync(org.Admin, Ct);
-        await org.MakeDemoAsync(org.Admin.Id, lead.Id, Guid.NewGuid(), Ct);
-
+        using var before = await admin.GetAsync($"{Employees}/{sam.Id}/profile", Ct);
         using var suspended = await admin.PostAsync(
-            $"{Employees}/{lead.Id}/suspend-access",
+            $"{Employees}/{sam.Id}/suspend-access",
             null,
             Ct
         );
-        using var ended = await admin.PostAsJsonAsync(
-            $"{Employees}/{lead.Id}/end-employment",
-            new { endDate = org.Today, reason = "other" },
-            Ct
-        );
-        using var demoted = await admin.PutAsJsonAsync(
-            $"{Employees}/{lead.Id}/account-kind",
-            new { kind = "employee" },
-            Ct
-        );
 
-        await Problems.AssertAsync(suspended, HttpStatusCode.Forbidden, "demo.person_protected");
-        await Problems.AssertAsync(ended, HttpStatusCode.Forbidden, "demo.person_protected");
-        await Problems.AssertAsync(demoted, HttpStatusCode.Forbidden, "demo.person_protected");
+        using var refused = await admin.PostAsync(
+            $"{Employees}/{sam.Id}/password-reset-link",
+            null,
+            Ct
+        );
+        using var after = await admin.GetAsync($"{Employees}/{sam.Id}/profile", Ct);
+
+        Assert.Equal(HttpStatusCode.NoContent, suspended.StatusCode);
+        await Problems.AssertAsync(refused, HttpStatusCode.Conflict, "common.state_changed");
+        Assert.Equal(
+            (true, false),
+            (
+                (await before.BodyAsync<GetEmployeeProfile.Response>()).Can.IssuePasswordResetLink,
+                (await after.BodyAsync<GetEmployeeProfile.Response>()).Can.IssuePasswordResetLink
+            )
+        );
+        Assert.Empty(org.Api.Mail.To(sam.Email));
     }
 }

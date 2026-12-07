@@ -7,6 +7,7 @@
 import type { AccountKind } from './accountKind';
 import type { EmployeeCard } from './employeeCard';
 import type { GetEmployeeProfileCapabilities } from './getEmployeeProfileCapabilities';
+import type { GetEmployeeProfileCurrentShift } from './getEmployeeProfileCurrentShift';
 import type { LifecycleState } from './lifecycleState';
 import type { NoticePeriod } from './noticePeriod';
 import type { NullableOfEmploymentEndReason } from './nullableOfEmploymentEndReason';
@@ -61,5 +62,7 @@ export interface GetEmployeeProfileResponse {
   /** @nullable */
   invitationExpiresAt: string | null;
   directReports: EmployeeCard[];
+  currentShift: null | GetEmployeeProfileCurrentShift;
+  isDemoPerson: boolean;
   can: GetEmployeeProfileCapabilities;
 }

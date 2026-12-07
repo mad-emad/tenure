@@ -68,18 +68,22 @@ public sealed class PeopleGuards(
 
     public async Task EnsureNotDemoPersonAsync(Guid employeeId, CancellationToken ct)
     {
+        if (await IsDemoPersonAsync(employeeId, ct))
+        {
+            throw DemoRestrictions.PersonProtected();
+        }
+    }
+
+    /// <summary>One of the three demo people of a demo organization (DEMO-22).</summary>
+    public async Task<bool> IsDemoPersonAsync(Guid employeeId, CancellationToken ct)
+    {
         var organization = await OrganizationAsync(ct);
-        if (
-            organization.IsDemo
+        return organization.IsDemo
             && (
                 organization.DemoAdminId == employeeId
                 || organization.DemoTeamLeadId == employeeId
                 || organization.DemoContributorId == employeeId
-            )
-        )
-        {
-            throw DemoRestrictions.PersonProtected();
-        }
+            );
     }
 
     /// <summary>422 <c>demo.people_limit</c> when the demo organization would pass 100 people (DEMO-55).</summary>
