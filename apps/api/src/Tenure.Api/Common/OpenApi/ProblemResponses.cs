@@ -89,7 +89,7 @@ public static class ProblemResponses
             OpenApiConventions.Anonymous,
             StringComparison.Ordinal
         );
-        var unsafeMethod = SameOriginFilter.IsUnsafe(description.HttpMethod ?? "");
+        var unsafeMethod = SameOrigin.IsUnsafe(description.HttpMethod ?? "");
 
         var statuses = new SortedSet<int> { StatusCodes.Status500InternalServerError };
         if (readsBody || sources.Contains(BindingSource.Query))
