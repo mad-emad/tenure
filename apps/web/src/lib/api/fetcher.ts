@@ -1,4 +1,12 @@
-import { ApiError, type ProblemDetails } from "@/lib/api/problem";
+import type { ProblemDetails } from "@/lib/api/generated/model";
+import { ApiError } from "@/lib/api/problem";
+
+/**
+ * The error of every generated hook. Orval writes it as `ErrorType<ProblemDetails>` from the
+ * contract's problem responses (§3.5); what `apiFetch` throws is an `ApiError` carrying that body.
+ */
+// oxlint-disable-next-line eslint/no-unused-vars -- Orval passes the body type; ApiError carries it
+export type ErrorType<_Problem extends ProblemDetails> = ApiError;
 
 // The one function every generated request goes through (05-architecture.md API-73): same
 // origin, the headers the generated call passes, ProblemDetails turned into ApiError.
@@ -27,6 +35,6 @@ function parseBody(text: string): unknown {
   }
 }
 
-function toProblem(body: unknown): ProblemDetails {
+function toProblem(body: unknown): Partial<ProblemDetails> {
   return typeof body === "object" && body !== null ? body : {};
 }

@@ -26,10 +26,12 @@ import type {
 import type {
   CheckSetupCodeRequest,
   CompleteSetupRequest,
-  GetInstanceResponse
+  GetInstanceResponse,
+  ProblemDetails
 } from '../model';
 
 import { apiFetch } from '../../fetcher';
+import type { ErrorType } from '../../fetcher';
 
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
@@ -101,7 +103,7 @@ export const getGetInstanceQueryKey = () => {
     }
 
 
-export const getGetInstanceQueryOptions = <TData = Awaited<ReturnType<typeof getInstance>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getInstance>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+export const getGetInstanceQueryOptions = <TData = Awaited<ReturnType<typeof getInstance>>, TError = ErrorType<ProblemDetails>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getInstance>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -120,10 +122,10 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type GetInstanceQueryResult = NonNullable<Awaited<ReturnType<typeof getInstance>>>
-export type GetInstanceQueryError = unknown
+export type GetInstanceQueryError = ErrorType<ProblemDetails>
 
 
-export function useGetInstance<TData = Awaited<ReturnType<typeof getInstance>>, TError = unknown>(
+export function useGetInstance<TData = Awaited<ReturnType<typeof getInstance>>, TError = ErrorType<ProblemDetails>>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getInstance>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getInstance>>,
@@ -133,7 +135,7 @@ export function useGetInstance<TData = Awaited<ReturnType<typeof getInstance>>, 
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetInstance<TData = Awaited<ReturnType<typeof getInstance>>, TError = unknown>(
+export function useGetInstance<TData = Awaited<ReturnType<typeof getInstance>>, TError = ErrorType<ProblemDetails>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getInstance>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getInstance>>,
@@ -143,11 +145,11 @@ export function useGetInstance<TData = Awaited<ReturnType<typeof getInstance>>, 
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetInstance<TData = Awaited<ReturnType<typeof getInstance>>, TError = unknown>(
+export function useGetInstance<TData = Awaited<ReturnType<typeof getInstance>>, TError = ErrorType<ProblemDetails>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getInstance>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetInstance<TData = Awaited<ReturnType<typeof getInstance>>, TError = unknown>(
+export function useGetInstance<TData = Awaited<ReturnType<typeof getInstance>>, TError = ErrorType<ProblemDetails>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getInstance>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -189,7 +191,7 @@ export const checkSetupCode = async (checkSetupCodeRequest: CheckSetupCodeReques
 
 export const getCheckSetupCodeMutationKey = () => ['checkSetupCode'] as const;
 
-export const getCheckSetupCodeMutationOptions = <TError = unknown,
+export const getCheckSetupCodeMutationOptions = <TError = ErrorType<ProblemDetails>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof checkSetupCode>>, TError,CheckSetupCodeMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof checkSetupCode>>, TError,CheckSetupCodeMutationVariables, TContext> => {
 
@@ -218,10 +220,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type CheckSetupCodeMutationResult = NonNullable<Awaited<ReturnType<typeof checkSetupCode>>>
     export type CheckSetupCodeMutationBody = CheckSetupCodeRequest
-    export type CheckSetupCodeMutationError = unknown
+    export type CheckSetupCodeMutationError = ErrorType<ProblemDetails>
     export type CheckSetupCodeMutationVariables = {data: CheckSetupCodeRequest}
 
-    export const useCheckSetupCode = <TError = unknown,
+    export const useCheckSetupCode = <TError = ErrorType<ProblemDetails>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof checkSetupCode>>, TError,CheckSetupCodeMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof checkSetupCode>>,
@@ -256,7 +258,7 @@ export const completeSetup = async (completeSetupRequest: CompleteSetupRequest, 
 
 export const getCompleteSetupMutationKey = () => ['completeSetup'] as const;
 
-export const getCompleteSetupMutationOptions = <TError = unknown,
+export const getCompleteSetupMutationOptions = <TError = ErrorType<ProblemDetails>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof completeSetup>>, TError,CompleteSetupMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof completeSetup>>, TError,CompleteSetupMutationVariables, TContext> => {
 
@@ -285,10 +287,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type CompleteSetupMutationResult = NonNullable<Awaited<ReturnType<typeof completeSetup>>>
     export type CompleteSetupMutationBody = CompleteSetupRequest
-    export type CompleteSetupMutationError = unknown
+    export type CompleteSetupMutationError = ErrorType<ProblemDetails>
     export type CompleteSetupMutationVariables = {data: CompleteSetupRequest}
 
-    export const useCompleteSetup = <TError = unknown,
+    export const useCompleteSetup = <TError = ErrorType<ProblemDetails>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof completeSetup>>, TError,CompleteSetupMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof completeSetup>>,

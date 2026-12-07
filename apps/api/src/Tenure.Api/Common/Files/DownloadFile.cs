@@ -19,6 +19,7 @@ public static class DownloadFile
         group
             .MapGet("/{id:guid}", Handle)
             .WithName(nameof(DownloadFile))
+            .ProducesProblem(StatusCodes.Status403Forbidden)
             .Produces(StatusCodes.Status200OK, contentType: "application/octet-stream")
             .RequireAuthorization(Policies.SignedIn);
 

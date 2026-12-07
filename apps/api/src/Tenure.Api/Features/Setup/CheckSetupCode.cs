@@ -22,6 +22,7 @@ public static class CheckSetupCode
         group
             .MapPost("code-check", Handle)
             .WithName(nameof(CheckSetupCode))
+            .ProducesProblem(StatusCodes.Status404NotFound)
             .AllowAnonymous()
             .IgnoreSession()
             .RequireRateLimiting(RateLimits.Setup);

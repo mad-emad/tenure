@@ -23,6 +23,7 @@ public static class DeleteDepartment
         group
             .MapDelete("/{id:guid}", Handle)
             .WithName(nameof(DeleteDepartment))
+            .ProducesProblem(StatusCodes.Status409Conflict)
             .RequireAuthorization(Policies.Admin);
 
     internal static async Task<Results<NoContent, NotFound>> Handle(

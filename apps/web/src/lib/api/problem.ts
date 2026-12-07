@@ -1,22 +1,8 @@
 import type { FieldPath, FieldValues, UseFormReturn } from "react-hook-form";
+import type { ProblemDetails, ProblemReference } from "@/lib/api/generated/model";
 
-/** One kind of record still referring to a record that cannot be deleted (X-32). */
-export type ProblemReference = { entityType: string; count: number };
-
-// A ProblemDetails response (RFC 9457) as the API sends it (05-architecture.md §3.5).
-export type ProblemDetails = {
-  type?: string;
-  title?: string;
-  status?: number;
-  detail?: string;
-  code?: string;
-  traceId?: string;
-  errors?: Record<string, string[]>;
-  field?: string;
-  references?: ProblemReference[];
-  currentStatus?: string;
-};
-
+// What `apiFetch` throws for every failed request (05-architecture.md API-73). The body is the
+// contract's `ProblemDetails` (§3.5), partial because a proxy or a crashed API may send none.
 export class ApiError extends Error {
   readonly status: number;
   readonly code: string | undefined;
@@ -27,7 +13,7 @@ export class ApiError extends Error {
   readonly field: string | undefined;
   readonly references: ProblemReference[] | undefined;
 
-  constructor(status: number, problem: ProblemDetails) {
+  constructor(status: number, problem: Partial<ProblemDetails>) {
     super(problem.title ?? `Request failed with status ${status}`);
     this.name = "ApiError";
     this.status = status;

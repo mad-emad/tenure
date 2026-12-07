@@ -29,6 +29,7 @@ public static class UpdateDepartment
         group
             .MapPut("/{id:guid}", Handle)
             .WithName(nameof(UpdateDepartment))
+            .ProducesProblem(StatusCodes.Status409Conflict)
             .RequireAuthorization(Policies.Admin);
 
     internal static async Task<Results<Ok<DepartmentResponse>, NotFound>> Handle(

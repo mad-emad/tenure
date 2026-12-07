@@ -11,8 +11,9 @@ namespace Tenure.Api.Common.OpenApi;
 
 /// <summary>
 /// The OpenAPI conventions of 05-architecture.md §5.5: unique schema names (API-66), required and
-/// nullable members (API-67), the <c>x-tenure-policy</c> extension (API-26, API-69), and the
-/// currency list on members marked <see cref="CurrencyCodeAttribute"/>.
+/// nullable members (API-67), the <c>x-tenure-policy</c> extension (API-26, API-69), the
+/// currency list on members marked <see cref="CurrencyCodeAttribute"/>, and the problem body of
+/// every failure (<see cref="ProblemResponses"/>, §3.5).
 /// </summary>
 public static class OpenApiConventions
 {
@@ -39,6 +40,8 @@ public static class OpenApiConventions
                 return Task.CompletedTask;
             }
         );
+        options.AddOperationTransformer(ProblemResponses.Describe);
+        options.AddDocumentTransformer(ProblemResponses.AddSchemas);
     }
 
     /// <summary>The policy name an endpoint declares, or <c>anonymous</c>.</summary>

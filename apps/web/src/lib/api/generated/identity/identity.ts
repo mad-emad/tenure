@@ -30,11 +30,13 @@ import type {
   GetSessionResponse,
   PreviewInvitationRequest,
   PreviewInvitationResponse,
+  ProblemDetails,
   RequestPasswordResetRequest,
   SignInRequest
 } from '../model';
 
 import { apiFetch } from '../../fetcher';
+import type { ErrorType } from '../../fetcher';
 
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
@@ -101,7 +103,7 @@ export const signIn = async (signInRequest: SignInRequest, options?: Parameters<
 
 export const getSignInMutationKey = () => ['signIn'] as const;
 
-export const getSignInMutationOptions = <TError = unknown,
+export const getSignInMutationOptions = <TError = ErrorType<ProblemDetails>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof signIn>>, TError,SignInMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof signIn>>, TError,SignInMutationVariables, TContext> => {
 
@@ -130,10 +132,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type SignInMutationResult = NonNullable<Awaited<ReturnType<typeof signIn>>>
     export type SignInMutationBody = SignInRequest
-    export type SignInMutationError = unknown
+    export type SignInMutationError = ErrorType<ProblemDetails>
     export type SignInMutationVariables = {data: SignInRequest}
 
-    export const useSignIn = <TError = unknown,
+    export const useSignIn = <TError = ErrorType<ProblemDetails>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof signIn>>, TError,SignInMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof signIn>>,
@@ -173,7 +175,7 @@ export const getGetSessionQueryKey = () => {
     }
 
 
-export const getGetSessionQueryOptions = <TData = Awaited<ReturnType<typeof getSession>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSession>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+export const getGetSessionQueryOptions = <TData = Awaited<ReturnType<typeof getSession>>, TError = ErrorType<ProblemDetails>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSession>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -192,10 +194,10 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type GetSessionQueryResult = NonNullable<Awaited<ReturnType<typeof getSession>>>
-export type GetSessionQueryError = unknown
+export type GetSessionQueryError = ErrorType<ProblemDetails>
 
 
-export function useGetSession<TData = Awaited<ReturnType<typeof getSession>>, TError = unknown>(
+export function useGetSession<TData = Awaited<ReturnType<typeof getSession>>, TError = ErrorType<ProblemDetails>>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSession>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getSession>>,
@@ -205,7 +207,7 @@ export function useGetSession<TData = Awaited<ReturnType<typeof getSession>>, TE
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetSession<TData = Awaited<ReturnType<typeof getSession>>, TError = unknown>(
+export function useGetSession<TData = Awaited<ReturnType<typeof getSession>>, TError = ErrorType<ProblemDetails>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSession>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getSession>>,
@@ -215,11 +217,11 @@ export function useGetSession<TData = Awaited<ReturnType<typeof getSession>>, TE
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetSession<TData = Awaited<ReturnType<typeof getSession>>, TError = unknown>(
+export function useGetSession<TData = Awaited<ReturnType<typeof getSession>>, TError = ErrorType<ProblemDetails>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSession>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetSession<TData = Awaited<ReturnType<typeof getSession>>, TError = unknown>(
+export function useGetSession<TData = Awaited<ReturnType<typeof getSession>>, TError = ErrorType<ProblemDetails>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSession>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -261,7 +263,7 @@ export const signOut = async ( options?: Parameters<typeof apiFetch>[1]): Promis
 
 export const getSignOutMutationKey = () => ['signOut'] as const;
 
-export const getSignOutMutationOptions = <TError = unknown,
+export const getSignOutMutationOptions = <TError = ErrorType<ProblemDetails>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof signOut>>, TError,void, TContext>, request?: SecondParameter<typeof apiFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof signOut>>, TError,void, TContext> => {
 
@@ -290,10 +292,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type SignOutMutationResult = NonNullable<Awaited<ReturnType<typeof signOut>>>
 
-    export type SignOutMutationError = unknown
+    export type SignOutMutationError = ErrorType<ProblemDetails>
 
 
-    export const useSignOut = <TError = unknown,
+    export const useSignOut = <TError = ErrorType<ProblemDetails>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof signOut>>, TError,void, TContext>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof signOut>>,
@@ -328,7 +330,7 @@ export const requestPasswordReset = async (requestPasswordResetRequest: RequestP
 
 export const getRequestPasswordResetMutationKey = () => ['requestPasswordReset'] as const;
 
-export const getRequestPasswordResetMutationOptions = <TError = unknown,
+export const getRequestPasswordResetMutationOptions = <TError = ErrorType<ProblemDetails>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof requestPasswordReset>>, TError,RequestPasswordResetMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof requestPasswordReset>>, TError,RequestPasswordResetMutationVariables, TContext> => {
 
@@ -357,10 +359,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type RequestPasswordResetMutationResult = NonNullable<Awaited<ReturnType<typeof requestPasswordReset>>>
     export type RequestPasswordResetMutationBody = RequestPasswordResetRequest
-    export type RequestPasswordResetMutationError = unknown
+    export type RequestPasswordResetMutationError = ErrorType<ProblemDetails>
     export type RequestPasswordResetMutationVariables = {data: RequestPasswordResetRequest}
 
-    export const useRequestPasswordReset = <TError = unknown,
+    export const useRequestPasswordReset = <TError = ErrorType<ProblemDetails>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof requestPasswordReset>>, TError,RequestPasswordResetMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof requestPasswordReset>>,
@@ -395,7 +397,7 @@ export const completePasswordReset = async (completePasswordResetRequest: Comple
 
 export const getCompletePasswordResetMutationKey = () => ['completePasswordReset'] as const;
 
-export const getCompletePasswordResetMutationOptions = <TError = unknown,
+export const getCompletePasswordResetMutationOptions = <TError = ErrorType<ProblemDetails>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof completePasswordReset>>, TError,CompletePasswordResetMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof completePasswordReset>>, TError,CompletePasswordResetMutationVariables, TContext> => {
 
@@ -424,10 +426,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type CompletePasswordResetMutationResult = NonNullable<Awaited<ReturnType<typeof completePasswordReset>>>
     export type CompletePasswordResetMutationBody = CompletePasswordResetRequest
-    export type CompletePasswordResetMutationError = unknown
+    export type CompletePasswordResetMutationError = ErrorType<ProblemDetails>
     export type CompletePasswordResetMutationVariables = {data: CompletePasswordResetRequest}
 
-    export const useCompletePasswordReset = <TError = unknown,
+    export const useCompletePasswordReset = <TError = ErrorType<ProblemDetails>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof completePasswordReset>>, TError,CompletePasswordResetMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof completePasswordReset>>,
@@ -467,7 +469,7 @@ export const getPreviewInvitationQueryKey = (previewInvitationRequest?: PreviewI
     }
 
 
-export const getPreviewInvitationQueryOptions = <TData = Awaited<ReturnType<typeof previewInvitation>>, TError = unknown>(previewInvitationRequest: PreviewInvitationRequest, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof previewInvitation>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+export const getPreviewInvitationQueryOptions = <TData = Awaited<ReturnType<typeof previewInvitation>>, TError = ErrorType<ProblemDetails>>(previewInvitationRequest: PreviewInvitationRequest, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof previewInvitation>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -486,10 +488,10 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type PreviewInvitationQueryResult = NonNullable<Awaited<ReturnType<typeof previewInvitation>>>
-export type PreviewInvitationQueryError = unknown
+export type PreviewInvitationQueryError = ErrorType<ProblemDetails>
 
 
-export function usePreviewInvitation<TData = Awaited<ReturnType<typeof previewInvitation>>, TError = unknown>(
+export function usePreviewInvitation<TData = Awaited<ReturnType<typeof previewInvitation>>, TError = ErrorType<ProblemDetails>>(
  previewInvitationRequest: PreviewInvitationRequest, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof previewInvitation>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof previewInvitation>>,
@@ -499,7 +501,7 @@ export function usePreviewInvitation<TData = Awaited<ReturnType<typeof previewIn
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePreviewInvitation<TData = Awaited<ReturnType<typeof previewInvitation>>, TError = unknown>(
+export function usePreviewInvitation<TData = Awaited<ReturnType<typeof previewInvitation>>, TError = ErrorType<ProblemDetails>>(
  previewInvitationRequest: PreviewInvitationRequest, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof previewInvitation>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof previewInvitation>>,
@@ -509,11 +511,11 @@ export function usePreviewInvitation<TData = Awaited<ReturnType<typeof previewIn
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePreviewInvitation<TData = Awaited<ReturnType<typeof previewInvitation>>, TError = unknown>(
+export function usePreviewInvitation<TData = Awaited<ReturnType<typeof previewInvitation>>, TError = ErrorType<ProblemDetails>>(
  previewInvitationRequest: PreviewInvitationRequest, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof previewInvitation>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePreviewInvitation<TData = Awaited<ReturnType<typeof previewInvitation>>, TError = unknown>(
+export function usePreviewInvitation<TData = Awaited<ReturnType<typeof previewInvitation>>, TError = ErrorType<ProblemDetails>>(
  previewInvitationRequest: PreviewInvitationRequest, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof previewInvitation>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -555,7 +557,7 @@ export const acceptInvitation = async (acceptInvitationRequest: AcceptInvitation
 
 export const getAcceptInvitationMutationKey = () => ['acceptInvitation'] as const;
 
-export const getAcceptInvitationMutationOptions = <TError = unknown,
+export const getAcceptInvitationMutationOptions = <TError = ErrorType<ProblemDetails>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof acceptInvitation>>, TError,AcceptInvitationMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof acceptInvitation>>, TError,AcceptInvitationMutationVariables, TContext> => {
 
@@ -584,10 +586,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type AcceptInvitationMutationResult = NonNullable<Awaited<ReturnType<typeof acceptInvitation>>>
     export type AcceptInvitationMutationBody = AcceptInvitationRequest
-    export type AcceptInvitationMutationError = unknown
+    export type AcceptInvitationMutationError = ErrorType<ProblemDetails>
     export type AcceptInvitationMutationVariables = {data: AcceptInvitationRequest}
 
-    export const useAcceptInvitation = <TError = unknown,
+    export const useAcceptInvitation = <TError = ErrorType<ProblemDetails>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof acceptInvitation>>, TError,AcceptInvitationMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof acceptInvitation>>,
@@ -622,7 +624,7 @@ export const changeOwnPassword = async (changeOwnPasswordRequest: ChangeOwnPassw
 
 export const getChangeOwnPasswordMutationKey = () => ['changeOwnPassword'] as const;
 
-export const getChangeOwnPasswordMutationOptions = <TError = unknown,
+export const getChangeOwnPasswordMutationOptions = <TError = ErrorType<ProblemDetails>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof changeOwnPassword>>, TError,ChangeOwnPasswordMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof changeOwnPassword>>, TError,ChangeOwnPasswordMutationVariables, TContext> => {
 
@@ -651,10 +653,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type ChangeOwnPasswordMutationResult = NonNullable<Awaited<ReturnType<typeof changeOwnPassword>>>
     export type ChangeOwnPasswordMutationBody = ChangeOwnPasswordRequest
-    export type ChangeOwnPasswordMutationError = unknown
+    export type ChangeOwnPasswordMutationError = ErrorType<ProblemDetails>
     export type ChangeOwnPasswordMutationVariables = {data: ChangeOwnPasswordRequest}
 
-    export const useChangeOwnPassword = <TError = unknown,
+    export const useChangeOwnPassword = <TError = ErrorType<ProblemDetails>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof changeOwnPassword>>, TError,ChangeOwnPasswordMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof changeOwnPassword>>,

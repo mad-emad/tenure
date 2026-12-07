@@ -29,10 +29,12 @@ import type {
   ListDepartmentOptionsItem,
   ListDepartmentsParams,
   PagedResponseOfListDepartmentsItem,
+  ProblemDetails,
   UpdateDepartmentRequest
 } from '../model';
 
 import { apiFetch } from '../../fetcher';
+import type { ErrorType } from '../../fetcher';
 
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
@@ -111,7 +113,7 @@ export const getListDepartmentsQueryKey = (params?: ListDepartmentsParams,) => {
     }
 
 
-export const getListDepartmentsQueryOptions = <TData = Awaited<ReturnType<typeof listDepartments>>, TError = unknown>(params?: ListDepartmentsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listDepartments>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+export const getListDepartmentsQueryOptions = <TData = Awaited<ReturnType<typeof listDepartments>>, TError = ErrorType<ProblemDetails>>(params?: ListDepartmentsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listDepartments>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -130,10 +132,10 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type ListDepartmentsQueryResult = NonNullable<Awaited<ReturnType<typeof listDepartments>>>
-export type ListDepartmentsQueryError = unknown
+export type ListDepartmentsQueryError = ErrorType<ProblemDetails>
 
 
-export function useListDepartments<TData = Awaited<ReturnType<typeof listDepartments>>, TError = unknown>(
+export function useListDepartments<TData = Awaited<ReturnType<typeof listDepartments>>, TError = ErrorType<ProblemDetails>>(
  params: undefined |  ListDepartmentsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listDepartments>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof listDepartments>>,
@@ -143,7 +145,7 @@ export function useListDepartments<TData = Awaited<ReturnType<typeof listDepartm
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useListDepartments<TData = Awaited<ReturnType<typeof listDepartments>>, TError = unknown>(
+export function useListDepartments<TData = Awaited<ReturnType<typeof listDepartments>>, TError = ErrorType<ProblemDetails>>(
  params?: ListDepartmentsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listDepartments>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof listDepartments>>,
@@ -153,11 +155,11 @@ export function useListDepartments<TData = Awaited<ReturnType<typeof listDepartm
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useListDepartments<TData = Awaited<ReturnType<typeof listDepartments>>, TError = unknown>(
+export function useListDepartments<TData = Awaited<ReturnType<typeof listDepartments>>, TError = ErrorType<ProblemDetails>>(
  params?: ListDepartmentsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listDepartments>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useListDepartments<TData = Awaited<ReturnType<typeof listDepartments>>, TError = unknown>(
+export function useListDepartments<TData = Awaited<ReturnType<typeof listDepartments>>, TError = ErrorType<ProblemDetails>>(
  params?: ListDepartmentsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listDepartments>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -199,7 +201,7 @@ export const createDepartment = async (createDepartmentRequest: CreateDepartment
 
 export const getCreateDepartmentMutationKey = () => ['createDepartment'] as const;
 
-export const getCreateDepartmentMutationOptions = <TError = unknown,
+export const getCreateDepartmentMutationOptions = <TError = ErrorType<ProblemDetails>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createDepartment>>, TError,CreateDepartmentMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof createDepartment>>, TError,CreateDepartmentMutationVariables, TContext> => {
 
@@ -228,10 +230,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type CreateDepartmentMutationResult = NonNullable<Awaited<ReturnType<typeof createDepartment>>>
     export type CreateDepartmentMutationBody = CreateDepartmentRequest
-    export type CreateDepartmentMutationError = unknown
+    export type CreateDepartmentMutationError = ErrorType<ProblemDetails>
     export type CreateDepartmentMutationVariables = {data: CreateDepartmentRequest}
 
-    export const useCreateDepartment = <TError = unknown,
+    export const useCreateDepartment = <TError = ErrorType<ProblemDetails>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createDepartment>>, TError,CreateDepartmentMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof createDepartment>>,
@@ -271,7 +273,7 @@ export const getListDepartmentOptionsQueryKey = () => {
     }
 
 
-export const getListDepartmentOptionsQueryOptions = <TData = Awaited<ReturnType<typeof listDepartmentOptions>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listDepartmentOptions>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+export const getListDepartmentOptionsQueryOptions = <TData = Awaited<ReturnType<typeof listDepartmentOptions>>, TError = ErrorType<ProblemDetails>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listDepartmentOptions>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -290,10 +292,10 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type ListDepartmentOptionsQueryResult = NonNullable<Awaited<ReturnType<typeof listDepartmentOptions>>>
-export type ListDepartmentOptionsQueryError = unknown
+export type ListDepartmentOptionsQueryError = ErrorType<ProblemDetails>
 
 
-export function useListDepartmentOptions<TData = Awaited<ReturnType<typeof listDepartmentOptions>>, TError = unknown>(
+export function useListDepartmentOptions<TData = Awaited<ReturnType<typeof listDepartmentOptions>>, TError = ErrorType<ProblemDetails>>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listDepartmentOptions>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof listDepartmentOptions>>,
@@ -303,7 +305,7 @@ export function useListDepartmentOptions<TData = Awaited<ReturnType<typeof listD
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useListDepartmentOptions<TData = Awaited<ReturnType<typeof listDepartmentOptions>>, TError = unknown>(
+export function useListDepartmentOptions<TData = Awaited<ReturnType<typeof listDepartmentOptions>>, TError = ErrorType<ProblemDetails>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listDepartmentOptions>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof listDepartmentOptions>>,
@@ -313,11 +315,11 @@ export function useListDepartmentOptions<TData = Awaited<ReturnType<typeof listD
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useListDepartmentOptions<TData = Awaited<ReturnType<typeof listDepartmentOptions>>, TError = unknown>(
+export function useListDepartmentOptions<TData = Awaited<ReturnType<typeof listDepartmentOptions>>, TError = ErrorType<ProblemDetails>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listDepartmentOptions>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useListDepartmentOptions<TData = Awaited<ReturnType<typeof listDepartmentOptions>>, TError = unknown>(
+export function useListDepartmentOptions<TData = Awaited<ReturnType<typeof listDepartmentOptions>>, TError = ErrorType<ProblemDetails>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listDepartmentOptions>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -364,7 +366,7 @@ export const getGetDepartmentQueryKey = (id: string,) => {
     }
 
 
-export const getGetDepartmentQueryOptions = <TData = Awaited<ReturnType<typeof getDepartment>>, TError = void>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDepartment>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+export const getGetDepartmentQueryOptions = <TData = Awaited<ReturnType<typeof getDepartment>>, TError = ErrorType<ProblemDetails>>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDepartment>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -383,10 +385,10 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type GetDepartmentQueryResult = NonNullable<Awaited<ReturnType<typeof getDepartment>>>
-export type GetDepartmentQueryError = void
+export type GetDepartmentQueryError = ErrorType<ProblemDetails>
 
 
-export function useGetDepartment<TData = Awaited<ReturnType<typeof getDepartment>>, TError = void>(
+export function useGetDepartment<TData = Awaited<ReturnType<typeof getDepartment>>, TError = ErrorType<ProblemDetails>>(
  id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDepartment>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getDepartment>>,
@@ -396,7 +398,7 @@ export function useGetDepartment<TData = Awaited<ReturnType<typeof getDepartment
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetDepartment<TData = Awaited<ReturnType<typeof getDepartment>>, TError = void>(
+export function useGetDepartment<TData = Awaited<ReturnType<typeof getDepartment>>, TError = ErrorType<ProblemDetails>>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDepartment>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getDepartment>>,
@@ -406,11 +408,11 @@ export function useGetDepartment<TData = Awaited<ReturnType<typeof getDepartment
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetDepartment<TData = Awaited<ReturnType<typeof getDepartment>>, TError = void>(
+export function useGetDepartment<TData = Awaited<ReturnType<typeof getDepartment>>, TError = ErrorType<ProblemDetails>>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDepartment>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetDepartment<TData = Awaited<ReturnType<typeof getDepartment>>, TError = void>(
+export function useGetDepartment<TData = Awaited<ReturnType<typeof getDepartment>>, TError = ErrorType<ProblemDetails>>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDepartment>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -453,7 +455,7 @@ export const updateDepartment = async (id: string,
 
 export const getUpdateDepartmentMutationKey = () => ['updateDepartment'] as const;
 
-export const getUpdateDepartmentMutationOptions = <TError = void,
+export const getUpdateDepartmentMutationOptions = <TError = ErrorType<ProblemDetails>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateDepartment>>, TError,UpdateDepartmentMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof updateDepartment>>, TError,UpdateDepartmentMutationVariables, TContext> => {
 
@@ -482,10 +484,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type UpdateDepartmentMutationResult = NonNullable<Awaited<ReturnType<typeof updateDepartment>>>
     export type UpdateDepartmentMutationBody = UpdateDepartmentRequest
-    export type UpdateDepartmentMutationError = void
+    export type UpdateDepartmentMutationError = ErrorType<ProblemDetails>
     export type UpdateDepartmentMutationVariables = {id: string;data: UpdateDepartmentRequest}
 
-    export const useUpdateDepartment = <TError = void,
+    export const useUpdateDepartment = <TError = ErrorType<ProblemDetails>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateDepartment>>, TError,UpdateDepartmentMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof updateDepartment>>,
@@ -520,7 +522,7 @@ export const deleteDepartment = async (id: string, options?: Parameters<typeof a
 
 export const getDeleteDepartmentMutationKey = () => ['deleteDepartment'] as const;
 
-export const getDeleteDepartmentMutationOptions = <TError = void,
+export const getDeleteDepartmentMutationOptions = <TError = ErrorType<ProblemDetails>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteDepartment>>, TError,DeleteDepartmentMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof deleteDepartment>>, TError,DeleteDepartmentMutationVariables, TContext> => {
 
@@ -549,10 +551,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type DeleteDepartmentMutationResult = NonNullable<Awaited<ReturnType<typeof deleteDepartment>>>
 
-    export type DeleteDepartmentMutationError = void
+    export type DeleteDepartmentMutationError = ErrorType<ProblemDetails>
     export type DeleteDepartmentMutationVariables = {id: string}
 
-    export const useDeleteDepartment = <TError = void,
+    export const useDeleteDepartment = <TError = ErrorType<ProblemDetails>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteDepartment>>, TError,DeleteDepartmentMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof deleteDepartment>>,

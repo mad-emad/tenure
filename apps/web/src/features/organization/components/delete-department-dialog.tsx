@@ -13,8 +13,7 @@ type DeleteDepartmentDialogProps = { department: ListDepartmentsItem; onClose: (
 // because the department is in use stays in the dialog as the sentence of X-32.
 export function DeleteDepartmentDialog({ department, onClose }: DeleteDepartmentDialogProps) {
   const invalidate = useInvalidateDepartments();
-  // `unknown` until error responses carry ProblemDetails in the contract (WP-04 report, request 1).
-  const remove = useDeleteDepartment<unknown>({ mutation: { onSuccess: invalidate } });
+  const remove = useDeleteDepartment({ mutation: { onSuccess: invalidate } });
 
   return (
     <ConfirmDialog

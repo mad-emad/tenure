@@ -30,6 +30,7 @@ public static class SignIn
         group
             .MapPost("", Handle)
             .WithName(nameof(SignIn))
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
             .AllowAnonymous()
             .IgnoreSession()
             .RequireRateLimiting(RateLimits.SignIn);

@@ -29,6 +29,7 @@ public static class CreateDepartment
         group
             .MapPost("", Handle)
             .WithName(nameof(CreateDepartment))
+            .ProducesProblem(StatusCodes.Status409Conflict)
             .RequireAuthorization(Policies.Admin);
 
     internal static async Task<Created<DepartmentResponse>> Handle(

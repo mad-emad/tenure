@@ -127,6 +127,7 @@ public static class CompleteSetup
         group
             .MapPost("", Handle)
             .WithName(nameof(CompleteSetup))
+            .ProducesProblem(StatusCodes.Status404NotFound)
             .AllowAnonymous()
             .IgnoreSession()
             .RequireRateLimiting(RateLimits.Setup);
