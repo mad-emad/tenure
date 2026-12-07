@@ -689,7 +689,7 @@ sides. Read it before writing a new module.
 - **Add an endpoint:** write `<VerbNoun>.cs` like the Departments ones (request, response,
   validation, handler, policy); register it in `<Module>Endpoints.cs`; add error codes to
   `<Module>Errors.cs`; write the integration tests (happy path, each rule violation, each
-  permission boundary, another organization gets 404); add its entries to the module's
+  permission boundary; no test for another organization's id, D75); add its entries to the module's
   `AccessMatrix.cs` and `SweepMap.cs` in `apps/api/tests/Tenure.Api.Tests/Features/<Module>/`
   (testing chapter, TEST-27, TEST-26); run `pnpm gen:api`; run `pnpm check`.
 - **Add a page:** confirm the route exists in `lib/routes.ts`; build the page from the shared
@@ -775,8 +775,8 @@ Read the root `AGENTS.md` first. This file adds what is specific to the API.
 - One organization per test, created through the test builders; never share rows between
   tests and never reset the database, so tests run in parallel.
 - For every endpoint you add: the happy path, each rule violation with its error code, each
-  permission boundary from `docs/spec/04-security.md`, and a call from another organization
-  that must return 404.
+  permission boundary from `docs/spec/04-security.md`. No test for another organization's id:
+  the sweep covers every route (D75).
 - For every state transition you add: each allowed transition, each refused one, and
   "nobody approves their own request" where it applies.
 - Calculations get table-driven unit tests that include the worked examples of your module's

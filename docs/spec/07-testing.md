@@ -40,7 +40,7 @@ The owner's priority (goal G10) is that agents are never slowed down by tests. E
 |---|---|
 | `Support/` | the database fixture, `ApiFactory` and `TestHost` (the run's shared `ApiFactory`, an assembly fixture), `TestOrganization` builder, `AuthedClient`, `Problems`, the in-memory mail and file-store fakes, the resource-factory registry for the sweep |
 | `Architecture/` | the structural tests of section 4 and their allow-list files |
-| `Features/<Module>/` | `<Module>RulesTests.cs` (unit) and `<Module>EndpointsTests.cs` (integration), more files per module if a file passes 300 lines |
+| `Features/<Module>/` | `<Module>RulesTests.cs` (unit) and `<Aggregate>EndpointsTests.cs` (integration), split by use case (`ListDepartmentsTests.cs`) when a file passes 300 lines |
 
 **TEST-08.** Namespaces follow folders (`Tenure.Api.Tests.Features.Leave`), so one module's tests are selected with `--filter-namespace`. Unit test classes carry `[Trait("Kind", "Unit")]` and integration test classes `[Trait("Kind", "Integration")]`, so either kind can be selected with `--filter-trait`. The exact filter syntax is confirmed by the foundation package on the pinned SDK and written into `docs/development.md` (TEST-45).
 

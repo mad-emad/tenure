@@ -635,7 +635,7 @@ Legend: **Any** = anyone signed in, **Self**, **Mgr** = manager of the person, *
   | Header | Value | Set by |
   |---|---|---|
   | `Content-Security-Policy` | Pages: `default-src 'self'; script-src 'self' 'nonce-{n}' 'strict-dynamic'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'` (SEC-64). API JSON responses: `default-src 'none'; frame-ancestors 'none'`. Files: SEC-52. | web container for pages; API for its own responses |
-  | `Strict-Transport-Security` | `max-age=31536000` (no `includeSubDomains`, no `preload`), only when the public URL is `https` | web container |
+  | `Strict-Transport-Security` | `max-age=31536000` (no `includeSubDomains`, no `preload`), only when the public URL is `https` | the reverse proxy (`docs/self-hosting.md`), because the web container does not know the public URL |
   | `X-Content-Type-Options` | `nosniff` | both |
   | `Referrer-Policy` | `same-origin` | both |
   | `X-Frame-Options` | `DENY` | both |
