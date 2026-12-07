@@ -96,57 +96,65 @@ Each rule says what enforces it. "Review" means only a person catches it, so be 
 ## Recipes
 
 Each recipe copies the Departments slice, the reference implementation on both sides. Read it
-before writing a new module. The app files (`apps/api/AGENTS.md`, `apps/web/AGENTS.md`) repeat
+before writing a new module. The app files (`apps/api/AGENTS.md`, `apps/web/AGENTS.md`) give
 each recipe step by step for their side.
 
-Every file of a new slice, with its Departments example. `<Module>` is the module
-(`Organization`), `<Aggregate>` the folder of one aggregate's use cases (`Departments`) and
-`<Entity>` its entity (`Department`); in web paths the same names are kebab-case.
+Every file of a module, with its example. `<Module>` is the module (`Organization`),
+`<Aggregate>` the folder of one aggregate's use cases (`Departments`) and `<Entity>` its entity
+(`Department`); in web paths the same names are kebab-case. A module creates a file marked
+"if needed" only when it needs it.
 
-| File                                                                                      | Departments example                                                                                      |
-| ----------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| one use case per endpoint: `Features/<Module>/<Aggregate>/<VerbNoun>.cs`                  | `Features/Organization/Departments/CreateDepartment.cs`                                                  |
-| a response several use cases return: `<Aggregate>/<Entity>Response.cs`                    | `Departments/DepartmentResponse.cs`                                                                      |
-| route groups and module services: `Features/<Module>/<Module>Endpoints.cs`                | `OrganizationEndpoints.cs`                                                                               |
-| error codes: `Features/<Module>/<Module>Errors.cs`                                        | `OrganizationErrors.cs`                                                                                  |
-| demo data: `Features/<Module>/<Module>DemoSeed.cs`                                        | `OrganizationDemoSeed.cs`                                                                                |
-| entity behaviour, methods only: `Features/<Module>/Domain/<Entity>.cs`                    | `Domain/Department.cs` (`Change`)                                                                        |
-| endpoint tests: `tests/Features/<Module>/<Aggregate>EndpointsTests.cs`                    | `DepartmentsEndpointsTests.cs`                                                                           |
-| test builders: `tests/Features/<Module>/<Entity>Builders.cs`                              | `DepartmentBuilders.cs`                                                                                  |
-| permission rows and sweep types: `tests/Features/<Module>/AccessMatrix.cs`, `SweepMap.cs` | `OrganizationAccessMatrix`, `OrganizationSweepMap`                                                       |
-| demo seed test: `tests/Features/<Module>/<Module>DemoSeedTests.cs`                        | `OrganizationDemoSeedTests.cs`                                                                           |
-| route: `app/(app)/<path>/page.tsx` (thin) and `loading.tsx`                               | `app/(app)/admin/departments/page.tsx`                                                                   |
-| page component: `features/<module>/components/<aggregate>-page.tsx`                       | `departments-page.tsx`                                                                                   |
-| dialogs: `components/<entity>-form-dialog.tsx`, `components/delete-<entity>-dialog.tsx`   | `department-form-dialog.tsx`, `delete-department-dialog.tsx`                                             |
-| form schemas and their tests: `features/<module>/schemas.ts`, `schemas.test.ts`           | `features/organization/schemas.ts`                                                                       |
-| cache invalidation: `features/<module>/hooks/use-invalidate-<aggregate>.ts`               | `use-invalidate-departments.ts`                                                                          |
-| written by `pnpm gen:api`, never edited                                                   | `contracts/openapi.json`, `apps/web/src/lib/api/generated/`, `tests/Architecture/permissions.golden.txt` |
+| File                                                                                                               | Example                                                                                                      |
+| ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
+| one use case per endpoint: `Features/<Module>/<Aggregate>/<VerbNoun>.cs`                                           | `Features/Organization/Departments/CreateDepartment.cs`                                                      |
+| a response several use cases return: `<Aggregate>/<Entity>Response.cs`                                             | `Departments/DepartmentResponse.cs`                                                                          |
+| route groups and module services: `Features/<Module>/<Module>Endpoints.cs`                                         | `OrganizationEndpoints.cs`                                                                                   |
+| error codes, if the catalogue (05 §3.5) gives the module any: `<Module>Errors.cs`                                  | `OrganizationErrors.cs`                                                                                      |
+| pure calculations and checks, if needed: `<Module>Rules.cs`                                                        | none in Departments; tested in `tests/Features/<Module>/<Module>RulesTests.cs`                               |
+| a daily duty, if needed: `<Module>DailyTask.cs` (`IDailyTask`)                                                     | `Features/Identity/IdentityDailyTask.cs`                                                                     |
+| a `Common/Contracts/` interface the module owns: `Features/<Module>/<Name>.cs`, without the `I`                    | `Features/Setup/OrganizationFactory.cs` (`IOrganizationFactory`)                                             |
+| demo data: `Features/<Module>/<Module>DemoSeed.cs`                                                                 | `OrganizationDemoSeed.cs`                                                                                    |
+| entity behaviour, methods only: `Features/<Module>/Domain/<Entity>.cs`                                             | `Domain/Department.cs` (`Change`)                                                                            |
+| endpoint tests: `tests/Features/<Module>/<Aggregate>EndpointsTests.cs`                                             | `DepartmentsEndpointsTests.cs`, split by use case into `ListDepartmentsTests.cs`, `DeleteDepartmentTests.cs` |
+| test builders: `tests/Features/<Module>/<Entity>Builders.cs`                                                       | `DepartmentBuilders.cs`                                                                                      |
+| a fake of an interface whose owner has not landed (WP-106): `tests/Features/<Module>/Fake<Name>.cs`                | none in Departments                                                                                          |
+| permission rows and sweep types: `tests/Features/<Module>/AccessMatrix.cs`, `SweepMap.cs`                          | `OrganizationAccessMatrix`, `OrganizationSweepMap` (the `<Module>` type names stay, 05 §8)                   |
+| demo seed test: `tests/Features/<Module>/<Module>DemoSeedTests.cs`                                                 | `OrganizationDemoSeedTests.cs`                                                                               |
+| route: `app/(app)/<path>/page.tsx` (thin) and `loading.tsx`                                                        | `app/(app)/admin/departments/page.tsx`                                                                       |
+| list page: `features/<module>/components/<aggregate>-page.tsx`                                                     | `departments-page.tsx`                                                                                       |
+| detail page (`[id]`) and full form page (`new`, `[id]/edit`): `<entity>-detail-page.tsx`, `<entity>-form-page.tsx` | none in Departments, which edits in dialogs                                                                  |
+| dialogs: `components/<entity>-form-dialog.tsx`, `components/delete-<entity>-dialog.tsx`                            | `department-form-dialog.tsx`, `delete-department-dialog.tsx`                                                 |
+| form schemas and their tests: `features/<module>/schemas.ts`, `schemas.test.ts`                                    | `features/organization/schemas.ts`                                                                           |
+| cache invalidation: `features/<module>/hooks/use-invalidate-<aggregate>.ts`, with its test                         | `use-invalidate-departments.ts`                                                                              |
+| written by `pnpm gen:api`, never edited                                                                            | `contracts/openapi.json`, `apps/web/src/lib/api/generated/`, `tests/Architecture/permissions.golden.txt`     |
 
 `Features/` is under `apps/api/src/Tenure.Api/`, `tests/` means `apps/api/tests/Tenure.Api.Tests/`,
-and `app/` and `features/` are under `apps/web/src/`.
+and `app/` and `features/` are under `apps/web/src/`. `<Aggregate>/` is used only when a module
+has several aggregates (API-12); a module with one keeps its use cases at the module root, and
+so does an aggregate named like its module.
 
-- **Add an endpoint:** write `<VerbNoun>.cs` like `CreateDepartment.cs` (request, validation,
-  handler, policy, typed results); call its `Map` in `<Module>Endpoints.cs`; add its error codes
-  to `<Module>Errors.cs`; write its integration tests in `<Aggregate>EndpointsTests.cs` (happy
-  path, each rule violation, each permission boundary, another organization gets 404); add its
-  rows to `AccessMatrix.cs`, and to `SweepMap.cs` the entity behind each new id in its route or
-  request (TEST-27, TEST-26); run `pnpm gen:api`, then `pnpm check`.
+- **Add an endpoint:** write `<VerbNoun>.cs` like `CreateDepartment.cs` (request with cleaned
+  text, validation, handler, policy, typed results); call its `Map` in `<Module>Endpoints.cs`;
+  add its error codes to `<Module>Errors.cs`; write its integration tests (happy path, each rule
+  violation, each permission boundary); add its rows to `AccessMatrix.cs` and its ids to
+  `SweepMap.cs` (TEST-27, TEST-26); run `pnpm gen:api`, then `pnpm check`. Write no test for
+  another organization's id: the sweep covers every route (D75).
 - **Add a page:** confirm the route exists in `apps/web/src/lib/routes.ts`; keep `page.tsx`
-  thin (metadata and one feature component, like `admin/departments/page.tsx`); build the
-  feature component from the shared components (`PageHeader` first, then `DataTable`); fetch
-  only through the generated hooks; check it at 360, 768, 1024 and 1440 px wide (UI-56), light
-  and dark, with loading, empty, error and success states.
-- **Add a form:** a zod schema in `schemas.ts` typed against the generated request with
-  `satisfies z.ZodType<...>`, and a unit test beside it; react-hook-form with the zod resolver
-  inside `FormDialog`, like `department-form-dialog.tsx`; map server errors with
-  `applyProblemDetails`; the submit button is disabled while sending.
+  thin (metadata and one feature component); build the feature component from the shared
+  components (`PageHeader` first, then `DataTable`); fetch only through the generated hooks;
+  check it at 360, 768, 1024 and 1440 px wide (UI-56), light and dark, with loading, empty,
+  error and success states.
+- **Add a form:** a zod schema in `schemas.ts` typed against the generated request, with a unit
+  test; react-hook-form with the zod resolver inside `FormDialog` (a short form) or a full form
+  page (a long one, UI-45); map server errors with `applyProblemDetails`; the submit button is
+  disabled while sending.
 - **Ask for a schema change:** do not touch a `*Configuration.cs` or a migration. Write a
   request to the integrator in your package's report (WP-101): the entity, the column, key or
   index, and one line on why. Until it lands, add behaviour only (entity methods).
-- **Ask for a shared component or a dependency:** do not build a private copy another module
-  would need (WP-107) and do not edit a manifest. Write a request to the integrator in your
-  report: the component in `apps/web/src/components/shared/` (or the package), its props, and
-  one line on why the existing ones do not fit.
+- **Ask for a shared component, a `Common/` change or a dependency:** do not build a private
+  copy another module would need (WP-107) and do not edit a manifest. Write a request to the
+  integrator in your report: what you need, where it goes, and one line on why the existing
+  code does not fit.
 
 ## After every change
 

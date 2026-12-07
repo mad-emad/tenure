@@ -38,9 +38,9 @@ Read the root `AGENTS.md` first. This file adds what is specific to the API.
 
 - One organization per test, created through the test builders; never share rows between
   tests and never reset the database, so tests run in parallel.
-- For every endpoint you add: the happy path, each rule violation with its error code, each
-  permission boundary from `docs/spec/04-security.md`, and a call from another organization
-  that must return 404.
+- For every endpoint you add: the happy path, each rule violation with its error code, and each
+  permission boundary from `docs/spec/04-security.md`. Another organization's id needs no test of
+  its own: the sweep covers every route (D75).
 - For every state transition you add: each allowed transition, each refused one, and
   "nobody approves their own request" where it applies.
 - Calculations get table-driven unit tests that include the worked examples of your module's
@@ -51,39 +51,76 @@ Read the root `AGENTS.md` first. This file adds what is specific to the API.
 ## Recipes
 
 Copy the Departments slice: `src/Tenure.Api/Features/Organization/Departments/` and its tests in
-`tests/Tenure.Api.Tests/Features/Organization/`. The root `AGENTS.md` lists every file of a slice.
+`tests/Tenure.Api.Tests/Features/Organization/`. The root `AGENTS.md` lists every file of a module.
 
 - **Add an endpoint:**
   1. Create `Features/<Module>/<Aggregate>/<VerbNoun>.cs`, one static class per endpoint, like
      `CreateDepartment.cs`: a nested `Request` record with data annotations, a `Map` method that
      returns `group.Map<Verb>(...).WithName(nameof(<VerbNoun>)).RequireAuthorization(Policies.<Policy>)`,
-     and an `internal static async Task<Results<...>> Handle(...)` that takes the
-     `CancellationToken` last and returns `TypedResults`. Declare each failure status the
-     handler raises by throwing with `.ProducesProblem(StatusCodes.Status409Conflict)` (or 422),
-     like `CreateDepartment.cs`; the contract adds 400, 401, 403, 415, 429 and 500 from the
-     endpoint's shape, and every failure is a `ProblemDetails` body (`ProblemResponses.cs`).
-  2. A list endpoint takes `[AsParameters] PagedRequest`, declares its `SortKeys<T>`, and ends
-     with `WhereSearch`, `SortBy` and `ToPagedResponseAsync` (`ListDepartments.cs`). A picker
-     list is a separate `/options` endpoint (`ListDepartmentOptions.cs`).
-  3. Throw `DomainException` for a broken rule: `DomainException.Taken("<field>")` for a taken
+     and an `internal static async Task<...> Handle(...)` that takes the `CancellationToken` last
+     and returns `TypedResults`. Declare each failure status the handler raises by throwing with
+     `.ProducesProblem(StatusCodes.Status404NotFound)` (or 409, 422), like `UpdateDepartment.cs`;
+     the contract adds 400, 401, 403, 413, 415, 429 and 500 from the endpoint's shape, and every
+     failure is a `ProblemDetails` body (`ProblemResponses.cs`).
+  2. Every text property of a request record cleans itself, so validation sees the cleaned value
+     (X-80): `public required string Name { get; init => field = TextInput.Clean(value); }`
+     (`Common/Endpoints/TextInput.cs`). Never on a password. The handler does not trim again.
+  3. Bodies are limited to 1 MB. Mark a file upload endpoint with `.AcceptsUpload()` and the
+     employee import with `.AcceptsEmployeeImport()` (`Common/Endpoints/RequestBodyLimits.cs`);
+     every other endpoint keeps 1 MB and answers 413 `common.payload_too_large` past it.
+  4. Load a route id with `db.RequireAsync<T>(id, ct)` (404), like `UpdateDepartment.cs`, and a
+     body id with `db.RequireReferenceAsync<T>(id, "<field>", ct)` or `RequireReferencesAsync`
+     (422 `common.invalid_reference`). A read that projects filters by id and returns
+     `TypedResults.NotFound()`, like `GetDepartment.cs`.
+  5. A list endpoint takes `[AsParameters] PagedRequest`, declares its `SortKeys<T>`, ends with
+     `WhereSearch`, `SortBy` and `ToPagedResponseAsync`, and says what `q` searches with
+     ``.WithDescription("`q` searches the <fields>.")`` (`ListDepartments.cs`, API-59). A
+     picker list is a separate `/options` endpoint (`ListDepartmentOptions.cs`).
+  6. Throw `DomainException` for a broken rule: `DomainException.Taken("<field>")` for a taken
      unique value, `DomainException.InUse(EntityReferences.Of(...))` for a refused delete, or
-     `new DomainException(<Module>Errors.<Code>)` for a rule of your module. Record the change with `IActivityLog.Record(...)` before the
-     one `SaveChangesAsync`.
-  4. Call its `Map` in `<Module>Endpoints.cs` inside the right `app.MapApiGroup(...)` group;
-     a new module's `<Module>Endpoints` implements `IEndpointGroup` and is found on start-up.
-  5. Add tests to `<Aggregate>EndpointsTests.cs` (`[Trait("Kind", "Integration")]`, the
-     `TestHost` from the constructor, `TestOrganization.CreateAsync`, `AuthedClient.ForAsync`,
-     `Problems.AssertAsync` for each error code); put new test data helpers in
-     `<Entity>Builders.cs` as extension methods on `TestOrganization`.
-  6. Add its rows to `<Module>AccessMatrix` in `AccessMatrix.cs` and the entity behind each new
-     id in a route or request member to `<Module>SweepMap` in `SweepMap.cs`.
-  7. Run `pnpm gen:api` and commit `contracts/openapi.json`, `apps/web/src/lib/api/generated/`
-     and `tests/Tenure.Api.Tests/Architecture/permissions.golden.txt`; then run
-     `pnpm test:api -- --filter-namespace "*Features.<Module>*" --filter-namespace "*Architecture*"`
-     and `pnpm check`.
+     `new DomainException(<Module>Errors.<Code>)` for a rule of your module.
+  7. Record the change with `activity.Record(ActivityAction.<Verb>, entity)` before the one
+     `SaveChangesAsync`; an edit passes `new ActivityDetails(changes)` with one
+     `FieldChange("<field>", old, new)` per changed field (`UpdateDepartment.cs`).
+  8. Call its `Map` in `<Module>Endpoints.cs` inside the right `app.MapApiGroup(...)` group; a new
+     module's `<Module>Endpoints` implements `IEndpointGroup` and is found on start-up.
+  9. Add tests to `<Aggregate>EndpointsTests.cs` (`[Trait("Kind", "Integration")]`, the
+     `TestHost` from the constructor, `TestOrganization.CreateAsync(await host.ApiAsync(), ct)`,
+     `AuthedClient.ForAsync(person, ct)`, `Problems.AssertAsync(response, status, code)` for each
+     error code); past 300 lines, split by use case (`ListDepartmentsTests.cs`,
+     `DeleteDepartmentTests.cs`). Put new test data helpers in `<Entity>Builders.cs` as extension
+     methods on `TestOrganization`. Write no test for another organization's id: the sweep of
+     `04-security.md` covers every route (D75).
+  10. Add its rows to `<Module>AccessMatrix` in `AccessMatrix.cs`. In `<Module>SweepMap`
+      (`SweepMap.cs`), `Routes` maps the route up to its id parameter (`"/api/v1/departments"`,
+      not `.../{id:guid}`) to the entity type, and `Members` maps a request member carrying ids
+      (`"employeeId"`) to its type.
+  11. Run `pnpm gen:api` and commit `contracts/openapi.json`, `apps/web/src/lib/api/generated/`
+      and `tests/Tenure.Api.Tests/Architecture/permissions.golden.txt`; then run
+      `pnpm test:api -- --filter-namespace "*Features.<Module>*" --filter-namespace "*Architecture*"`
+      and `pnpm check`.
+- **Add a rule or calculation:** a `public static` pure function in `<Module>Rules.cs` (API-09),
+  with table-driven tests in `tests/Features/<Module>/<Module>RulesTests.cs`
+  (`[Trait("Kind", "Unit")]`) that include the worked examples of the module's rules chapter.
+- **Add a daily duty:** `<Module>DailyTask.cs`, a class implementing `IDailyTask`, registered in
+  `<Module>Endpoints.AddServices`; it must change nothing when run twice for the same date
+  (API-40). Test it by calling `RunAsync` inside the test organization, like
+  `IdentityDailyTaskTests.cs`.
+- **Implement a `Common/Contracts/` interface your module owns:** the class goes at the module
+  root, named after the interface without the `I` (`OrganizationFactory.cs`), and is registered
+  in `<Module>Endpoints.AddServices`.
+- **Use an interface whose owner has not landed (WP-106):** write `Fake<Name>.cs` in
+  `tests/Features/<Module>/`, register it in your test class's own
+  `new ApiFactory(await TestDatabase.SharedAsync(), configure: ...)`, and delete it once the owner
+  lands.
 - **Add demo data:** in `<Module>DemoSeed.cs`, an `IDemoSeed` registered in
-  `<Module>Endpoints.AddServices`; add the rows and `context.Register("<entity>:<slug>", id)`
-  each one other seeds refer to, and test the result in `<Module>DemoSeedTests.cs`.
+  `<Module>Endpoints.AddServices`, with the `Order` value of `Features/Demo/DemoSeedOrder.cs`
+  (structure, then people, then their records; API-41; until WP-21 adds that file, a literal with
+  a comment, like `OrganizationDemoSeed.Order`); add the rows and
+  `context.Register("<entity>:<slug>", id)` each one other seeds refer to, and test the result in
+  `<Module>DemoSeedTests.cs`.
+- **Error codes:** a module with no code in the catalogue of `05-architecture.md` §3.5 has no
+  `<Module>Errors.cs`.
 - **Ask for a schema change:** never edit a `*Configuration.cs`, the model snapshot or a
   migration. In your report's requests to the integrator, name the entity, the column, key,
   index or mapping, and one line on why; until it lands, add only entity methods.

@@ -52,7 +52,7 @@ Read the root `AGENTS.md` first. This file adds what is specific to the web app.
 ## Recipes
 
 Copy the Departments slice: `src/app/(app)/admin/departments/` and
-`src/features/organization/`. The root `AGENTS.md` lists every file of a slice.
+`src/features/organization/`. The root `AGENTS.md` lists every file of a module.
 
 - **Add a page:**
   1. Confirm the path is in `src/lib/routes.ts` and the route table; a missing route is a
@@ -61,12 +61,16 @@ Copy the Departments slice: `src/app/(app)/admin/departments/` and
      component, like `admin/departments/page.tsx`. Every route folder below an area guard has
      a one-line `loading.tsx` that re-exports `PageSkeleton` (WEB-40), like
      `admin/departments/loading.tsx`; give a new folder one.
-  3. Write the component in `src/features/<module>/components/<aggregate>-page.tsx` as a client
-     component, like `departments-page.tsx`: `Page`, then `PageHeader` with the main action, then
-     `DataTable` fed by `useTableState({ defaultSort })` and the generated list hook
-     (`useListDepartments(table.params)`), with `searchLabel`, `emptyState` and `rowActions`.
-     Show actions from the API's `can…` flags; a page inside a guarded area needs none.
-  4. Check it with `pnpm --filter web build` and `next start` (or `pnpm dev`) at 360, 768, 1024
+  3. Write the component in `src/features/<module>/components/`, as a client component: a list
+     is `<aggregate>-page.tsx` (`DepartmentsPage`), a record's own page (`[id]`) is
+     `<entity>-detail-page.tsx` (`<Entity>DetailPage`), and a full form page, which `new` and
+     `[id]/edit` both render, is `<entity>-form-page.tsx` (`<Entity>FormPage`).
+  4. A list page is `Page`, then `PageHeader` with the main action, then `DataTable` fed by
+     `useTableState({ defaultSort })` and the generated list hook
+     (`useListDepartments(table.params)`), with `searchLabel`, `emptyState` and `rowActions`, like
+     `departments-page.tsx`. Show actions from the API's `can…` flags; a page inside a guarded
+     area needs none.
+  5. Check it with `pnpm --filter web build` and `next start` (or `pnpm dev`) at 360, 768, 1024
      and 1440 px, light and dark, in its loading, empty, error and success states, with a long
      name.
 - **Add a form:**
@@ -76,12 +80,17 @@ Copy the Departments slice: `src/app/(app)/admin/departments/` and
      `useForm` with `zodResolver`, the generated mutation hooks with
      `{ mutation: { onSuccess: invalidate } }`, `FormDialog` around one `Field` per input,
      `notify.success(...)` and close on success, `applyProblemDetails(form, error)` on failure.
-     A long form gets its own `new` or `[id]/edit` page instead (UI-45).
-  3. Put the cache invalidation of a mutation in `hooks/use-invalidate-<aggregate>.ts`, which
-     invalidates every list and options query the change affects.
-  4. A delete is `ConfirmDialog` with `variant="typed"` and `recordName` when it cannot be undone,
-     showing `problemMessage(error, "<entity>")` so an in-use refusal stays in the dialog
-     (`delete-department-dialog.tsx`).
+     A long form gets its own full form page instead (UI-45).
+  3. Mount a form dialog only while it is open (`{editing !== null && <DepartmentFormDialog …/>}`
+     in `departments-page.tsx`), so `useForm` takes the chosen row's `defaultValues` each time.
+  4. Put the cache invalidation of a mutation in `hooks/use-invalidate-<aggregate>.ts`, with a
+     test beside it: it invalidates every list and options query the change affects, and, given
+     the record's id, the record's own query, whose key the list key does not reach (WEB-18,
+     `use-invalidate-departments.ts`).
+  5. A delete is `ConfirmDialog` with `variant="typed"` and `recordName` when it cannot be undone,
+     showing `problemMessage(error, "<entity>")` so an in-use refusal stays in the dialog.
+     `ConfirmDialog` closes itself when `onConfirm` resolves, so `onConfirm` does not call
+     `onClose` (`delete-department-dialog.tsx`).
 - **Ask for a shared component:** if `src/components/shared/` has nothing that fits and another
   module would need it, do not build it in your feature (WP-107). Write a request to the
   integrator in your report: the component, its props, and one line on why the existing ones do
