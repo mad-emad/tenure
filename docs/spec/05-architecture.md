@@ -1481,7 +1481,7 @@ describe("departmentSchema", () => {
 | Thing | Convention | Example |
 |---|---|---|
 | C# namespaces | file-scoped; follow the folder | `Tenure.Api.Features.Organization.Departments` |
-| C# types | PascalCase; `sealed` unless designed for inheritance; records for requests and responses; one top-level type per file, named like the file | `DepartmentResponse` in `DepartmentResponse.cs` |
+| C# types | PascalCase; `sealed` unless designed for inheritance; records for requests and responses; one top-level type per file, named like the file, except a module's test data files `AccessMatrix.cs` and `SweepMap.cs`, which hold `<Module>AccessMatrix` and `<Module>SweepMap` (WP-104) | `DepartmentResponse` in `DepartmentResponse.cs` |
 | Use-case class and file | verb plus noun, singular for one record, plural for a list | `CreateDepartment`, `ListDepartments`, `ApproveLeaveRequest` |
 | Use-case members | `Request`, `Response` or `Item` (nested records), `Map`, `Handle` | `ListDepartments.Item` |
 | Shared response record | `<Noun>Response` beside the use cases that share it | `DepartmentResponse` |

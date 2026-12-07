@@ -114,6 +114,7 @@ The business rules that use these tables are in [02-rules/](02-rules/). Organiza
   | Employee number | per organization | numbers are assigned per organization |
   | Names of catalogue rows (companies, departments, shifts, holiday sets, leave policies, salary components, loan types, expense categories, asset categories, document folders, document types) | per organization | two catalogue rows with the same name cannot be told apart in a picker |
   | Names of asset types | per asset category | a type is chosen within its category ([02-rules/assets.md](02-rules/assets.md) AST-02) |
+  | Names of custom fields | per expense category or document type | a field is filled in by its name ([02-rules/cross-cutting.md](02-rules/cross-cutting.md) X-70) |
   | Asset tag | per organization | it is written on the physical label |
   | A one-time token's hash | whole installation | a token is looked up by its hash before the organization is known |
   | At most one organization that is not a demo organization | whole installation | an installation serves one real organization; see DM-31 |
