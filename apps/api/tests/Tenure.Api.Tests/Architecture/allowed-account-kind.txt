@@ -1,0 +1,17 @@
+# Files besides Access, Policies.cs and SessionValidation.cs that may reference the account kind
+# or the compensation flag (04-security.md AUTHZ-07). Add the account-administration endpoints of
+# section 4.5 here when they land. Paths are relative to apps/api/src/Tenure.Api.
+#
+# The session facts that session validation loads and the current user carries.
+Common/Auth/CurrentUser.cs
+Common/Auth/SessionFacts.cs
+# The account entity, its kind and its mapping.
+Features/Identity/Domain/Account.cs
+Features/Identity/Domain/AccountConfiguration.cs
+Features/Identity/Domain/AccountKind.cs
+# The dummy account that keeps an unknown email's sign-in as slow as a known one (SEC-02).
+Features/Identity/DummyAccount.cs
+# The session response returns Access's compensation flag to the web app.
+Features/Identity/Sessions/GetSession.cs
+# Setup creates the first Admin (SEC-33).
+Features/Setup/OrganizationFactory.cs

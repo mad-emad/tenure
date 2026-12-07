@@ -1,5 +1,9 @@
+using System.Reflection;
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.Metadata;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using Tenure.Api.Common.Auth;
@@ -7,12 +11,17 @@ using Tenure.Api.Tests.Support;
 
 namespace Tenure.Api.Tests.Architecture;
 
-/// <summary>One endpoint as the structural tests see it.</summary>
+/// <summary>
+/// One endpoint as the structural tests see it. <paramref name="Bound"/> holds the handler
+/// parameters the framework binds from the request (route, query, header, body or form;
+/// <c>[AsParameters]</c> expanded), read from the endpoint's binding metadata.
+/// </summary>
 public sealed record EndpointInfo(
     string Method,
     string Route,
     string Policy,
-    RouteEndpoint Endpoint
+    RouteEndpoint Endpoint,
+    IReadOnlyList<ParameterInfo> Bound
 )
 {
     public const string Anonymous = "Anonymous";
@@ -30,10 +39,28 @@ public static class EndpointCatalog
 
     private static readonly Lazy<ApiFactory> Host = new(() => new ApiFactory(NoDatabase));
 
-    public static IReadOnlyList<EndpointInfo> All { get; } =
-        Describe(Host.Value.Services.GetRequiredService<EndpointDataSource>().Endpoints);
+    // Types the framework supplies itself, never from the request.
+    private static readonly Type[] Special =
+    [
+        typeof(HttpContext),
+        typeof(HttpRequest),
+        typeof(HttpResponse),
+        typeof(CancellationToken),
+        typeof(ClaimsPrincipal),
+        typeof(Stream),
+        typeof(System.IO.Pipelines.PipeReader),
+    ];
 
-    public static IReadOnlyList<EndpointInfo> Describe(IEnumerable<Endpoint> endpoints) =>
+    public static IReadOnlyList<EndpointInfo> All { get; } =
+        Describe(
+            Host.Value.Services.GetRequiredService<EndpointDataSource>().Endpoints,
+            Host.Value.Services
+        );
+
+    public static IReadOnlyList<EndpointInfo> Describe(
+        IEnumerable<Endpoint> endpoints,
+        IServiceProvider services
+    ) =>
         [
             .. endpoints
                 .OfType<RouteEndpoint>()
@@ -44,12 +71,32 @@ public static class EndpointCatalog
                         method,
                         "/" + (endpoint.RoutePattern.RawText ?? "").Trim('/'),
                         PolicyOf(endpoint),
-                        endpoint
+                        endpoint,
+                        BoundParameters(endpoint, services)
                     ))
                 )
                 .OrderBy(e => e.Route, StringComparer.Ordinal)
                 .ThenBy(e => e.Method, StringComparer.Ordinal),
         ];
+
+    // Every parameter of the binding metadata except the ones the framework or the container
+    // supplies, which is how minimal APIs decide what comes from the request.
+    private static List<ParameterInfo> BoundParameters(Endpoint endpoint, IServiceProvider services)
+    {
+        var isService = services.GetRequiredService<IServiceProviderIsService>();
+        return
+        [
+            .. endpoint
+                .Metadata.OfType<IParameterBindingMetadata>()
+                .Select(p => p.ParameterInfo)
+                .Where(p =>
+                    !Special.Contains(p.ParameterType)
+                    && p.GetCustomAttribute<FromServicesAttribute>() is null
+                    && p.GetCustomAttribute<FromKeyedServicesAttribute>() is null
+                    && !isService.IsService(p.ParameterType)
+                ),
+        ];
+    }
 
     /// <summary>The named policy, "Anonymous", or a description of what is wrong (AUTHZ-02).</summary>
     public static string PolicyOf(Endpoint endpoint)

@@ -1,13 +1,13 @@
+using System.ComponentModel.DataAnnotations;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.RegularExpressions;
-using Microsoft.AspNetCore.Http;
 
 namespace Tenure.Api.Tests.Architecture;
 
 /// <summary>
-/// The checks of 04-security.md ISO-17 and AUTHZ-02 as plain functions, so the tests can run
-/// them over the real API and over deliberately broken input.
+/// The checks of 04-security.md ISO-17, AUTHZ-02, AUTHZ-07, SEC-17, SEC-45 and SEC-71 as plain
+/// functions, so the tests can run them over the real API and over deliberately broken input.
 /// </summary>
 public static partial class EndpointRules
 {
@@ -20,6 +20,24 @@ public static partial class EndpointRules
         "updatedAt",
         "actorId",
         "occurredAt",
+    ];
+
+    // SEC-71: a committed settings value under one of these key names is a secret.
+    private static readonly string[] SecretKeyWords =
+    [
+        "ConnectionString",
+        "Password",
+        "Secret",
+        "Key",
+        "Token",
+    ];
+
+    // AUTHZ-07: the files the requirement itself names.
+    private static readonly string[] AccountKindReaders =
+    [
+        "Common/Auth/Access.cs",
+        "Common/Auth/Policies.cs",
+        "Common/Auth/SessionValidation.cs",
     ];
 
     // SEC-73: no response schema carries a secret.
@@ -60,24 +78,86 @@ public static partial class EndpointRules
     {
         foreach (var endpoint in endpoints)
         {
-            if (endpoint.Endpoint.Metadata.GetMetadata<MethodInfo>() is not { } handler)
+            foreach (var member in endpoint.Bound.SelectMany(MembersOf))
             {
-                continue;
-            }
-
-            foreach (var parameter in handler.GetParameters())
-            {
-                var bound = IsRequestShape(parameter);
-                var names = bound
-                    ? NamesOf(parameter.Name ?? "", parameter.ParameterType, depth: 0)
-                    : [parameter.Name ?? ""];
-                foreach (var name in names)
+                if (IsForbidden(member.Name))
                 {
-                    if (IsForbidden(name))
-                    {
-                        yield return $"{endpoint}: request member {name} must come from the session";
-                    }
+                    yield return $"{endpoint}: request member {member.Name} must come from the session";
                 }
+            }
+        }
+    }
+
+    /// <summary>SEC-17: only the listed endpoints accept a password.</summary>
+    public static IEnumerable<string> PasswordViolations(
+        IEnumerable<EndpointInfo> endpoints,
+        IReadOnlySet<string> allowed
+    )
+    {
+        foreach (var endpoint in endpoints.Where(e => !allowed.Contains(e.ToString())))
+        {
+            foreach (var member in endpoint.Bound.SelectMany(MembersOf))
+            {
+                if (member.Name.Contains("password", StringComparison.OrdinalIgnoreCase))
+                {
+                    yield return $"{endpoint}: request member {member.Name} takes a password (SEC-17)";
+                }
+            }
+        }
+    }
+
+    /// <summary>SEC-45: every string member has a maximum length and every collection a maximum count.</summary>
+    public static IEnumerable<string> LengthCapViolations(IEnumerable<EndpointInfo> endpoints)
+    {
+        foreach (var endpoint in endpoints)
+        {
+            foreach (var member in endpoint.Bound.SelectMany(MembersOf))
+            {
+                var type = Nullable.GetUnderlyingType(member.Type) ?? member.Type;
+                var capped =
+                    member.Source.IsDefined(typeof(StringLengthAttribute), inherit: true)
+                    || member.Source.IsDefined(typeof(MaxLengthAttribute), inherit: true)
+                    || member.Source.IsDefined(typeof(LengthAttribute), inherit: true);
+                if ((type == typeof(string) || IsCollection(type)) && !capped)
+                {
+                    yield return $"{endpoint}: request member {member.Name} has no length or count limit (SEC-45)";
+                }
+            }
+        }
+    }
+
+    /// <summary>AUTHZ-07: the account kind and the compensation flag are referenced only where allowed.</summary>
+    public static IEnumerable<string> AccountKindViolations(
+        IEnumerable<(string Path, string Text)> files,
+        IReadOnlySet<string> allowed
+    ) =>
+        files
+            .Where(f =>
+                !AccountKindReaders.Contains(f.Path, StringComparer.Ordinal)
+                && !allowed.Contains(f.Path)
+                && !f.Path.StartsWith("Common/Persistence/Migrations/", StringComparison.Ordinal)
+                && AccountKindPattern().IsMatch(f.Text)
+            )
+            .Select(f =>
+                $"{f.Path}: references the account kind or the compensation flag outside Access (AUTHZ-07)"
+            );
+
+    /// <summary>SEC-71: no committed settings file holds a non-empty value under a secret's key.</summary>
+    public static IEnumerable<string> SettingsSecretViolations(
+        IEnumerable<(string Path, string Text)> files
+    )
+    {
+        var options = new JsonDocumentOptions
+        {
+            CommentHandling = JsonCommentHandling.Skip,
+            AllowTrailingCommas = true,
+        };
+        foreach (var (path, text) in files)
+        {
+            using var document = JsonDocument.Parse(text, options);
+            foreach (var key in SecretValues(document.RootElement, ""))
+            {
+                yield return $"{path}: {key} holds a value; secrets come from the environment (SEC-71)";
             }
         }
     }
@@ -199,33 +279,68 @@ public static partial class EndpointRules
         }
     }
 
-    // Bound from the request: a simple value, a type named *Request, or [AsParameters]. Services
-    // of the API (the context, the current user) are injected, never bound, so they are skipped.
-    private static bool IsRequestShape(ParameterInfo parameter)
+    // The configuration paths (Section:Key) of non-empty leaf values under a secret's key name.
+    private static IEnumerable<string> SecretValues(JsonElement node, string path)
     {
-        var type = Nullable.GetUnderlyingType(parameter.ParameterType) ?? parameter.ParameterType;
-        return type.Assembly != typeof(Program).Assembly
-            || type.Name.EndsWith("Request", StringComparison.Ordinal)
-            || parameter.GetCustomAttribute<AsParametersAttribute>() is not null;
+        if (node.ValueKind == JsonValueKind.Object)
+        {
+            foreach (var property in node.EnumerateObject())
+            {
+                var child = path.Length == 0 ? property.Name : $"{path}:{property.Name}";
+                foreach (var found in SecretValues(property.Value, child))
+                {
+                    yield return found;
+                }
+            }
+        }
+        else if (node.ValueKind == JsonValueKind.Array)
+        {
+            var index = 0;
+            foreach (var item in node.EnumerateArray())
+            {
+                foreach (var found in SecretValues(item, $"{path}:{index++}"))
+                {
+                    yield return found;
+                }
+            }
+        }
+        else if (
+            node.ValueKind is not (JsonValueKind.Null or JsonValueKind.False)
+            && !(node.ValueKind == JsonValueKind.String && node.GetString() is { Length: 0 })
+            && path.Split(':')
+                .Any(segment =>
+                    SecretKeyWords.Any(word =>
+                        segment.Contains(word, StringComparison.OrdinalIgnoreCase)
+                    )
+                )
+        )
+        {
+            yield return path;
+        }
     }
 
     private static bool IsForbidden(string name) =>
         name.EndsWith("organizationId", StringComparison.OrdinalIgnoreCase)
         || ForbiddenRequestNames.Contains(name, StringComparer.OrdinalIgnoreCase);
 
-    // A parameter's own name, and for a request type of the API, its members and theirs.
-    private static IEnumerable<string> NamesOf(string name, Type type, int depth)
+    private static bool IsCollection(Type type) =>
+        type != typeof(string) && typeof(System.Collections.IEnumerable).IsAssignableFrom(type);
+
+    private sealed record Member(string Name, Type Type, ICustomAttributeProvider Source);
+
+    private static IEnumerable<Member> MembersOf(ParameterInfo parameter) =>
+        MembersOf(new Member(parameter.Name ?? "", parameter.ParameterType, parameter), depth: 0);
+
+    // A bound parameter itself, and for a request type of the API, its settable members and theirs.
+    private static IEnumerable<Member> MembersOf(Member member, int depth)
     {
-        yield return name;
-        var element = Nullable.GetUnderlyingType(type) ?? type;
+        yield return member;
+        var element = Nullable.GetUnderlyingType(member.Type) ?? member.Type;
         if (element.IsArray)
         {
             element = element.GetElementType()!;
         }
-        else if (
-            element.IsGenericType
-            && typeof(System.Collections.IEnumerable).IsAssignableFrom(element)
-        )
+        else if (element.IsGenericType && IsCollection(element))
         {
             element = element.GetGenericArguments()[^1];
         }
@@ -239,9 +354,18 @@ public static partial class EndpointRules
             yield break;
         }
 
-        foreach (var property in element.GetProperties(BindingFlags.Public | BindingFlags.Instance))
+        foreach (
+            var property in element
+                .GetProperties(BindingFlags.Public | BindingFlags.Instance)
+                .Where(p => p.SetMethod is not null)
+        )
         {
-            foreach (var nested in NamesOf(property.Name, property.PropertyType, depth + 1))
+            foreach (
+                var nested in MembersOf(
+                    new Member(property.Name, property.PropertyType, property),
+                    depth + 1
+                )
+            )
             {
                 yield return nested;
             }
@@ -257,4 +381,11 @@ public static partial class EndpointRules
 
     [GeneratedRegex(@"\.Enter\(", RegexOptions.None, matchTimeoutMilliseconds: 1000)]
     private static partial Regex EnterPattern();
+
+    [GeneratedRegex(
+        @"\b(AccountKind|HasCompensationPermission)\b",
+        RegexOptions.ExplicitCapture,
+        matchTimeoutMilliseconds: 1000
+    )]
+    private static partial Regex AccountKindPattern();
 }
