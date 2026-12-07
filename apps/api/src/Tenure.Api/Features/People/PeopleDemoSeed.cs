@@ -30,6 +30,7 @@ public sealed class PeopleDemoSeed(AppDbContext db, TimeProvider clock) : IDemoS
     public async Task SeedAsync(DemoSeedContext context, CancellationToken ct)
     {
         var today = context.Today;
+        var calendar = new DemoCalendar(today);
         var now = clock.GetUtcNow();
         var companies = (context.Get("company:inc"), context.Get("company:intl"));
         var ids = new Dictionary<int, Guid>();
@@ -47,9 +48,9 @@ public sealed class PeopleDemoSeed(AppDbContext db, TimeProvider clock) : IDemoS
         foreach (var person in DemoRoster.People)
         {
             var id = ids[person.Number];
-            var joined = DemoRoster.JoiningDate(person, today);
+            var joined = DemoRoster.JoiningDate(person, calendar);
             var employee = NewEmployee(person, id, joined, companies, context, ids);
-            EndIfLeaving(employee, person, today);
+            EndIfLeaving(employee, person, calendar);
 
             var admin = person.Number is 1 or 2;
             var account = new Account(
@@ -72,7 +73,24 @@ public sealed class PeopleDemoSeed(AppDbContext db, TimeProvider clock) : IDemoS
         var organization = await db.Set<OrganizationRow>()
             .SingleAsync(o => o.Id == context.OrganizationId, ct);
         organization.UseDemoNumbering(Prefix, 1000 + DemoRoster.People.Count + 1);
+        SeedComments(context, ids);
     }
+
+    // The three comments of 09-demo.md §5.12: two on #47's profile by #2, one on INTL by #1.
+    private void SeedComments(DemoSeedContext context, Dictionary<int, Guid> ids) =>
+        db.AddRange(
+            Comment.OnEmployee(
+                ids[47],
+                ids[2],
+                "Exit interview booked for the day before his last day."
+            ),
+            Comment.OnEmployee(ids[47], ids[2], "Laptop to be returned on the last day."),
+            Comment.OnCompany(
+                context.Get("company:intl"),
+                ids[1],
+                "Second support desk opened this month."
+            )
+        );
 
     private static Employee NewEmployee(
         DemoPerson person,
@@ -109,19 +127,16 @@ public sealed class PeopleDemoSeed(AppDbContext db, TimeProvider clock) : IDemoS
     }
 
     // #47 is in notice period with a last day WD+5; #52 ended at T-35 moved back to a working day.
-    private static void EndIfLeaving(Employee employee, DemoPerson person, DateOnly today)
+    private static void EndIfLeaving(Employee employee, DemoPerson person, DemoCalendar calendar)
     {
         if (person.Number == 47)
         {
-            employee.EndEmployment(
-                DemoRoster.AddWorkingDays(today, 5),
-                EmploymentEndReason.Resigned
-            );
+            employee.EndEmployment(calendar.After(5), EmploymentEndReason.Resigned);
         }
         else if (person.Number == 52)
         {
             employee.EndEmployment(
-                DemoRoster.PreviousWorkingDay(today.AddDays(-35)),
+                calendar.OnOrBefore(calendar.Today.AddDays(-35)),
                 EmploymentEndReason.Resigned
             );
         }
@@ -333,14 +348,15 @@ public static class DemoRoster
 
     /// <summary>
     /// "Joined" moved back to the previous Friday when it lands on a weekend; #19 joined exactly
-    /// three years before T+3; #28 starts on the next Monday after T.
+    /// three years before T+3; #28 starts on the first working day on or after the next Monday
+    /// after T, so a holiday on that Monday moves the start (09-demo.md §5.2).
     /// </summary>
-    public static DateOnly JoiningDate(DemoPerson person, DateOnly today) =>
+    public static DateOnly JoiningDate(DemoPerson person, DemoCalendar calendar) =>
         person.Number switch
         {
-            AnniversaryNumber => today.AddDays(3).AddYears(-3),
-            InvitedNumber => NextMonday(today),
-            _ => PreviousWorkingDay(today.AddDays(person.JoinedOffset)),
+            AnniversaryNumber => calendar.Today.AddDays(3).AddYears(-3),
+            InvitedNumber => calendar.OnOrAfter(NextMonday(calendar.Today)),
+            _ => PreviousWeekday(calendar.Today.AddDays(person.JoinedOffset)),
         };
 
     /// <summary>(T + d days) − age years; 29 February becomes 28 February.</summary>
@@ -361,28 +377,14 @@ public static class DemoRoster
             ? $"+1 202 555 01{person.Number.ToString("00", CultureInfo.InvariantCulture)}"
             : $"+44 7700 900{person.Number.ToString("000", CultureInfo.InvariantCulture)}";
 
-    public static DateOnly PreviousWorkingDay(DateOnly date) =>
+    // The roster's "moved back to the previous Friday when it lands on a weekend".
+    private static DateOnly PreviousWeekday(DateOnly date) =>
         date.DayOfWeek switch
         {
             DayOfWeek.Saturday => date.AddDays(-1),
             DayOfWeek.Sunday => date.AddDays(-2),
             _ => date,
         };
-
-    public static DateOnly AddWorkingDays(DateOnly date, int days)
-    {
-        var result = date;
-        while (days > 0)
-        {
-            result = result.AddDays(1);
-            if (result.DayOfWeek is not (DayOfWeek.Saturday or DayOfWeek.Sunday))
-            {
-                days--;
-            }
-        }
-
-        return result;
-    }
 
     public static DateOnly NextMonday(DateOnly today)
     {

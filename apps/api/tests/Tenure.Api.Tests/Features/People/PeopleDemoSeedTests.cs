@@ -49,6 +49,7 @@ public sealed class PeopleDemoSeedTests(TestHost host)
         var organization = await db.Set<OrganizationEntity>()
             .AsNoTracking()
             .SingleAsync(o => o.Id == created.OrganizationId, Ct);
+        var comments = await db.Set<Comment>().AsNoTracking().ToListAsync(Ct);
 
         Assert.Equal(56, people.Count);
         Assert.Equal(
@@ -70,12 +71,46 @@ public sealed class PeopleDemoSeedTests(TestHost host)
             LifecycleState.Ended,
             PeopleRules.StateOf(byNumber["NSL-1052"].EndDate, true, today)
         );
-        Assert.True(byNumber["NSL-1047"].EndDate > today);
+        var calendar = new DemoCalendar(today);
+        Assert.Equal(calendar.After(5), byNumber["NSL-1047"].EndDate);
+        Assert.True(calendar.IsWorkingDay(byNumber["NSL-1028"].JoiningDate));
+        Assert.True(calendar.IsWorkingDay(byNumber["NSL-1052"].EndDate!.Value));
+        AssertTheComments(comments, byNumber);
         Assert.All(accounts.Values, a =>
             Assert.EndsWith("@northstarlabs.example", a.Email, StringComparison.Ordinal)
         );
         Assert.All(people, p => Assert.StartsWith("+", p.Phone, StringComparison.Ordinal));
         AssertOneTreeWithoutLoops(people);
+    }
+
+    // 09-demo.md §5.12: two comments on #47 by #2, and one on the company INTL by #1.
+    private static void AssertTheComments(
+        List<Comment> comments,
+        Dictionary<string, Employee> byNumber
+    )
+    {
+        var ethan = byNumber["NSL-1047"].Id;
+        Assert.Equal(
+            [
+                (
+                    ethan,
+                    byNumber["NSL-1002"].Id,
+                    "Exit interview booked for the day before his last day."
+                ),
+                (ethan, byNumber["NSL-1002"].Id, "Laptop to be returned on the last day."),
+            ],
+            comments
+                .Where(c => c.EmployeeId is not null)
+                .Select(c => (c.EmployeeId!.Value, c.AuthorId, c.Body))
+                .OrderBy(c => c.Body, StringComparer.Ordinal)
+        );
+        var onCompany = Assert.Single(comments, c => c.CompanyId is not null);
+        Assert.Equal(
+            (byNumber["NSL-1001"].Id, "Second support desk opened this month."),
+            (onCompany.AuthorId, onCompany.Body)
+        );
+        // #52 Pedro works at INTL (§5.2).
+        Assert.Equal(byNumber["NSL-1052"].CompanyId, onCompany.CompanyId);
     }
 
     // Every reporting line ends at the chief executive, with no loop (ORG-31).
