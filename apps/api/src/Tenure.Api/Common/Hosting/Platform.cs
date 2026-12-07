@@ -117,6 +117,7 @@ public static class Platform
         app.UseStatusCodePages();
         app.UseSecurityHeaders();
         app.UseRouting();
+        app.UseSameOrigin();
         app.UseRequestBodyLimits();
         app.UseAuthentication();
         app.UseRequestLogScope();
