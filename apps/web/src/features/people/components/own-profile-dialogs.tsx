@@ -103,7 +103,13 @@ const avatarSamples = [1, 2, 3, 4].map((n) => ({
 }));
 
 // A person's own picture (PPL-03): upload an image, or in a demo organization pick a sample.
-export function PictureDialog({ profile, onClose }: DialogProps) {
+export function PictureDialog({
+  profile,
+  onClose,
+}: {
+  profile: Pick<GetEmployeeProfileResponse, "id" | "pictureUrl">;
+  onClose: () => void;
+}) {
   const demo = useSession().organization.isDemo;
   const invalidate = useInvalidatePeople(profile.id);
   const change = useChangeMyPicture({ mutation: { onSuccess: invalidate } });
