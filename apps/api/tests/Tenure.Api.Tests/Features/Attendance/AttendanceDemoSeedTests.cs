@@ -13,7 +13,7 @@ namespace Tenure.Api.Tests.Features.Attendance;
 
 /// <summary>
 /// Attendance's part of the demo story (09-demo.md §5.3, §5.5, SEED-20 to SEED-25), on a roster
-/// from <see cref="FakeRosterDemoSeed"/>. The demo is provisioned on Wednesday 2027-03-10 at 13:00
+/// from the People demo seed. The demo is provisioned on Wednesday 2027-03-10 at 13:00
 /// in New York, a working day, so today's check-ins are seeded up to that time.
 /// </summary>
 [Trait("Kind", "Integration")]
@@ -32,9 +32,7 @@ public sealed class AttendanceDemoSeedTests : IAsyncLifetime
 
     public async ValueTask InitializeAsync()
     {
-        _api = new ApiFactory(await TestDatabase.SharedAsync(), new FakeTimeProvider(P), services =>
-            services.AddScoped<IDemoSeed, FakeRosterDemoSeed>()
-        );
+        _api = new ApiFactory(await TestDatabase.SharedAsync(), new FakeTimeProvider(P));
         _scope = _api.Services.CreateAsyncScope();
         var created = await _scope
             .ServiceProvider.GetRequiredService<IOrganizationFactory>()
@@ -82,7 +80,10 @@ public sealed class AttendanceDemoSeedTests : IAsyncLifetime
             .Where(a => a.ShiftId == shifts[1].Id)
             .Select(a => people[a.EmployeeId].EmployeeNumber)
             .Order(StringComparer.Ordinal);
-        Assert.Equal(["NSL-1050", "NSL-1051", "NSL-1053", "NSL-1054", "NSL-1056"], late.ToList());
+        Assert.Equal(
+            ["NSL-1050", "NSL-1051", "NSL-1052", "NSL-1053", "NSL-1054", "NSL-1055", "NSL-1056"],
+            late.ToList()
+        );
     }
 
     [Fact]
@@ -155,13 +156,13 @@ public sealed class AttendanceDemoSeedTests : IAsyncLifetime
             .Select(d => d.EmployeeId)
             .ToListAsync(Ct);
         var punches = await _db.Set<AttendancePunch>().ToListAsync(Ct);
-        var ended = await _db.Set<Employee>().SingleAsync(e => e.EmployeeNumber == "NSL-1030", Ct);
+        var ended = await _db.Set<Employee>().SingleAsync(e => e.EmployeeNumber == "NSL-1052", Ct);
         var lastDay = await _db.Set<AttendanceDay>()
             .Where(d => d.EmployeeId == ended.Id)
             .MaxAsync(d => d.Date, Ct);
 
-        // 16 roster people are employed today; the HR Admin is a demo person.
-        Assert.Equal(15, today.Count);
+        // 54 people are Active today (09-demo.md §5.1); the three demo people have no check-in.
+        Assert.Equal(51, today.Count);
         Assert.DoesNotContain(_hrAdmin, today);
         Assert.All(punches, p => Assert.True(p.OccurredAt <= P, $"{p.OccurredAt} is after P"));
         Assert.True(lastDay <= ended.EndDate);
