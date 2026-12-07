@@ -1,20 +1,41 @@
 import { useDeferredValue, useState } from "react";
 import type { PersonOption } from "@/components/shared/person-picker";
-import { useListAttendanceDays } from "@/lib/api/generated/attendance/attendance";
+import { useListDirectory, useListEmployees } from "@/lib/api/generated/people/people";
 
-/**
- * People employed in a range, for the Admin's pickers. It reads the attendance list, which every
- * Admin may read, until People offers a person search (requested from the integrator).
- */
-export function usePeopleSearch(range: { from: string; to: string }) {
+function useQuery() {
   const [search, setSearch] = useState("");
   const q = useDeferredValue(search);
-  const list = useListAttendanceDays({ ...range, q: q === "" ? undefined : q, pageSize: 25 });
+  return { q: q === "" ? undefined : q, onSearch: setSearch };
+}
+
+/**
+ * The people whose employment has not ended, for the Admin's pickers that act on current people
+ * ("change shift", "mark full day"): People's directory search (PPL-60).
+ */
+export function useDirectorySearch() {
+  const { q, onSearch } = useQuery();
+  const list = useListDirectory({ q, pageSize: 25 });
   const people: PersonOption[] = (list.data?.items ?? []).map((item) => ({
-    id: item.employeeId,
+    id: item.id,
     displayName: item.name,
-    pictureUrl: null,
+    pictureUrl: item.pictureUrl,
+    secondary: item.jobTitle,
+  }));
+  return { people, onSearch, loading: list.isFetching };
+}
+
+/**
+ * Everyone, Ended people included, for a picker that reads a person's past (their shift history):
+ * People's employee list, which only Admins may read (PPL-61).
+ */
+export function useEmployeeSearch() {
+  const { q, onSearch } = useQuery();
+  const list = useListEmployees({ q, pageSize: 25 });
+  const people: PersonOption[] = (list.data?.items ?? []).map((item) => ({
+    id: item.id,
+    displayName: item.name,
+    pictureUrl: item.pictureUrl,
     secondary: item.employeeNumber,
   }));
-  return { people, onSearch: setSearch, loading: list.isFetching };
+  return { people, onSearch, loading: list.isFetching };
 }

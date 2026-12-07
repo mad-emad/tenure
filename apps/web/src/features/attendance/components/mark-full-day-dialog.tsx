@@ -20,9 +20,9 @@ import { useMarkFullDay } from "@/lib/api/generated/attendance/attendance";
 import type { MarkFullDayResponse } from "@/lib/api/generated/model";
 import { applyProblemDetails } from "@/lib/api/problem";
 import { formatCount, formatDate } from "@/lib/format";
-import { skipReasonText, monthRange } from "../attendance-display";
+import { skipReasonText } from "../attendance-display";
 import { useInvalidateAttendance } from "../hooks/use-invalidate-attendance";
-import { usePeopleSearch } from "../hooks/use-people-search";
+import { useDirectorySearch } from "../hooks/use-people-search";
 import { type MarkFullDayFormValues, markFullDaySchema } from "../schemas";
 
 function Results({ result, onClose }: { result: MarkFullDayResponse; onClose: () => void }) {
@@ -64,7 +64,7 @@ export function MarkFullDayDialog({ today, onClose }: { today: string; onClose: 
   const mark = useMarkFullDay({ mutation: { onSuccess: invalidate } });
   const [result, setResult] = useState<MarkFullDayResponse | null>(null);
   const [chosen, setChosen] = useState<PersonOption[]>([]);
-  const search = usePeopleSearch(monthRange(today));
+  const search = useDirectorySearch();
   const form = useForm<MarkFullDayFormValues, unknown, z.output<typeof markFullDaySchema>>({
     resolver: zodResolver(markFullDaySchema),
     defaultValues: { date: today, employeeIds: [], replaceExisting: false },

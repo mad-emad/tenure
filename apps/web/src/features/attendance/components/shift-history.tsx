@@ -19,9 +19,8 @@ import {
 } from "@/lib/api/generated/attendance/attendance";
 import type { ShiftPeriodResponse } from "@/lib/api/generated/model";
 import { problemMessage } from "@/lib/api/problem";
-import { monthRange } from "../attendance-display";
 import { useInvalidateShifts } from "../hooks/use-invalidate-shifts";
-import { usePeopleSearch } from "../hooks/use-people-search";
+import { useEmployeeSearch } from "../hooks/use-people-search";
 import { ChangeShiftDialog } from "./change-shift-dialog";
 
 function Periods({ employeeId }: { employeeId: string }) {
@@ -94,7 +93,7 @@ function Periods({ employeeId }: { employeeId: string }) {
 
 // A person's shift changes over time (SHF-20 to SHF-25): pick a person to see and change them.
 export function ShiftHistory({ today }: { today: string }) {
-  const search = usePeopleSearch(monthRange(today));
+  const search = useEmployeeSearch();
   const [person, setPerson] = useState<PersonOption | null>(null);
   const [changing, setChanging] = useState(false);
 

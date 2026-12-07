@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { type Control, useForm, useWatch } from "react-hook-form";
 import type { z } from "zod";
 import { DateField } from "@/components/shared/date-fields";
 import { Field } from "@/components/shared/field";
@@ -10,12 +10,15 @@ import { FormDialog } from "@/components/shared/form-dialog";
 import { notify } from "@/components/shared/notify";
 import { PersonMultiPicker, type PersonOption } from "@/components/shared/person-picker";
 import { useChangeShift, useListShiftOptions } from "@/lib/api/generated/attendance/attendance";
+import {
+  useListCompanyOptions,
+  useListDepartmentOptions,
+} from "@/lib/api/generated/organization/organization";
 import { applyProblemDetails } from "@/lib/api/problem";
 import { formatCount } from "@/lib/format";
-import { monthRange } from "../attendance-display";
 import { useInvalidateShifts } from "../hooks/use-invalidate-shifts";
-import { usePeopleSearch } from "../hooks/use-people-search";
-import { type ChangeShiftFormValues, changeShiftSchema } from "../schemas";
+import { useDirectorySearch } from "../hooks/use-people-search";
+import { type ChangeShiftFormValues, changeShiftSchema, toChangeShiftRequest } from "../schemas";
 
 type ChangeShiftDialogProps = {
   today: string;
@@ -24,27 +27,36 @@ type ChangeShiftDialogProps = {
   onClose: () => void;
 };
 
-// A shift from a date for the chosen people (SHF-20, SHF-22). Each person's earlier shift ends
-// the day before; a later change already planned stays.
+const targetOptions = [
+  { value: "people", label: "Chosen people" },
+  { value: "department", label: "Everyone in a department" },
+  { value: "company", label: "Everyone in a company" },
+];
+
+// A shift from a date for the chosen people, or for everyone currently in a department or a
+// company (SHF-20, SHF-22, SHF-23). Each person's earlier shift ends the day before; a later
+// change already planned stays.
 export function ChangeShiftDialog({ today, person, onClose }: ChangeShiftDialogProps) {
   const invalidate = useInvalidateShifts();
   const change = useChangeShift({ mutation: { onSuccess: invalidate } });
   const shifts = useListShiftOptions();
-  const search = usePeopleSearch(monthRange(today));
-  const [chosen, setChosen] = useState<PersonOption[]>(person === undefined ? [] : [person]);
   const form = useForm<ChangeShiftFormValues, unknown, z.output<typeof changeShiftSchema>>({
     resolver: zodResolver(changeShiftSchema),
     defaultValues: {
       shiftId: "",
       startsOn: today,
+      target: "people",
       employeeIds: person === undefined ? [] : [person.id],
+      departmentId: "",
+      companyId: "",
       note: "",
     },
   });
+  const target = useWatch({ control: form.control, name: "target" });
 
   async function submit(values: z.output<typeof changeShiftSchema>) {
     try {
-      const result = await change.mutateAsync({ data: values });
+      const result = await change.mutateAsync({ data: toChangeShiftRequest(values) });
       notify.success(
         `Shift changed for ${formatCount(result.employeeIds.length, "person", "people")}.`,
       );
@@ -74,26 +86,80 @@ export function ChangeShiftDialog({ today, person, onClose }: ChangeShiftDialogP
       />
       <DateField control={form.control} name="startsOn" label="From" required />
       <Field
-        variant="custom"
+        variant="radio-group"
         control={form.control}
-        name="employeeIds"
-        label="People"
+        name="target"
+        label="For"
         required
-        render={(field, control) => (
-          <PersonMultiPicker
-            {...control}
-            people={search.people}
-            onSearch={search.onSearch}
-            loading={search.loading}
-            value={chosen}
-            onChange={(people) => {
-              setChosen(people);
-              field.onChange(people.map((p) => p.id));
-            }}
-          />
-        )}
+        options={targetOptions}
       />
+      <TargetField control={form.control} target={target} person={person} />
       <Field variant="textarea" control={form.control} name="note" label="Note" />
     </FormDialog>
+  );
+}
+
+type TargetFieldProps = {
+  control: Control<ChangeShiftFormValues, unknown, z.output<typeof changeShiftSchema>>;
+  target: ChangeShiftFormValues["target"];
+  person: PersonOption | undefined;
+};
+
+// Whom the change is for: chosen people, or a department or company the API expands (SHF-23).
+function TargetField({ control, target, person }: TargetFieldProps) {
+  const departments = useListDepartmentOptions();
+  const companies = useListCompanyOptions();
+  const search = useDirectorySearch();
+  const [chosen, setChosen] = useState<PersonOption[]>(person === undefined ? [] : [person]);
+
+  return (
+    <>
+      {target === "people" && (
+        <Field
+          variant="custom"
+          control={control}
+          name="employeeIds"
+          label="People"
+          required
+          render={(field, input) => (
+            <PersonMultiPicker
+              {...input}
+              people={search.people}
+              onSearch={search.onSearch}
+              loading={search.loading}
+              value={chosen}
+              onChange={(people) => {
+                setChosen(people);
+                field.onChange(people.map((p) => p.id));
+              }}
+            />
+          )}
+        />
+      )}
+      {target === "department" && (
+        <Field
+          variant="select"
+          control={control}
+          name="departmentId"
+          label="Department"
+          required
+          placeholder="Choose a department"
+          hint="Everyone in it now whose employment has not ended."
+          options={(departments.data ?? []).map((d) => ({ value: d.id, label: d.name }))}
+        />
+      )}
+      {target === "company" && (
+        <Field
+          variant="select"
+          control={control}
+          name="companyId"
+          label="Company"
+          required
+          placeholder="Choose a company"
+          hint="Everyone in it now whose employment has not ended."
+          options={(companies.data ?? []).map((c) => ({ value: c.id, label: c.name }))}
+        />
+      )}
+    </>
   );
 }

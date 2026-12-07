@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   changeShiftSchema,
   toHoursAndMinutes,
+  toChangeShiftRequest,
   toShiftRequest,
   correctionSchema,
   editDaySchema,
@@ -130,10 +131,47 @@ describe("holidaySetSchema", () => {
 });
 
 describe("changeShiftSchema", () => {
+  const change = {
+    shiftId: "s1",
+    startsOn: "2027-03-15",
+    target: "people" as const,
+    employeeIds: ["e1"],
+    departmentId: "",
+    companyId: "",
+    note: "",
+  };
+
   it("SHF-20 needs a shift, a date and people", () => {
-    const change = { shiftId: "s1", startsOn: "2027-03-15", employeeIds: ["e1"], note: "" };
     expect(changeShiftSchema.safeParse(change).success).toBe(true);
-    expect(changeShiftSchema.safeParse({ ...change, employeeIds: [] }).success).toBe(false);
+    const none = changeShiftSchema.safeParse({ ...change, employeeIds: [] });
+    expect(none.error?.issues.map((i) => i.path.join("."))).toEqual(["employeeIds"]);
+  });
+
+  it("SHF-23 sends only the chosen target", () => {
+    expect(toChangeShiftRequest(changeShiftSchema.parse(change))).toMatchObject({
+      employeeIds: ["e1"],
+      departmentId: null,
+      companyId: null,
+    });
+    const department = { ...change, target: "department" as const, departmentId: "d1" };
+    expect(toChangeShiftRequest(changeShiftSchema.parse(department))).toMatchObject({
+      employeeIds: null,
+      departmentId: "d1",
+      companyId: null,
+    });
+    const company = { ...change, target: "company" as const, companyId: "c1" };
+    expect(toChangeShiftRequest(changeShiftSchema.parse(company))).toMatchObject({
+      employeeIds: null,
+      departmentId: null,
+      companyId: "c1",
+    });
+  });
+
+  it("SHF-23 needs the department or company it targets", () => {
+    const department = changeShiftSchema.safeParse({ ...change, target: "department" });
+    const company = changeShiftSchema.safeParse({ ...change, target: "company" });
+    expect(department.error?.issues.map((i) => i.message)).toEqual(["Choose a department."]);
+    expect(company.error?.issues.map((i) => i.message)).toEqual(["Choose a company."]);
   });
 });
 

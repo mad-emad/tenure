@@ -191,11 +191,61 @@ export const holidaySetSchema = z
 export type HolidaySetFormValues = z.input<typeof holidaySetSchema>;
 
 /** SHF-20, SHF-22: a shift from a date for chosen people. */
-export const changeShiftSchema = z.object({
-  shiftId: z.string({ error: "Choose a shift." }).min(1, "Choose a shift."),
-  startsOn: isoDate,
-  employeeIds: z.array(z.string()).min(1, "Choose at least one person.").max(500),
-  note: z.string().trim().max(500, "Use 500 characters or fewer."),
-}) satisfies z.ZodType<ChangeShiftRequest>;
+/** Whom "change shift" selects (SHF-23): chosen people, or everyone current in a department or company. */
+const shiftTargets = ["people", "department", "company"] as const;
+
+// The request with the target the person chooses and one field per target, all kept as text.
+type ChangeShiftFormShape = Omit<
+  ChangeShiftRequest,
+  "employeeIds" | "departmentId" | "companyId"
+> & {
+  target: (typeof shiftTargets)[number];
+  employeeIds: string[];
+  departmentId: string;
+  companyId: string;
+};
+
+export const changeShiftSchema = z
+  .object({
+    shiftId: z.string({ error: "Choose a shift." }).min(1, "Choose a shift."),
+    startsOn: isoDate,
+    target: z.enum(shiftTargets),
+    employeeIds: z.array(z.string()).max(500),
+    departmentId: z.string(),
+    companyId: z.string(),
+    note: z.string().trim().max(500, "Use 500 characters or fewer."),
+  })
+  .superRefine((values, context) => {
+    const missing = {
+      people: values.employeeIds.length === 0 && {
+        path: "employeeIds",
+        message: "Choose at least one person.",
+      },
+      department: values.departmentId === "" && {
+        path: "departmentId",
+        message: "Choose a department.",
+      },
+      company: values.companyId === "" && { path: "companyId", message: "Choose a company." },
+    }[values.target];
+    if (missing !== false) {
+      context.addIssue({ code: "custom", path: [missing.path], message: missing.message });
+    }
+  }) satisfies z.ZodType<ChangeShiftFormShape>;
+
+/** The request from the form: only the chosen target is sent, and the API expands it (SHF-23). */
+export function toChangeShiftRequest({
+  target,
+  employeeIds,
+  departmentId,
+  companyId,
+  ...rest
+}: z.output<typeof changeShiftSchema>): ChangeShiftRequest {
+  return {
+    ...rest,
+    employeeIds: target === "people" ? employeeIds : null,
+    departmentId: target === "department" ? departmentId : null,
+    companyId: target === "company" ? companyId : null,
+  };
+}
 
 export type ChangeShiftFormValues = z.input<typeof changeShiftSchema>;
