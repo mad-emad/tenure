@@ -2,7 +2,7 @@
 import { QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, render, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { ProblemDetails } from "@/lib/api/problem";
+import type { ApiError as ApiErrorType } from "@/lib/api/problem";
 import type { Session } from "./session";
 
 // 04-security.md SEC-14: when a tab regains focus the session is read again; a `401` clears the
@@ -40,11 +40,14 @@ let assign: ReturnType<typeof vi.fn<(url: string | URL) => void>>;
 
 // A fresh module graph per test, because the query client leaves the page only once per tab;
 // the refusal is built from that graph's ApiError.
-async function renderAndRefocus(refusal: ProblemDetails | Error) {
+// The problem body ApiError carries; a test gives only the members it needs.
+type Refusal = ConstructorParameters<typeof ApiErrorType>[1] & { status: number };
+
+async function renderAndRefocus(refusal: Refusal | Error) {
   vi.resetModules();
   const { ApiError } = await import("@/lib/api/problem");
   readSession.mockRejectedValue(
-    refusal instanceof Error ? refusal : new ApiError(refusal.status ?? 500, refusal),
+    refusal instanceof Error ? refusal : new ApiError(refusal.status, refusal),
   );
   const { createQueryClient } = await import("@/lib/api/query-client");
   const { SessionProvider } = await import("./session-provider");
