@@ -729,6 +729,8 @@ code. Docs are English.
 
 ### 6.3 `apps/api/AGENTS.md`
 
+The file in the repository also has a **Recipes** section, written by WP-04 against the Departments slice (the reference implementation). That section is kept in the file itself, not copied here; every other part follows the text below.
+
 ````markdown
 # API rules (apps/api)
 
@@ -790,6 +792,8 @@ Read the root `AGENTS.md` first. This file adds what is specific to the API.
 ````
 
 ### 6.4 `apps/web/AGENTS.md`
+
+The file in the repository also has a **Recipes** section, written by WP-04 against the Departments slice (the reference implementation). That section is kept in the file itself, not copied here; every other part follows the text below.
 
 ````markdown
 # Web rules (apps/web)
