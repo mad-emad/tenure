@@ -8,6 +8,7 @@ import { UserCell } from "@/components/shared/user-cell";
 import type { EmployeeCard } from "@/lib/api/generated/model";
 import { useListDirectory } from "@/lib/api/generated/people/people";
 import { routes } from "@/lib/routes";
+import { CompanyDepartmentFilters } from "./people-filters";
 
 const columns: DataTableColumn<EmployeeCard>[] = [
   {
@@ -44,7 +45,10 @@ const columns: DataTableColumn<EmployeeCard>[] = [
 // The directory: everyone whose employment has not ended, for anyone signed in (02-rules/people.md
 // PPL-60). Only card fields are shown; the private profile is on the person's page.
 export function DirectoryPage() {
-  const table = useTableState({ defaultSort: "name" });
+  const table = useTableState({
+    defaultSort: "name",
+    filters: { companyId: {}, departmentId: {} },
+  });
   const people = useListDirectory(table.params);
 
   return (
@@ -55,6 +59,7 @@ export function DirectoryPage() {
         query={people}
         table={table}
         searchLabel="Search people"
+        filters={<CompanyDepartmentFilters table={table} />}
         emptyState={{ title: "No one is in the directory yet" }}
         rowHref={(p) => routes.person(p.id)}
       />

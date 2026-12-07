@@ -38,8 +38,9 @@ import {
 } from "@/lib/api/generated/people/people";
 import { routes } from "@/lib/routes";
 import { useInvalidatePeople } from "../hooks/use-invalidate-people";
-import { personStatus } from "../labels";
+import { accountKindLabels, personStatus } from "../labels";
 import { InvitationLine } from "./invitation-line";
+import { AccountKindFilter, CompanyDepartmentFilters } from "./people-filters";
 import { type IssuedLink, LinkDeliveryDialog } from "./link-delivery-dialog";
 
 const columns: DataTableColumn<ListEmployeesItem>[] = [
@@ -99,6 +100,12 @@ const columns: DataTableColumn<ListEmployeesItem>[] = [
     cell: (p) => p.departmentName ?? "None",
   },
   {
+    id: "accountKind",
+    header: "Account kind",
+    hideable: true,
+    cell: (p) => accountKindLabels[p.accountKind],
+  },
+  {
     id: "manager",
     header: "Reporting manager",
     hideable: true,
@@ -118,7 +125,10 @@ const stateFilters = [
 // the list shows (X-55) and "Invite selected" (PPL-20). Every person who can open it is an Admin,
 // so the actions need no `can` flags (API-25).
 export function PeoplePage() {
-  const table = useTableState({ defaultSort: "name", filters: { state: {} } });
+  const table = useTableState({
+    defaultSort: "name",
+    filters: { state: {}, companyId: {}, departmentId: {}, accountKind: {} },
+  });
   const people = useListEmployees(table.params);
   const invite = useInviteSelected();
   const state = typeof table.filters["state"] === "string" ? table.filters["state"] : "current";
@@ -148,10 +158,14 @@ export function PeoplePage() {
         table={table}
         searchLabel="Search people"
         filters={
-          <StateFilter
-            value={state}
-            onChange={(value) => table.setFilter("state", value === "current" ? null : value)}
-          />
+          <>
+            <StateFilter
+              value={state}
+              onChange={(value) => table.setFilter("state", value === "current" ? null : value)}
+            />
+            <CompanyDepartmentFilters table={table} />
+            <AccountKindFilter table={table} />
+          </>
         }
         emptyState={{
           title: "No people yet",
