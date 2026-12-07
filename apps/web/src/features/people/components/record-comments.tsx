@@ -79,6 +79,8 @@ export function RecordComments({ employeeId }: { employeeId: string }) {
         onSearch: setQuery,
       }}
       canComment
+      replies={false}
+      order="newestFirst"
       onAdd={(body) => create.mutateAsync({ data: { employeeId, body } })}
       onEdit={(id, body) => update.mutateAsync({ id, data: { body } })}
       onDelete={(id) => remove.mutateAsync({ id })}

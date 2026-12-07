@@ -9,7 +9,7 @@ import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { applyProblemDetails } from "@/lib/api/problem";
 import { cn } from "@/lib/utils";
-import { type ThreadComment, replyParentOf, threadOf } from "./comment-thread";
+import { type ThreadComment, type ThreadOrder, replyParentOf, threadOf } from "./comment-thread";
 import { ConfirmDialog } from "./confirm-dialog";
 import { Field, FormError } from "./field";
 import { DateText } from "./format";
@@ -44,6 +44,10 @@ export type CommentsProps = {
   onLike?: (id: string) => void;
   /** The more-comments button of a paged thread (ANN-14). */
   more?: { onLoad: () => void; loading: boolean };
+  /** False for a list without replies, such as a person's record comments (PPL-70). */
+  replies?: boolean;
+  /** Newest first puts the composer above the list (PPL-73); oldest first, below it. */
+  order?: ThreadOrder;
 };
 
 const bodySchema = z.object({
@@ -159,7 +163,7 @@ function CommentView({
             <span className="tabular-nums">{comment.likes.count}</span>
           </Button>
         )}
-        {props.canComment ? (
+        {props.canComment && props.replies !== false ? (
           <Button
             variant="ghost"
             size="sm"
@@ -218,10 +222,20 @@ export function Comments(props: CommentsProps) {
   const entry = (comment: CommentItem) => (
     <Entry comment={comment} all={props} mode={mode} setMode={setMode} onDelete={setDeleting} />
   );
+  const order = props.order ?? "oldestFirst";
+  const composer = props.canComment ? (
+    <Composer
+      label="Add a comment"
+      submitLabel="Comment"
+      props={props}
+      onSubmit={(body) => props.onAdd(body, null)}
+    />
+  ) : null;
   return (
     <section aria-label="Comments" className="flex flex-col gap-4">
+      {order === "newestFirst" ? composer : null}
       <ul className="flex flex-col gap-4">
-        {threadOf(props.comments).map(({ comment, replies }) => (
+        {threadOf(props.comments, order).map(({ comment, replies }) => (
           <li key={comment.id} className="flex flex-col gap-3">
             {entry(comment)}
             {replies.length === 0 && !(mode?.kind === "reply" && mode.id === comment.id) ? null : (
@@ -255,14 +269,7 @@ export function Comments(props: CommentsProps) {
           Show more comments
         </Button>
       )}
-      {props.canComment ? (
-        <Composer
-          label="Add a comment"
-          submitLabel="Comment"
-          props={props}
-          onSubmit={(body) => props.onAdd(body, null)}
-        />
-      ) : null}
+      {order === "oldestFirst" ? composer : null}
       {deleting === null ? null : (
         <ConfirmDialog
           open
