@@ -6,9 +6,9 @@
  */
 import type { IFormFile } from './iFormFile';
 
-export type PreviewEmployeeImportBody = ({
-  file?: IFormFile | null;
-}) & {
+export type PreviewEmployeeImportBody = {
+  file?: IFormFile;
+} & {
   /**
      * @minLength 0
      * @maxLength 100

@@ -6,9 +6,9 @@
  */
 import type { IFormFile } from './iFormFile';
 
-export type CommitEmployeeImportBody = ({
-  file?: IFormFile | null;
-}) & {
+export type CommitEmployeeImportBody = {
+  file?: IFormFile;
+} & {
   /**
      * @minLength 0
      * @maxLength 100

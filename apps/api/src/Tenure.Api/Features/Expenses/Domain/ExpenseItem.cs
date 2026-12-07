@@ -45,4 +45,22 @@ public sealed class ExpenseItem : ITenantOwned, IAudited
     public Guid? CreatedBy { get; private set; }
     public DateTimeOffset UpdatedAt { get; private set; }
     public Guid? UpdatedBy { get; private set; }
+
+    /// <summary>Sets every editable field of the item (EXP-12, EXP-14).</summary>
+    public void Change(
+        Guid expenseCategoryId,
+        string title,
+        DateOnly spentOn,
+        decimal amount,
+        string billNumber,
+        string details
+    )
+    {
+        ExpenseCategoryId = expenseCategoryId;
+        Title = title;
+        SpentOn = spentOn;
+        Amount = amount;
+        BillNumber = billNumber;
+        Details = details;
+    }
 }

@@ -6,9 +6,9 @@
  */
 import type { IFormFile } from './iFormFile';
 
-export type ChangeMyPictureBody = ({
-  file?: IFormFile | null;
-}) & {
+export type ChangeMyPictureBody = {
+  file?: IFormFile;
+} & {
   /**
      * @minLength 0
      * @maxLength 100

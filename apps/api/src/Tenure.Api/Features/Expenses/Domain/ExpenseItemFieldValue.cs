@@ -31,4 +31,7 @@ public sealed class ExpenseItemFieldValue : ITenantOwned, IAudited
     public Guid? CreatedBy { get; private set; }
     public DateTimeOffset UpdatedAt { get; private set; }
     public Guid? UpdatedBy { get; private set; }
+
+    /// <summary>A new value for the same field, already checked against its type (X-71).</summary>
+    public void Change(string value) => Value = value;
 }

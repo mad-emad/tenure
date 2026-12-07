@@ -1671,7 +1671,7 @@ export const getPreviewEmployeeImportUrl = () => {
 
 export const previewEmployeeImport = async (previewEmployeeImportBody: PreviewEmployeeImportBody, options?: Parameters<typeof apiFetch>[1]): Promise<PreviewEmployeeImportResponse> => {
     const formData = new FormData();
-if(previewEmployeeImportBody.file !== undefined && previewEmployeeImportBody.file !== null) {
+if(previewEmployeeImportBody.file !== undefined) {
  formData.append(`file`, previewEmployeeImportBody.file);
  }
 
@@ -1746,7 +1746,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 export const commitEmployeeImport = async (commitEmployeeImportBody: CommitEmployeeImportBody, options?: Parameters<typeof apiFetch>[1]): Promise<CommitEmployeeImportResponse> => {
     const formData = new FormData();
-if(commitEmployeeImportBody.file !== undefined && commitEmployeeImportBody.file !== null) {
+if(commitEmployeeImportBody.file !== undefined) {
  formData.append(`file`, commitEmployeeImportBody.file);
  }
 
@@ -2290,7 +2290,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 export const changeMyPicture = async (changeMyPictureBody: ChangeMyPictureBody, options?: Parameters<typeof apiFetch>[1]): Promise<ChangeMyPictureResponse> => {
     const formData = new FormData();
-if(changeMyPictureBody.file !== undefined && changeMyPictureBody.file !== null) {
+if(changeMyPictureBody.file !== undefined) {
  formData.append(`file`, changeMyPictureBody.file);
  }
 

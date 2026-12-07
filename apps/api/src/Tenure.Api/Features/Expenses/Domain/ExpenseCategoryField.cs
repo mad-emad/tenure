@@ -41,4 +41,16 @@ public sealed class ExpenseCategoryField : ITenantOwned, IAudited
     public Guid? CreatedBy { get; private set; }
     public DateTimeOffset UpdatedAt { get; private set; }
     public Guid? UpdatedBy { get; private set; }
+
+    /// <summary>
+    /// Renaming, reordering and the mandatory flag are always allowed; the type only while the
+    /// field has no value, which the handler checks (X-72).
+    /// </summary>
+    public void Change(string name, CustomFieldType fieldType, bool isMandatory, int position)
+    {
+        Name = name;
+        FieldType = fieldType;
+        IsMandatory = isMandatory;
+        Position = position;
+    }
 }
