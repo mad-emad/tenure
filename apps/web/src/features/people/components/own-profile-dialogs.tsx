@@ -1,7 +1,9 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
+import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { Field } from "@/components/shared/field";
 import { FileUpload } from "@/components/shared/file-upload";
 import { FormDialog } from "@/components/shared/form-dialog";
@@ -102,20 +104,18 @@ export function PictureDialog({ profile, onClose }: DialogProps) {
   const invalidate = useInvalidatePeople(profile.id);
   const change = useChangeMyPicture({ mutation: { onSuccess: invalidate } });
   const remove = useRemoveMyPicture({ mutation: { onSuccess: invalidate } });
+  const [removing, setRemoving] = useState(false);
 
   async function save(data: { file: File } | { sampleKey: string }) {
     await change.mutateAsync({ data });
     notify.success("Picture changed.");
     onClose();
   }
+  // Removing asks first (X-33); a refusal stays in the confirmation.
   async function clear() {
-    try {
-      await remove.mutateAsync();
-      notify.success("Picture removed.");
-      onClose();
-    } catch (error) {
-      notify.problem(error);
-    }
+    await remove.mutateAsync();
+    notify.success("Picture removed.");
+    onClose();
   }
 
   return (
@@ -145,7 +145,7 @@ export function PictureDialog({ profile, onClose }: DialogProps) {
         )}
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           {profile.pictureUrl === null ? null : (
-            <Button variant="outline" pending={remove.isPending} onClick={() => void clear()}>
+            <Button variant="outline" onClick={() => setRemoving(true)}>
               Remove picture
             </Button>
           )}
@@ -153,6 +153,15 @@ export function PictureDialog({ profile, onClose }: DialogProps) {
             Done
           </Button>
         </div>
+        <ConfirmDialog
+          open={removing}
+          onOpenChange={setRemoving}
+          title="Remove your picture?"
+          description="Your initials are shown in its place."
+          confirmLabel="Remove picture"
+          destructive
+          onConfirm={clear}
+        />
       </DialogContent>
     </Dialog>
   );
