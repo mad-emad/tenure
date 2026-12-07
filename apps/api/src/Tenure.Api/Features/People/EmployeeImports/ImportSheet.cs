@@ -21,7 +21,7 @@ public sealed record ImportSheetRow(int Number, IReadOnlyDictionary<string, Impo
 /// <summary>
 /// Reads the first worksheet of an <c>.xlsx</c> workbook (PPL-50, PPL-52). A file that is not a
 /// workbook, has an unknown column, lacks a required column, or holds more than 1,000 data rows is
-/// refused as a whole with 400 on <c>file</c>.
+/// refused as a whole with 400 on <c>file</c>. Formulas are never evaluated (SEC-55).
 /// </summary>
 public static class ImportSheet
 {
@@ -102,7 +102,7 @@ public static class ImportSheet
         var columns = new Dictionary<int, string>();
         for (var c = 1; c <= lastColumn; c++)
         {
-            var header = TextInput.Clean(sheet.Cell(headerRow, c).GetFormattedString());
+            var header = TextInput.Clean(TextOf(sheet.Cell(headerRow, c)));
             if (header.Length == 0)
             {
                 continue;
@@ -135,6 +135,11 @@ public static class ImportSheet
 
     private static ImportCell CellOf(IXLCell cell)
     {
+        if (cell.HasFormula)
+        {
+            return new ImportCell(TextInput.Clean(TextOf(cell.CachedValue)), null);
+        }
+
         var value = cell.Value;
         if (value.IsDateTime)
         {
@@ -142,9 +147,25 @@ public static class ImportSheet
             return new ImportCell(date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), date);
         }
 
-        var text = value.IsNumber
-            ? value.GetNumber().ToString(CultureInfo.InvariantCulture)
-            : cell.GetFormattedString();
-        return new ImportCell(TextInput.Clean(text), null);
+        return new ImportCell(TextInput.Clean(TextOf(value)), null);
     }
+
+    // SEC-55: a formula cell yields, as text, the value the file saved with it; reading Value
+    // would evaluate the formula on the server.
+    private static string TextOf(IXLCell cell) =>
+        TextOf(cell.HasFormula ? cell.CachedValue : cell.Value);
+
+    private static string TextOf(XLCellValue value) =>
+        value.Type switch
+        {
+            XLDataType.Text => value.GetText(),
+            XLDataType.Number => value.GetNumber().ToString(CultureInfo.InvariantCulture),
+            XLDataType.Boolean => value.GetBoolean() ? "TRUE" : "FALSE",
+            XLDataType.DateTime => value
+                .GetDateTime()
+                .ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+            XLDataType.TimeSpan => value.GetTimeSpan().ToString("c", CultureInfo.InvariantCulture),
+            XLDataType.Error => "",
+            _ => "",
+        };
 }
