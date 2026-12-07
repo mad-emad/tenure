@@ -1,3 +1,5 @@
+using Tenure.Api.Common.Auth;
+using Tenure.Api.Common.Errors;
 using Tenure.Api.Common.Persistence;
 using Tenure.Api.Common.Tenancy;
 
@@ -51,9 +53,14 @@ public sealed class AttendanceCorrection : ITenantOwned, IAudited, IHasStatus
     public DateTimeOffset UpdatedAt { get; private set; }
     public Guid? UpdatedBy { get; private set; }
 
-    /// <summary>Approved by a person (ATT-54); the handler applies the punches (ATT-55).</summary>
+    /// <summary>
+    /// Approved by a person (ATT-54); the handler applies the punches (ATT-55). Refuses a
+    /// correction that is no longer Waiting and the requester as decider, independently of the
+    /// access service (AUTHZ-10).
+    /// </summary>
     public void Approve(Guid deciderId, DateTimeOffset at, string? note)
     {
+        EnsureDecidableBy(deciderId);
         Status = AttendanceCorrectionStatus.Approved;
         DecidedBy = deciderId;
         DecidedAt = at;
@@ -63,18 +70,42 @@ public sealed class AttendanceCorrection : ITenantOwned, IAudited, IHasStatus
     /// <summary>Approved by the system because no one else may decide it (X-47).</summary>
     public void ApproveAutomatically(DateTimeOffset at, string note)
     {
+        EnsureWaiting();
         Status = AttendanceCorrectionStatus.Approved;
         DecidedBy = null;
         DecidedAt = at;
         DecisionNote = note;
     }
 
-    /// <summary>Rejected with a note (ATT-54); attendance is unchanged.</summary>
+    /// <summary>
+    /// Rejected with a note (ATT-54); attendance is unchanged. The same refusals as
+    /// <see cref="Approve"/> (AUTHZ-10).
+    /// </summary>
     public void Reject(Guid deciderId, DateTimeOffset at, string note)
     {
+        EnsureDecidableBy(deciderId);
         Status = AttendanceCorrectionStatus.Rejected;
         DecidedBy = deciderId;
         DecidedAt = at;
         DecisionNote = note;
+    }
+
+    // AUTHZ-10 step 1 before step 3, the order the access service answers in.
+    private void EnsureDecidableBy(Guid deciderId)
+    {
+        if (deciderId == EmployeeId)
+        {
+            throw new DomainException(AccessErrors.AttendanceOwnRequest);
+        }
+
+        EnsureWaiting();
+    }
+
+    private void EnsureWaiting()
+    {
+        if (Status != AttendanceCorrectionStatus.Waiting)
+        {
+            throw DomainException.StateChanged(Status);
+        }
     }
 }
