@@ -1,3 +1,9 @@
+GET /api/v1/departments SignedIn
+POST /api/v1/departments Admin
+GET /api/v1/departments/options SignedIn
+DELETE /api/v1/departments/{id:guid} Admin
+GET /api/v1/departments/{id:guid} SignedIn
+PUT /api/v1/departments/{id:guid} Admin
 GET /api/v1/files/{id:guid} SignedIn
 GET /api/v1/instance Anonymous
 POST /api/v1/invitations/accept Anonymous

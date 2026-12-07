@@ -1,3 +1,4 @@
+using Tenure.Api.Features.Organization.Domain;
 using Tenure.Api.Tests.Support;
 
 namespace Tenure.Api.Tests.Features.Organization;
@@ -6,7 +7,10 @@ namespace Tenure.Api.Tests.Features.Organization;
 public sealed class OrganizationSweepMap : ISweepMap
 {
     public IReadOnlyDictionary<string, Type> Routes { get; } =
-        new Dictionary<string, Type>(StringComparer.Ordinal);
+        new Dictionary<string, Type>(StringComparer.Ordinal)
+        {
+            ["/api/v1/departments"] = typeof(Department),
+        };
 
     public IReadOnlyDictionary<string, Type> Members { get; } =
         new Dictionary<string, Type>(StringComparer.Ordinal);

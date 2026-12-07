@@ -11,11 +11,10 @@ public sealed class Department : ITenantOwned, IAudited
 
     private Department() { } // for EF Core
 
-    public Department(string name, string description)
+    public Department(string name, string? description)
     {
         Id = Guid.CreateVersion7();
-        Name = name;
-        Description = description;
+        Change(name, description);
     }
 
     public Guid Id { get; private set; }
@@ -27,4 +26,11 @@ public sealed class Department : ITenantOwned, IAudited
     public Guid? CreatedBy { get; private set; }
     public DateTimeOffset UpdatedAt { get; private set; }
     public Guid? UpdatedBy { get; private set; }
+
+    /// <summary>Sets the editable fields; the handler trims them and checks the name is free.</summary>
+    public void Change(string name, string? description)
+    {
+        Name = name;
+        Description = description ?? "";
+    }
 }
