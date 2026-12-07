@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { FileUpload } from "@/components/shared/file-upload";
 import { notify } from "@/components/shared/notify";
 import { Button } from "@/components/ui/button";
-import { problemMessage } from "@/lib/api/problem";
 import { useSession } from "@/lib/session/session-provider";
 
 type ImageControlProps = {
@@ -19,31 +19,23 @@ type ImageControlProps = {
 // One optional image of the Organization module (ORG-06, ORG-10, ORG-41 to ORG-43): the current
 // image, the shared upload button and "Remove". A demo organization accepts no file (DEMO-43);
 // its sample picker is not built yet, so the control says so instead of offering an upload.
+// Removing asks first with a plain confirmation, as for any single attachment (X-33).
 export function ImageControl({ label, url, onUpload, onRemove }: ImageControlProps) {
   const { organization } = useSession();
-  const [removing, setRemoving] = useState(false);
-
-  async function remove() {
-    setRemoving(true);
-    try {
-      await onRemove();
-      notify.success(`${label} removed.`);
-    } catch (error) {
-      notify.error(problemMessage(error));
-    } finally {
-      setRemoving(false);
-    }
-  }
+  const [confirming, setConfirming] = useState(false);
+  const noun = label.toLowerCase();
 
   return (
     <div className="flex flex-col gap-3">
       {url === null ? (
-        <p className="text-sm text-muted-foreground">No {label.toLowerCase()} yet.</p>
+        <p className="text-sm text-muted-foreground">No {noun} yet.</p>
       ) : (
         <img
           src={url}
           alt={label}
-          className="max-h-40 w-fit max-w-full rounded-md border object-contain"
+          width={320}
+          height={160}
+          className="h-auto max-h-40 w-fit max-w-full rounded-md border object-contain"
         />
       )}
       {organization.isDemo ? (
@@ -52,19 +44,29 @@ export function ImageControl({ label, url, onUpload, onRemove }: ImageControlPro
         <div className="flex flex-wrap items-start gap-2">
           <FileUpload
             kind="image"
-            label={
-              url === null ? `Upload ${label.toLowerCase()}` : `Replace ${label.toLowerCase()}`
-            }
+            label={url === null ? `Upload ${noun}` : `Replace ${noun}`}
             remaining={1}
             onUpload={onUpload}
           />
           {url === null ? null : (
-            <Button variant="ghost" pending={removing} onClick={() => void remove()}>
+            <Button variant="ghost" onClick={() => setConfirming(true)}>
               Remove
             </Button>
           )}
         </div>
       )}
+      <ConfirmDialog
+        open={confirming}
+        onOpenChange={setConfirming}
+        title={`Remove the ${noun}?`}
+        description={`The ${noun} is deleted. You can upload a new one.`}
+        confirmLabel={`Remove ${noun}`}
+        destructive
+        onConfirm={async () => {
+          await onRemove();
+          notify.success(`${label} removed.`);
+        }}
+      />
     </div>
   );
 }

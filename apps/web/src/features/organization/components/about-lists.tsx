@@ -31,7 +31,9 @@ export function Milestones({
               <img
                 src={m.imageUrl}
                 alt=""
-                className="mt-1 max-h-48 w-fit max-w-full rounded-md border object-contain"
+                width={384}
+                height={192}
+                className="mt-1 h-auto max-h-48 w-fit max-w-full rounded-md border object-contain"
               />
             )}
           </div>

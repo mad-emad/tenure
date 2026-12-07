@@ -41,7 +41,13 @@ function OrganizationHeader() {
               {organization.logoUrl === null ? (
                 organization.name.trim().charAt(0).toUpperCase()
               ) : (
-                <img src={organization.logoUrl} alt="" className="size-full object-cover" />
+                <img
+                  src={organization.logoUrl}
+                  alt=""
+                  width={32}
+                  height={32}
+                  className="size-full object-cover"
+                />
               )}
             </span>
             <span className="flex min-w-0 flex-col leading-tight">

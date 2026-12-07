@@ -1,5 +1,6 @@
 "use client";
 
+import { FlagIcon, UsersIcon } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
@@ -38,10 +39,6 @@ function Section({
   );
 }
 
-function Nothing({ text }: { text: string }) {
-  return <p className="text-sm text-muted-foreground">{text}</p>;
-}
-
 // The hero image and text, the mission and the values; a section with no text is not shown
 // (ORG-41).
 function Texts({ about }: { about: AboutResponse }) {
@@ -54,7 +51,9 @@ function Texts({ about }: { about: AboutResponse }) {
               <img
                 src={about.heroImageUrl}
                 alt=""
-                className="max-h-80 w-full rounded-md object-cover"
+                width={1280}
+                height={320}
+                className="h-auto max-h-80 w-full rounded-md object-cover"
               />
             )}
             {about.heroText === "" ? null : (
@@ -139,7 +138,7 @@ function AboutContent({ about, canEdit }: { about: AboutResponse; canEdit: boole
           action={add("Add milestone", { kind: "milestone", milestone: null })}
         >
           {about.milestones.length === 0 ? (
-            <Nothing text="No milestones yet." />
+            <EmptyState icon={FlagIcon} title="No milestones yet." />
           ) : (
             <Milestones milestones={about.milestones} canEdit={canEdit} onEdit={setEditing} />
           )}
@@ -148,7 +147,7 @@ function AboutContent({ about, canEdit }: { about: AboutResponse; canEdit: boole
       {showBoard ? (
         <Section title="Board" action={add("Add board member", { kind: "member", member: null })}>
           {about.boardMembers.length === 0 ? (
-            <Nothing text="No board members yet." />
+            <EmptyState icon={UsersIcon} title="No board members yet." />
           ) : (
             <Board members={about.boardMembers} canEdit={canEdit} onEdit={setEditing} />
           )}
