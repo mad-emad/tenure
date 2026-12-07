@@ -1,6 +1,8 @@
 import { NextRequest } from "next/server";
 import { describe, expect, it } from "vitest";
 import { routes } from "@/lib/routes";
+import { nonceHeader } from "@/lib/session/cookie";
+import nextConfig from "../next.config";
 import { config, contentSecurityPolicy, isSignedInPath, pageHeaders, proxy } from "./proxy";
 
 const request = (path: string, cookie?: string) =>
@@ -98,5 +100,58 @@ describe("page headers (04-security.md SEC-63)", () => {
   it("keeps robots out of everything but the landing page", () => {
     expect(pageHeaders("/", "csp")["X-Robots-Tag"]).toBeUndefined();
     expect(pageHeaders("/sign-in", "csp")["X-Robots-Tag"]).toBe("noindex, nofollow");
+  });
+
+  it("sets every page header of SEC-63 with its exact value", () => {
+    expect(pageHeaders("/leave", "the-csp")).toEqual({
+      "Content-Security-Policy": "the-csp",
+      "X-Content-Type-Options": "nosniff",
+      "Referrer-Policy": "same-origin",
+      "X-Frame-Options": "DENY",
+      "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+      "Cross-Origin-Opener-Policy": "same-origin",
+      "X-Robots-Tag": "noindex, nofollow",
+    });
+  });
+
+  it("allows no inline or remote script, only the nonce (SEC-64)", () => {
+    const script =
+      contentSecurityPolicy("abc", false)
+        .split("; ")
+        .find((directive) => directive.startsWith("script-src")) ?? "";
+    expect(script).toBe("script-src 'self' 'nonce-abc' 'strict-dynamic'");
+    expect(contentSecurityPolicy("abc", false)).not.toContain("unsafe-eval");
+  });
+
+  it.each([
+    ["a page let through", request("/leave", "tenure_session=x")],
+    ["the sign-in redirect", request("/leave")],
+    ["the landing page", request("/")],
+  ])("sends the headers on %s, with the nonce the page renders with", (_, page) => {
+    const response = proxy(page);
+    const csp = response.headers.get("content-security-policy") ?? "";
+    const expected = pageHeaders(page.nextUrl.pathname, csp);
+    for (const [name, value] of Object.entries(expected)) {
+      expect(response.headers.get(name)).toBe(value);
+    }
+    expect(csp).toMatch(/'nonce-[^']+'/);
+    expect(response.headers.get("server")).toBeNull();
+    expect(response.headers.get("x-powered-by")).toBeNull();
+    // The web container does not know whether the public URL is https, so it sends no HSTS yet
+    // (WP-02 gap G-05); the proxy in front of it does.
+    expect(response.headers.get("strict-transport-security")).toBeNull();
+  });
+
+  it("gives the framework the same nonce and policy it sends", () => {
+    const response = proxy(request("/sign-in"));
+    const csp = response.headers.get("content-security-policy") ?? "";
+    const nonce = response.headers.get(`x-middleware-request-${nonceHeader}`);
+    expect(nonce).toBeTruthy();
+    expect(csp).toContain(`'nonce-${nonce}'`);
+    expect(response.headers.get("x-middleware-request-content-security-policy")).toBe(csp);
+  });
+
+  it("turns off the framework's X-Powered-By header", () => {
+    expect(nextConfig.poweredByHeader).toBe(false);
   });
 });
