@@ -359,7 +359,7 @@ A validation failure adds `errors`, an object whose keys are camelCase JSON path
 |---|---|
 | API-15 | A broken business rule leaves a handler or an entity method only as `throw new DomainException(<Module>Errors.<Name>)`, optionally with a `detail` string for the person, or through one of the three helpers that fill the extra member of §3.5: `DomainException.Taken("name")` (`common.conflict` with `field`), `DomainException.InUse(references)` (`common.in_use` with `references`) and `DomainException.StateChanged(currentStatus)` (`common.state_changed`). One `IExceptionHandler` in `Common/Errors/` turns it into ProblemDetails with the status stored on the error code. Handlers contain no `try`/`catch` for expected failures. Pure functions in `<Module>Rules.cs` return values (for example a result record with a reason) and the caller decides whether to throw. |
 | API-16 | Every code is `<prefix>.<reason>`, both parts snake_case. The prefix is `common` for the platform codes in `Common/Errors/CommonErrors.cs`; the module's name in lower case (§2.2) for the codes in that module's `<Module>Errors.cs`; and, for the access checks in `Common/Auth/AccessErrors.cs`, the module whose record is concerned. An `ErrorCode` carries its HTTP status: it is a `public static readonly ErrorCode` field created with `ErrorCode.Create(code, status, title)` or the shorthands `ErrorCode.Conflict(code, title)` (409) and `ErrorCode.Rule(code, title)` (422). No handler chooses a status; it is fixed beside the code. 401 is used only by sign-in and session validation (`04-security.md` SEC-03, SEC-10), 400 only by the codes the catalogue gives it, and 500 only by `common.internal_error`. A rule that is checked when a request is filed and checked again when it is decided has two fields with one code, 422 for the first and 409 for the re-check (the catalogue marks them); no other code has two statuses. An architecture test fails when a code's prefix does not match the file that declares it, when one code is declared twice with the same status, or when a status is outside 400, 401, 403, 404, 409, 413, 415, 422, 429, 500 and 503. |
-| API-17 | The catalogue above is complete, and every code in it is declared in the file it names. A code is added by the integrator (WP-101), in the same change as its field and its row here; a chapter that needs a new refusal cites a catalogue code or asks for one. Every ProblemDetails response carries a `code`: the platform fills it from the status for responses the framework produces (an empty 404 becomes `common.not_found`, an empty 401 `common.unauthenticated`, an empty 403 `common.forbidden`), through `AddProblemDetails` customization and status-code pages. |
+| API-17 | The catalogue above is complete, and every code in it is declared in the file it names. A code is added by the integrator (WP-101), in the same change as its field and its row here; a chapter that needs a new refusal cites a catalogue code or asks for one. Every ProblemDetails response carries a `code`: the platform fills it from the status for responses the framework produces (an empty 404 becomes `common.not_found`, an empty 401 `common.unauthenticated`, an empty 403 `common.forbidden`), through `AddProblemDetails` customization and status-code pages. The contract documents every failure status an operation can answer as a problem-details body, including the platform ones (400, 401, 403, 413, 415, 429, 500, which `Common/OpenApi/ProblemResponses.cs` adds from the endpoint's shape), and a handler declares with `.ProducesProblem(...)` each status it raises by throwing. |
 | API-18 | Database errors are translated in one place: a unique-index violation becomes 409 `common.conflict`, with `field` taken from the EF Core model: the index whose database name is the violated constraint, its last property in camelCase (`NormalizedEmail` gives `email`); a filtered index on a state (`_open`, `_waiting`, `_active`, `_single`, `_upload`) gives no `field`; a foreign-key violation on delete becomes 409 `common.in_use` with an empty `references`; a concurrency failure (API-30) becomes 409 `common.state_changed` with `currentStatus` read back from the database. These are backstops: a handler checks the expected cases first and throws with the details the person needs (for example `DomainException.InUse` with the counts of `02-rules/cross-cutting.md` X-32). |
 | API-19 | A 500 response never contains an exception message, a stack trace, SQL or a configuration value. The exception is logged with the trace id, which is also returned, so a report from a person can be matched to the log line. |
 | API-20 | Validation error keys are camelCase JSON paths that match the generated TypeScript request types, so the web app can place each message on its form field without translation. An integration test posts an invalid nested request and asserts the keys. |
@@ -497,6 +497,9 @@ apps/api/src/Tenure.Api/Features/Organization/
 ├── OrganizationErrors.cs
 └── OrganizationDemoSeed.cs
 apps/api/tests/Tenure.Api.Tests/Features/Organization/DepartmentsEndpointsTests.cs
+apps/api/tests/Tenure.Api.Tests/Features/Organization/ListDepartmentsTests.cs
+apps/api/tests/Tenure.Api.Tests/Features/Organization/DeleteDepartmentTests.cs
+apps/api/tests/Tenure.Api.Tests/Features/Organization/DepartmentBuilders.cs
 ```
 
 **Entity** (`Domain/Department.cs`). The entity guards its own invariants; the handler never sets a field directly.
@@ -579,6 +582,7 @@ public static class ListDepartments
     public static RouteHandlerBuilder Map(RouteGroupBuilder group) =>
         group.MapGet("", Handle)
             .WithName(nameof(ListDepartments))
+            .WithDescription("`q` searches the department name.")   // API-59
             .RequireAuthorization(Policies.SignedIn);
 
     internal static async Task<Ok<PagedResponse<Item>>> Handle(
@@ -609,24 +613,26 @@ namespace Tenure.Api.Features.Organization.Departments;
 
 public static class CreateDepartment
 {
+    // Every text is cleaned as it is bound, so validation sees the cleaned value (X-80).
     public sealed record Request
     {
         [Required, StringLength(Department.NameMaxLength)]
-        public required string Name { get; init; }
+        public required string Name { get; init => field = TextInput.Clean(value); }
 
         [StringLength(Department.DescriptionMaxLength)]
-        public string? Description { get; init; }
+        public string? Description { get; init => field = TextInput.Clean(value); }
     }
 
     public static RouteHandlerBuilder Map(RouteGroupBuilder group) =>
         group.MapPost("", Handle)
             .WithName(nameof(CreateDepartment))
+            .ProducesProblem(StatusCodes.Status409Conflict)   // raised by throwing (API-17)
             .RequireAuthorization(Policies.Admin);
 
     internal static async Task<Created<DepartmentResponse>> Handle(
         Request request, AppDbContext db, IActivityLog activity, CancellationToken ct)
     {
-        var name = request.Name.Trim();
+        var name = request.Name;
 
         // The column's collation makes this comparison case-insensitive, like the unique index.
         if (await db.Set<Department>().AnyAsync(d => d.Name == name, ct))
@@ -634,7 +640,7 @@ public static class CreateDepartment
             throw DomainException.Taken("name");        // 409 common.conflict, field "name"
         }
 
-        var department = new Department(name, request.Description?.Trim());
+        var department = new Department(name, request.Description);
         db.Add(department);
         activity.Record(ActivityAction.Created, department);
         await db.SaveChangesAsync(ct);
@@ -644,7 +650,7 @@ public static class CreateDepartment
 }
 ```
 
-`GetDepartment` returns `Results<Ok<DepartmentResponse>, NotFound>` from a filtered, projected lookup; a department of another organization is simply not found. `UpdateDepartment` loads the tracked entity (404 when absent), checks the name against the other departments (`d.Id != id`, then `DomainException.Taken("name")`), calls `Change`, records the activity and saves. `ListDepartmentOptions` returns every department as `{ id, name }` ordered by name, unpaged (API-59).
+`GetDepartment` returns `Results<Ok<DepartmentResponse>, NotFound>` from a filtered, projected lookup; a department of another organization is simply not found. `UpdateDepartment` has the same request record as `CreateDepartment`, declares 404 and 409 with `.ProducesProblem`, loads the tracked entity with `db.RequireAsync<Department>(id, ct)` (404 when absent, §3.6), checks the name against the other departments (`d.Id != id`, then `DomainException.Taken("name")`), calls `Change`, records the activity with an `ActivityDetails` listing one `FieldChange` per changed field, and saves. `ListDepartmentOptions` returns every department as `{ id, name }` ordered by name, unpaged (API-59).
 
 **Delete** (`Departments/DeleteDepartment.cs`). The shape of every "really deleted, refused when in use" record.
 
@@ -654,16 +660,14 @@ public static class DeleteDepartment
     public static RouteHandlerBuilder Map(RouteGroupBuilder group) =>
         group.MapDelete("/{id:guid}", Handle)
             .WithName(nameof(DeleteDepartment))
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status409Conflict)
             .RequireAuthorization(Policies.Admin);
 
-    internal static async Task<Results<NoContent, NotFound>> Handle(
+    internal static async Task<NoContent> Handle(
         Guid id, AppDbContext db, IActivityLog activity, CancellationToken ct)
     {
-        var department = await db.Set<Department>().SingleOrDefaultAsync(d => d.Id == id, ct);
-        if (department is null)
-        {
-            return TypedResults.NotFound();
-        }
+        var department = await db.RequireAsync<Department>(id, ct);   // 404 common.not_found
 
         var references = EntityReferences.Of(
             ("Employee", await db.Set<Employee>().CountAsync(e => e.DepartmentId == id, ct)),
@@ -728,48 +732,54 @@ public sealed class OrganizationEndpoints : IEndpointGroup
 
 **Demo seed** (`OrganizationDemoSeed.cs`) creates the six departments of `09-demo.md` and registers them in `DemoSeedContext` by key, so later seeds can place people in them.
 
-**Tests** (`DepartmentsEndpointsTests.cs`). Each test builds its own organization with `TestOrganization` (the minimal profile of §3.4); nothing is shared between tests. Assertions use xUnit's built-in `Assert` (`07-testing.md`).
+**Tests** (`DepartmentsEndpointsTests.cs`, with the list and delete cases split into `ListDepartmentsTests.cs` and `DeleteDepartmentTests.cs` by use case, `07-testing.md` TEST-07). Each test builds its own organization with `TestOrganization` (the minimal profile of §3.4) on the run's shared `TestHost`; nothing is shared between tests. Assertions use xUnit's built-in `Assert` and `Problems.AssertAsync` for a problem body (`07-testing.md`).
 
 ```csharp
-public sealed class DepartmentsEndpointsTests
+[Trait("Kind", "Integration")]
+public sealed class DepartmentsEndpointsTests(TestHost host)
 {
+    private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
     [Fact]
     public async Task Admin_creates_a_department_and_it_appears_in_the_list()
     {
-        var org = await TestOrganization.CreateAsync();
-        var admin = await AuthedClient.For(org.Admin);
+        var org = await TestOrganization.CreateAsync(await host.ApiAsync(), Ct);
+        using var admin = await AuthedClient.ForAsync(org.Admin, Ct);
 
-        var created = await admin.PostAsJsonAsync("/api/v1/departments", new { name = "Research" });
+        using var created = await admin.PostAsJsonAsync("/api/v1/departments", new { name = "Research" }, Ct);
 
         Assert.Equal(HttpStatusCode.Created, created.StatusCode);
-        var list = await admin.GetFromJsonAsync<PagedResponse<ListDepartments.Item>>("/api/v1/departments");
+        var list = await admin.GetFromJsonAsync<PagedResponse<ListDepartments.Item>>("/api/v1/departments", Ct);
         Assert.Contains(list!.Items, d => d.Name == "Research");
     }
 
     [Fact]
     public async Task An_employee_cannot_create_a_department()
     {
-        var org = await TestOrganization.CreateAsync();
-        var sam = await org.AddEmployee("Sam Lee");
+        var org = await TestOrganization.CreateAsync(await host.ApiAsync(), Ct);
+        using var sam = await AuthedClient.ForAsync(await org.AddPersonAsync(Ct, "Sam Lee"), Ct);
 
-        var response = await (await AuthedClient.For(sam))
-            .PostAsJsonAsync("/api/v1/departments", new { name = "Research" });
+        using var response = await sam.PostAsJsonAsync("/api/v1/departments", new { name = "Research" }, Ct);
 
-        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+        await Problems.AssertAsync(response, HttpStatusCode.Forbidden, "common.forbidden");
     }
 
     [Fact]
     public async Task A_name_differing_only_in_case_is_a_conflict_on_the_name_field() { /* 409, common.conflict, field "name" */ }
 
     [Fact]
-    public async Task A_department_with_people_cannot_be_deleted() { /* 409, common.in_use, references Employee: 1 */ }
+    public async Task Text_is_cleaned_before_it_is_validated_and_stored() { /* X-80: a NUL byte and CRLF */ }
 
-    [Fact]
-    public async Task An_empty_name_is_a_validation_error_on_the_name_field() { /* 400, errors.name */ }
+    [Theory]
+    public async Task A_name_empty_once_cleaned_is_a_validation_error_on_the_name_field(string? name) { /* 400, errors.name */ }
 }
+
+// DeleteDepartmentTests.cs
+[Fact]
+public async Task A_department_with_people_in_any_state_cannot_be_deleted() { /* 409, common.in_use, references Employee: 1 */ }
 ```
 
-The exact test-support API (`ApiFactory`, the shared test host behind both helpers; `TestOrganization` and its builder methods; `AuthedClient`) is fixed by `07-testing.md`; the other organization's case (404 on another organization's id) is covered for every route by the sweep test of `04-security.md` and needs no per-module copy.
+The exact test-support API (`TestHost`, the run's shared `ApiFactory`; `TestOrganization` and its builder methods; `AuthedClient`; `Problems`) is fixed by `07-testing.md`; the other organization's case (404 on another organization's id) is covered for every route by the sweep test of `04-security.md` and needs no per-module copy.
 
 ## 5. The API contract
 
@@ -1246,9 +1256,11 @@ apps/web/src/app/(app)/admin/departments/page.tsx
 apps/web/src/features/organization/schemas.ts
 apps/web/src/features/organization/schemas.test.ts
 apps/web/src/features/organization/hooks/use-invalidate-departments.ts
+apps/web/src/features/organization/hooks/use-invalidate-departments.test.tsx
 apps/web/src/features/organization/components/departments-page.tsx
 apps/web/src/features/organization/components/department-form-dialog.tsx
 apps/web/src/features/organization/components/delete-department-dialog.tsx
+apps/web/src/features/organization/components/delete-department-dialog.test.tsx
 ```
 
 **Page** (`app/(app)/admin/departments/page.tsx`). Thin: a title and one feature component. The `admin/layout.tsx` guard already applies.
@@ -1270,6 +1282,8 @@ export default function Page() {
 import { z } from "zod";
 import type { CreateDepartmentRequest } from "@/lib/api/generated/model";
 
+// The API's limits (02-rules/organization.md ORG-20), repeated for early feedback; the API stays
+// the authority. Typed against the generated request, so an API change breaks this file.
 export const departmentSchema = z.object({
   name: z.string().trim().min(1, "Enter a name.").max(100, "Use 100 characters or fewer."),
   description: z.string().trim().max(500, "Use 500 characters or fewer."),
@@ -1278,21 +1292,28 @@ export const departmentSchema = z.object({
 export type DepartmentFormValues = z.infer<typeof departmentSchema>;
 ```
 
-**Invalidation** (`features/organization/hooks/use-invalidate-departments.ts`). One place says which queries a department change affects.
+**Invalidation** (`features/organization/hooks/use-invalidate-departments.ts`). One place says which queries a department change affects; given a department's id, it also refreshes that department's own query, which the list key does not reach (WEB-18). Its test seeds a query client and checks which queries are invalidated.
 
 ```ts
 import { useQueryClient } from "@tanstack/react-query";
 import {
+  getGetDepartmentQueryKey,
   getListDepartmentOptionsQueryKey,
   getListDepartmentsQueryKey,
 } from "@/lib/api/generated/organization/organization";
 
-export function useInvalidateDepartments() {
+// Every department change refreshes the same queries: each page and search of the list, and the
+// options of every department picker (WEB-18). A change to one department also refreshes that
+// department's own query; its key is the record's path, so the list key's prefix does not reach it.
+export function useInvalidateDepartments(id?: string) {
   const queryClient = useQueryClient();
   return () =>
     Promise.all([
       queryClient.invalidateQueries({ queryKey: getListDepartmentsQueryKey() }),
       queryClient.invalidateQueries({ queryKey: getListDepartmentOptionsQueryKey() }),
+      ...(id === undefined
+        ? []
+        : [queryClient.invalidateQueries({ queryKey: getGetDepartmentQueryKey(id) })]),
     ]);
 }
 ```
@@ -1315,10 +1336,13 @@ import { DepartmentFormDialog } from "./department-form-dialog";
 
 const columns: DataTableColumn<ListDepartmentsItem>[] = [
   { id: "name", header: "Name", sortKey: "name", cell: (d) => d.name },
-  { id: "description", header: "Description", cell: (d) => d.description ?? "" },
-  { id: "people", header: "People", cell: (d) => d.peopleCount },
+  { id: "description", header: "Description", cell: (d) => d.description },
+  { id: "people", header: "People", align: "end", cell: (d) => d.peopleCount },
 ];
 
+// The departments of the organization (02-rules/organization.md ORG-20 to ORG-25). The page is
+// in the Organization area, so every person who can open it is an Admin and the actions need no
+// `can` flags (API-25).
 export function DepartmentsPage() {
   const table = useTableState({ defaultSort: "name" });
   const departments = useListDepartments(table.params);
@@ -1357,7 +1381,7 @@ export function DepartmentsPage() {
 
 The page sits in the Organization area, so the actions need no `can` flags: every person who can open it is an Admin. A page in the Me area that shows actions on records renders them from the `can` object of each record instead (API-25).
 
-**Form** (`features/organization/components/department-form-dialog.tsx`).
+**Form** (`features/organization/components/department-form-dialog.tsx`). The list page mounts it only while it is open, so `useForm` takes the chosen department's values each time.
 
 ```tsx
 "use client";
@@ -1381,8 +1405,9 @@ type DepartmentFormDialogProps = {
   onClose: () => void;
 };
 
+// Adds a department, or edits one when `department` is given (UI-45: a short form in a dialog).
 export function DepartmentFormDialog({ department, onClose }: DepartmentFormDialogProps) {
-  const invalidate = useInvalidateDepartments();
+  const invalidate = useInvalidateDepartments(department?.id);
   const create = useCreateDepartment({ mutation: { onSuccess: invalidate } });
   const update = useUpdateDepartment({ mutation: { onSuccess: invalidate } });
   const form = useForm<DepartmentFormValues>({
@@ -1413,14 +1438,14 @@ export function DepartmentFormDialog({ department, onClose }: DepartmentFormDial
       onSubmit={submit}
       submitLabel={department ? "Save" : "Add department"}
     >
-      <Field variant="text" control={form.control} name="name" label="Name" />
+      <Field variant="text" control={form.control} name="name" label="Name" required />
       <Field variant="textarea" control={form.control} name="description" label="Description" />
     </FormDialog>
   );
 }
 ```
 
-**Delete** (`features/organization/components/delete-department-dialog.tsx`). Deleting a department is irreversible, so `ConfirmDialog` in its `typed` variant asks for the department's name. A refusal because the department is in use is shown inside the dialog as the sentence `problemMessage` builds from `references` (WEB-27).
+**Delete** (`features/organization/components/delete-department-dialog.tsx`). Deleting a department is irreversible, so `ConfirmDialog` in its `typed` variant asks for the department's name. A refusal because the department is in use is shown inside the dialog as the sentence `problemMessage` builds from `references` (WEB-27). `ConfirmDialog` closes itself once `onConfirm` resolves, so `onConfirm` does not call `onClose`; a component test checks that it closes once.
 
 ```tsx
 "use client";
@@ -1434,25 +1459,27 @@ import { useInvalidateDepartments } from "../hooks/use-invalidate-departments";
 
 type DeleteDepartmentDialogProps = { department: ListDepartmentsItem; onClose: () => void };
 
+// Deleting is permanent, so the person types the department's name (X-33, UI-29). A refusal
+// because the department is in use stays in the dialog as the sentence of X-32.
 export function DeleteDepartmentDialog({ department, onClose }: DeleteDepartmentDialogProps) {
-  const invalidate = useInvalidateDepartments();
+  const invalidate = useInvalidateDepartments(department.id);
   const remove = useDeleteDepartment({ mutation: { onSuccess: invalidate } });
 
   return (
     <ConfirmDialog
       open
       onOpenChange={(open) => (open ? undefined : onClose())}
-      title={`Delete ${department.name}?`}
+      title={`Delete department ${department.name}?`}
       description="This cannot be undone."
       confirmLabel="Delete department"
       variant="typed"
       recordName={department.name}
       pending={remove.isPending}
-      error={remove.error ? problemMessage(remove.error) : undefined}
+      error={remove.error === null ? undefined : problemMessage(remove.error, "department")}
       onConfirm={async () => {
         await remove.mutateAsync({ id: department.id });
+        // ConfirmDialog closes itself once this resolves.
         notify.success("Department deleted.");
-        onClose();
       }}
     />
   );
@@ -1466,12 +1493,17 @@ import { describe, expect, it } from "vitest";
 import { departmentSchema } from "./schemas";
 
 describe("departmentSchema", () => {
-  it("trims the name", () => {
+  it("ORG-20 trims the name", () => {
     expect(departmentSchema.parse({ name: "  Research ", description: "" }).name).toBe("Research");
   });
 
-  it("rejects a name of only spaces", () => {
+  it("ORG-20 rejects a name of only spaces", () => {
     expect(departmentSchema.safeParse({ name: "   ", description: "" }).success).toBe(false);
+  });
+
+  it("ORG-20 rejects a description over 500 characters", () => {
+    const description = "a".repeat(501);
+    expect(departmentSchema.safeParse({ name: "Research", description }).success).toBe(false);
   });
 });
 ```

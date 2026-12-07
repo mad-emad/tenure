@@ -583,6 +583,8 @@ Budget for the whole command on a warm machine with the test database already ru
 
 ### 6.2 Root `AGENTS.md`
 
+The file in the repository also has a **Recipes** section, written by WP-04 against the Departments slice (the reference implementation). That section is kept in the file itself, not copied here; every other part follows the text below.
+
 ````markdown
 # Tenure: rules for agents and contributors
 
