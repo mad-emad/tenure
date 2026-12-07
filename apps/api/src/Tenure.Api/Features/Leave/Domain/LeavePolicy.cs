@@ -75,4 +75,59 @@ public sealed class LeavePolicy : ITenantOwned, IAudited
 
     public static LeavePolicy Unpaid(string name, DateOnly validFrom) =>
         new(name, LeavePolicyType.Unpaid, validFrom);
+
+    /// <summary>A new policy with the fields of the create form.</summary>
+    public static LeavePolicy Create(LeavePolicySettings settings)
+    {
+        var policy = new LeavePolicy(settings.Name, settings.Type, settings.ValidFrom);
+        policy.Change(settings);
+        return policy;
+    }
+
+    /// <summary>
+    /// Sets every editable field (LEAVE-01, LEAVE-02). The paid terms are kept only for a Paid
+    /// policy and the cap only with a yearly reset, as the type check of DM-80 requires; the
+    /// handler refuses a type change of a policy in use (LEAVE-05).
+    /// </summary>
+    public void Change(LeavePolicySettings settings)
+    {
+        var paid = settings.Type == LeavePolicyType.Paid;
+        Name = settings.Name;
+        Description = settings.Description;
+        Color = settings.Color;
+        Type = settings.Type;
+        EntitlementDays = paid ? settings.EntitlementDays : null;
+        AccrualFrequency = paid ? settings.AccrualFrequency : null;
+        GrantTiming = paid ? settings.GrantTiming : null;
+        ResetFrequency = paid ? settings.ResetFrequency : null;
+        CarryForwardDays =
+            paid && settings.ResetFrequency == Domain.ResetFrequency.Yearly
+                ? settings.CarryForwardDays
+                : null;
+        WaitingPeriodValue = settings.WaitingPeriodValue;
+        WaitingPeriodUnit = settings.WaitingPeriodUnit;
+        ValidFrom = settings.ValidFrom;
+        ValidUntil = settings.ValidUntil;
+        AudienceScope = settings.AudienceScope;
+        AudienceIds = settings.AudienceScope == AudienceScope.Everyone ? [] : settings.AudienceIds;
+    }
 }
+
+/// <summary>The editable fields of a leave policy, as the create and edit forms send them.</summary>
+public sealed record LeavePolicySettings(
+    string Name,
+    string Description,
+    TagColor Color,
+    LeavePolicyType Type,
+    decimal? EntitlementDays,
+    AccrualFrequency? AccrualFrequency,
+    GrantTiming? GrantTiming,
+    ResetFrequency? ResetFrequency,
+    decimal? CarryForwardDays,
+    int WaitingPeriodValue,
+    WaitingPeriodUnit WaitingPeriodUnit,
+    DateOnly ValidFrom,
+    DateOnly? ValidUntil,
+    AudienceScope AudienceScope,
+    Guid[] AudienceIds
+);

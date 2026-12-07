@@ -1,3 +1,5 @@
+using Tenure.Api.Common.Auth;
+using Tenure.Api.Common.Errors;
 using Tenure.Api.Common.Persistence;
 using Tenure.Api.Common.Tenancy;
 
@@ -55,4 +57,121 @@ public sealed class LeaveRequest : ITenantOwned, IAudited, IHasStatus
     public Guid? CreatedBy { get; private set; }
     public DateTimeOffset UpdatedAt { get; private set; }
     public Guid? UpdatedBy { get; private set; }
+
+    /// <summary>
+    /// Approved by a person (the state table of 02-rules/leave.md); the handler has re-checked
+    /// LEAVE-55, LEAVE-63 and the end date. Refuses a request that is no longer Waiting and the
+    /// requester as decider, independently of the access service (AUTHZ-10, LEAVE-72).
+    /// </summary>
+    public void Approve(Guid deciderId, DateTimeOffset at, string? note)
+    {
+        EnsureDecidableBy(deciderId);
+        Status = LeaveRequestStatus.Approved;
+        DecidedBy = deciderId;
+        DecidedAt = at;
+        DecisionNote = note ?? "";
+    }
+
+    /// <summary>Approved by the system because no one else may decide it (X-47).</summary>
+    public void ApproveAutomatically(DateTimeOffset at, string note)
+    {
+        EnsureWaiting();
+        Status = LeaveRequestStatus.Approved;
+        DecidedBy = null;
+        DecidedAt = at;
+        DecisionNote = note;
+    }
+
+    /// <summary>
+    /// Rejected with a note; its leave days stop being live, which releases the reservation
+    /// (DM-154). The same refusals as <see cref="Approve"/>.
+    /// </summary>
+    public void Reject(
+        Guid deciderId,
+        DateTimeOffset at,
+        string note,
+        IEnumerable<LeaveRequestDay> days
+    )
+    {
+        EnsureDecidableBy(deciderId);
+        Status = LeaveRequestStatus.Rejected;
+        DecidedBy = deciderId;
+        DecidedAt = at;
+        DecisionNote = note;
+        Release(days);
+    }
+
+    /// <summary>
+    /// Cancelled and kept (LEAVE-71); its leave days stop being live (DM-154). A Waiting request is
+    /// cancelled by its requester only. Approved leave is cancelled by someone else (AUTHZ-10),
+    /// only while its first leave day is after today (LEAVE-73), with a note that becomes the
+    /// decision note, because cancelling approved leave is a decision (04-security.md section 4.4).
+    /// </summary>
+    public void Cancel(
+        Guid actorId,
+        DateTimeOffset at,
+        string? note,
+        DateOnly today,
+        DateOnly firstLeaveDay,
+        IEnumerable<LeaveRequestDay> days
+    )
+    {
+        if (Status == LeaveRequestStatus.Waiting)
+        {
+            if (actorId != EmployeeId)
+            {
+                throw new DomainException(CommonErrors.Forbidden);
+            }
+        }
+        else if (Status == LeaveRequestStatus.Approved)
+        {
+            if (actorId == EmployeeId)
+            {
+                throw new DomainException(AccessErrors.LeaveOwnRequest);
+            }
+
+            if (firstLeaveDay <= today)
+            {
+                throw DomainException.StateChanged(Status);
+            }
+
+            DecisionNote = note ?? "";
+        }
+        else
+        {
+            throw DomainException.StateChanged(Status);
+        }
+
+        Status = LeaveRequestStatus.Cancelled;
+        CancelledBy = actorId;
+        CancelledAt = at;
+        Release(days);
+    }
+
+    private static void Release(IEnumerable<LeaveRequestDay> days)
+    {
+        foreach (var day in days)
+        {
+            day.Release();
+        }
+    }
+
+    // AUTHZ-10 step 1 before step 3, the order the access service answers in.
+    private void EnsureDecidableBy(Guid deciderId)
+    {
+        if (deciderId == EmployeeId)
+        {
+            throw new DomainException(AccessErrors.LeaveOwnRequest);
+        }
+
+        EnsureWaiting();
+    }
+
+    private void EnsureWaiting()
+    {
+        if (Status != LeaveRequestStatus.Waiting)
+        {
+            throw DomainException.StateChanged(Status);
+        }
+    }
 }
