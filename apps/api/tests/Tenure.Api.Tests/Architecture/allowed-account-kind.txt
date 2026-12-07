@@ -15,3 +15,18 @@ Features/Identity/DummyAccount.cs
 Features/Identity/Sessions/GetSession.cs
 # Setup creates the first Admin (SEC-33).
 Features/Setup/OrganizationFactory.cs
+# People's account administration (04-security.md §4.5, 02-rules/people.md PPL-02, PPL-49, PPL-61,
+# PPL-86): creating accounts, the people list and export, the private profile, the account-kind
+# and compensation-permission endpoints, the last-Admin check, Admin-only mentions and the demo
+# roster.
+Features/People/Employees/ChangeAccountKind.cs
+Features/People/Employees/EmployeeRow.cs
+Features/People/Employees/ExportEmployees.cs
+Features/People/Employees/GetEmployeeProfile.cs
+Features/People/Employees/ListEmployees.cs
+Features/People/Employees/SetCompensationHolder.cs
+Features/People/PendingEntityMethods.cs
+Features/People/PeopleDemoSeed.cs
+Features/People/PeopleGuards.cs
+Features/People/PersonWriter.cs
+Features/People/RecordComments/RecordCommentWriter.cs

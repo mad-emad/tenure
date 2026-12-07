@@ -39,4 +39,7 @@ public sealed class Comment : ITenantOwned, IAudited
 
     public static Comment OnEmployee(Guid employeeId, Guid authorId, string body) =>
         new(null, employeeId, authorId, body);
+
+    /// <summary>Only the author edits their comment (PPL-72); the handler checks who calls.</summary>
+    public void Edit(string body) => Body = body;
 }

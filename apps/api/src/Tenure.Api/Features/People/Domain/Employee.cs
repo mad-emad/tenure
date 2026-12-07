@@ -88,4 +88,79 @@ public sealed class Employee : ITenantOwned, IAudited
 
     /// <summary>Sets the direct reporting manager; the People module checks cycles first (DM-152).</summary>
     public void ReportTo(Employee? manager) => ReportingManagerId = manager?.Id;
+
+    /// <summary>Sets the direct reporting manager by id, after the cycle and ended checks (ORG-31, ORG-32).</summary>
+    public void ReportTo(Guid? managerId) => ReportingManagerId = managerId;
+
+    public void Rename(string name) => Name = name;
+
+    /// <summary>The employment fields an Admin edits (PPL-02, PPL-04); the number never changes (PPL-12).</summary>
+    public void ChangeEmployment(
+        Guid companyId,
+        string jobTitle,
+        DateOnly joiningDate,
+        WorkType workType,
+        TimeType timeType,
+        NoticePeriod noticePeriod,
+        string workLocation
+    )
+    {
+        CompanyId = companyId;
+        JobTitle = jobTitle;
+        JoiningDate = joiningDate;
+        WorkType = workType;
+        TimeType = timeType;
+        NoticePeriod = noticePeriod;
+        WorkLocation = workLocation;
+    }
+
+    /// <summary>The private details only an Admin changes (PPL-02).</summary>
+    public void ChangePersonalDetails(
+        Gender? gender,
+        DateOnly? dateOfBirth,
+        string nationality,
+        MaritalStatus? maritalStatus
+    )
+    {
+        Gender = gender;
+        DateOfBirth = dateOfBirth;
+        Nationality = nationality;
+        MaritalStatus = maritalStatus;
+    }
+
+    /// <summary>Contact details and emergency contact: the fields the person may edit themself (PPL-03).</summary>
+    public void ChangeContactDetails(
+        string phone,
+        string personalEmail,
+        string address,
+        string emergencyContactName,
+        string emergencyContactPhone,
+        string emergencyContactRelation
+    )
+    {
+        Phone = phone;
+        PersonalEmail = personalEmail;
+        Address = address;
+        EmergencyContactName = emergencyContactName;
+        EmergencyContactPhone = emergencyContactPhone;
+        EmergencyContactRelation = emergencyContactRelation;
+    }
+
+    /// <summary>Clears an end date that is still in the future (PPL-84).</summary>
+    public void ClearEndDate()
+    {
+        EndDate = null;
+        EndReason = null;
+    }
+
+    /// <summary>
+    /// Rehires an Ended person from a new joining date: the end is cleared, the number, account and
+    /// history stay (PPL-85).
+    /// </summary>
+    public void Reactivate(DateOnly joiningDate)
+    {
+        EndDate = null;
+        EndReason = null;
+        JoiningDate = joiningDate;
+    }
 }
