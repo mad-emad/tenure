@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { PlaceholderPage } from "@/components/shared/placeholder-page";
+import { PersonFormPage } from "@/features/people/components/person-form-page";
 
-export const metadata: Metadata = { title: "Add an employee" };
+export const metadata: Metadata = { title: "Add person" };
 
-export default function AdminEmployeesNewPage() {
-  return <PlaceholderPage title="Add an employee" />;
+export default function Page() {
+  return <PersonFormPage />;
 }

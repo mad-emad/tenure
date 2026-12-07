@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   contactSchema,
+  editPersonSchema,
+  toUpdateRequest,
   endEmploymentSchema,
   newPersonSchema,
   type NewPersonValues,
@@ -67,6 +69,22 @@ describe("newPersonSchema", () => {
       personalEmail: "not-an-email",
     });
     expect(result.error?.issues.map((issue) => issue.path[0])).toEqual(["phone", "personalEmail"]);
+  });
+});
+
+describe("editPersonSchema", () => {
+  it("PPL-04 ignores the work email and shift and leaves them out of the request", () => {
+    const parsed = editPersonSchema.parse({
+      ...person,
+      workEmail: "",
+      shiftId: "",
+      departmentId: "none",
+    });
+    const request = toUpdateRequest(parsed);
+    expect(request.departmentId).toBeNull();
+    expect(Object.keys(request)).not.toContain("workEmail");
+    expect(Object.keys(request)).not.toContain("shiftId");
+    expect(Object.keys(request)).not.toContain("sendInvitation");
   });
 });
 

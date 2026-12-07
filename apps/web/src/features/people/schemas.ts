@@ -41,11 +41,14 @@ const workEmail = required(256, "Enter the work email.").pipe(
 
 const date = (empty: string) => z.string({ error: empty }).min(1, empty);
 
-/** An optional choice or date: the empty value of a select or a cleared date is null. */
+/** The "None" choice of an optional select (a select has no empty item). */
+export const noneValue = "none";
+
+/** An optional choice or date: "None", an empty value or a cleared date is null. */
 const optional = <T extends string>(schema: z.ZodType<T>) =>
   z
-    .union([schema, z.literal(""), z.null()])
-    .transform((value) => (value === "" || value === null ? null : value));
+    .union([z.literal(noneValue), z.literal(""), z.null(), schema])
+    .transform((value) => (value === "" || value === null || value === noneValue ? null : value));
 
 const optionalId = optional(z.string());
 
@@ -80,8 +83,41 @@ export const newPersonSchema = z.object({
   sendInvitation: z.boolean(),
 }) satisfies z.ZodType<CreateEmployeeRequest>;
 
-/** An Admin's edit of a person (PPL-04); the work email has its own action. */
-export const personSchema = z.object(personFields) satisfies z.ZodType<UpdateEmployeeRequest>;
+/**
+ * An Admin's edit of a person (PPL-04), on the same form as "Add person": the work email has its
+ * own action and the shift its own page, so their fields are hidden and not checked.
+ */
+export const editPersonSchema = newPersonSchema.extend({
+  workEmail: z.string(),
+  shiftId: z.string(),
+  sendInvitation: z.boolean(),
+});
+
+/** The edit request: the person's fields without the three that only "Add person" sends. */
+export function toUpdateRequest(values: PersonOutput): UpdateEmployeeRequest {
+  return {
+    name: values.name,
+    companyId: values.companyId,
+    departmentId: values.departmentId,
+    reportingManagerId: values.reportingManagerId,
+    jobTitle: values.jobTitle,
+    joiningDate: values.joiningDate,
+    workType: values.workType,
+    timeType: values.timeType,
+    noticePeriod: values.noticePeriod,
+    workLocation: values.workLocation,
+    gender: values.gender,
+    dateOfBirth: values.dateOfBirth,
+    nationality: values.nationality,
+    maritalStatus: values.maritalStatus,
+    phone: values.phone,
+    personalEmail: values.personalEmail,
+    address: values.address,
+    emergencyContactName: values.emergencyContactName,
+    emergencyContactPhone: values.emergencyContactPhone,
+    emergencyContactRelation: values.emergencyContactRelation,
+  };
+}
 
 /** The fields a person edits on their own profile (PPL-03). */
 export const contactSchema = z.object({
@@ -120,7 +156,7 @@ export const reactivateSchema = z.object({
 }) satisfies z.ZodType<ReactivateEmployeeRequest>;
 
 export type NewPersonValues = z.input<typeof newPersonSchema>;
-export type PersonValues = z.input<typeof personSchema>;
+export type PersonOutput = z.output<typeof newPersonSchema>;
 export type ContactValues = z.input<typeof contactSchema>;
 export type WorkEmailValues = z.input<typeof workEmailSchema>;
 export type AccountKindValues = z.input<typeof accountKindSchema>;
