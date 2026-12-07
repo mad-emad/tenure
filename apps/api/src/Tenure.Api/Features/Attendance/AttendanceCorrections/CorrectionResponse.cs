@@ -40,6 +40,7 @@ public sealed record CorrectionResponse(
     DateTimeOffset CreatedAt,
     IReadOnlyList<PunchResponse> CurrentPunches,
     IReadOnlyList<PersonName> WaitingFor,
+    DateOnly? EmploymentEndsOn,
     CorrectionResponse.Actions Can
 )
 {
@@ -63,10 +64,16 @@ public sealed record CorrectionResponse(
             nameIds.Add(decider);
         }
 
-        var names = await db.Set<Employee>()
+        var people = await db.Set<Employee>()
             .Where(e => nameIds.Contains(e.Id))
-            .ToDictionaryAsync(e => e.Id, e => e.Name, ct);
-        string Name(Guid id) => names.GetValueOrDefault(id, "");
+            .Select(e => new
+            {
+                e.Id,
+                e.Name,
+                e.EndDate,
+            })
+            .ToDictionaryAsync(e => e.Id, ct);
+        string Name(Guid id) => people.TryGetValue(id, out var person) ? person.Name : "";
 
         var punches = await (
             from p in db.Set<AttendancePunch>()
@@ -98,6 +105,12 @@ public sealed record CorrectionResponse(
                     .Select(id => new PersonName(id, Name(id)))
                     .OrderBy(p => p.Name, StringComparer.OrdinalIgnoreCase),
             ],
+            RequestNotes.EmploymentEndsOn(
+                access,
+                c.EmployeeId,
+                waiting,
+                people.TryGetValue(c.EmployeeId, out var requester) ? requester.EndDate : null
+            ),
             new Actions(mayDecide, mayDecide, waiting && access.IsSelf(c.EmployeeId))
         );
     }

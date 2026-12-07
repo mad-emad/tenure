@@ -29,7 +29,7 @@ public static class ListAttendanceCorrections
             c.EmployeeId
         );
         return TypedResults.Ok(
-            await CorrectionList.PageAsync(db, scoped, status, paging, clock, ct)
+            await CorrectionList.PageAsync(db, access, scoped, status, paging, clock, ct)
         );
     }
 }

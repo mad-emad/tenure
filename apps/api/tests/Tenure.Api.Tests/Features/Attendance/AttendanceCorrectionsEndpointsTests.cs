@@ -5,6 +5,7 @@ using Tenure.Api.Common.Persistence;
 using Tenure.Api.Features.Attendance;
 using Tenure.Api.Features.Attendance.AttendanceCorrections;
 using Tenure.Api.Features.Attendance.Domain;
+using Tenure.Api.Features.People.Domain;
 using Tenure.Api.Tests.Support;
 using static Tenure.Api.Tests.Features.Attendance.AttendanceBuilders;
 
@@ -342,6 +343,59 @@ public sealed class AttendanceCorrectionsEndpointsTests(TestHost host)
         Assert.Equal([approved.Id], mine.Items.Select(i => i.Id));
         Assert.Equal([waiting.Id], team.Items.Select(i => i.Id));
         await Problems.AssertAsync(number, HttpStatusCode.BadRequest, "common.malformed_request");
+    }
+
+    [Fact]
+    [Trait("Req", "PPL-83")]
+    public async Task Approvers_see_when_a_waiting_requester_s_employment_ends()
+    {
+        var (org, morgan, riley) = await TeamAsync();
+        using var self = await AuthedClient.ForAsync(riley, Ct);
+        using var manager = await AuthedClient.ForAsync(morgan, Ct);
+        using var admin = await AuthedClient.ForAsync(org.Admin, Ct);
+        using var first = await FileAsync(self, Monday, "09:00", "17:00");
+        using var second = await FileAsync(self, Tuesday, "09:00", "17:00");
+        var decided = await ReadAsync<CorrectionResponse>(first, HttpStatusCode.Created);
+        var waiting = await ReadAsync<CorrectionResponse>(second, HttpStatusCode.Created);
+        using var approved = await PostAsync(
+            manager,
+            $"{Corrections}/{decided.Id}/approve",
+            new { }
+        );
+        Assert.Equal(HttpStatusCode.OK, approved.StatusCode);
+        var endsOn = org.Today.AddDays(14);
+        await org.WriteAsync(
+            async (_, db) =>
+                (await db.Set<Employee>().SingleAsync(e => e.Id == riley.Id, Ct)).EndEmployment(
+                    endsOn,
+                    EmploymentEndReason.Resigned
+                ),
+            Ct
+        );
+
+        var seen = await GetAsync<CorrectionResponse>(manager, $"{Corrections}/{waiting.Id}");
+        var listed = await GetAsync<PagedResponse<CorrectionList.Item>>(admin, Corrections);
+        var team = await GetAsync<PagedResponse<CorrectionList.Item>>(
+            manager,
+            "/api/v1/team/attendance-corrections"
+        );
+        var own = await GetAsync<CorrectionResponse>(self, $"{Corrections}/{waiting.Id}");
+        var mine = await GetAsync<PagedResponse<CorrectionList.Item>>(self, Mine);
+        var done = await GetAsync<CorrectionResponse>(manager, $"{Corrections}/{decided.Id}");
+
+        Assert.Equal(endsOn, seen.EmploymentEndsOn);
+        Assert.Equal(
+            [(waiting.Id, endsOn), (decided.Id, null)],
+            listed.Items.OrderByDescending(i => i.Date).Select(i => (i.Id, i.EmploymentEndsOn))
+        );
+        Assert.Equal(
+            [endsOn, null],
+            team.Items.OrderByDescending(i => i.Date).Select(i => i.EmploymentEndsOn)
+        );
+        // The requester knows their own end date, and a decided request needs no decider.
+        Assert.Null(own.EmploymentEndsOn);
+        Assert.All(mine.Items, i => Assert.Null(i.EmploymentEndsOn));
+        Assert.Null(done.EmploymentEndsOn);
     }
 
     private async Task<(TestOrganization Org, TestPerson Morgan, TestPerson Riley)> TeamAsync()

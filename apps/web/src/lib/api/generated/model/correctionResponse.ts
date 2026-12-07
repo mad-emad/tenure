@@ -30,5 +30,7 @@ export interface CorrectionResponse {
   createdAt: string;
   currentPunches: PunchResponse[];
   waitingFor: PersonName[];
+  /** @nullable */
+  employmentEndsOn: string | null;
   can: CorrectionResponseActions;
 }

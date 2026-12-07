@@ -10722,7 +10722,8 @@
           "proposedCheckIn",
           "proposedCheckOut",
           "status",
-          "createdAt"
+          "createdAt",
+          "employmentEndsOn"
         ],
         "type": "object",
         "properties": {
@@ -10752,6 +10753,13 @@
           "createdAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "employmentEndsOn": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
           }
         },
         "additionalProperties": false
@@ -10771,6 +10779,7 @@
           "createdAt",
           "currentPunches",
           "waitingFor",
+          "employmentEndsOn",
           "can"
         ],
         "type": "object",
@@ -10833,6 +10842,13 @@
             "items": {
               "$ref": "#/components/schemas/PersonName"
             }
+          },
+          "employmentEndsOn": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
           },
           "can": {
             "$ref": "#/components/schemas/CorrectionResponseActions"

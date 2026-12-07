@@ -17,4 +17,6 @@ export interface CorrectionListItem {
   proposedCheckOut: ProposedTime;
   status: AttendanceCorrectionStatus;
   createdAt: string;
+  /** @nullable */
+  employmentEndsOn: string | null;
 }

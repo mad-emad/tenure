@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Tenure.Api.Common.Auth;
 using Tenure.Api.Common.Persistence;
 using Tenure.Api.Common.Time;
 using Tenure.Api.Features.Attendance.Domain;
@@ -20,7 +21,8 @@ public static class CorrectionList
         ProposedTime ProposedCheckIn,
         ProposedTime ProposedCheckOut,
         AttendanceCorrectionStatus Status,
-        DateTimeOffset CreatedAt
+        DateTimeOffset CreatedAt,
+        DateOnly? EmploymentEndsOn
     );
 
     // A class with init members, because EF Core translates sorts on members it set.
@@ -35,6 +37,7 @@ public static class CorrectionList
         public DateTimeOffset ProposedCheckOut { get; init; }
         public AttendanceCorrectionStatus Status { get; init; }
         public DateTimeOffset CreatedAt { get; init; }
+        public DateOnly? EndDate { get; init; }
     }
 
     private static readonly SortKeys<Row> Sorts = new("-createdAt")
@@ -48,6 +51,7 @@ public static class CorrectionList
 
     public static async Task<PagedResponse<Item>> PageAsync(
         AppDbContext db,
+        Access access,
         IQueryable<AttendanceCorrection> scoped,
         AttendanceCorrectionStatus? status,
         PagedRequest paging,
@@ -74,6 +78,7 @@ public static class CorrectionList
                 ProposedCheckOut = c.ProposedCheckOut,
                 Status = c.Status,
                 CreatedAt = c.CreatedAt,
+                EndDate = e.EndDate,
             }
         )
             .WhereSearch(paging.Q, r => r.Name)
@@ -90,7 +95,13 @@ public static class CorrectionList
                     ProposedTime.From(r.ProposedCheckIn, clock),
                     ProposedTime.From(r.ProposedCheckOut, clock),
                     r.Status,
-                    r.CreatedAt
+                    r.CreatedAt,
+                    RequestNotes.EmploymentEndsOn(
+                        access,
+                        r.EmployeeId,
+                        r.Status == AttendanceCorrectionStatus.Waiting,
+                        r.EndDate
+                    )
                 )),
             ],
             page.Total,
