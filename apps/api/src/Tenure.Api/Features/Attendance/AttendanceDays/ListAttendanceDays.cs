@@ -74,8 +74,9 @@ public static class ListAttendanceDays
     {
         var today = clock.Today;
         var requested = AttendanceRules.Requested(from, to, today);
-        var end = requested.To < today ? requested.To : today;
+        // A range that starts after today is empty (ATT-60): no employment overlaps it.
         var start = requested.From;
+        var end = requested.To < today ? requested.To : today;
 
         var people = People(db, start, end, companyId, departmentId, employeeId);
         var page = await people
@@ -87,7 +88,7 @@ public static class ListAttendanceDays
             db,
             clock,
             [.. page.Items.Select(r => new PersonWindow(r.Id, r.JoiningDate, r.EndDate))],
-            new DateRange(start, end),
+            requested,
             ct
         );
         var items = page
@@ -123,7 +124,7 @@ public static class ListAttendanceDays
             from e in db.Set<Employee>()
             join d in db.Set<Department>() on e.DepartmentId equals d.Id into departments
             from d in departments.DefaultIfEmpty()
-            where e.JoiningDate <= end && (e.EndDate == null || e.EndDate >= start)
+            where start <= end && e.JoiningDate <= end && (e.EndDate == null || e.EndDate >= start)
             select new Row
             {
                 Id = e.Id,

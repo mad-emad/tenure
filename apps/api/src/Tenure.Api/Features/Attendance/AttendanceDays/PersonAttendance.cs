@@ -47,8 +47,9 @@ public sealed record PersonAttendance(
     }
 
     /// <summary>
-    /// The attendance of a page of people over one requested range, each clamped to their own
-    /// employment, read with the fixed queries of <see cref="AttendanceData"/> (ATT-63).
+    /// The attendance of a page of people over one requested range, before clamping, each clamped
+    /// to their own employment and to today, read with the fixed queries of
+    /// <see cref="AttendanceData"/> (ATT-63). A range after today gives each person no days.
     /// </summary>
     public static async Task<IReadOnlyDictionary<Guid, PersonPeriod>> ForPeopleAsync(
         AppDbContext db,
@@ -68,7 +69,7 @@ public sealed record PersonAttendance(
             db,
             people,
             Earlier(requested.From, today.AddDays(-1)),
-            Later(requested.To, today.AddDays(1)),
+            Later(Earlier(requested.To, today), today.AddDays(1)),
             ct
         );
         var now = clock.Now;

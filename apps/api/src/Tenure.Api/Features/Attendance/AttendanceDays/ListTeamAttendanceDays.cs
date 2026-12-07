@@ -59,6 +59,7 @@ public static class ListTeamAttendanceDays
     {
         var today = clock.Today;
         var requested = AttendanceRules.Requested(from, to, today);
+        // A range that starts after today is empty (ATT-60): every report, with no days.
         var range = new DateRange(requested.From, requested.To < today ? requested.To : today);
 
         var page = await access
@@ -79,7 +80,7 @@ public static class ListTeamAttendanceDays
             db,
             clock,
             [.. page.Items.Select(e => new PersonWindow(e.Id, e.JoiningDate, e.EndDate))],
-            range,
+            requested,
             ct
         );
         var items = page

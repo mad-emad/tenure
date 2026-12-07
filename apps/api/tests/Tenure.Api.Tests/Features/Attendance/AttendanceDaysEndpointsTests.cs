@@ -294,6 +294,35 @@ public sealed class AttendanceDaysEndpointsTests(TestHost host)
         );
     }
 
+    [Fact]
+    [Trait("Req", "ATT-60")]
+    public async Task A_range_after_today_answers_an_empty_result_on_both_lists()
+    {
+        var org = await TestOrganization.CreateAsync(await host.ApiAsync(), Ct);
+        var morgan = await org.AddStaffAsync(Ct, "Morgan Manager");
+        var riley = await org.AddStaffAsync(Ct, "Riley Report", manager: morgan);
+        await org.AddPunchesAsync(riley, Monday, "09:00-17:00", Ct);
+        using var admin = await AuthedClient.ForAsync(org.Admin, Ct);
+        using var manager = await AuthedClient.ForAsync(morgan, Ct);
+        var future =
+            $"from={org.Today.AddDays(5):yyyy-MM-dd}&to={org.Today.AddDays(10):yyyy-MM-dd}";
+
+        var all = await GetAsync<ListAttendanceDays.Response>(admin, $"{Days}?{future}");
+        var team = await GetAsync<ListTeamAttendanceDays.Response>(
+            manager,
+            $"/api/v1/team/attendance-days?{future}"
+        );
+
+        // Nobody's employment overlaps an empty range (ATT-63).
+        Assert.Equal(0, all.Total);
+        Assert.Empty(all.Items);
+        // The team list still names each report with today's state, and counts nothing (ATT-62).
+        var report = Assert.Single(team.Items);
+        Assert.Equal(riley.Id, report.EmployeeId);
+        Assert.True(report.From > report.To);
+        Assert.Equal(AttendanceSummary.Empty, report.Summary);
+    }
+
     private static object In(DateOnly date, string time) => Punch("checkIn", date, time);
 
     private static object Punch(string kind, DateOnly date, string time) =>
