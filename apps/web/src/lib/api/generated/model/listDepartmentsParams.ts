@@ -11,22 +11,22 @@ export type ListDepartmentsParams = {
    * @minimum 1
    * @maximum 2147483647
    */
-  Page?: number;
+  page?: number;
   /**
    * @minimum 1
    * @maximum 100
    */
-  PageSize?: number;
+  pageSize?: number;
   /**
    * One sort key, optionally prefixed with `-` for descending.
    * @minLength 0
    * @maxLength 64
    */
-  Sort?: string;
+  sort?: string;
   /**
    * Case-insensitive "contains" search on the fields the list documents.
    * @minLength 0
    * @maxLength 100
    */
-  Q?: string;
+  q?: string;
 };

@@ -610,7 +610,7 @@
         "operationId": "ListDepartments",
         "parameters": [
           {
-            "name": "Page",
+            "name": "page",
             "in": "query",
             "description": "1-based page number.",
             "schema": {
@@ -621,7 +621,7 @@
             }
           },
           {
-            "name": "PageSize",
+            "name": "pageSize",
             "in": "query",
             "schema": {
               "maximum": 100,
@@ -631,7 +631,7 @@
             }
           },
           {
-            "name": "Sort",
+            "name": "sort",
             "in": "query",
             "description": "One sort key, optionally prefixed with `-` for descending.",
             "schema": {
@@ -641,7 +641,7 @@
             }
           },
           {
-            "name": "Q",
+            "name": "q",
             "in": "query",
             "description": "Case-insensitive \"contains\" search on the fields the list documents.",
             "schema": {

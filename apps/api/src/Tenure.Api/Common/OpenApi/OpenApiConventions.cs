@@ -1,4 +1,5 @@
 using System.Reflection;
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization.Metadata;
 using Microsoft.AspNetCore.Authorization;
@@ -40,6 +41,7 @@ public static class OpenApiConventions
                 return Task.CompletedTask;
             }
         );
+        options.AddOperationTransformer(CamelCaseQueryNames);
         options.AddOperationTransformer(ProblemResponses.Describe);
         options.AddDocumentTransformer(ProblemResponses.AddSchemas);
     }
@@ -92,6 +94,28 @@ public static class OpenApiConventions
         }
 
         return name;
+    }
+
+    /// <summary>
+    /// Query parameters are camelCase on the wire (API-57 to API-59). The members of an
+    /// <c>[AsParameters]</c> record keep their C# names in the document, so they are renamed here,
+    /// once for every list; binding is unaffected, because query keys bind case-insensitively.
+    /// </summary>
+    private static Task CamelCaseQueryNames(
+        OpenApiOperation operation,
+        OpenApiOperationTransformerContext context,
+        CancellationToken ct
+    )
+    {
+        foreach (var parameter in operation.Parameters?.OfType<OpenApiParameter>() ?? [])
+        {
+            if (parameter is { In: ParameterLocation.Query, Name: { } name })
+            {
+                parameter.Name = JsonNamingPolicy.CamelCase.ConvertName(name);
+            }
+        }
+
+        return Task.CompletedTask;
     }
 
     private static Task MarkRequiredAndNullable(

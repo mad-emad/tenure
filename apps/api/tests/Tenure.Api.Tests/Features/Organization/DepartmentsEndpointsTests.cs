@@ -180,6 +180,23 @@ public sealed class DepartmentsEndpointsTests(TestHost host)
     }
 
     [Fact]
+    [Trait("Req", "API-57")]
+    public async Task A_page_size_over_100_is_a_validation_error_on_page_size()
+    {
+        var org = await TestOrganization.CreateAsync(await host.ApiAsync(), Ct);
+        using var admin = await AuthedClient.ForAsync(org.Admin, Ct);
+
+        using var response = await admin.GetAsync($"{Departments}?pageSize=101", Ct);
+
+        var problem = await Problems.AssertAsync(
+            response,
+            HttpStatusCode.BadRequest,
+            "common.validation_failed"
+        );
+        Assert.True(problem.GetProperty("errors").TryGetProperty("pageSize", out _));
+    }
+
+    [Fact]
     [Trait("Req", "API-58")]
     public async Task An_unknown_sort_key_is_a_validation_error_on_sort()
     {
