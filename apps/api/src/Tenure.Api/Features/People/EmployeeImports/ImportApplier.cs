@@ -11,11 +11,13 @@ namespace Tenure.Api.Features.People.EmployeeImports;
 /// <summary>
 /// Applies a plan without errors in the caller's transaction (PPL-51, PPL-56, PPL-57): new
 /// people are created Invited with no invitation, matched people get the non-empty cells, every
-/// person gets one audit event, the import one more, and the number counter moves as PPL-13 says
-/// before any number is allocated, so an allocated number never meets an imported one.
+/// person gets one audit event and the import one more. A row without a number takes the next
+/// number from the counter, skipping one that exists or appears in the file; after the rows the
+/// counter moves as PPL-13 says (D79).
 /// </summary>
 public sealed class ImportApplier(
     AppDbContext db,
+    RowLocks locks,
     PeopleGuards guards,
     PersonWriter writer,
     IActivityLog activity
@@ -32,20 +34,21 @@ public sealed class ImportApplier(
         var updates = plan.Rows.Where(r => r.Action == ImportRowAction.Update).ToList();
         await guards.EnsurePeopleLimitAsync(creates.Count, ct);
 
-        var organization = await RaiseCounterAsync(plan, ct);
-
+        var taken = await TakenNumbersAsync(plan, ct);
         foreach (var row in creates)
         {
             var (employee, _) = await writer.AddAsync(
                 NewFields(row.Values),
                 row.Values.ShiftId!.Value,
                 ct,
-                row.EmployeeNumber,
+                row.EmployeeNumber ?? await NextFreeNumberAsync(taken, ct),
                 row.PersonId,
                 checkLimit: false
             );
             activity.Record(ActivityAction.Created, employee);
         }
+
+        var organization = await RaiseCounterAsync(plan, ct);
 
         // The new people exist before anyone is made to report to them.
         await db.SaveChangesAsync(ct);
@@ -80,22 +83,44 @@ public sealed class ImportApplier(
         return (creates.Count, updates.Count);
     }
 
+    // Every number in use or brought by the file, normalized (PPL-10).
+    private async Task<HashSet<string>> TakenNumbersAsync(ImportPlan plan, CancellationToken ct)
+    {
+        var existing = await db.Set<Employee>().Select(e => e.EmployeeNumber).ToListAsync(ct);
+        return existing
+            .Concat(plan.Rows.Select(r => r.EmployeeNumber).OfType<string>())
+            .Select(PeopleRules.NormalizeNumber)
+            .ToHashSet(StringComparer.Ordinal);
+    }
+
+    // The worked example of PPL-13: a blank row takes the counter's next number (D79).
+    private async Task<string> NextFreeNumberAsync(HashSet<string> taken, CancellationToken ct)
+    {
+        while (true)
+        {
+            var number = await locks.NextEmployeeNumberAsync(ct);
+            if (taken.Add(PeopleRules.NormalizeNumber(number)))
+            {
+                return number;
+            }
+        }
+    }
+
     private async Task<Organization.Domain.Organization> RaiseCounterAsync(
         ImportPlan plan,
         CancellationToken ct
     )
     {
+        // The allocations above moved the counter in the database, not in a tracked copy.
         var organization = await guards.OrganizationAsync(ct);
-        PendingEntityMethods.RaiseNextEmployeeNumber(
-            db,
-            organization,
+        await db.Entry(organization).ReloadAsync(ct);
+        organization.RaiseNextEmployeeNumber(
             PeopleRules.CounterAfterImport(
                 organization.NextEmployeeNumber,
                 organization.EmployeeNumberPrefix,
                 plan.Rows.Select(r => r.EmployeeNumber).OfType<string>()
             )
         );
-        await db.SaveChangesAsync(ct);
         return organization;
     }
 

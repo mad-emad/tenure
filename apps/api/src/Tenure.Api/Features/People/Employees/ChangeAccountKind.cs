@@ -59,7 +59,7 @@ public static class ChangeAccountKind
             account.HasCompensationPermission,
             account.HasCompensationPermission && request.Kind == AccountKind.Admin
         );
-        PendingEntityMethods.ChangeKind(db, account, request.Kind);
+        account.ChangeKind(request.Kind);
         activity.Record(
             ActivityAction.AccountKindChanged,
             person.Employee,

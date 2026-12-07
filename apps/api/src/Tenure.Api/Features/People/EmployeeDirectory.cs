@@ -39,7 +39,7 @@ public sealed class EmployeeDirectory(
                 .ChangeTracker.Entries<PayStructure>()
                 .Single(e => e.Entity.EmployeeId == employee.Id)
                 .Entity;
-            PendingEntityMethods.SetBasicSalary(db, pay, salary);
+            pay.SetBasicSalary(salary);
         }
 
         activity.Record(ActivityAction.Created, employee);

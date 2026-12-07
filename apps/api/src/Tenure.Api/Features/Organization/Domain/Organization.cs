@@ -105,6 +105,18 @@ public sealed class Organization : IAudited
         NextEmployeeNumber = nextEmployeeNumber;
     }
 
+    /// <summary>
+    /// Raises the employee number counter to <paramref name="next"/>; it never goes down, so a
+    /// number is never given twice (PPL-12, PPL-13).
+    /// </summary>
+    public void RaiseNextEmployeeNumber(int next)
+    {
+        if (next > NextEmployeeNumber)
+        {
+            NextEmployeeNumber = next;
+        }
+    }
+
     /// <summary>True for a demo organization whose expiry has passed (DEMO-26).</summary>
     public bool IsExpiredDemo(DateTimeOffset now) => IsDemo && DemoExpiresAt <= now;
 

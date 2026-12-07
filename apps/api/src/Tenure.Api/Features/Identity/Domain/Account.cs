@@ -26,7 +26,6 @@ public sealed class Account : IdentityUser<Guid>, ITenantOwned, IAudited
         HasCompensationPermission = hasCompensationPermission && kind == AccountKind.Admin;
         LockoutEnabled = true;
         ChangeEmail(email);
-        RotateSecurityStamp();
         ConcurrencyStamp = NewStamp();
     }
 
@@ -55,6 +54,10 @@ public sealed class Account : IdentityUser<Guid>, ITenantOwned, IAudited
 
     public bool IsLockedOut(DateTimeOffset now) => LockoutEnd is { } end && end > now;
 
+    /// <summary>
+    /// Sets the sign-in email and ends every session, because the account is now someone else's
+    /// address (SEC-12).
+    /// </summary>
     public void ChangeEmail(string email)
     {
         var trimmed = email.Trim();
@@ -62,6 +65,32 @@ public sealed class Account : IdentityUser<Guid>, ITenantOwned, IAudited
         UserName = trimmed;
         NormalizedEmail = Normalize(trimmed);
         NormalizedUserName = NormalizedEmail;
+        RotateSecurityStamp();
+    }
+
+    /// <summary>
+    /// Changes the account kind and ends every session (SEC-12). An Employee holds no
+    /// compensation permission (PPL-86).
+    /// </summary>
+    public void ChangeKind(AccountKind kind)
+    {
+        Kind = kind;
+        if (kind != AccountKind.Admin)
+        {
+            HasCompensationPermission = false;
+        }
+
+        RotateSecurityStamp();
+    }
+
+    /// <summary>
+    /// Grants or revokes the compensation permission, which only an Admin holds (PPL-86), and
+    /// ends every session (SEC-12).
+    /// </summary>
+    public void SetCompensationPermission(bool holds)
+    {
+        HasCompensationPermission = holds && Kind == AccountKind.Admin;
+        RotateSecurityStamp();
     }
 
     /// <summary>Ends every session of this account at once (SEC-12).</summary>

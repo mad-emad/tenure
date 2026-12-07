@@ -64,19 +64,14 @@ public sealed class PeopleDemoSeed(AppDbContext db, TimeProvider clock) : IDemoS
             }
 
             var pay = new PayStructure(id);
-            PendingEntityMethods.SetBasicSalary(db, pay, person.BasicSalary);
+            pay.SetBasicSalary(person.BasicSalary);
             db.AddRange(employee, account, pay);
             context.Register($"employee:{person.Number}", id);
         }
 
         var organization = await db.Set<OrganizationRow>()
             .SingleAsync(o => o.Id == context.OrganizationId, ct);
-        PendingEntityMethods.ChangeEmployeeNumberPrefix(db, organization, Prefix);
-        PendingEntityMethods.RaiseNextEmployeeNumber(
-            db,
-            organization,
-            1000 + DemoRoster.People.Count + 1
-        );
+        organization.UseDemoNumbering(Prefix, 1000 + DemoRoster.People.Count + 1);
     }
 
     private static Employee NewEmployee(

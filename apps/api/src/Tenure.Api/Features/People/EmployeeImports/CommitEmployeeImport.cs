@@ -36,6 +36,7 @@ public static class CommitEmployeeImport
         IFileStore store,
         ImportPlanner planner,
         ImportApplier applier,
+        PeopleGuards guards,
         CancellationToken ct
     )
     {
@@ -47,6 +48,10 @@ public static class CommitEmployeeImport
             ct
         );
         await using var transaction = await db.Database.BeginTransactionAsync(ct);
+
+        // The plan's checks (numbers, emails, reporting lines) read the organization as it is
+        // while nobody else can change it (DM-151, DM-152).
+        await guards.LockAsync(ct);
         var plan = await planner.PlanAsync(sheet, ct);
         if (plan.HasErrors)
         {

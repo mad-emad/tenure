@@ -25,6 +25,9 @@ public sealed class PayStructure : ITenantOwned, IAudited
 
     public PaymentMethod PaymentMethod { get; private set; } = PaymentMethod.BankTransfer;
 
+    /// <summary>Sets the monthly basic salary: the roster's in the demo, the offer's on "Hire" (PPL-31).</summary>
+    public void SetBasicSalary(decimal basicSalary) => BasicSalary = basicSalary;
+
     public DateTimeOffset CreatedAt { get; private set; }
     public Guid? CreatedBy { get; private set; }
     public DateTimeOffset UpdatedAt { get; private set; }

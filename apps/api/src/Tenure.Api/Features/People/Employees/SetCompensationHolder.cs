@@ -60,7 +60,7 @@ public static class SetCompensationHolder
             await guards.EnsureLeavesAdminsAsync(id, true, false, ct);
         }
 
-        PendingEntityMethods.SetCompensationPermission(db, account, request.Holds);
+        account.SetCompensationPermission(request.Holds);
         activity.Record(
             request.Holds
                 ? ActivityAction.CompensationPermissionGranted

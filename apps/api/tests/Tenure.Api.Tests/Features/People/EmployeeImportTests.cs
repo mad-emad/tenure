@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Headers;
 using ClosedXML.Excel;
 using Microsoft.EntityFrameworkCore;
+using Tenure.Api.Features.Identity.Domain;
 using Tenure.Api.Features.Organization.Domain;
 using Tenure.Api.Features.People.Domain;
 using Tenure.Api.Features.People.EmployeeImports;
@@ -106,6 +107,93 @@ public sealed class EmployeeImportTests(TestHost host)
             StringComparer.Ordinal
         );
     }
+
+    [Fact]
+    [Trait("Req", "PPL-13")]
+    public async Task A_row_without_a_number_takes_the_next_number_as_the_worked_example_shows()
+    {
+        var (org, company, _) = await SetUpAsync();
+        using var admin = await AuthedClient.ForAsync(org.Admin, Ct);
+        await SetCounterAsync(org, 57);
+        var first = await org.AddPersonAsync(Ct);
+        var blank = $"blank.{Guid.NewGuid():N}@example.test";
+        string[][] rows =
+        [
+            NewRow("EMP-0120", company),
+            NewRow("EMP-0099", company),
+            NewRow("LEGACY-7", company),
+            ["", "Bea Blank", blank, company, "", "2027-03-15", "Day shift"],
+        ];
+
+        using var committed = await admin.PostAsync(Imports, Workbook(rows), Ct);
+
+        Assert.Equal(HttpStatusCode.OK, committed.StatusCode);
+        Assert.Equal("EMP-0057", (await org.EmployeeAsync(first.Id)).EmployeeNumber);
+        Assert.Equal(("EMP-0058", 121), (await NumberOfAsync(org, blank), await CounterAsync(org)));
+    }
+
+    [Fact]
+    [Trait("Req", "PPL-13")]
+    public async Task A_row_without_a_number_skips_numbers_in_use_or_in_the_file()
+    {
+        var (org, company, _) = await SetUpAsync();
+        using var admin = await AuthedClient.ForAsync(org.Admin, Ct);
+        await SetCounterAsync(org, 57);
+        await org.AddPersonAsync(Ct);
+        await org.AddPersonAsync(Ct);
+        // EMP-0057 and EMP-0058 exist above the counter, as after a change of prefix.
+        await SetCounterAsync(org, 57);
+        var blank = $"blank.{Guid.NewGuid():N}@example.test";
+        string[][] rows =
+        [
+            NewRow("EMP-0059", company),
+            ["", "Bea Blank", blank, company, "", "2027-03-15", "Day shift"],
+        ];
+
+        using var committed = await admin.PostAsync(Imports, Workbook(rows), Ct);
+
+        Assert.Equal(HttpStatusCode.OK, committed.StatusCode);
+        Assert.Equal(("EMP-0060", 61), (await NumberOfAsync(org, blank), await CounterAsync(org)));
+    }
+
+    private static string[] NewRow(string number, string company) =>
+        [
+            number,
+            "Ned Numbered",
+            $"ned.{Guid.NewGuid():N}@example.test",
+            company,
+            "",
+            "2027-03-15",
+            "Day shift",
+        ];
+
+    // Sets the counter through the change tracker, as only a test may (it never goes down, PPL-12).
+    private static Task SetCounterAsync(TestOrganization org, int next) =>
+        org.WriteAsync(
+            async (_, db) =>
+                db.Entry(await db.Set<OrganizationEntity>().SingleAsync(o => o.Id == org.Id, Ct))
+                    .Property(o => o.NextEmployeeNumber)
+                    .CurrentValue = next,
+            Ct
+        );
+
+    private static Task<int> CounterAsync(TestOrganization org) =>
+        org.ReadAsync(db =>
+            db.Set<OrganizationEntity>()
+                .Where(o => o.Id == org.Id)
+                .Select(o => o.NextEmployeeNumber)
+                .SingleAsync(Ct)
+        );
+
+    private static Task<string> NumberOfAsync(TestOrganization org, string email) =>
+        org.ReadAsync(db =>
+            (
+                from e in db.Set<Employee>()
+                join a in db.Set<Account>() on e.Id equals a.Id
+                where a.NormalizedEmail == Account.Normalize(email)
+                select e.EmployeeNumber
+            ).SingleAsync(Ct)
+        );
 
     [Fact]
     [Trait("Req", "PPL-54")]
@@ -242,7 +330,7 @@ public sealed class EmployeeImportTests(TestHost host)
         return (org, company, number);
     }
 
-    private static MultipartFormDataContent Workbook(string[][] rows, string[]? headers = null)
+    internal static MultipartFormDataContent Workbook(string[][] rows, string[]? headers = null)
     {
         using var workbook = new XLWorkbook();
         var sheet = workbook.AddWorksheet("People");
