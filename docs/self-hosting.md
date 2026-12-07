@@ -343,7 +343,8 @@ gets its own volumes) and its own port:
 git clone <repository URL> tenure-restore-test && cd tenure-restore-test
 git checkout <the tag your installation runs>
 cp ../tenure/.env .env
-printf 'COMPOSE_PROJECT_NAME=tenure-restore-test\nTENURE_PORT=3001\n' >> .env
+# The leading \n ends the last line of a .env that has no final newline; an empty line is harmless.
+printf '\nCOMPOSE_PROJECT_NAME=tenure-restore-test\nTENURE_PORT=3001\n' >> .env
 docker compose up -d postgres --wait
 deploy/restore.sh ../tenure/backups/tenure-<time>.dump ../tenure/backups/files-<time>.tar.gz
 docker compose up -d
