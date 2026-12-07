@@ -19,7 +19,13 @@ vi.mock("next/navigation", () => ({
     throw new Error(`NEXT_REDIRECT ${to}`);
   },
 }));
-vi.mock("./get-session", () => ({ getSession: () => Promise.resolve(current) }));
+vi.mock("./get-session", () => ({
+  getSession: () => Promise.resolve(current),
+  readSessionState: () =>
+    Promise.resolve(
+      current === null ? { kind: "signed-out" } : { kind: "signed-in", session: current },
+    ),
+}));
 vi.mock("./get-instance", () => ({
   getInstance: () =>
     Promise.resolve({ setupRequired: false, demoEnabled: false, demoLifetimeHours: 0 }),

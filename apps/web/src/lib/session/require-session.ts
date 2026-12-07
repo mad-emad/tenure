@@ -6,16 +6,20 @@ import { notFound, redirect } from "next/navigation";
 import { homeFor, routes, signInWithNext } from "@/lib/routes";
 import { type GuardedArea, mayOpenArea } from "@/lib/session/area-guards";
 import { getInstance } from "@/lib/session/get-instance";
-import { getSession } from "@/lib/session/get-session";
+import { getSession, readSessionState } from "@/lib/session/get-session";
 import { pathHeader } from "@/lib/session/cookie";
 import type { Session } from "@/lib/session/session";
 
 // The signed-in group's guard (WEB-02): no session leads to sign-in with `next`, or to setup
-// while setup is open (HOST-51).
+// while setup is open (HOST-51); an ended demo's session leads to "This demo has ended"
+// (DEMO-26).
 export async function requireSession(): Promise<Session> {
-  const session = await getSession();
-  if (session !== null) {
-    return session;
+  const state = await readSessionState();
+  if (state.kind === "signed-in") {
+    return state.session;
+  }
+  if (state.kind === "demo-ended") {
+    return redirect(routes.demoEnded);
   }
   const instance = await getInstance();
   if (instance.setupRequired) {
