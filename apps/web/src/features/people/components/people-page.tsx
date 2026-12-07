@@ -1,0 +1,257 @@
+"use client";
+
+import { DownloadIcon } from "lucide-react";
+import Link from "next/link";
+import { useState } from "react";
+import { DataTable, type DataTableColumn } from "@/components/shared/data-table/data-table";
+import { useTableState } from "@/components/shared/data-table/use-table-state";
+import { DateText } from "@/components/shared/format";
+import { notify } from "@/components/shared/notify";
+import { Page } from "@/components/shared/page";
+import { PageHeader } from "@/components/shared/page-header";
+import { StatusBadge } from "@/components/shared/status-badge";
+import { UserCell } from "@/components/shared/user-cell";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import type { ExportEmployeesParams, ListEmployeesItem } from "@/lib/api/generated/model";
+import {
+  getExportEmployeesUrl,
+  useListEmployees,
+  useSendInvitations,
+} from "@/lib/api/generated/people/people";
+import { routes } from "@/lib/routes";
+import { useInvalidatePeople } from "../hooks/use-invalidate-people";
+import { invitationText, personStatus } from "../labels";
+import { type IssuedLink, LinkDeliveryDialog } from "./link-delivery-dialog";
+
+const columns: DataTableColumn<ListEmployeesItem>[] = [
+  {
+    id: "name",
+    header: "Name",
+    sortKey: "name",
+    cell: (p) => (
+      <UserCell
+        person={{
+          displayName: p.name,
+          pictureUrl: p.pictureUrl,
+          secondary: p.jobTitle,
+        }}
+        href={routes.person(p.id)}
+      />
+    ),
+  },
+  {
+    id: "state",
+    header: "State",
+    card: "badge",
+    cell: (p) => (
+      <span className="flex flex-col gap-1">
+        <StatusBadge status={personStatus(p.state, p.accessSuspended)} />
+        {p.leavingOn !== null && (
+          <span className="text-xs text-muted-foreground">
+            Leaving on <DateText value={p.leavingOn} />
+          </span>
+        )}
+        {p.state === "invited" && (
+          <span className="text-xs text-muted-foreground">
+            {invitationText(p.invitationState, p.invitationExpiresAt)}
+          </span>
+        )}
+      </span>
+    ),
+  },
+  {
+    id: "number",
+    header: "Employee number",
+    sortKey: "employeeNumber",
+    cell: (p) => p.employeeNumber,
+  },
+  {
+    id: "company",
+    header: "Company",
+    sortKey: "company",
+    hideable: true,
+    cell: (p) => p.companyName,
+  },
+  {
+    id: "department",
+    header: "Department",
+    sortKey: "department",
+    hideable: true,
+    cell: (p) => p.departmentName ?? "None",
+  },
+  {
+    id: "manager",
+    header: "Reporting manager",
+    hideable: true,
+    card: "hidden",
+    cell: (p) => p.reportingManagerName ?? "None",
+  },
+];
+
+const stateFilters = [
+  { value: "current", label: "Invited and active" },
+  { value: "invited", label: "Invited" },
+  { value: "active", label: "Active" },
+  { value: "ended", label: "Ended" },
+] as const;
+
+// The people list of the Organization area (02-rules/people.md PPL-61): filters, export of what
+// the list shows (X-55) and "Invite selected" (PPL-20). Every person who can open it is an Admin,
+// so the actions need no `can` flags (API-25).
+export function PeoplePage() {
+  const table = useTableState({ defaultSort: "name", filters: { state: {} } });
+  const people = useListEmployees(table.params);
+  const invite = useInviteSelected();
+  const state = typeof table.filters["state"] === "string" ? table.filters["state"] : "current";
+
+  const exportParams: ExportEmployeesParams = {
+    ...table.params,
+    format: "Csv",
+  };
+  const actions = (
+    <>
+      <ExportMenu params={exportParams} />
+      <Button variant="outline" asChild>
+        <Link href={routes.admin.employeeImport}>Import</Link>
+      </Button>
+      <Button asChild>
+        <Link href={routes.admin.employeeNew}>Add person</Link>
+      </Button>
+    </>
+  );
+
+  return (
+    <Page variant="wide">
+      <PageHeader title="People" actions={actions} />
+      <DataTable
+        columns={columns}
+        query={people}
+        table={table}
+        searchLabel="Search people"
+        filters={
+          <StateFilter
+            value={state}
+            onChange={(value) => table.setFilter("state", value === "current" ? null : value)}
+          />
+        }
+        emptyState={{
+          title: "No people yet",
+          action: (
+            <Button asChild>
+              <Link href={routes.admin.employeeNew}>Add person</Link>
+            </Button>
+          ),
+        }}
+        rowHref={(p) => routes.person(p.id)}
+        selection={{
+          selected: invite.selected,
+          onChange: invite.setSelected,
+          bulkActions: (
+            <Button size="sm" pending={invite.pending} onClick={() => void invite.run()}>
+              Invite selected
+            </Button>
+          ),
+        }}
+      />
+      {invite.links !== null && (
+        <LinkDeliveryDialog
+          title="Invitation links"
+          links={invite.links}
+          onClose={() => invite.setLinks(null)}
+        />
+      )}
+    </Page>
+  );
+}
+
+// "Invite selected" (PPL-20): one request for the chosen people; without email the links are shown.
+function useInviteSelected() {
+  const [selected, setSelected] = useState<string[]>([]);
+  const [links, setLinks] = useState<IssuedLink[] | null>(null);
+  const invalidate = useInvalidatePeople();
+  const invite = useSendInvitations({ mutation: { onSuccess: invalidate } });
+
+  async function run() {
+    try {
+      const result = await invite.mutateAsync({
+        data: { employeeIds: selected },
+      });
+      const shown = result.items.flatMap((item) => {
+        const delivery = item.delivery ?? null;
+        return delivery === null || delivery.link === null
+          ? []
+          : [{ name: item.name, link: delivery.link, expiresAt: delivery.expiresAt }];
+      });
+      setSelected([]);
+      if (shown.length > 0) {
+        setLinks(shown);
+      } else {
+        notify.success(
+          result.items.length === 1
+            ? "Invitation sent."
+            : `${String(result.items.length)} invitations sent.`,
+        );
+      }
+    } catch (error) {
+      notify.problem(error);
+    }
+  }
+
+  return { selected, setSelected, links, setLinks, run, pending: invite.isPending };
+}
+
+function StateFilter({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+  return (
+    <Select value={value} onValueChange={onChange}>
+      <SelectTrigger aria-label="State" className="w-auto">
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        {stateFilters.map((option) => (
+          <SelectItem key={option.value} value={option.value}>
+            {option.label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+}
+
+// The export takes the list's filters (API-64); the browser downloads it as a plain link.
+function ExportMenu({ params }: { params: ExportEmployeesParams }) {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="outline">
+          <DownloadIcon aria-hidden />
+          Export
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <DropdownMenuItem asChild>
+          <a href={getExportEmployeesUrl({ ...params, format: "Csv" })} download>
+            CSV
+          </a>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <a href={getExportEmployeesUrl({ ...params, format: "Xlsx" })} download>
+            Excel
+          </a>
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}

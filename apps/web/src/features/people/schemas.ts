@@ -1,0 +1,128 @@
+import { z } from "zod";
+import {
+  AccountKind,
+  type ChangeAccountKindRequest,
+  type ChangeWorkEmailRequest,
+  type CreateEmployeeRequest,
+  EmploymentEndReason,
+  type EndEmploymentRequest,
+  NoticePeriod,
+  NullableOfGender,
+  NullableOfMaritalStatus,
+  type ReactivateEmployeeRequest,
+  TimeType,
+  type UpdateEmployeeRequest,
+  type UpdateMyProfileRequest,
+  WorkType,
+} from "@/lib/api/generated/model";
+
+// The API's limits (02-rules/people.md PPL-02, PPL-30, PPL-80, PPL-85), repeated for early
+// feedback; the API stays the authority. Field names are the requests', so server field errors
+// land on their fields. Typed against the generated requests, so an API change breaks this file.
+
+const text = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max, `Use ${String(max)} characters or fewer.`);
+
+const required = (max: number, empty: string) => text(max).min(1, empty);
+
+const phone = text(30).regex(/^[0-9 +\-()]*$/, "Use digits, spaces and + - ( ) only.");
+
+const optionalEmail = text(255).refine(
+  (value) => value === "" || z.email().safeParse(value).success,
+  "Enter a valid email address.",
+);
+
+const workEmail = required(256, "Enter the work email.").pipe(
+  z.email("Enter a valid email address."),
+);
+
+const date = (empty: string) => z.string({ error: empty }).min(1, empty);
+
+/** An optional choice or date: the empty value of a select or a cleared date is null. */
+const optional = <T extends string>(schema: z.ZodType<T>) =>
+  z
+    .union([schema, z.literal(""), z.null()])
+    .transform((value) => (value === "" || value === null ? null : value));
+
+const optionalId = optional(z.string());
+
+const personFields = {
+  name: required(100, "Enter the full name."),
+  companyId: z.string().min(1, "Choose a company."),
+  departmentId: optionalId,
+  reportingManagerId: optionalId,
+  jobTitle: text(100),
+  joiningDate: date("Choose the joining date."),
+  workType: z.enum(WorkType),
+  timeType: z.enum(TimeType),
+  noticePeriod: z.enum(NoticePeriod),
+  workLocation: text(100),
+  gender: optional(z.enum(NullableOfGender)),
+  dateOfBirth: optional(z.string()),
+  nationality: text(100),
+  maritalStatus: optional(z.enum(NullableOfMaritalStatus)),
+  phone,
+  personalEmail: optionalEmail,
+  address: text(200),
+  emergencyContactName: text(100),
+  emergencyContactPhone: phone,
+  emergencyContactRelation: text(100),
+};
+
+/** "Add person" (PPL-30, PPL-40). */
+export const newPersonSchema = z.object({
+  ...personFields,
+  workEmail,
+  shiftId: z.string().min(1, "Choose a shift."),
+  sendInvitation: z.boolean(),
+}) satisfies z.ZodType<CreateEmployeeRequest>;
+
+/** An Admin's edit of a person (PPL-04); the work email has its own action. */
+export const personSchema = z.object(personFields) satisfies z.ZodType<UpdateEmployeeRequest>;
+
+/** The fields a person edits on their own profile (PPL-03). */
+export const contactSchema = z.object({
+  phone,
+  personalEmail: optionalEmail,
+  address: text(200),
+  emergencyContactName: text(100),
+  emergencyContactPhone: phone,
+  emergencyContactRelation: text(100),
+}) satisfies z.ZodType<UpdateMyProfileRequest>;
+
+export const workEmailSchema = z.object({
+  workEmail,
+}) satisfies z.ZodType<ChangeWorkEmailRequest>;
+
+export const accountKindSchema = z.object({
+  kind: z.enum(AccountKind),
+}) satisfies z.ZodType<ChangeAccountKindRequest>;
+
+/** "End employment" (PPL-80, PPL-81); each direct report gets a new manager or none. */
+export const endEmploymentSchema = z.object({
+  endDate: date("Choose the last working day."),
+  reason: z.enum(EmploymentEndReason, { error: "Choose a reason." }),
+  note: text(500),
+  reassignments: z.array(z.object({ employeeId: z.string(), reportingManagerId: optionalId })),
+}) satisfies z.ZodType<EndEmploymentRequest>;
+
+/** "Reactivate" (PPL-85). */
+export const reactivateSchema = z.object({
+  joiningDate: date("Choose the new joining date."),
+  shiftId: z.string().min(1, "Choose a shift."),
+  companyId: z.string().min(1, "Choose a company."),
+  departmentId: optionalId,
+  jobTitle: text(100),
+  reportingManagerId: optionalId,
+}) satisfies z.ZodType<ReactivateEmployeeRequest>;
+
+export type NewPersonValues = z.input<typeof newPersonSchema>;
+export type PersonValues = z.input<typeof personSchema>;
+export type ContactValues = z.input<typeof contactSchema>;
+export type WorkEmailValues = z.input<typeof workEmailSchema>;
+export type AccountKindValues = z.input<typeof accountKindSchema>;
+export type EndEmploymentValues = z.input<typeof endEmploymentSchema>;
+export type ReactivateValues = z.input<typeof reactivateSchema>;
