@@ -86,7 +86,11 @@ public sealed class DiskFileStore(IOptions<StorageOptions> options, TenantContex
             ? (Path.GetFullPath(SampleFolder), key[SamplePrefix.Length..])
             : (Root, key);
         var path = Path.GetFullPath(Path.Combine(folder, relative));
-        if (!path.StartsWith(folder + Path.DirectorySeparatorChar, StringComparison.Ordinal))
+        // A configured path may end in a separator (`/data/files/`), and a root folder always does.
+        var inside = Path.EndsInDirectorySeparator(folder)
+            ? folder
+            : folder + Path.DirectorySeparatorChar;
+        if (!path.StartsWith(inside, StringComparison.Ordinal))
         {
             throw new InvalidOperationException("A storage key resolved outside its folder.");
         }
