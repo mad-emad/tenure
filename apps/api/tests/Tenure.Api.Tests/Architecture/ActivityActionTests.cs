@@ -15,6 +15,7 @@ namespace Tenure.Api.Tests.Architecture;
 /// the rules chapters write are authoritative; every other member keeps its derived
 /// <c>&lt;entity&gt;.&lt;verb&gt;</c> name.
 /// </summary>
+[Trait("Kind", "Unit")]
 public sealed partial class ActivityActionTests
 {
     // Every member in declaration order with the name it gives when recorded on an entity of
