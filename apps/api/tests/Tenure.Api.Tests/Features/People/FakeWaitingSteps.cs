@@ -1,0 +1,20 @@
+using Tenure.Api.Common.Contracts;
+
+namespace Tenure.Api.Tests.Features.People;
+
+/// <summary>
+/// Counts the calls People makes to hand over orphaned Waiting steps (cross-cutting.md X-47) until
+/// the request modules that implement <see cref="IWaitingSteps"/> land (WP-106).
+/// </summary>
+public sealed class FakeWaitingSteps : IWaitingSteps
+{
+    private int _calls;
+
+    public int Calls => _calls;
+
+    public Task TakeOrphanedStepsAsync(CancellationToken ct)
+    {
+        Interlocked.Increment(ref _calls);
+        return Task.CompletedTask;
+    }
+}
