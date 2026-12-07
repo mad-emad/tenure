@@ -58,8 +58,9 @@ Copy the Departments slice: `src/app/(app)/admin/departments/` and
   1. Confirm the path is in `src/lib/routes.ts` and the route table; a missing route is a
      request to the integrator.
   2. Keep `src/app/(app)/<path>/page.tsx` thin: `metadata` with the title and one feature
-     component, like `admin/departments/page.tsx`. Keep the folder's `loading.tsx`, which
-     re-exports `PageSkeleton`.
+     component, like `admin/departments/page.tsx`. Every route folder below an area guard has
+     a one-line `loading.tsx` that re-exports `PageSkeleton` (WEB-40), like
+     `admin/departments/loading.tsx`; give a new folder one.
   3. Write the component in `src/features/<module>/components/<aggregate>-page.tsx` as a client
      component, like `departments-page.tsx`: `Page`, then `PageHeader` with the main action, then
      `DataTable` fed by `useTableState({ defaultSort })` and the generated list hook
