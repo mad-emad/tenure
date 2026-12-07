@@ -126,6 +126,24 @@ Copy the Departments slice: `src/Tenure.Api/Features/Organization/Departments/` 
   `FileUploads.SaveAsync(ct)`, which removes the uploaded bytes afterwards; a handler that commits
   its own transaction calls `RemoveReleasedBytesAsync` after the commit. Never delete `StoredFile`
   rows or bytes yourself.
+- **Guard a state change in the entity:** each transition method first checks the state
+  (`DomainException.StateChanged(Status)` unless Waiting) and, for a decision, that the decider is
+  not the requester (AUTHZ-10), even though `Access.CanDecide` already checked both. Test every
+  allowed and refused transition as unit theories, like `AttendanceCorrectionTests.cs`.
+- **Name the field of a rule error:** `DomainException.ForField(<Module>Errors.<Code>,
+  "<camelCaseField>")` when the rule is about one input; the 422 carries `field`.
+- **A local date and time to an instant:** `OrgClock.ToInstant(date, time, zone)` (or
+  `clock.ToInstant(date, time)`), never your own `TimeZoneInfo` arithmetic (SHF-11).
+- **A waiting request's requester is leaving (PPL-83):** the list item and the detail carry
+  `DateOnly? EmploymentEndsOn` from `RequestNotes.EmploymentEndsOn(access, requesterId,
+  isWaiting, endDate)`, tested like
+  `AttendanceCorrectionsEndpointsTests.Approvers_see_when_a_waiting_requester_s_employment_ends`.
+- **A session-ending change (SEC-12):** an `Account` method that changes access rotates the
+  security stamp itself; test that an old cookie then gets 401.
+- **Demo dates:** `new DemoCalendar(context.Today)` (`Common/Contracts/DemoCalendar.cs`) for
+  `WD±n`, holidays and "a working day on or after"; write no other holiday list (09-demo.md §1).
+- **Mentions and account links:** `Mentions.IdsIn(text)` (`Common/Endpoints/Mentions.cs`);
+  `AccountTokens.IssueAsync` and `AccountTokens.Link` (`Common/Auth/AccountTokens.cs`).
 - **Filter by an enum:** take a plain C# enum from the query (nullable when optional), as a parameter
   or in an `[AsParameters]` record. The platform binds its camelCase value in any case, answers 400
   to anything else and lists the values in the contract (D78), so write no binding code. The web

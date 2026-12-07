@@ -58,9 +58,10 @@ Copy the Departments slice: `src/app/(app)/admin/departments/` and
   1. Confirm the path is in `src/lib/routes.ts` and the route table; a missing route is a
      request to the integrator.
   2. Keep `src/app/(app)/<path>/page.tsx` thin: `metadata` with the title and one feature
-     component, like `admin/departments/page.tsx`. Every route folder below an area guard has
-     a one-line `loading.tsx` that re-exports `PageSkeleton` (WEB-40), like
-     `admin/departments/loading.tsx`; give a new folder one.
+     component, like `admin/departments/page.tsx`. Each top-level route folder of an area (the
+     folder directly below its guard) has a one-line `loading.tsx` that re-exports
+     `PageSkeleton` (WEB-40), like `admin/departments/loading.tsx`; its nested folders (`new`,
+     `[id]`, `[id]/edit`) inherit it and add none (D77).
   3. Write the component in `src/features/<module>/components/`, as a client component: a list
      is `<aggregate>-page.tsx` (`DepartmentsPage`), a record's own page (`[id]`) is
      `<entity>-detail-page.tsx` (`<Entity>DetailPage`), and a full form page, which `new` and
@@ -86,11 +87,34 @@ Copy the Departments slice: `src/app/(app)/admin/departments/` and
   4. Put the cache invalidation of a mutation in `hooks/use-invalidate-<aggregate>.ts`, with a
      test beside it: it invalidates every list and options query the change affects, and, given
      the record's id, the record's own query, whose key the list key does not reach (WEB-18,
-     `use-invalidate-departments.ts`).
+     `use-invalidate-departments.ts`). Build keys only from the generated `get…QueryKey()`
+     helpers, never from path strings (PERF-04); a module with many queries describes them as
+     `{ lists, records }`, like `features/attendance/hooks/use-invalidate-attendance.ts`.
   5. A delete is `ConfirmDialog` with `variant="typed"` and `recordName` when it cannot be undone,
      showing `problemMessage(error, "<entity>")` so an in-use refusal stays in the dialog.
      `ConfirmDialog` closes itself when `onConfirm` resolves, so `onConfirm` does not call
      `onClose` (`delete-department-dialog.tsx`).
+- **Empty states and images:** an empty list or section is `EmptyState` with an icon and a
+  title, never a bare `<p>` (UI-43); every `<img>` has `width` and `height`, plus `h-auto` when
+  CSS sets the width (PERF-09).
+- **A form page's Cancel:** go through `useDiscardChanges(form.formState.isDirty, leave)`
+  (`components/shared/discard-changes.tsx`) and render its `dialog` inside the form, so unsaved
+  edits ask before leaving (UI-47).
+- **A file field in a demo organization:** render `SamplePicker` with the samples that suit the
+  field instead of `FileUpload` (DEMO-43).
+- **Pick people:** search `GET /employees/directory` (`useListDirectory`); use `/employees` only
+  when Ended people must be found too.
+- **Your module's profile tab (D79):** it already exists as a stub at
+  `features/<module>/components/<module>-profile-tab.tsx`, exporting
+  `<Module>ProfileTab({ employeeId })`. Replace its body and keep its name and props. It fetches
+  its own endpoint, has loading, error and empty states, and shows actions only from that
+  endpoint's `can` flags; `app/(app)/people/[id]/page.tsx` places it, because a feature never
+  imports another. Whether the tab shows comes from the profile's `can` flags (`viewPay`,
+  `viewHistory`, `comment`); ask the integrator for a new flag. Example:
+  `attendance-profile-tab.tsx`.
+- **A waiting request's requester is leaving (PPL-83):** show the response's `employmentEndsOn`
+  as "Employment ends on <date>" on the list item and the detail, like
+  `correction-detail-page.tsx`.
 - **Ask for a shared component:** if `src/components/shared/` has nothing that fits and another
   module would need it, do not build it in your feature (WP-107). Write a request to the
   integrator in your report: the component, its props, and one line on why the existing ones do
