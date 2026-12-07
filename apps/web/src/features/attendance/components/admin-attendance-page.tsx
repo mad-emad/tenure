@@ -13,7 +13,7 @@ import { useListAttendanceDays } from "@/lib/api/generated/attendance/attendance
 import type { ListAttendanceDaysItem } from "@/lib/api/generated/model";
 import { useSession } from "@/lib/session/session-provider";
 import { percentageText, zoneToday } from "../attendance-display";
-import { DepartmentFilter } from "./department-filter";
+import { CompanyFilter, DepartmentFilter } from "./org-unit-filters";
 import { MarkFullDayDialog } from "./mark-full-day-dialog";
 import { MonthSwitcher, useAttendanceMonth } from "./month-switcher";
 import { PersonDaysSheet } from "./person-days-sheet";
@@ -55,13 +55,17 @@ const columns: DataTableColumn<ListAttendanceDaysItem>[] = [
   },
 ];
 
-// Organization attendance (ATT-63): everyone employed in the month, paged by person, with each
-// person's summary and their days in a sheet. The page is in the Admin area, so its actions need
-// no `can` flags; a day's edit follows the person's `can.edit` (never one's own record).
+// Organization attendance (ATT-63): everyone employed in the month, filterable by company and
+// department, paged by person, with each person's summary and their days in a sheet. The page is
+// in the Admin area, so its actions need no `can` flags; a day's edit follows the person's
+// `can.edit` (never one's own record).
 export function AdminAttendancePage() {
   const { organization } = useSession();
   const month = useAttendanceMonth();
-  const table = useTableState({ defaultSort: "name", filters: { departmentId: {} } });
+  const table = useTableState({
+    defaultSort: "name",
+    filters: { companyId: {}, departmentId: {} },
+  });
   const list = useListAttendanceDays({ ...table.params, ...month.range });
   const [person, setPerson] = useQueryState(
     "person",
@@ -84,6 +88,7 @@ export function AdminAttendancePage() {
         filters={
           <>
             <MonthSwitcher month={month} />
+            <CompanyFilter table={table} />
             <DepartmentFilter table={table} />
           </>
         }
