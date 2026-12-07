@@ -111,7 +111,7 @@ public sealed class AttendanceRecordsDemoSeed(AppDbContext db, OrgClock clock) :
             }
 
             var punches = Regular(story, person.Number, today, leave)
-                .Where(p => AttendanceRules.LocalInstant(today, p.Time, story.Zone) <= story.Now)
+                .Where(p => OrgClock.ToInstant(today, p.Time, story.Zone) <= story.Now)
                 .ToList();
             if (punches.Count > 0)
             {
@@ -262,7 +262,7 @@ public sealed class AttendanceRecordsDemoSeed(AppDbContext db, OrgClock clock) :
                 new AttendancePunch(
                     day.Id,
                     punch.Kind,
-                    AttendanceRules.LocalInstant(date, punch.Time, clock.Zone),
+                    OrgClock.ToInstant(date, punch.Time, clock.Zone),
                     punch.Source
                 )
             );
@@ -319,6 +319,6 @@ public sealed class AttendanceRecordsDemoSeed(AppDbContext db, OrgClock clock) :
             date >= person.JoiningDate && (person.EndDate is not { } end || date <= end);
 
         public DateTimeOffset At(DateOnly date, TimeOnly time) =>
-            AttendanceRules.LocalInstant(date, time, Zone);
+            OrgClock.ToInstant(date, time, Zone);
     }
 }

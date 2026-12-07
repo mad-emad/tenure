@@ -1,4 +1,5 @@
 using Tenure.Api.Common.Errors;
+using Tenure.Api.Common.Time;
 using Tenure.Api.Features.Attendance.Domain;
 using Tenure.Api.Features.Leave.Domain;
 
@@ -250,26 +251,6 @@ public static class AttendanceRules
     public const int DefaultRangeDays = 30;
     public const string AutoApprovalNote = "Approved automatically: no other approver";
 
-    /// <summary>
-    /// The UTC instant of a local date and time (SHF-11): a skipped time moves forward by the gap;
-    /// a time that occurs twice takes the earlier occurrence.
-    /// </summary>
-    public static DateTimeOffset LocalInstant(DateOnly date, TimeOnly time, TimeZoneInfo zone)
-    {
-        var local = date.ToDateTime(time, DateTimeKind.Unspecified);
-        if (zone.IsInvalidTime(local))
-        {
-            var gap =
-                zone.GetUtcOffset(local.AddHours(12)) - zone.GetUtcOffset(local.AddHours(-12));
-            local = local.Add(gap.Duration());
-        }
-
-        var offset = zone.IsAmbiguousTime(local)
-            ? zone.GetAmbiguousTimeOffsets(local).Max()
-            : zone.GetUtcOffset(local);
-        return new DateTimeOffset(local, offset).ToUniversalTime();
-    }
-
     /// <summary>SHF-02: the duty period of the instance of a shift that starts on a date.</summary>
     public static (DateTimeOffset From, DateTimeOffset To) DutyPeriod(
         Shift shift,
@@ -277,9 +258,9 @@ public static class AttendanceRules
         TimeZoneInfo zone
     )
     {
-        var from = LocalInstant(startsOn, shift.StartTime, zone);
+        var from = OrgClock.ToInstant(startsOn, shift.StartTime, zone);
         var endDate = shift.EndTime > shift.StartTime ? startsOn : startsOn.AddDays(1);
-        return (from, LocalInstant(endDate, shift.EndTime, zone));
+        return (from, OrgClock.ToInstant(endDate, shift.EndTime, zone));
     }
 
     /// <summary>ATT-12: real elapsed time of the closed pairs, in whole minutes rounded down.</summary>
@@ -540,7 +521,7 @@ public static class AttendanceRules
         }
 
         var shift = schedule.ShiftOn(date)!;
-        var checkIn = LocalInstant(date, shift.StartTime, zone);
+        var checkIn = OrgClock.ToInstant(date, shift.StartTime, zone);
         var checkOut = checkIn.AddMinutes(shift.FullDayMinutes);
         if (checkOut > now)
         {

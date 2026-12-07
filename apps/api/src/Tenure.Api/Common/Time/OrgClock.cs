@@ -42,16 +42,28 @@ public sealed class OrgClock(
     public static DateOnly LocalDate(DateTimeOffset instant, string timeZone) =>
         DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(instant, Resolve(timeZone)).DateTime);
 
+    /// <summary>
+    /// The UTC instant of a local date and time in a zone (02-rules/shifts-and-holidays.md SHF-11):
+    /// a time skipped when clocks go forward moves forward by the real gap, and a time that occurs
+    /// twice when clocks go back takes its earlier occurrence.
+    /// </summary>
     public static DateTimeOffset ToInstant(DateOnly date, TimeOnly time, TimeZoneInfo zone)
     {
         var local = date.ToDateTime(time, DateTimeKind.Unspecified);
-        // A local time skipped by a clock change does not exist; take the instant an hour later.
         if (zone.IsInvalidTime(local))
         {
-            local = local.AddHours(1);
+            // No zone changes its offset twice within a day, so the offsets twelve hours either
+            // side of the skipped time measure the gap, whatever its length.
+            var gap =
+                zone.GetUtcOffset(local.AddHours(12)) - zone.GetUtcOffset(local.AddHours(-12));
+            local = local.Add(gap.Duration());
         }
 
-        return new DateTimeOffset(local, zone.GetUtcOffset(local)).ToUniversalTime();
+        // The earlier occurrence is the one before the change, with the larger offset.
+        var offset = zone.IsAmbiguousTime(local)
+            ? zone.GetAmbiguousTimeOffsets(local).Max()
+            : zone.GetUtcOffset(local);
+        return new DateTimeOffset(local, offset).ToUniversalTime();
     }
 
     /// <summary>An IANA zone id (03-data-model.md DM-30); valid ids are checked where they are stored.</summary>

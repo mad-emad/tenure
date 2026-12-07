@@ -75,16 +75,8 @@ public static class FileAttendanceCorrection
     {
         var me = user.EmployeeId;
         var date = request.Date!.Value;
-        var checkIn = AttendanceRules.LocalInstant(
-            request.CheckInDate!.Value,
-            request.CheckInTime!.Value,
-            clock.Zone
-        );
-        var checkOut = AttendanceRules.LocalInstant(
-            request.CheckOutDate!.Value,
-            request.CheckOutTime!.Value,
-            clock.Zone
-        );
+        var checkIn = clock.ToInstant(request.CheckInDate!.Value, request.CheckInTime!.Value);
+        var checkOut = clock.ToInstant(request.CheckOutDate!.Value, request.CheckOutTime!.Value);
         await using var transaction = await db.Database.BeginTransactionAsync(ct);
         await locks.LockAsync<Employee>(me, ct);
         var window = await AttendanceWrites.WindowAsync(db, me, ct);
@@ -167,20 +159,27 @@ public static class FileAttendanceCorrection
         AttendanceWrites.EnsureMayRecord(schedule, leave, date);
         if (checkOut <= checkIn)
         {
-            throw new DomainException(AttendanceErrors.InvalidSequence);
+            throw DomainException.ForField(AttendanceErrors.InvalidSequence, "checkOutTime");
         }
 
-        if (checkIn > clock.Now || checkOut > clock.Now)
+        if (checkIn > clock.Now)
         {
-            throw new DomainException(AttendanceErrors.PunchInFuture);
+            throw DomainException.ForField(AttendanceErrors.PunchInFuture, "checkInTime");
         }
 
-        if (
-            schedule.WorkDate(checkIn, clock.Zone) != date
-            || schedule.WorkDate(checkOut, clock.Zone) != date
-        )
+        if (checkOut > clock.Now)
         {
-            throw new DomainException(AttendanceErrors.PunchOutsideWorkDate);
+            throw DomainException.ForField(AttendanceErrors.PunchInFuture, "checkOutTime");
+        }
+
+        if (schedule.WorkDate(checkIn, clock.Zone) != date)
+        {
+            throw DomainException.ForField(AttendanceErrors.PunchOutsideWorkDate, "checkInDate");
+        }
+
+        if (schedule.WorkDate(checkOut, clock.Zone) != date)
+        {
+            throw DomainException.ForField(AttendanceErrors.PunchOutsideWorkDate, "checkOutDate");
         }
     }
 }

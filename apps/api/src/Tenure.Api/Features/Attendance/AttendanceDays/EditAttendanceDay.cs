@@ -127,10 +127,7 @@ public static class EditAttendanceDay
         var schedule = data.Schedule(employeeId);
         var wanted = request
             .Punches.Select(p =>
-                (
-                    Kind: p.Kind!.Value,
-                    At: AttendanceRules.LocalInstant(p.Date!.Value, p.Time!.Value, clock.Zone)
-                )
+                (Kind: p.Kind!.Value, At: clock.ToInstant(p.Date!.Value, p.Time!.Value))
             )
             .OrderBy(p => p.At)
             .ToList();

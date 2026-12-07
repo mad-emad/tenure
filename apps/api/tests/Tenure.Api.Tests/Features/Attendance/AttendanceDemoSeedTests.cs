@@ -4,6 +4,7 @@ using Microsoft.Extensions.Time.Testing;
 using Tenure.Api.Common.Contracts;
 using Tenure.Api.Common.Persistence;
 using Tenure.Api.Common.Tenancy;
+using Tenure.Api.Common.Time;
 using Tenure.Api.Features.Attendance;
 using Tenure.Api.Features.Attendance.Domain;
 using Tenure.Api.Features.People.Domain;
@@ -124,10 +125,7 @@ public sealed class AttendanceDemoSeedTests : IAsyncLifetime
         Assert.Equal(2, (await PunchesAsync(15, Wd(4))).Count);
         var chloe = await PunchesAsync(53, Wd(8));
         Assert.All(chloe, p => Assert.Equal(PunchSource.Correction, p.Source));
-        Assert.Equal(
-            AttendanceRules.LocalInstant(Wd(8), new TimeOnly(20, 10), Zone),
-            chloe[1].OccurredAt
-        );
+        Assert.Equal(OrgClock.ToInstant(Wd(8), new TimeOnly(20, 10), Zone), chloe[1].OccurredAt);
 
         var corrections = await _db.Set<AttendanceCorrection>()
             .OrderBy(c => c.Date)

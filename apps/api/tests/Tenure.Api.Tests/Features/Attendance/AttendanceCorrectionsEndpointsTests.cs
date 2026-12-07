@@ -131,7 +131,7 @@ public sealed class AttendanceCorrectionsEndpointsTests(TestHost host)
 
     [Fact]
     [Trait("Req", "ATT-51")]
-    public async Task Filing_is_refused_when_the_proposed_day_would_break_a_rule()
+    public async Task Filing_is_refused_when_the_proposed_day_would_break_a_rule_naming_the_field()
     {
         var (org, _, riley) = await TeamAsync();
         var away = await org.AddStaffAsync(Ct, "Lee Leave");
@@ -140,11 +140,12 @@ public sealed class AttendanceCorrectionsEndpointsTests(TestHost host)
         using var onLeave = await AuthedClient.ForAsync(away, Ct);
 
         using var reversed = await FileAsync(self, Monday, "17:00", "09:00");
-        await Problems.AssertAsync(
+        var sequence = await Problems.AssertAsync(
             reversed,
             HttpStatusCode.UnprocessableEntity,
             "attendance.invalid_sequence"
         );
+        Assert.Equal("checkOutTime", sequence.GetProperty("field").GetString());
         using var elsewhere = await FileAsync(
             self,
             Monday,
@@ -153,17 +154,19 @@ public sealed class AttendanceCorrectionsEndpointsTests(TestHost host)
             checkInDate: Tuesday,
             checkOutDate: Tuesday
         );
-        await Problems.AssertAsync(
+        var outside = await Problems.AssertAsync(
             elsewhere,
             HttpStatusCode.UnprocessableEntity,
             "attendance.punch_outside_work_date"
         );
-        using var future = await FileAsync(self, Monday.AddDays(2), "03:00", "07:00");
-        await Problems.AssertAsync(
-            future,
+        Assert.Equal("checkInDate", outside.GetProperty("field").GetString());
+        using var lateOut = await FileAsync(self, Monday, "09:00", "17:00", checkOutDate: Tuesday);
+        var outsideOut = await Problems.AssertAsync(
+            lateOut,
             HttpStatusCode.UnprocessableEntity,
-            "attendance.punch_in_future"
+            "attendance.punch_outside_work_date"
         );
+        Assert.Equal("checkOutDate", outsideOut.GetProperty("field").GetString());
         using var leave = await FileAsync(onLeave, Monday, "09:00", "17:00");
         await Problems.AssertAsync(leave, HttpStatusCode.Conflict, "attendance.leave_day");
         using var first = await FileAsync(self, Monday, "09:00", "17:00");
@@ -171,6 +174,30 @@ public sealed class AttendanceCorrectionsEndpointsTests(TestHost host)
         using var second = await FileAsync(self, Monday, "09:30", "17:30");
         var taken = await Problems.AssertAsync(second, HttpStatusCode.Conflict, "common.conflict");
         Assert.Equal("date", taken.GetProperty("field").GetString());
+    }
+
+    [Fact]
+    [Trait("Req", "ATT-51")]
+    public async Task Filing_a_time_later_than_now_names_the_later_field()
+    {
+        var (_, _, riley) = await TeamAsync();
+        using var self = await AuthedClient.ForAsync(riley, Ct);
+
+        // It is 05:00 on Wednesday.
+        using var future = await FileAsync(self, Monday.AddDays(2), "03:00", "07:00");
+        var later = await Problems.AssertAsync(
+            future,
+            HttpStatusCode.UnprocessableEntity,
+            "attendance.punch_in_future"
+        );
+        Assert.Equal("checkOutTime", later.GetProperty("field").GetString());
+        using var bothLater = await FileAsync(self, Monday.AddDays(2), "06:00", "07:00");
+        var laterIn = await Problems.AssertAsync(
+            bothLater,
+            HttpStatusCode.UnprocessableEntity,
+            "attendance.punch_in_future"
+        );
+        Assert.Equal("checkInTime", laterIn.GetProperty("field").GetString());
     }
 
     [Fact]

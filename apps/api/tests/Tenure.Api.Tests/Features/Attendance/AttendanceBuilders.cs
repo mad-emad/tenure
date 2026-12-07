@@ -2,7 +2,7 @@ using System.Net;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
-using Tenure.Api.Features.Attendance;
+using Tenure.Api.Common.Time;
 using Tenure.Api.Features.Attendance.Domain;
 using Tenure.Api.Features.Leave.Domain;
 using Tenure.Api.Tests.Support;
@@ -33,7 +33,7 @@ public static class AttendanceBuilders
     );
 
     public static DateTimeOffset At(DateOnly date, string time) =>
-        AttendanceRules.LocalInstant(
+        OrgClock.ToInstant(
             date,
             TimeOnly.Parse(time, System.Globalization.CultureInfo.InvariantCulture),
             Zone

@@ -43,6 +43,19 @@ public sealed class DomainException : Exception
             },
         };
 
+    /// <summary>
+    /// A module's rule code that names the request member it is about, in camelCase, so the form
+    /// shows it on that field (02-rules/attendance.md ATT-51, 05-architecture.md WEB-26).
+    /// </summary>
+    public static DomainException ForField(ErrorCode error, string field) =>
+        new(error)
+        {
+            Extensions = new Dictionary<string, object?>(StringComparer.Ordinal)
+            {
+                ["field"] = field,
+            },
+        };
+
     /// <summary>409 <c>common.in_use</c> with the non-zero reference counts (X-32).</summary>
     public static DomainException InUse(IReadOnlyList<EntityReference> references) =>
         new(CommonErrors.InUse)

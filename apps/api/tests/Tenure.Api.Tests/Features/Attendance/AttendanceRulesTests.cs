@@ -1,4 +1,5 @@
 using Tenure.Api.Common.Errors;
+using Tenure.Api.Common.Time;
 using Tenure.Api.Features.Attendance;
 using Tenure.Api.Features.Attendance.Domain;
 using Tenure.Api.Features.Leave.Domain;
@@ -473,37 +474,6 @@ public sealed class AttendanceRulesTests
     }
 
     [Fact]
-    [Trait("Req", "SHF-11")]
-    public void A_skipped_local_time_moves_forward_and_a_repeated_one_takes_the_earlier_instant()
-    {
-        var skipped = AttendanceRules.LocalInstant(
-            new DateOnly(2026, 3, 8),
-            new TimeOnly(2, 30),
-            NewYork
-        );
-        var repeated = AttendanceRules.LocalInstant(
-            new DateOnly(2026, 11, 1),
-            new TimeOnly(1, 30),
-            NewYork
-        );
-
-        Assert.Equal(
-            DateTimeOffset.Parse(
-                "2026-03-08T07:30:00Z",
-                System.Globalization.CultureInfo.InvariantCulture
-            ),
-            skipped
-        );
-        Assert.Equal(
-            DateTimeOffset.Parse(
-                "2026-11-01T05:30:00Z",
-                System.Globalization.CultureInfo.InvariantCulture
-            ),
-            repeated
-        );
-    }
-
-    [Fact]
     [Trait("Req", "SHF-21")]
     public void The_shift_in_force_follows_the_latest_change_on_or_before_the_date()
     {
@@ -792,7 +762,7 @@ public sealed class AttendanceRulesTests
         TimeOnly.Parse(text, System.Globalization.CultureInfo.InvariantCulture);
 
     private static DateTimeOffset Instant(DateOnly date, TimeOnly time, TimeZoneInfo zone) =>
-        AttendanceRules.LocalInstant(date, time, zone);
+        OrgClock.ToInstant(date, time, zone);
 
     private static PunchFact In(string instant) =>
         new(
