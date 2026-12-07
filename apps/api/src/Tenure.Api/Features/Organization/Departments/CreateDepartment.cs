@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Tenure.Api.Common.Activity;
 using Tenure.Api.Common.Auth;
 using Tenure.Api.Common.Contracts;
+using Tenure.Api.Common.Endpoints;
 using Tenure.Api.Common.Errors;
 using Tenure.Api.Common.Persistence;
 using Tenure.Api.Features.Organization.Domain;
@@ -19,10 +20,18 @@ public static class CreateDepartment
     public sealed record Request
     {
         [Required, StringLength(Department.NameMaxLength)]
-        public required string Name { get; init; }
+        public required string Name
+        {
+            get;
+            init => field = TextInput.Clean(value);
+        }
 
         [StringLength(Department.DescriptionMaxLength)]
-        public string? Description { get; init; }
+        public string? Description
+        {
+            get;
+            init => field = TextInput.Clean(value);
+        }
     }
 
     public static RouteHandlerBuilder Map(RouteGroupBuilder group) =>
@@ -39,7 +48,7 @@ public static class CreateDepartment
         CancellationToken ct
     )
     {
-        var name = request.Name.Trim();
+        var name = request.Name;
 
         // The column's collation makes this comparison case-insensitive, like the unique index.
         if (await db.Set<Department>().AnyAsync(d => d.Name == name, ct))
@@ -47,7 +56,7 @@ public static class CreateDepartment
             throw DomainException.Taken("name");
         }
 
-        var department = new Department(name, request.Description?.Trim());
+        var department = new Department(name, request.Description);
         db.Add(department);
         activity.Record(ActivityAction.Created, department);
         await db.SaveChangesAsync(ct);

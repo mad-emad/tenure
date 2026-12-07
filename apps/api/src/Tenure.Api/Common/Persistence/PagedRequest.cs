@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using Tenure.Api.Common.Endpoints;
 
 namespace Tenure.Api.Common.Persistence;
 
@@ -21,11 +22,19 @@ public sealed record PagedRequest
 
     /// <summary>One sort key, optionally prefixed with <c>-</c> for descending.</summary>
     [StringLength(64)]
-    public string? Sort { get; init; }
+    public string? Sort
+    {
+        get;
+        init => field = TextInput.Clean(value);
+    }
 
     /// <summary>Case-insensitive "contains" search on the fields the list documents.</summary>
     [StringLength(MaxSearchLength)]
-    public string? Q { get; init; }
+    public string? Q
+    {
+        get;
+        init => field = TextInput.Clean(value);
+    }
 
     public int PageNumber => Page ?? 1;
 

@@ -40,6 +40,7 @@ public sealed class SetupTests : IAsyncLifetime
 
     [Fact]
     [Trait("Req", "SEC-33")]
+    [Trait("Req", "X-80")]
     public async Task Setup_creates_the_organization_and_its_admin_once_then_disappears()
     {
         using var client = AuthedClient.Anonymous(_api);
@@ -67,7 +68,7 @@ public sealed class SetupTests : IAsyncLifetime
             Body(code: "WRONG-CODE-0000-0000"),
             Ct
         );
-        using var created = await client.PostAsJsonAsync("/api/v1/setup", Body(), Ct);
+        using var created = await client.PostAsJsonAsync("/api/v1/setup", UncleanBody(), Ct);
         var session = await client.GetFromJsonAsync<JsonElement>("/api/v1/session", Ct);
 
         await Problems.AssertAsync(wrongCode, HttpStatusCode.Forbidden, "setup.invalid_code");
@@ -227,6 +228,7 @@ public sealed class SetupTests : IAsyncLifetime
         Assert.Equal("EMP-0001", admin.EmployeeNumber);
         var account = await db.Set<Account>().SingleAsync(Ct);
         Assert.Equal(AccountKind.Admin, account.Kind);
+        Assert.Equal("grace@example.test", account.Email);
         Assert.NotNull(account.ActivatedAt);
         var audit = await db.Set<AuditEvent>().SingleAsync(Ct);
         Assert.Equal(OrganizationFactory.SetupNote, audit.Note);
@@ -244,6 +246,17 @@ public sealed class SetupTests : IAsyncLifetime
 
     private static async Task<JsonElement> InstanceAsync(HttpClient client) =>
         await client.GetFromJsonAsync<JsonElement>("/api/v1/instance", Ct);
+
+    // The valid body with text that is cleaned before it is validated and stored (X-80).
+    private static Dictionary<string, string> UncleanBody()
+    {
+        var body = Body();
+        body["code"] = $" {ApiFactory.SetupCode}\r\n";
+        body["organizationName"] = "\tAcme\u0000 Works ";
+        body["adminName"] = " Grace Admin\u0007";
+        body["adminEmail"] = "grace@example.test\r\n";
+        return body;
+    }
 
     private static Dictionary<string, string> Body(
         string code = ApiFactory.SetupCode,

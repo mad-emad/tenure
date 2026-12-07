@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
 using Tenure.Api.Common.Auth;
+using Tenure.Api.Common.Endpoints;
 using Tenure.Api.Common.Persistence;
 using Tenure.Api.Common.RateLimiting;
 using Tenure.Api.Features.Identity.Domain;
@@ -17,7 +18,11 @@ public static class PreviewInvitation
     public sealed record Request
     {
         [Required, StringLength(64)]
-        public required string Token { get; init; }
+        public required string Token
+        {
+            get;
+            init => field = TextInput.Clean(value);
+        }
     }
 
     public sealed record Response(string DisplayName, string OrganizationName);

@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Tenure.Api.Common.Auth;
+using Tenure.Api.Common.Endpoints;
 using Tenure.Api.Common.Errors;
 using Tenure.Api.Common.RateLimiting;
 
@@ -15,7 +16,11 @@ public static class CheckSetupCode
     public sealed record Request
     {
         [Required, StringLength(SetupRules.CodeMaxLength)]
-        public required string Code { get; init; }
+        public required string Code
+        {
+            get;
+            init => field = TextInput.Clean(value);
+        }
     }
 
     public static RouteHandlerBuilder Map(RouteGroupBuilder group) =>

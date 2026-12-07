@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Tenure.Api.Common.Activity;
 using Tenure.Api.Common.Auth;
 using Tenure.Api.Common.Contracts;
+using Tenure.Api.Common.Endpoints;
 using Tenure.Api.Common.Errors;
 using Tenure.Api.Common.Persistence;
 using Tenure.Api.Features.Organization.Domain;
@@ -19,10 +20,18 @@ public static class UpdateDepartment
     public sealed record Request
     {
         [Required, StringLength(Department.NameMaxLength)]
-        public required string Name { get; init; }
+        public required string Name
+        {
+            get;
+            init => field = TextInput.Clean(value);
+        }
 
         [StringLength(Department.DescriptionMaxLength)]
-        public string? Description { get; init; }
+        public string? Description
+        {
+            get;
+            init => field = TextInput.Clean(value);
+        }
     }
 
     public static RouteHandlerBuilder Map(RouteGroupBuilder group) =>
@@ -46,8 +55,8 @@ public static class UpdateDepartment
             return TypedResults.NotFound();
         }
 
-        var name = request.Name.Trim();
-        var description = request.Description?.Trim() ?? "";
+        var name = request.Name;
+        var description = request.Description ?? "";
         if (await db.Set<Department>().AnyAsync(d => d.Id != id && d.Name == name, ct))
         {
             throw DomainException.Taken("name");

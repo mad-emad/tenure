@@ -90,6 +90,13 @@ public sealed class EndpointMetadataTests
     }
 
     [Fact]
+    [Trait("Req", "X-80")]
+    public void Every_request_text_is_cleaned_before_validation()
+    {
+        Assert.Empty(EndpointRules.TextCleaningViolations(EndpointCatalog.All));
+    }
+
+    [Fact]
     [Trait("Req", "AUTHZ-07")]
     public void Only_access_and_the_listed_files_reference_the_account_kind()
     {
@@ -226,6 +233,26 @@ public sealed class EndpointMetadataTests
     }
 
     [Fact]
+    [Trait("Req", "X-80")]
+    public void Broken_request_text_is_caught()
+    {
+        var (endpoints, services) = BrokenEndpoints();
+        var broken = EndpointCatalog.Describe(endpoints, services);
+
+        Assert.Equal(
+            [
+                "PATCH /api/v1/broken/input: request member Note",
+                "POST /api/v1/broken/anonymous: request member Name",
+            ],
+            EndpointRules
+                .TextCleaningViolations(broken)
+                .Select(v => v.Split(" is not")[0])
+                .Order(StringComparer.Ordinal),
+            StringComparer.Ordinal
+        );
+    }
+
+    [Fact]
     [Trait("Req", "ISO-11")]
     public void Broken_source_files_are_caught()
     {
@@ -330,7 +357,8 @@ public sealed class EndpointMetadataTests
 
     /// <summary>
     /// A body whose type name does not end in "Request": it names the organization (ISO-17), sets
-    /// a password (SEC-17), and has a string and a list without a limit (SEC-45).
+    /// a password (SEC-17), and has a string and a list without a limit (SEC-45), and a text
+    /// that is not cleaned (X-80).
     /// </summary>
     public sealed record BrokenInput
     {

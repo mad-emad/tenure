@@ -7,6 +7,7 @@ using Tenure.Api.Common.Auth;
 using Tenure.Api.Common.Configuration;
 using Tenure.Api.Common.Contracts;
 using Tenure.Api.Common.Email;
+using Tenure.Api.Common.Endpoints;
 using Tenure.Api.Common.Persistence;
 using Tenure.Api.Common.RateLimiting;
 using Tenure.Api.Common.Tenancy;
@@ -29,7 +30,11 @@ public static class RequestPasswordReset
     public sealed record Request
     {
         [Required, StringLength(PasswordRules.EmailMaxLength)]
-        public required string Email { get; init; }
+        public required string Email
+        {
+            get;
+            init => field = TextInput.Clean(value);
+        }
     }
 
     public static RouteHandlerBuilder Map(RouteGroupBuilder group) =>

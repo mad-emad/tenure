@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using Tenure.Api.Common.Activity;
 using Tenure.Api.Common.Auth;
 using Tenure.Api.Common.Contracts;
+using Tenure.Api.Common.Endpoints;
 using Tenure.Api.Common.Persistence;
 using Tenure.Api.Common.RateLimiting;
 using Tenure.Api.Features.Identity.Domain;
@@ -18,7 +19,11 @@ public static class CompletePasswordReset
     public sealed record Request
     {
         [Required, StringLength(64)]
-        public required string Token { get; init; }
+        public required string Token
+        {
+            get;
+            init => field = TextInput.Clean(value);
+        }
 
         [
             Required,

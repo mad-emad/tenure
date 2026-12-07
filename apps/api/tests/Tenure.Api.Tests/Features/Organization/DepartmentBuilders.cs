@@ -73,6 +73,32 @@ public static class DepartmentBuilders
             ct
         );
 
+    /// <summary>A job offer in the department, for a candidate who names no department.</summary>
+    public static Task AddJobOfferAsync(
+        this TestOrganization organization,
+        Guid departmentId,
+        CancellationToken ct
+    ) =>
+        organization.WriteAsync(
+            (_, db) =>
+            {
+                var candidate = new Candidate("Otto Offered", "otto@example.test");
+                db.Add(candidate);
+                db.Add(
+                    new JobOffer(
+                        candidate.Id,
+                        "Analyst",
+                        organization.CompanyId,
+                        departmentId,
+                        organization.Today.AddDays(30),
+                        organization.Today.AddDays(10)
+                    )
+                );
+                return Task.CompletedTask;
+            },
+            ct
+        );
+
     /// <summary>An unpaid leave policy whose audience is the department.</summary>
     public static Task AddLeavePolicyForAsync(
         this TestOrganization organization,

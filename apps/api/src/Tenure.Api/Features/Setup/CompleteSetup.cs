@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
 using Tenure.Api.Common.Auth;
 using Tenure.Api.Common.Contracts;
+using Tenure.Api.Common.Endpoints;
 using Tenure.Api.Common.Errors;
 using Tenure.Api.Common.OpenApi;
 using Tenure.Api.Common.Persistence;
@@ -23,25 +24,53 @@ public static class CompleteSetup
     public sealed record Request : IValidatableObject
     {
         [Required, StringLength(SetupRules.CodeMaxLength)]
-        public required string Code { get; init; }
+        public required string Code
+        {
+            get;
+            init => field = TextInput.Clean(value);
+        }
 
         [Required, StringLength(SetupRules.OrganizationNameMaxLength)]
-        public required string OrganizationName { get; init; }
+        public required string OrganizationName
+        {
+            get;
+            init => field = TextInput.Clean(value);
+        }
 
         [Required, StringLength(SetupRules.TimeZoneMaxLength)]
-        public required string TimeZone { get; init; }
+        public required string TimeZone
+        {
+            get;
+            init => field = TextInput.Clean(value);
+        }
 
         [Required, StringLength(3, MinimumLength = 3), CurrencyCode]
-        public required string Currency { get; init; }
+        public required string Currency
+        {
+            get;
+            init => field = TextInput.Clean(value);
+        }
 
         [Required, StringLength(SetupRules.CompanyLegalNameMaxLength)]
-        public required string CompanyLegalName { get; init; }
+        public required string CompanyLegalName
+        {
+            get;
+            init => field = TextInput.Clean(value);
+        }
 
         [Required, StringLength(SetupRules.AdminNameMaxLength)]
-        public required string AdminName { get; init; }
+        public required string AdminName
+        {
+            get;
+            init => field = TextInput.Clean(value);
+        }
 
         [Required, EmailAddress, StringLength(PasswordRules.EmailMaxLength)]
-        public required string AdminEmail { get; init; }
+        public required string AdminEmail
+        {
+            get;
+            init => field = TextInput.Clean(value);
+        }
 
         [
             Required,
@@ -56,11 +85,11 @@ public static class CompleteSetup
         public required string ConfirmPassword { get; init; }
 
         // The attributes hold the maximum lengths of §6.2, so the contract states them; the minimum
-        // lengths apply after trimming, which an attribute cannot express.
+        // lengths are checked here with their own messages. Every text is already cleaned (X-80).
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
         {
             if (
-                !HasTrimmedLength(
+                !HasLength(
                     OrganizationName,
                     SetupRules.OrganizationNameMinLength,
                     SetupRules.OrganizationNameMaxLength
@@ -74,7 +103,7 @@ public static class CompleteSetup
             }
 
             if (
-                !HasTrimmedLength(
+                !HasLength(
                     CompanyLegalName,
                     SetupRules.CompanyLegalNameMinLength,
                     SetupRules.CompanyLegalNameMaxLength
@@ -87,7 +116,7 @@ public static class CompleteSetup
                 );
             }
 
-            if (!HasTrimmedLength(AdminName, 1, SetupRules.AdminNameMaxLength))
+            if (!HasLength(AdminName, 1, SetupRules.AdminNameMaxLength))
             {
                 yield return Error("Your name must be 1 to 100 characters.", nameof(AdminName));
             }
@@ -116,8 +145,8 @@ public static class CompleteSetup
             }
         }
 
-        private static bool HasTrimmedLength(string? value, int min, int max) =>
-            value?.Trim().Length is { } length && length >= min && length <= max;
+        private static bool HasLength(string? value, int min, int max) =>
+            value?.Length is { } length && length >= min && length <= max;
 
         private static ValidationResult Error(string message, string member) =>
             new(message, [member]);
@@ -152,12 +181,12 @@ public static class CompleteSetup
             OrganizationProfile.Minimal,
             new NewOrganization
             {
-                Name = request.OrganizationName.Trim(),
+                Name = request.OrganizationName,
                 TimeZone = request.TimeZone,
                 Currency = request.Currency,
-                CompanyName = request.CompanyLegalName.Trim(),
-                AdminName = request.AdminName.Trim(),
-                AdminEmail = request.AdminEmail.Trim(),
+                CompanyName = request.CompanyLegalName,
+                AdminName = request.AdminName,
+                AdminEmail = request.AdminEmail,
                 AdminPassword = request.Password,
                 IsFirstRunSetup = true,
             },

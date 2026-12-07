@@ -1,13 +1,15 @@
 using System.ComponentModel.DataAnnotations;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 
 namespace Tenure.Api.Tests.Architecture;
 
 /// <summary>
-/// The checks of 04-security.md ISO-17, AUTHZ-02, AUTHZ-07, SEC-17, SEC-45 and SEC-71 as plain
-/// functions, so the tests can run them over the real API and over deliberately broken input.
+/// The checks of 04-security.md ISO-17, AUTHZ-02, AUTHZ-07, SEC-17, SEC-45 and SEC-71, and of
+/// X-80, as plain functions, so the tests can run them over the real API and over deliberately
+/// broken input.
 /// </summary>
 public static partial class EndpointRules
 {
@@ -124,6 +126,41 @@ public static partial class EndpointRules
                 }
             }
         }
+    }
+
+    /// <summary>
+    /// X-80: every string member of a request record is cleaned by <c>TextInput.Clean</c> in its
+    /// setter, so validation sees the cleaned value. Passwords are secrets, not text, and are left
+    /// as sent.
+    /// </summary>
+    public static IEnumerable<string> TextCleaningViolations(IEnumerable<EndpointInfo> endpoints)
+    {
+        foreach (var endpoint in endpoints)
+        {
+            foreach (var member in endpoint.Bound.SelectMany(MembersOf))
+            {
+                if (
+                    member.Source is PropertyInfo { SetMethod: { } setter } property
+                    && property.PropertyType == typeof(string)
+                    && !member.Name.Contains("password", StringComparison.OrdinalIgnoreCase)
+                    && !CleansText(property, setter)
+                )
+                {
+                    yield return $"{endpoint}: request member {member.Name} is not cleaned with TextInput.Clean (X-80)";
+                }
+            }
+        }
+    }
+
+    private static bool CleansText(PropertyInfo property, MethodInfo setter)
+    {
+        var instance = RuntimeHelpers.GetUninitializedObject(property.ReflectedType!);
+        setter.Invoke(instance, [" a\r\nb\0 "]);
+        return string.Equals(
+            property.GetValue(instance) as string,
+            "a\nb",
+            StringComparison.Ordinal
+        );
     }
 
     /// <summary>AUTHZ-07: the account kind and the compensation flag are referenced only where allowed.</summary>

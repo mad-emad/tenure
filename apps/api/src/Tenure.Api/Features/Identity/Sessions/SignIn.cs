@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Tenure.Api.Common.Auth;
+using Tenure.Api.Common.Endpoints;
 using Tenure.Api.Common.Errors;
 using Tenure.Api.Common.Persistence;
 using Tenure.Api.Common.RateLimiting;
@@ -20,7 +21,11 @@ public static class SignIn
     public sealed record Request
     {
         [Required, StringLength(PasswordRules.EmailMaxLength)]
-        public required string Email { get; init; }
+        public required string Email
+        {
+            get;
+            init => field = TextInput.Clean(value);
+        }
 
         [Required, StringLength(PasswordRules.PasswordMaxLength)]
         public required string Password { get; init; }

@@ -94,6 +94,26 @@ public sealed class SessionTests(TestHost host)
     }
 
     [Fact]
+    [Trait("Req", "X-80")]
+    [Trait("Req", "SEC-01")]
+    public async Task The_email_is_cleaned_but_the_password_is_not()
+    {
+        var organization = await TestOrganization.CreateAsync(await host.ApiAsync(), Ct);
+        using var client = AuthedClient.Anonymous(organization.Api);
+        var email = $" {organization.Admin.Email}\u0000\r\n";
+
+        using var padded = await SignInAsync(client, email, $" {organization.Admin.Password}");
+        using var signedIn = await SignInAsync(client, email, organization.Admin.Password);
+
+        await Problems.AssertAsync(
+            padded,
+            HttpStatusCode.Unauthorized,
+            "identity.invalid_credentials"
+        );
+        Assert.Equal(HttpStatusCode.NoContent, signedIn.StatusCode);
+    }
+
+    [Fact]
     [Trait("Req", "SEC-05")]
     public async Task Five_failures_lock_the_account()
     {
