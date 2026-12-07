@@ -99,7 +99,8 @@ public static partial class PeopleRules
     /// (ORG-31). The walk stops after as many steps as there are people, so a corrupt chain
     /// cannot loop forever.
     /// </summary>
-    public static bool CreatesCycle(
+    // Interim: moves to WP-10's Hierarchy.WouldCycle (Features/Organization/Domain) once it lands.
+    internal static bool CreatesCycle(
         Guid personId,
         Guid proposedManagerId,
         IReadOnlyDictionary<Guid, Guid?> managerOf

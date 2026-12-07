@@ -38,8 +38,6 @@ GET /api/v1/departments/{id:guid} SignedIn
 PUT /api/v1/departments/{id:guid} Admin
 POST /api/v1/departments/{id:guid}/assign Admin
 POST /api/v1/employee-imports Admin
-POST /api/v1/employee-imports Admin
-POST /api/v1/employee-imports/preview Admin
 POST /api/v1/employee-imports/preview Admin
 GET /api/v1/employee-imports/template Admin
 GET /api/v1/employees Admin
@@ -81,7 +79,6 @@ PUT /api/v1/me/password SignedIn
 GET /api/v1/me/profile SignedIn
 PUT /api/v1/me/profile SignedIn
 DELETE /api/v1/me/profile/picture SignedIn
-PUT /api/v1/me/profile/picture SignedIn
 PUT /api/v1/me/profile/picture SignedIn
 GET /api/v1/org-chart SignedIn
 GET /api/v1/organization Admin

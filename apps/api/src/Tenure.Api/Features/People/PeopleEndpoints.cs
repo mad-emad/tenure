@@ -1,4 +1,3 @@
-using Tenure.Api.Common.Auth;
 using Tenure.Api.Common.Contracts;
 using Tenure.Api.Common.Endpoints;
 using Tenure.Api.Features.People.EmployeeImports;
@@ -54,8 +53,6 @@ public sealed class PeopleEndpoints : IEndpointGroup
         GetImportTemplate.Map(imports);
         PreviewEmployeeImport.Map(imports);
         CommitEmployeeImport.Map(imports);
-        imports.MapJsonRefusal("POST", "/preview", Policies.Admin);
-        imports.MapJsonRefusal("POST", "", Policies.Admin);
 
         var comments = app.MapApiGroup("record-comments", tag: "people");
         ListRecordComments.Map(comments);
@@ -68,6 +65,5 @@ public sealed class PeopleEndpoints : IEndpointGroup
         UpdateMyProfile.Map(profile);
         ChangeMyPicture.Map(profile);
         RemoveMyPicture.Map(profile);
-        profile.MapJsonRefusal("PUT", "/picture", Policies.SignedIn);
     }
 }
