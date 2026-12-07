@@ -26,6 +26,14 @@ public sealed class LoanType : ITenantOwned, IAudited
     /// <summary>An inactive type cannot be chosen for a new loan.</summary>
     public bool IsActive { get; private set; } = true;
 
+    /// <summary>Edits the type; switching it off leaves existing loans alone (LOAN-02).</summary>
+    public void Change(string name, string description, bool isActive)
+    {
+        Name = name;
+        Description = description;
+        IsActive = isActive;
+    }
+
     public DateTimeOffset CreatedAt { get; private set; }
     public Guid? CreatedBy { get; private set; }
     public DateTimeOffset UpdatedAt { get; private set; }

@@ -28,6 +28,13 @@ public sealed class PayStructure : ITenantOwned, IAudited
     /// <summary>Sets the monthly basic salary: the roster's in the demo, the offer's on "Hire" (PPL-31).</summary>
     public void SetBasicSalary(decimal basicSalary) => BasicSalary = basicSalary;
 
+    /// <summary>A holder sets the basic salary and payment method (COMP-12); applies at once (COMP-13).</summary>
+    public void Change(decimal basicSalary, PaymentMethod paymentMethod)
+    {
+        BasicSalary = basicSalary;
+        PaymentMethod = paymentMethod;
+    }
+
     public DateTimeOffset CreatedAt { get; private set; }
     public Guid? CreatedBy { get; private set; }
     public DateTimeOffset UpdatedAt { get; private set; }

@@ -43,6 +43,14 @@ public sealed class PayStructureComponent : ITenantOwned, IAudited
     public DateTimeOffset UpdatedAt { get; private set; }
     public Guid? UpdatedBy { get; private set; }
 
+    /// <summary>Changes the calculation of this assignment; the component stays the same (COMP-11).</summary>
+    public void Change(ComponentCalculation calculation, decimal? amount, decimal? percentage)
+    {
+        Calculation = calculation;
+        Amount = calculation == ComponentCalculation.Flat ? amount : null;
+        Percentage = calculation == ComponentCalculation.Percentage ? percentage : null;
+    }
+
     public static PayStructureComponent Flat(
         Guid employeeId,
         Guid salaryComponentId,

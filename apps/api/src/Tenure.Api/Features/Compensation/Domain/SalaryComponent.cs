@@ -28,6 +28,15 @@ public sealed class SalaryComponent : ITenantOwned, IAudited
     /// <summary>An inactive component cannot be newly assigned.</summary>
     public bool IsActive { get; private set; } = true;
 
+    /// <summary>Edits the component; the handler refuses a kind change while it is assigned (COMP-03).</summary>
+    public void Change(string name, string description, SalaryComponentKind kind, bool isActive)
+    {
+        Name = name;
+        Description = description;
+        Kind = kind;
+        IsActive = isActive;
+    }
+
     public DateTimeOffset CreatedAt { get; private set; }
     public Guid? CreatedBy { get; private set; }
     public DateTimeOffset UpdatedAt { get; private set; }
