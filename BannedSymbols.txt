@@ -33,6 +33,7 @@ M:Microsoft.Extensions.DependencyInjection.ResponseCachingServicesExtensions.Add
 M:Microsoft.Extensions.DependencyInjection.ResponseCachingServicesExtensions.AddResponseCaching(Microsoft.Extensions.DependencyInjection.IServiceCollection,System.Action{Microsoft.AspNetCore.ResponseCaching.ResponseCachingOptions});No organization data is cached; a cache keyed without the caller's access leaks data (04-security.md ISO-15)
 M:Microsoft.AspNetCore.Builder.ResponseCachingExtensions.UseResponseCaching(Microsoft.AspNetCore.Builder.IApplicationBuilder);No organization data is cached; a cache keyed without the caller's access leaks data (04-security.md ISO-15)
 M:Microsoft.EntityFrameworkCore.DbContextOptionsBuilder.EnableSensitiveDataLogging(System.Boolean);It writes parameter values, including personal and pay data, to the log (04-security.md SEC-72)
+M:Microsoft.EntityFrameworkCore.DbContextOptionsBuilder`1.EnableSensitiveDataLogging(System.Boolean);It writes parameter values, including personal and pay data, to the log (04-security.md SEC-72)
 T:System.Console;Log through ILogger<T>; a console command's result goes through Common/Hosting/ConsoleOutput.cs (04-security.md SEC-72)
 M:System.Threading.Tasks.Task.Wait;Blocking on async code starves the thread pool; use await
 M:System.Threading.Tasks.Task.Wait(System.Int32);Blocking on async code starves the thread pool; use await
