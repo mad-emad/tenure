@@ -124,6 +124,7 @@ public static class Platform
         app.UseAuthorization();
         app.UseRateLimiter();
         app.UseEndpointGates();
+        app.UseQueryEnums();
 
         app.MapHealth();
         if (app.Services.GetRequiredService<IOptions<ApiReferenceOptions>>().Value.Enabled)

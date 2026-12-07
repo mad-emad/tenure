@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -6,6 +7,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.OpenApi;
 using Microsoft.OpenApi;
 using Tenure.Api.Common.Auth;
+using Tenure.Api.Common.Endpoints;
 using Tenure.Api.Common.Export;
 using Tenure.Api.Features.Organization.Domain;
 
@@ -14,8 +16,9 @@ namespace Tenure.Api.Common.OpenApi;
 /// <summary>
 /// The OpenAPI conventions of 05-architecture.md §5.5: unique schema names (API-66), required and
 /// nullable members (API-67), the <c>x-tenure-policy</c> extension (API-26, API-69), the
-/// currency list on members marked <see cref="CurrencyCodeAttribute"/>, and the problem body of
-/// every failure (<see cref="ProblemResponses"/>, §3.5).
+/// currency list on members marked <see cref="CurrencyCodeAttribute"/>, the camelCase values of
+/// every query enum (API-61, <see cref="QueryEnums"/>), and the problem body of every failure
+/// (<see cref="ProblemResponses"/>, §3.5).
 /// </summary>
 public static class OpenApiConventions
 {
@@ -43,6 +46,7 @@ public static class OpenApiConventions
             }
         );
         options.AddOperationTransformer(CamelCaseQueryNames);
+        options.AddOperationTransformer(ListQueryEnums);
         options.AddOperationTransformer(ListExportFormats);
         options.AddOperationTransformer(ProblemResponses.Describe);
         options.AddDocumentTransformer(ProblemResponses.AddSchemas);
@@ -190,6 +194,46 @@ public static class OpenApiConventions
                         .Allowed.Order(StringComparer.Ordinal)
                         .Select(code => (JsonNode)JsonValue.Create(code)),
                 ];
+            }
+        }
+
+        return Task.CompletedTask;
+    }
+
+    // The generator lists a query enum's C# names with no type; the contract lists the camelCase
+    // values that QueryEnums binds (API-61, D78), inline, so each operation's generated client
+    // gets its own union of strings. An enum's [Description] describes its parameter.
+    private static Task ListQueryEnums(
+        OpenApiOperation operation,
+        OpenApiOperationTransformerContext context,
+        CancellationToken ct
+    )
+    {
+        var enums = new Dictionary<string, Type>(StringComparer.Ordinal);
+        foreach (var description in context.Description.ParameterDescriptions)
+        {
+            if (QueryEnums.EnumOf(description.Type) is { } enumType)
+            {
+                enums[JsonNamingPolicy.CamelCase.ConvertName(description.Name)] = enumType;
+            }
+        }
+
+        foreach (var parameter in operation.Parameters?.OfType<OpenApiParameter>() ?? [])
+        {
+            if (
+                parameter
+                    is { In: ParameterLocation.Query, Name: { } name, Schema: OpenApiSchema schema }
+                && enums.TryGetValue(name, out var enumType)
+            )
+            {
+                schema.Type = JsonSchemaType.String;
+                schema.Enum =
+                [
+                    .. QueryEnums.WireValues(enumType).Select(v => (JsonNode)JsonValue.Create(v)),
+                ];
+                parameter.Description ??= enumType
+                    .GetCustomAttribute<DescriptionAttribute>()
+                    ?.Description;
             }
         }
 
