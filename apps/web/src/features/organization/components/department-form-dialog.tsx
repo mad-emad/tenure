@@ -21,7 +21,7 @@ type DepartmentFormDialogProps = {
 
 // Adds a department, or edits one when `department` is given (UI-45: a short form in a dialog).
 export function DepartmentFormDialog({ department, onClose }: DepartmentFormDialogProps) {
-  const invalidate = useInvalidateDepartments();
+  const invalidate = useInvalidateDepartments(department?.id);
   const create = useCreateDepartment({ mutation: { onSuccess: invalidate } });
   const update = useUpdateDepartment({ mutation: { onSuccess: invalidate } });
   const form = useForm<DepartmentFormValues>({

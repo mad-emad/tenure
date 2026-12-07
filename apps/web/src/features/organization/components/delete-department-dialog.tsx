@@ -12,7 +12,7 @@ type DeleteDepartmentDialogProps = { department: ListDepartmentsItem; onClose: (
 // Deleting is permanent, so the person types the department's name (X-33, UI-29). A refusal
 // because the department is in use stays in the dialog as the sentence of X-32.
 export function DeleteDepartmentDialog({ department, onClose }: DeleteDepartmentDialogProps) {
-  const invalidate = useInvalidateDepartments();
+  const invalidate = useInvalidateDepartments(department.id);
   const remove = useDeleteDepartment({ mutation: { onSuccess: invalidate } });
 
   return (
@@ -28,8 +28,8 @@ export function DeleteDepartmentDialog({ department, onClose }: DeleteDepartment
       error={remove.error === null ? undefined : problemMessage(remove.error, "department")}
       onConfirm={async () => {
         await remove.mutateAsync({ id: department.id });
+        // ConfirmDialog closes itself once this resolves.
         notify.success("Department deleted.");
-        onClose();
       }}
     />
   );
