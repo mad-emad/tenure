@@ -142,7 +142,7 @@ public sealed class Access(CurrentUser user, AppDbContext db, OrgClock clock)
         var parameter = person.Parameters[0];
         Expression body = scope switch
         {
-            ListScope.Me => Expression.Equal(person.Body, Expression.Constant(me)),
+            ListScope.Me => Expression.Equal(person.Body, QueryParameter.Of(me)),
             ListScope.Team => Expression.Call(
                 typeof(Queryable),
                 nameof(Queryable.Contains),

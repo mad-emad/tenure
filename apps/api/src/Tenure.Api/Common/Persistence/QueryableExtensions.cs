@@ -46,18 +46,7 @@ public static class QueryableExtensions
             return [];
         }
 
-        var parameter = Expression.Parameter(typeof(T), "e");
-        var contains = Expression.Lambda<Func<T, bool>>(
-            Expression.Call(
-                typeof(Enumerable),
-                nameof(Enumerable.Contains),
-                [typeof(Guid)],
-                Expression.Constant(wanted),
-                Expression.Property(parameter, "Id")
-            ),
-            parameter
-        );
-        var found = await db.Set<T>().Where(contains).ToListAsync(ct);
+        var found = await db.Set<T>().Where(IdIn<T>(wanted)).ToListAsync(ct);
         if (found.Count != wanted.Count)
         {
             throw DomainException.InvalidReference(field);
@@ -69,12 +58,13 @@ public static class QueryableExtensions
     /// <summary>
     /// Case-insensitive "contains" on any of the columns; a no-op for an empty <paramref name="q"/>
     /// (API-35). Each column is compared under the default collation, because PostgreSQL does not
-    /// apply ILIKE to a non-deterministic one (DM-25).
+    /// apply ILIKE to a non-deterministic one (DM-25). A nullable column may be searched; a null
+    /// value never matches.
     /// </summary>
     public static IQueryable<T> WhereSearch<T>(
         this IQueryable<T> query,
         string? q,
-        params Expression<Func<T, string>>[] columns
+        params Expression<Func<T, string?>>[] columns
     )
     {
         var text = q?.Trim();
@@ -103,7 +93,7 @@ public static class QueryableExtensions
                 Type.EmptyTypes,
                 Expression.Constant(EF.Functions),
                 collated,
-                Expression.Constant(pattern),
+                QueryParameter.Of(pattern),
                 Expression.Constant(SearchPattern.Escape)
             );
             any = any is null ? like : Expression.OrElse(any, like);
@@ -112,11 +102,26 @@ public static class QueryableExtensions
         return query.Where(Expression.Lambda<Func<T, bool>>(any!, parameter));
     }
 
-    private static Expression<Func<T, bool>> ById<T>(Guid id)
+    internal static Expression<Func<T, bool>> IdIn<T>(List<Guid> ids)
     {
         var parameter = Expression.Parameter(typeof(T), "e");
         return Expression.Lambda<Func<T, bool>>(
-            Expression.Equal(Expression.Property(parameter, "Id"), Expression.Constant(id)),
+            Expression.Call(
+                typeof(Enumerable),
+                nameof(Enumerable.Contains),
+                [typeof(Guid)],
+                QueryParameter.Of(ids),
+                Expression.Property(parameter, "Id")
+            ),
+            parameter
+        );
+    }
+
+    internal static Expression<Func<T, bool>> ById<T>(Guid id)
+    {
+        var parameter = Expression.Parameter(typeof(T), "e");
+        return Expression.Lambda<Func<T, bool>>(
+            Expression.Equal(Expression.Property(parameter, "Id"), QueryParameter.Of(id)),
             parameter
         );
     }

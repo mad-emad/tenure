@@ -27,4 +27,8 @@
         <PackageReference Include="Scalar.AspNetCore" />
         <PackageReference Include="ClosedXML" />
     </ItemGroup>
+    <ItemGroup>
+        <!-- The platform tests build a signed-in CurrentUser and read hand-built predicates. -->
+        <InternalsVisibleTo Include="Tenure.Api.Tests" />
+    </ItemGroup>
 </Project>

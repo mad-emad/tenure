@@ -12,10 +12,14 @@ public static class PagingExtensions
     )
     {
         var total = await query.CountAsync(ct);
-        var items = await query
-            .Skip((paging.PageNumber - 1) * paging.Size)
-            .Take(paging.Size)
-            .ToListAsync(ct);
+        // In 64 bits, because any page number up to int.MaxValue is valid (X-20).
+        var offset = (long)(paging.PageNumber - 1) * paging.Size;
+        if (offset >= total)
+        {
+            return new PagedResponse<T>([], total, paging.PageNumber, paging.Size);
+        }
+
+        var items = await query.Skip((int)offset).Take(paging.Size).ToListAsync(ct);
         return new PagedResponse<T>(items, total, paging.PageNumber, paging.Size);
     }
 }
