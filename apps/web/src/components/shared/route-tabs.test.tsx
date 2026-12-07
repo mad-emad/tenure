@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { routes } from "@/lib/routes";
@@ -37,9 +38,11 @@ const admin: Session = {
 function renderTabsAt(path: string, of?: Parameters<typeof RouteTabs>[0]["of"]): void {
   pathname = path;
   render(
-    <SessionProvider session={admin}>
-      <RouteTabs of={of} />
-    </SessionProvider>,
+    <QueryClientProvider client={new QueryClient()}>
+      <SessionProvider session={admin}>
+        <RouteTabs of={of} />
+      </SessionProvider>
+    </QueryClientProvider>,
   );
 }
 

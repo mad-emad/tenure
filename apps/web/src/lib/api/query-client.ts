@@ -7,7 +7,11 @@ import { routes, signInWithNext } from "@/lib/routes";
 // but it belongs to the form.
 let leaving = false;
 
-function onError(error: unknown, client: () => QueryClient) {
+/**
+ * Clears the cache and leaves for "This demo has ended" or sign-in when `error` is a `401`; the
+ * query client's handler and the session re-check on focus (SEC-14) both call it.
+ */
+export function leaveIfUnauthenticated(error: unknown, client: QueryClient): void {
   if (!(error instanceof ApiError) || error.status !== 401 || leaving) {
     return;
   }
@@ -15,7 +19,7 @@ function onError(error: unknown, client: () => QueryClient) {
     return;
   }
   leaving = true;
-  client().clear();
+  client.clear();
   const here = `${window.location.pathname}${window.location.search}`;
   window.location.assign(error.code === "demo.expired" ? routes.demoEnded : signInWithNext(here));
 }
@@ -31,8 +35,10 @@ function shouldRetry(failureCount: number, error: unknown): boolean {
 /** One client per browser tab, created by the root providers. */
 export function createQueryClient(): QueryClient {
   const client: QueryClient = new QueryClient({
-    queryCache: new QueryCache({ onError: (error) => onError(error, () => client) }),
-    mutationCache: new MutationCache({ onError: (error) => onError(error, () => client) }),
+    queryCache: new QueryCache({ onError: (error) => leaveIfUnauthenticated(error, client) }),
+    mutationCache: new MutationCache({
+      onError: (error) => leaveIfUnauthenticated(error, client),
+    }),
     defaultOptions: {
       queries: { staleTime: 30_000, retry: shouldRetry, refetchOnWindowFocus: true },
     },
