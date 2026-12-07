@@ -47,6 +47,9 @@ public sealed class ExportFormatTests(ExportFormatTests.ProbeApi probe)
     [Trait("Req", "API-61")]
     [InlineData("pdf")]
     [InlineData("1")]
+    [InlineData("0")]
+    [InlineData(" csv")]
+    [InlineData("Csv,Xlsx")]
     [InlineData("")]
     public async Task Another_value_or_a_number_is_a_malformed_request(string value)
     {

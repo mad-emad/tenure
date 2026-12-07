@@ -114,21 +114,6 @@ public sealed class ExporterTests
         Assert.Equal("Paid out", workbook.Worksheet(1).Cell(2, 1).GetText());
     }
 
-    [Theory]
-    [Trait("Req", "API-61")]
-    [InlineData("csv", true)]
-    [InlineData("xlsx", true)]
-    [InlineData("XLSX", true)]
-    [InlineData(" csv", false)]
-    [InlineData("0", false)]
-    [InlineData("Csv,Xlsx", false)]
-    [InlineData(null, false)]
-    public void Only_a_format_name_parses_as_an_export_format(string? value, bool parses)
-    {
-        Assert.Equal(parses, ExportFormat.TryParse(value, out var format));
-        Assert.Equal(parses ? value!.ToLowerInvariant() : "", format.Value);
-    }
-
     private static string[] CsvLines()
     {
         var text = Encoding.UTF8.GetString(Exporter.Csv(Rows, Columns, Zone)[3..]);

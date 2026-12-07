@@ -1,4 +1,3 @@
-using System.ComponentModel;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -8,7 +7,6 @@ using Microsoft.AspNetCore.OpenApi;
 using Microsoft.OpenApi;
 using Tenure.Api.Common.Auth;
 using Tenure.Api.Common.Endpoints;
-using Tenure.Api.Common.Export;
 using Tenure.Api.Features.Organization.Domain;
 
 namespace Tenure.Api.Common.OpenApi;
@@ -47,7 +45,6 @@ public static class OpenApiConventions
         );
         options.AddOperationTransformer(CamelCaseQueryNames);
         options.AddOperationTransformer(ListQueryEnums);
-        options.AddOperationTransformer(ListExportFormats);
         options.AddOperationTransformer(ProblemResponses.Describe);
         options.AddDocumentTransformer(ProblemResponses.AddSchemas);
     }
@@ -202,7 +199,8 @@ public static class OpenApiConventions
 
     // The generator lists a query enum's C# names with no type; the contract lists the camelCase
     // values that QueryEnums binds (API-61, D78), inline, so each operation's generated client
-    // gets its own union of strings. An enum's [Description] describes its parameter.
+    // gets its own union of strings. The enum's XML summary, which the generator puts on the
+    // schema, describes the parameter instead, as the reference shows a parameter's description.
     private static Task ListQueryEnums(
         OpenApiOperation operation,
         OpenApiOperationTransformerContext context,
@@ -231,41 +229,8 @@ public static class OpenApiConventions
                 [
                     .. QueryEnums.WireValues(enumType).Select(v => (JsonNode)JsonValue.Create(v)),
                 ];
-                parameter.Description ??= enumType
-                    .GetCustomAttribute<DescriptionAttribute>()
-                    ?.Description;
-            }
-        }
-
-        return Task.CompletedTask;
-    }
-
-    // A parameter bound with TryParse is described as a plain string; the generated client gets
-    // the union of the formats instead.
-    private static Task ListExportFormats(
-        OpenApiOperation operation,
-        OpenApiOperationTransformerContext context,
-        CancellationToken ct
-    )
-    {
-        var names = context
-            .Description.ParameterDescriptions.Where(p => p.Type == typeof(ExportFormat))
-            .Select(p => JsonNamingPolicy.CamelCase.ConvertName(p.Name))
-            .ToHashSet(StringComparer.Ordinal);
-        foreach (var parameter in operation.Parameters?.OfType<OpenApiParameter>() ?? [])
-        {
-            if (
-                parameter is { Name: { } name, Schema: OpenApiSchema schema }
-                && names.Contains(name)
-            )
-            {
-                schema.Type = JsonSchemaType.String;
-                schema.Enum =
-                [
-                    .. ExportFormat.All.Select(f => (JsonNode)JsonValue.Create(f.Value)),
-                ];
-                parameter.Description ??=
-                    "The file format of the export (05-architecture.md API-64).";
+                parameter.Description ??= schema.Description;
+                schema.Description = null;
             }
         }
 
