@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
+using Tenure.Api.Common.Activity;
 using Tenure.Api.Features.Identity.Domain;
 using Tenure.Api.Features.People.Domain;
 using Tenure.Api.Tests.Support;
@@ -171,6 +172,30 @@ public sealed class SessionTests(TestHost host)
             HttpStatusCode.Unauthorized,
             "common.unauthenticated"
         );
+    }
+
+    [Fact]
+    [Trait("Req", "SEC-81")]
+    public async Task Sign_out_is_recorded_on_the_person()
+    {
+        var organization = await TestOrganization.CreateAsync(await host.ApiAsync(), Ct);
+        var person = await organization.AddPersonAsync(Ct);
+        using var client = await AuthedClient.ForAsync(person, Ct);
+
+        using var signedOut = await client.DeleteAsync("/api/v1/session", Ct);
+        using var anonymous = await client.DeleteAsync("/api/v1/session", Ct);
+
+        Assert.Equal(HttpStatusCode.NoContent, signedOut.StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, anonymous.StatusCode);
+        var events = await organization.ReadAsync(db =>
+            db.Set<AuditEvent>()
+                .Where(e => e.Action == "employee.signed-out")
+                .Select(e => new { e.EntityId, e.ActorId })
+                .ToListAsync(Ct)
+        );
+        var recorded = Assert.Single(events);
+        Assert.Equal(person.Id, recorded.EntityId);
+        Assert.Equal(person.Id, recorded.ActorId);
     }
 
     [Fact]
