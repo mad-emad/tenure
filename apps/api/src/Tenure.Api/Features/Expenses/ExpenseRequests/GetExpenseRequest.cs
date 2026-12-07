@@ -29,11 +29,7 @@ public static class GetExpenseRequest
     )
     {
         var expense = await db.RequireAsync<ExpenseRequest>(id, ct);
-        if (
-            !access.IsSelf(expense.EmployeeId)
-            && !access.IsAdmin
-            && !await access.IsManagerOfAsync(expense.EmployeeId, ct)
-        )
+        if (!await ExpenseDecision.CanReadAsync(access, expense.EmployeeId, ct))
         {
             throw new DomainException(CommonErrors.Forbidden);
         }

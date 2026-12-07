@@ -31,4 +31,11 @@
         <!-- The platform tests build a signed-in CurrentUser and read hand-built predicates. -->
         <InternalsVisibleTo Include="Tenure.Api.Tests" />
     </ItemGroup>
+    <ItemGroup>
+        <Content
+            Include="Samples/receipt-*"
+            CopyToOutputDirectory="PreserveNewest"
+            CopyToPublishDirectory="PreserveNewest"
+        />
+    </ItemGroup>
 </Project>

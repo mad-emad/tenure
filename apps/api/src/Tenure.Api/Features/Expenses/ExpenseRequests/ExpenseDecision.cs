@@ -9,6 +9,15 @@ namespace Tenure.Api.Features.Expenses.ExpenseRequests;
 /// <summary>The checks before a decision or "Mark paid" (EXP-20, EXP-23, AUTHZ-10, X-43).</summary>
 internal static class ExpenseDecision
 {
+    public static async Task<bool> CanReadAsync(
+        Access access,
+        Guid employeeId,
+        CancellationToken ct
+    ) =>
+        access.IsSelf(employeeId)
+        || access.IsAdmin
+        || await access.IsManagerOfAsync(employeeId, ct);
+
     /// <summary>
     /// Loads a request the caller may take <paramref name="kind"/> on, in the status that step
     /// waits for. A caller who can decide nothing (neither an Admin nor anyone's manager) is

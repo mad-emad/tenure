@@ -32,7 +32,7 @@ public static class DeleteExpenseReceipt
         AppDbContext db,
         RowLocks locks,
         Access access,
-        IFileStore store,
+        FileUploads uploads,
         IActivityLog activity,
         CancellationToken ct
     )
@@ -53,7 +53,7 @@ public static class DeleteExpenseReceipt
             )
             ?? throw new DomainException(CommonErrors.NotFound);
 
-        db.Remove(stored);
+        uploads.Delete(stored);
         // The request row is written, so a decision taken meanwhile fails this save (X-43).
         db.Entry(expense).Property(e => e.Title).IsModified = true;
         activity.Record(
@@ -65,10 +65,7 @@ public static class DeleteExpenseReceipt
         );
         await db.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
-        if (!stored.IsSample)
-        {
-            await store.DeleteAsync(stored.StorageKey, ct);
-        }
+        await uploads.RemoveReleasedBytesAsync(ct);
 
         return TypedResults.NoContent();
     }

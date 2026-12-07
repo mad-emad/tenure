@@ -92,6 +92,16 @@ public sealed class FileUploads(AppDbContext db, IFileStore store, CurrentUser u
         _releasedKeys.AddRange(rows.Where(r => !r.IsSample).Select(r => r.StorageKey));
     }
 
+    /// <summary>Removes one authorized file and schedules its uploaded bytes for release after commit.</summary>
+    public void Delete(StoredFile file)
+    {
+        db.Remove(file);
+        if (!file.IsSample)
+        {
+            _releasedKeys.Add(file.StorageKey);
+        }
+    }
+
     /// <summary>
     /// Saves the unit of work, then removes the bytes of the uploads deleted in it (DM-111). A
     /// handler that commits its own transaction calls <see cref="RemoveReleasedBytesAsync"/>
