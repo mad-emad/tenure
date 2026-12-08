@@ -7,6 +7,7 @@ using Tenure.Api.Common.Tenancy;
 using Tenure.Api.Common.Time;
 using Tenure.Api.Features.Attendance;
 using Tenure.Api.Features.Attendance.Domain;
+using Tenure.Api.Features.Leave.Domain;
 using Tenure.Api.Features.People.Domain;
 using Tenure.Api.Tests.Support;
 
@@ -159,9 +160,19 @@ public sealed class AttendanceDemoSeedTests : IAsyncLifetime
             .Where(d => d.EmployeeId == ended.Id)
             .MaxAsync(d => d.Date, Ct);
 
-        // 54 people are Active today (09-demo.md §5.1); the three demo people have no check-in.
-        Assert.Equal(51, today.Count);
+        var onFullDayLeave = await (
+            from day in _db.Set<LeaveRequestDay>()
+            join req in _db.Set<LeaveRequest>() on day.LeaveRequestId equals req.Id
+            where day.Date == T && day.IsActive && req.Status == LeaveRequestStatus.Approved
+            group day by day.EmployeeId into g
+            where g.Count() == 2
+            select g.Key
+        ).ToListAsync(Ct);
+
+        // 54 Active today (09-demo.md §5.1), minus the 3 demo people and full-day leave (SEED-23).
+        Assert.Equal(51 - onFullDayLeave.Count, today.Count);
         Assert.DoesNotContain(_hrAdmin, today);
+        Assert.All(onFullDayLeave, id => Assert.DoesNotContain(id, today));
         Assert.All(punches, p => Assert.True(p.OccurredAt <= P, $"{p.OccurredAt} is after P"));
         Assert.True(lastDay <= ended.EndDate);
         Assert.False(await _db.Set<AttendanceDay>().AnyAsync(d => d.Date > T, Ct));
