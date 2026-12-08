@@ -33,4 +33,19 @@ public sealed class AssetType : ITenantOwned, IAudited
     public Guid? CreatedBy { get; private set; }
     public DateTimeOffset UpdatedAt { get; private set; }
     public Guid? UpdatedBy { get; private set; }
+
+    public void Change(
+        AssetCategory category,
+        string name,
+        string description,
+        string icon,
+        TagColor color
+    )
+    {
+        AssetCategoryId = category.Id;
+        Name = name;
+        Description = description;
+        Icon = icon;
+        Color = color;
+    }
 }

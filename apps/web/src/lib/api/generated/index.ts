@@ -1,3 +1,4 @@
+export * from './assets/assets';
 export * from './attendance/attendance';
 export * from './compensation/compensation';
 export * from './expenses/expenses';
