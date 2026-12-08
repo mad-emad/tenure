@@ -225,7 +225,7 @@ export function LeaveRequestsTable({
       rowName={(row) => `${row.policy.name}, ${row.employee.name}`}
       rowHref={(row) => routes.leaveRequest(row.id)}
       filters={
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="flex flex-wrap items-end gap-2">
           <SelectFilter
             table={table}
             name="status"

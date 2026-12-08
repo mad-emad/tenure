@@ -72,7 +72,7 @@ function BalanceFigures({ figures }: { figures: NonNullable<LeavePolicyBalance["
       <p className="text-lg font-semibold">
         <Duration days={figures.availableNow} /> available now
       </p>
-      <dl className="grid gap-2 sm:grid-cols-2">
+      <dl className="grid gap-x-8 gap-y-2 sm:grid-cols-2">
         {parts.map(([label, value]) => (
           <div className="flex justify-between gap-3" key={label}>
             <dt className="text-muted-foreground">{label}</dt>
