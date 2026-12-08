@@ -20,6 +20,15 @@ export function formatDate(value: string, timeZone: string): string {
   }).format(toDate(value));
 }
 
+/** Jun 2027 from a machine-readable year and month (YYYY-MM). */
+export function formatMonth(value: string): string {
+  return new Intl.DateTimeFormat(locale, {
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(toDate(value + "-01"));
+}
+
 /** Sep 28 – Oct 2, 2026: both ends, shortened when they share month or year. */
 export function formatDateRange(start: string, end: string, timeZone: string): string {
   const format = new Intl.DateTimeFormat(locale, {

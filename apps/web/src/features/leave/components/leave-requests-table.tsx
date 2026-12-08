@@ -2,12 +2,13 @@
 
 import { useId, useState } from "react";
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table/data-table";
+import { SelectFilter } from "@/components/shared/data-table/select-filter";
 import { useTableState } from "@/components/shared/data-table/use-table-state";
+import { DatePicker } from "@/components/shared/date-fields";
 import { DateText, Duration } from "@/components/shared/format";
 import { PersonPicker, type PersonOption } from "@/components/shared/person-picker";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { TagDot } from "@/components/shared/tag-dot";
-import { Input } from "@/components/ui/input";
 import {
   useListLeavePolicyOptions,
   useListLeaveRequests,
@@ -18,7 +19,7 @@ import {
   useListCompanyOptions,
   useListDepartmentOptions,
 } from "@/lib/api/generated/organization/organization";
-import { useListDirectory } from "@/lib/api/generated/people/people";
+import { useListEmployees } from "@/lib/api/generated/people/people";
 import { routes } from "@/lib/routes";
 
 const columns: DataTableColumn<RequestListItem>[] = [
@@ -84,7 +85,7 @@ function value(table: Table, key: string) {
   return typeof current === "string" ? current : "";
 }
 
-function SelectFilter({
+function TableSelect({
   table,
   name,
   label,
@@ -95,24 +96,13 @@ function SelectFilter({
   label: string;
   options: { id: string; name: string }[];
 }) {
-  const id = useId();
   return (
-    <div className="grid gap-1 text-sm">
-      <label htmlFor={id}>{label}</label>
-      <select
-        id={id}
-        className="h-9 rounded-md border bg-background px-2"
-        value={value(table, name)}
-        onChange={(event) => table.setFilter(name, event.target.value || null)}
-      >
-        <option value="">All</option>
-        {options.map((option) => (
-          <option key={option.id} value={option.id}>
-            {option.name}
-          </option>
-        ))}
-      </select>
-    </div>
+    <SelectFilter
+      label={label}
+      value={value(table, name)}
+      onChange={(next) => table.setFilter(name, next)}
+      options={options.map((option) => ({ value: option.id, label: option.name }))}
+    />
   );
 }
 
@@ -120,7 +110,7 @@ function PersonFilter({ table }: { table: Table }) {
   const labelId = useId();
   const [term, setTerm] = useState("");
   const [selected, setSelected] = useState<PersonOption | null>(null);
-  const people = useListDirectory({ q: term, pageSize: 15 });
+  const people = useListEmployees({ q: term, pageSize: 15 });
   const options = (people.data?.items ?? []).map((person) => ({
     id: person.id,
     displayName: person.name,
@@ -148,13 +138,12 @@ function PersonFilter({ table }: { table: Table }) {
 }
 
 function OrganizationFilters({ table, singlePerson }: { table: Table; singlePerson: boolean }) {
-  const datePrefix = useId();
   const companies = useListCompanyOptions({ query: { enabled: !singlePerson } });
   const departments = useListDepartmentOptions({ query: { enabled: !singlePerson } });
   const policies = useListLeavePolicyOptions();
   return (
     <>
-      <SelectFilter
+      <TableSelect
         table={table}
         name="leavePolicyId"
         label="Policy"
@@ -162,13 +151,13 @@ function OrganizationFilters({ table, singlePerson }: { table: Table; singlePers
       />
       {!singlePerson && (
         <>
-          <SelectFilter
+          <TableSelect
             table={table}
             name="companyId"
             label="Company"
             options={companies.data ?? []}
           />
-          <SelectFilter
+          <TableSelect
             table={table}
             name="departmentId"
             label="Department"
@@ -178,15 +167,12 @@ function OrganizationFilters({ table, singlePerson }: { table: Table; singlePers
         </>
       )}
       {(["from", "to"] as const).map((key) => (
-        <div key={key} className="grid gap-1 text-sm">
-          <label htmlFor={`${datePrefix}-${key}`}>{key === "from" ? "From" : "Through"}</label>
-          <Input
-            id={`${datePrefix}-${key}`}
-            type="date"
-            value={value(table, key)}
-            onChange={(event) => table.setFilter(key, event.target.value || null)}
-          />
-        </div>
+        <DatePicker
+          key={key}
+          label={key === "from" ? "From" : "Through"}
+          value={value(table, key)}
+          onChange={(next) => table.setFilter(key, next)}
+        />
       ))}
     </>
   );
@@ -226,7 +212,7 @@ export function LeaveRequestsTable({
       rowHref={(row) => routes.leaveRequest(row.id)}
       filters={
         <div className="flex flex-wrap items-end gap-2">
-          <SelectFilter
+          <TableSelect
             table={table}
             name="status"
             label="Status"

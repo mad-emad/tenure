@@ -14,6 +14,7 @@ import { TagDot } from "@/components/shared/tag-dot";
 import { Button } from "@/components/ui/button";
 import { useDeleteLeavePolicy, useListLeavePolicies } from "@/lib/api/generated/leave/leave";
 import type { ListLeavePoliciesItem } from "@/lib/api/generated/model";
+import { problemMessage } from "@/lib/api/problem";
 import { routes } from "@/lib/routes";
 import { useInvalidateLeave } from "../hooks/use-invalidate-leave";
 
@@ -109,12 +110,16 @@ export function LeavePoliciesPage() {
           title="Delete leave policy?"
           description="A policy with requests or adjustments stays on record. Set a valid-until date to retire it."
           onOpenChange={(open) => {
-            if (!open) setDeleting(null);
+            if (!open) {
+              remove.reset();
+              setDeleting(null);
+            }
           }}
           variant="typed"
           recordName={deleting.name}
           confirmLabel="Delete policy"
           pending={remove.isPending}
+          error={remove.isError ? problemMessage(remove.error, "leave policy") : undefined}
           onConfirm={async () => {
             await remove.mutateAsync({ id: deleting.id });
             await invalidate();

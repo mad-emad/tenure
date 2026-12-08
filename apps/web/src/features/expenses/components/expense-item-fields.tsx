@@ -4,13 +4,20 @@ import { type UseFormReturn, useWatch } from "react-hook-form";
 import { DateField } from "@/components/shared/date-fields";
 import { Field, FormError } from "@/components/shared/field";
 import { Button } from "@/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import type { ExpenseCategoryResponse } from "@/lib/api/generated/model";
 import { useSession } from "@/lib/session/session-provider";
-import type { ExpenseFormValues } from "../schemas";
+import type { ExpenseFormPayload, ExpenseFormValues } from "../schemas";
 
 type ItemFieldsProps = {
   index: number;
-  form: UseFormReturn<ExpenseFormValues>;
+  form: UseFormReturn<ExpenseFormValues, unknown, ExpenseFormPayload>;
   categories: ExpenseCategoryResponse[];
 };
 
@@ -24,15 +31,10 @@ function CategoryField({ form, categories, index }: ItemFieldsProps) {
       label="Category"
       required
       render={(field, control) => (
-        <select
-          {...control}
-          className="h-9 w-full rounded-md border bg-background px-2"
+        <Select
           name={field.name}
-          ref={field.ref}
           value={field.value}
-          onBlur={field.onBlur}
-          onChange={(event) => {
-            const id = event.target.value;
+          onValueChange={(id) => {
             field.onChange(id);
             const fields = categories.find((option) => option.id === id)?.fields ?? [];
             form.setValue(
@@ -46,13 +48,17 @@ function CategoryField({ form, categories, index }: ItemFieldsProps) {
             form.clearErrors(`${prefix}.values`);
           }}
         >
-          <option value="">Choose a category</option>
-          {categories.map((option) => (
-            <option key={option.id} value={option.id}>
-              {option.name}
-            </option>
-          ))}
-        </select>
+          <SelectTrigger {...control} ref={field.ref} onBlur={field.onBlur}>
+            <SelectValue placeholder="Choose a category" />
+          </SelectTrigger>
+          <SelectContent>
+            {categories.map((option) => (
+              <SelectItem key={option.id} value={option.id}>
+                {option.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       )}
     />
   );
@@ -101,7 +107,7 @@ export function ExpenseItemFields({
   onRemove,
 }: {
   index: number;
-  form: UseFormReturn<ExpenseFormValues>;
+  form: UseFormReturn<ExpenseFormValues, unknown, ExpenseFormPayload>;
   categories: ExpenseCategoryResponse[];
   onRemove?: () => void;
 }) {

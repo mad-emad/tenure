@@ -20,6 +20,7 @@ import {
   useWithdrawLoan,
 } from "@/lib/api/generated/compensation/compensation";
 import type { LoanResponse } from "@/lib/api/generated/model";
+import { refreshOnStateChanged } from "@/lib/api/problem";
 import { routes } from "@/lib/routes";
 import { useInvalidateLoans } from "../hooks/use-invalidate-compensation";
 import { loanStatuses } from "../labels";
@@ -138,9 +139,10 @@ function LoanDialogs({
 }) {
   const router = useRouter();
   const invalidate = useInvalidateLoans();
-  const withdraw = useWithdrawLoan();
-  const markPaidOut = useMarkLoanPaidOut({ mutation: { onSuccess: invalidate } });
-  const markCompleted = useMarkLoanCompleted({ mutation: { onSuccess: invalidate } });
+  const onError = (error: unknown) => refreshOnStateChanged(error, invalidate);
+  const withdraw = useWithdrawLoan({ mutation: { onError } });
+  const markPaidOut = useMarkLoanPaidOut({ mutation: { onSuccess: invalidate, onError } });
+  const markCompleted = useMarkLoanCompleted({ mutation: { onSuccess: invalidate, onError } });
 
   switch (dialog) {
     case "edit":

@@ -18,6 +18,7 @@ import {
   useWithdrawExpenseRequest,
 } from "@/lib/api/generated/expenses/expenses";
 import type { ExpenseRequestResponse } from "@/lib/api/generated/model";
+import { refreshOnStateChanged } from "@/lib/api/problem";
 import { routes } from "@/lib/routes";
 import { useInvalidateExpenses } from "../hooks/use-invalidate-expenses";
 import { ApproveExpenseDialog, RejectExpenseDialog } from "./expense-decision-dialog";
@@ -144,8 +145,9 @@ export function ExpenseDetailPage({ id }: { id: string }) {
   const router = useRouter();
   const expense = useGetExpenseRequest(id);
   const invalidate = useInvalidateExpenses();
-  const withdraw = useWithdrawExpenseRequest();
-  const pay = useMarkExpenseRequestPaid();
+  const onError = (error: unknown) => refreshOnStateChanged(error, () => invalidate(id));
+  const withdraw = useWithdrawExpenseRequest({ mutation: { onError } });
+  const pay = useMarkExpenseRequestPaid({ mutation: { onError } });
   const [action, setAction] = useState<Action | null>(null);
   const close = () => setAction(null);
   if (expense.isPending) return <PageSkeleton />;

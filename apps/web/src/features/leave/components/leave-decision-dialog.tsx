@@ -2,7 +2,6 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import { z } from "zod";
 import { Field } from "@/components/shared/field";
 import { FormDialog } from "@/components/shared/form-dialog";
 import { notify } from "@/components/shared/notify";
@@ -11,8 +10,9 @@ import {
   useCancelLeaveRequest,
   useRejectLeaveRequest,
 } from "@/lib/api/generated/leave/leave";
-import { applyProblemDetails } from "@/lib/api/problem";
+import { applyProblemDetails, refreshOnStateChanged } from "@/lib/api/problem";
 import { useInvalidateLeave } from "../hooks/use-invalidate-leave";
+import { leaveDecisionSchema } from "../schemas";
 
 export type LeaveAction = "approve" | "reject" | "cancel";
 
@@ -43,15 +43,7 @@ export function LeaveDecisionDialog({
   const cancel = useCancelLeaveRequest();
   const invalidate = useInvalidateLeave();
   const form = useForm({
-    resolver: zodResolver(
-      z.object({
-        note: z
-          .string()
-          .trim()
-          .min(needsNote ? 1 : 0, "Enter a reason.")
-          .max(500),
-      }),
-    ),
+    resolver: zodResolver(leaveDecisionSchema(needsNote)),
     defaultValues: { note: "" },
   });
   const perform =
@@ -83,6 +75,7 @@ export function LeaveDecisionDialog({
           onClose();
         } catch (error) {
           applyProblemDetails(form, error);
+          refreshOnStateChanged(error, () => invalidate({ requestId: id }));
         }
       }}
     >

@@ -1,5 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
-import { ApiError, applyProblemDetails, problemMessage, toFormPath } from "./problem";
+import {
+  ApiError,
+  applyProblemDetails,
+  problemMessage,
+  refreshOnStateChanged,
+  toFormPath,
+} from "./problem";
 
 type Values = { name: string; email: string; items: { amount: number }[] };
 
@@ -7,6 +13,21 @@ function fakeForm() {
   const setError = vi.fn();
   return { form: { setError }, setError };
 }
+
+describe("refreshOnStateChanged (X-43)", () => {
+  it("invalidates on a concurrent state change", () => {
+    const invalidate = vi.fn(async () => undefined);
+    refreshOnStateChanged(new ApiError(409, { code: "common.state_changed" }), invalidate);
+    expect(invalidate).toHaveBeenCalledOnce();
+  });
+
+  it("leaves unrelated errors to the caller", () => {
+    const invalidate = vi.fn(async () => undefined);
+    refreshOnStateChanged(new ApiError(409, { code: "common.in_use" }), invalidate);
+    refreshOnStateChanged(new ApiError(403, { code: "common.forbidden" }), invalidate);
+    expect(invalidate).not.toHaveBeenCalled();
+  });
+});
 
 describe("toFormPath", () => {
   it("turns JSON paths into form paths", () => {

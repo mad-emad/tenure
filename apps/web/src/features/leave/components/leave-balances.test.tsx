@@ -110,7 +110,9 @@ describe("LeaveBalances", () => {
         </SessionProvider>
       </QueryClientProvider>,
     );
-    expect(screen.getByText(/up to 5 days carry forward/i)).toBeTruthy();
+    expect(screen.getByText(/resets each January/i).textContent).toContain(
+      "up to 5 days carry forward",
+    );
     expect(screen.getByText(/This policy has no balance to track/i)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Adjust balance for Annual leave" }));
     expect(onAdjust).toHaveBeenCalledWith(paidPolicy);

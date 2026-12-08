@@ -1,6 +1,7 @@
 "use client";
 
-import { parseAsString, useQueryState } from "nuqs";
+import { useSearchParams } from "next/navigation";
+import { parseAsString, useQueryStates } from "nuqs";
 import type { ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
 import { TabsList, TabsTrigger, Tabs as TabsRoot } from "@/components/ui/tabs";
@@ -49,9 +50,24 @@ export function useTabParam(
   param: string,
   defaultValue: string,
 ): [string, (value: string) => void] {
-  const [value, setValue] = useQueryState(
-    param,
-    parseAsString.withDefault(defaultValue).withOptions({ history: "push" }),
+  const search = useSearchParams();
+  // A tab owns its query string. Reset core keys even when a debounced search is still queued.
+  const keys = new Set(["sort", "page", "pageSize", "q", ...search.keys()]);
+  keys.delete(param);
+  const parsers = Object.fromEntries([...keys].map((key) => [key, parseAsString]));
+  const [state, setState] = useQueryStates(
+    { ...parsers, [param]: parseAsString.withDefault(defaultValue) },
+    { history: "push" },
   );
-  return [value, (next: string) => void setValue(next === defaultValue ? null : next)];
+  const value = state[param] ?? defaultValue;
+
+  return [
+    value,
+    (next: string) => {
+      if (next !== value) {
+        const reset = Object.fromEntries([...keys].map((key) => [key, null]));
+        void setState({ ...reset, [param]: next === defaultValue ? null : next });
+      }
+    },
+  ];
 }

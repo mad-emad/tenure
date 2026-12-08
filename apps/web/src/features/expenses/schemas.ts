@@ -3,6 +3,8 @@ import {
   CustomFieldType,
   type ExpenseCategoryRequest,
   type ExpenseRequestInput,
+  type ApproveExpenseRequestRequest,
+  type RejectExpenseRequestRequest,
 } from "@/lib/api/generated/model";
 import { tagColors } from "@/components/shared/tag-dot";
 
@@ -53,16 +55,27 @@ const expenseItemSchema = z.object({
   spentOn: z.iso.date("Choose the expense date."),
   amount: z
     .number()
-    .positive("Enter an amount greater than zero.")
-    .max(9_999_999_999.99)
-    .refine((amount) => /^\d+(\.\d{1,2})?$/.test(String(amount)), "Use at most two decimals."),
+    .nullable()
+    .refine((amount): amount is number => amount !== null, "Enter an amount.")
+    .pipe(
+      z
+        .number()
+        .positive("Enter an amount greater than zero.")
+        .max(9_999_999_999.99)
+        .refine((amount) => /^\d+(\.\d{1,2})?$/.test(String(amount)), "Use at most two decimals."),
+    ),
   billNumber: z.string().trim().max(50),
   details: z.string().trim().max(500),
   values: z
     .array(
       z.object({
         fieldId: z.uuid(),
-        value: z.string().trim().max(500),
+        value: z
+          .string()
+          .trim()
+          .max(500)
+          .nullable()
+          .transform((value) => value ?? ""),
       }),
     )
     .max(20),
@@ -73,5 +86,14 @@ export const expenseRequestSchema = z.object({
   items: z.array(expenseItemSchema).min(1, "Add an item.").max(50),
 }) satisfies z.ZodType<ExpenseRequestInput>;
 
-export type ExpenseFormValues = z.infer<typeof expenseRequestSchema>;
+export const expenseApprovalSchema = z.object({
+  note: z.string().trim().max(500),
+}) satisfies z.ZodType<ApproveExpenseRequestRequest>;
+
+export const expenseRejectionSchema = z.object({
+  reason: z.string().trim().min(1, "Enter a reason.").max(500),
+}) satisfies z.ZodType<RejectExpenseRequestRequest>;
+
+export type ExpenseFormValues = z.input<typeof expenseRequestSchema>;
+export type ExpenseFormPayload = z.output<typeof expenseRequestSchema>;
 export type CategoryFormValues = z.infer<typeof expenseCategorySchema>;

@@ -15,7 +15,7 @@ import type {
   ExpenseItemResponse,
   ExpenseReceiptResponse,
 } from "@/lib/api/generated/model";
-import { problemMessage } from "@/lib/api/problem";
+import { problemMessage, refreshOnStateChanged } from "@/lib/api/problem";
 import { useSession } from "@/lib/session/session-provider";
 import { useInvalidateExpenses } from "../hooks/use-invalidate-expenses";
 
@@ -66,9 +66,10 @@ export function ExpenseReceipts({
   editable: boolean;
 }) {
   const { organization } = useSession();
-  const add = useAddExpenseReceipt();
-  const remove = useDeleteExpenseReceipt();
   const invalidate = useInvalidateExpenses();
+  const onError = (error: unknown) => refreshOnStateChanged(error, () => invalidate(id));
+  const add = useAddExpenseReceipt({ mutation: { onError } });
+  const remove = useDeleteExpenseReceipt({ mutation: { onError } });
   const [deleting, setDeleting] = useState<ExpenseReceiptResponse | null>(null);
   const [sampleError, setSampleError] = useState("");
 
@@ -115,16 +116,14 @@ export function ExpenseReceipts({
           />
         ))}
       {sampleError && (
-        <p role="alert" className="text-sm text-destructive">
+        <p role="alert" className="text-sm text-danger-foreground">
           {sampleError}
         </p>
       )}
       {deleting && (
         <ConfirmDialog
           open
-          onOpenChange={(open) => {
-            if (!open) setDeleting(null);
-          }}
+          onOpenChange={(open) => (open ? undefined : setDeleting(null))}
           title="Remove this receipt?"
           description="The file will be removed from the expense item."
           confirmLabel="Remove receipt"

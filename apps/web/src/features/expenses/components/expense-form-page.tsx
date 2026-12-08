@@ -19,10 +19,10 @@ import {
   useUpdateExpenseRequest,
 } from "@/lib/api/generated/expenses/expenses";
 import type { ExpenseCategoryResponse, ExpenseRequestResponse } from "@/lib/api/generated/model";
-import { applyProblemDetails } from "@/lib/api/problem";
+import { applyProblemDetails, refreshOnStateChanged } from "@/lib/api/problem";
 import { routes } from "@/lib/routes";
 import { useInvalidateExpenses } from "../hooks/use-invalidate-expenses";
-import { expenseRequestSchema, type ExpenseFormValues } from "../schemas";
+import { expenseRequestSchema, type ExpenseFormPayload, type ExpenseFormValues } from "../schemas";
 import { ExpenseItemFields } from "./expense-item-fields";
 
 const blankItem = {
@@ -70,7 +70,7 @@ function ExpenseForm({
   onCancel?: () => void;
 }) {
   const router = useRouter();
-  const form = useForm<ExpenseFormValues>({
+  const form = useForm<ExpenseFormValues, unknown, ExpenseFormPayload>({
     resolver: zodResolver(expenseRequestSchema),
     defaultValues: defaultValues(request, categories),
   });
@@ -83,7 +83,7 @@ function ExpenseForm({
     else router.push(routes.expenses);
   });
 
-  async function submit(data: ExpenseFormValues) {
+  async function submit(data: ExpenseFormPayload) {
     try {
       const saved = request
         ? await update.mutateAsync({ id: request.id, data })
@@ -94,6 +94,13 @@ function ExpenseForm({
       else router.push(routes.expense(saved.id));
     } catch (error) {
       applyProblemDetails(form, error);
+      if (request) {
+        refreshOnStateChanged(error, () => {
+          // Refreshing can close the edit view when the request is no longer editable.
+          notify.problem(error);
+          return invalidate(request.id);
+        });
+      }
     }
   }
 

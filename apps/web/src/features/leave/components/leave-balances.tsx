@@ -116,11 +116,19 @@ export function LeaveBalances({
                 <p className="text-sm text-muted-foreground">
                   <Duration days={policy.entitlementDays ?? 0} /> per leave year, granted{" "}
                   {policy.accrualFrequency}.
-                  {policy.resetFrequency === "yearly"
-                    ? policy.carryForwardDays !== null
-                      ? ` Resets each January (up to ${policy.carryForwardDays} days carry forward).`
-                      : " Resets each January."
-                    : " Balance carries over."}
+                  {policy.resetFrequency === "yearly" ? (
+                    policy.carryForwardDays !== null ? (
+                      <>
+                        {" "}
+                        Resets each January (up to <Duration days={policy.carryForwardDays} /> carry
+                        forward).
+                      </>
+                    ) : (
+                      " Resets each January."
+                    )
+                  ) : (
+                    " Balance carries over."
+                  )}
                 </p>
                 <BalanceFigures figures={figures} />
                 {onAdjust && (

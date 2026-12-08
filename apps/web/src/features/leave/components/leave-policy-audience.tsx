@@ -1,16 +1,23 @@
 "use client";
 
 import { useState } from "react";
-import { type UseFormReturn, useWatch } from "react-hook-form";
+import { useWatch } from "react-hook-form";
 import { MultiSelect } from "@/components/shared/combobox";
 import { Field, FormSection } from "@/components/shared/field";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { AudienceScope, type PolicyResponse } from "@/lib/api/generated/model";
 import {
   useListCompanyOptions,
   useListDepartmentOptions,
 } from "@/lib/api/generated/organization/organization";
-import { useListDirectory } from "@/lib/api/generated/people/people";
-import type { PolicyValues } from "../schemas";
+import { useListEmployees } from "@/lib/api/generated/people/people";
+import type { PolicyForm } from "../schemas";
 
 const scopes = [
   { value: AudienceScope.everyone, label: "Everyone" },
@@ -26,7 +33,7 @@ function Members({
   initial,
   scope,
 }: {
-  form: UseFormReturn<PolicyValues>;
+  form: PolicyForm;
   initial: Audience;
   scope: AudienceScope;
 }) {
@@ -36,7 +43,7 @@ function Members({
   const department = useListDepartmentOptions({
     query: { enabled: scope === AudienceScope.department },
   });
-  const people = useListDirectory(
+  const people = useListEmployees(
     { q, pageSize: 25 },
     { query: { enabled: scope === AudienceScope.employees } },
   );
@@ -80,7 +87,7 @@ export function LeavePolicyAudience({
   form,
   policy,
 }: {
-  form: UseFormReturn<PolicyValues>;
+  form: PolicyForm;
   policy?: PolicyResponse;
 }) {
   const scope = useWatch({ control: form.control, name: "audienceScope" });
@@ -96,25 +103,25 @@ export function LeavePolicyAudience({
         label="Applies to"
         required
         render={(field, control) => (
-          <select
-            {...control}
+          <Select
             name={field.name}
-            ref={field.ref}
-            onBlur={field.onBlur}
-            className="h-9 rounded-md border bg-background px-2"
             value={field.value}
-            onChange={(event) => {
-              const selected = scopes.find((option) => option.value === event.target.value);
-              if (selected) field.onChange(selected.value);
+            onValueChange={(value) => {
+              field.onChange(value);
               form.setValue("audienceIds", [], { shouldDirty: true });
             }}
           >
-            {scopes.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
+            <SelectTrigger {...control} ref={field.ref} onBlur={field.onBlur}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {scopes.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         )}
       />
       {scope !== AudienceScope.everyone && (

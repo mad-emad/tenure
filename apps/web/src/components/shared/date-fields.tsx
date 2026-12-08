@@ -16,7 +16,7 @@ import {
   toIsoDate,
 } from "./date-values";
 import { Field, type FieldProps } from "./field";
-import type { FieldControlProps } from "./field-frame";
+import { type FieldControlProps, FieldFrame } from "./field-frame";
 
 // The one set of date and time fields (10-interface.md section 5): the calendar in a popover
 // opened by a real button, a native time input, "Clear" beside the trigger, weeks from Monday.
@@ -93,6 +93,56 @@ function PickerShell({
   );
 }
 
+type DatePickerProps = Limits & {
+  label: string;
+  value: string | null;
+  onChange: (value: string | null) => void;
+  disabled?: boolean;
+};
+
+function DatePickerControl({
+  label,
+  value,
+  onChange,
+  control,
+  disabled,
+  min,
+  max,
+}: DatePickerProps & { control: FieldControlProps }) {
+  const selected = fromIsoDate(value ?? undefined);
+  return (
+    <PickerShell
+      label={label}
+      control={control}
+      disabled={disabled}
+      text={selected && value ? formatDate(value, "UTC") : null}
+      onClear={selected ? () => onChange(null) : null}
+    >
+      {(close) => (
+        <Calendar
+          mode="single"
+          selected={selected}
+          defaultMonth={selected ?? fromIsoDate(min)}
+          disabled={limitsFor({ min, max })}
+          onSelect={(date) => {
+            onChange(date === undefined ? null : toIsoDate(date));
+            close();
+          }}
+        />
+      )}
+    </PickerShell>
+  );
+}
+
+/** A controlled calendar date, for filters outside a react-hook-form field. */
+export function DatePicker(props: DatePickerProps) {
+  return (
+    <FieldFrame label={props.label}>
+      {(control) => <DatePickerControl {...props} control={control} />}
+    </FieldFrame>
+  );
+}
+
 /** A calendar date, held as `YYYY-MM-DD` or null. */
 export function DateField<T extends FieldValues, N extends FieldPath<T>>({
   min,
@@ -103,31 +153,17 @@ export function DateField<T extends FieldValues, N extends FieldPath<T>>({
     <Field
       {...props}
       variant="custom"
-      render={(field, control) => {
-        const value = asString(field.value);
-        return (
-          <PickerShell
-            label={props.label}
-            control={control}
-            disabled={props.disabled}
-            text={value === "" ? null : formatDate(value, "UTC")}
-            onClear={value === "" ? null : () => field.onChange(null)}
-          >
-            {(close) => (
-              <Calendar
-                mode="single"
-                selected={fromIsoDate(value)}
-                defaultMonth={fromIsoDate(value) ?? fromIsoDate(min)}
-                disabled={limitsFor({ min, max })}
-                onSelect={(date) => {
-                  field.onChange(date === undefined ? null : toIsoDate(date));
-                  close();
-                }}
-              />
-            )}
-          </PickerShell>
-        );
-      }}
+      render={(field, control) => (
+        <DatePickerControl
+          label={props.label}
+          control={control}
+          disabled={props.disabled}
+          min={min}
+          max={max}
+          value={asString(field.value) || null}
+          onChange={field.onChange}
+        />
+      )}
     />
   );
 }

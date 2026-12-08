@@ -1,13 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table/data-table";
+import { SelectFilter } from "@/components/shared/data-table/select-filter";
 import { useTableState } from "@/components/shared/data-table/use-table-state";
+import { DatePicker } from "@/components/shared/date-fields";
 import { DateText, Money } from "@/components/shared/format";
 import { PersonPicker, type PersonOption } from "@/components/shared/person-picker";
 import { StatusBadge } from "@/components/shared/status-badge";
-import { Input } from "@/components/ui/input";
-import { useListDirectory } from "@/lib/api/generated/people/people";
+import { useListDirectory, useListEmployees } from "@/lib/api/generated/people/people";
 import {
   useListExpenseCategoryOptions,
   useListExpenseRequests,
@@ -82,10 +83,14 @@ function filterValue(table: Table, name: string) {
   return typeof value === "string" ? value : "";
 }
 
-function PersonFilter({ table }: { table: Table }) {
+function PersonFilter({ table, scope }: { table: Table; scope: "team" | "organization" }) {
+  const labelId = useId();
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState<PersonOption | null>(null);
-  const people = useListDirectory({ q: search, pageSize: 15 });
+  const params = { q: search, pageSize: 15 };
+  const directory = useListDirectory(params, { query: { enabled: scope === "team" } });
+  const employees = useListEmployees(params, { query: { enabled: scope === "organization" } });
+  const people = scope === "organization" ? employees : directory;
   const options = (people.data?.items ?? []).map((person) => ({
     id: person.id,
     displayName: person.name,
@@ -93,17 +98,22 @@ function PersonFilter({ table }: { table: Table }) {
   }));
   const id = filterValue(table, "employeeId");
   return (
-    <PersonPicker
-      aria-label="Filter by person"
-      value={selected?.id === id ? selected : (options.find((person) => person.id === id) ?? null)}
-      people={options}
-      loading={people.isPending}
-      onSearch={setSearch}
-      onChange={(person) => {
-        setSelected(person);
-        table.setFilter("employeeId", person?.id ?? null);
-      }}
-    />
+    <div className="grid gap-2 text-sm">
+      <span id={labelId}>Person</span>
+      <PersonPicker
+        aria-labelledby={labelId}
+        value={
+          selected?.id === id ? selected : (options.find((person) => person.id === id) ?? null)
+        }
+        people={options}
+        loading={people.isPending}
+        onSearch={setSearch}
+        onChange={(person) => {
+          setSelected(person);
+          table.setFilter("employeeId", person?.id ?? null);
+        }}
+      />
+    </div>
   );
 }
 
@@ -119,49 +129,38 @@ function ExpenseFilters({
   const categories = useListExpenseCategoryOptions();
   return (
     <div className="grid gap-3 sm:grid-cols-2">
-      <label className="grid gap-1 text-sm">
-        Status
-        <select
-          className="h-9 rounded-md border bg-background px-2"
-          value={filterValue(table, "status")}
-          onChange={(event) => table.setFilter("status", event.target.value || null)}
-        >
-          <option value="">All statuses</option>
-          {statuses.map((status) => (
-            <option key={status} value={status}>
-              {status === ExpenseRequestStatus.approved && scope === "organization"
-                ? "Approved, awaiting payment"
-                : status.charAt(0).toUpperCase() + status.slice(1)}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label className="grid gap-1 text-sm">
-        Category
-        <select
-          className="h-9 rounded-md border bg-background px-2"
-          value={filterValue(table, "categoryId")}
-          onChange={(event) => table.setFilter("categoryId", event.target.value || null)}
-        >
-          <option value="">All categories</option>
-          {categories.data?.map((category) => (
-            <option key={category.id} value={category.id}>
-              {category.name}
-            </option>
-          ))}
-        </select>
-      </label>
+      <SelectFilter
+        label="Status"
+        value={filterValue(table, "status")}
+        onChange={(next) => table.setFilter("status", next)}
+        allLabel="All statuses"
+        options={statuses.map((status) => ({
+          value: status,
+          label:
+            status === ExpenseRequestStatus.approved && scope === "organization"
+              ? "Approved, awaiting payment"
+              : status.charAt(0).toUpperCase() + status.slice(1),
+        }))}
+      />
+      <SelectFilter
+        label="Category"
+        value={filterValue(table, "categoryId")}
+        onChange={(next) => table.setFilter("categoryId", next)}
+        allLabel="All categories"
+        options={(categories.data ?? []).map((category) => ({
+          value: category.id,
+          label: category.name,
+        }))}
+      />
       {(["from", "to"] as const).map((key) => (
-        <label className="grid gap-1 text-sm" key={key}>
-          {key === "from" ? "Submitted from" : "Submitted through"}
-          <Input
-            type="date"
-            value={filterValue(table, key)}
-            onChange={(event) => table.setFilter(key, event.target.value || null)}
-          />
-        </label>
+        <DatePicker
+          key={key}
+          label={key === "from" ? "Submitted from" : "Submitted through"}
+          value={filterValue(table, key)}
+          onChange={(next) => table.setFilter(key, next)}
+        />
       ))}
-      {scope !== "mine" && !fixedPerson && <PersonFilter table={table} />}
+      {scope !== "mine" && !fixedPerson && <PersonFilter table={table} scope={scope} />}
     </div>
   );
 }

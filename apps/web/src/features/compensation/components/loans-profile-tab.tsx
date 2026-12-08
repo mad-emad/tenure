@@ -1,86 +1,57 @@
 "use client";
 
 import { PlusIcon } from "lucide-react";
-import Link from "next/link";
 import { useState } from "react";
-import { EmptyState } from "@/components/shared/empty-state";
-import { ErrorState } from "@/components/shared/error-state";
+import { DataTable, type DataTableColumn } from "@/components/shared/data-table/data-table";
+import { type ListQuery } from "@/components/shared/data-table/types";
+import { type TableState, useTableState } from "@/components/shared/data-table/use-table-state";
 import { DateText, Money } from "@/components/shared/format";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { useListLoans, useListMyLoans } from "@/lib/api/generated/compensation/compensation";
-import type { LoanListItem, PagedResponseOfLoanListItem } from "@/lib/api/generated/model";
+import type { LoanListItem } from "@/lib/api/generated/model";
 import { routes } from "@/lib/routes";
 import { useSession } from "@/lib/session/session-provider";
 import { loanStatuses } from "../labels";
 import { LoanFormDialog } from "./loan-form-dialog";
 
-type LoansQuerySlice = {
-  data: PagedResponseOfLoanListItem | undefined;
-  isPending: boolean;
-  isError: boolean;
-  error: unknown;
-  refetch: () => Promise<unknown>;
-};
-
-function LoansTable({ items }: { items: LoanListItem[] }) {
-  return (
-    <div className="overflow-x-auto rounded-lg border bg-card">
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Loan type</TableHead>
-            <TableHead>Status</TableHead>
-            <TableHead className="text-end">Amount</TableHead>
-            <TableHead>Submitted</TableHead>
-            <TableHead>Paid out</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {items.map((loan) => (
-            <TableRow key={loan.id}>
-              <TableCell>
-                <Link
-                  href={routes.loan(loan.id)}
-                  className="font-medium underline-offset-4 hover:underline"
-                >
-                  {loan.loanTypeName}
-                </Link>
-              </TableCell>
-              <TableCell>
-                <StatusBadge status={loanStatuses[loan.status]} />
-              </TableCell>
-              <TableCell className="text-end">
-                <Money amount={loan.amount} />
-              </TableCell>
-              <TableCell>
-                <DateText value={loan.submittedAt} />
-              </TableCell>
-              <TableCell>
-                {loan.paidOutOn === null ? "—" : <DateText value={loan.paidOutOn} />}
-              </TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-    </div>
-  );
-}
+const columns: DataTableColumn<LoanListItem>[] = [
+  { id: "type", header: "Loan type", cell: (loan) => loan.loanTypeName },
+  {
+    id: "status",
+    header: "Status",
+    sortKey: "status",
+    card: "badge",
+    cell: (loan) => <StatusBadge status={loanStatuses[loan.status]} />,
+  },
+  {
+    id: "amount",
+    header: "Amount",
+    sortKey: "amount",
+    align: "end",
+    card: "line",
+    cell: (loan) => <Money amount={loan.amount} />,
+  },
+  {
+    id: "submitted",
+    header: "Submitted",
+    sortKey: "submittedAt",
+    cell: (loan) => <DateText value={loan.submittedAt} />,
+  },
+  {
+    id: "paidOut",
+    header: "Paid out",
+    cell: (loan) => (loan.paidOutOn === null ? "—" : <DateText value={loan.paidOutOn} />),
+  },
+];
 
 function ProfileLoansContent({
   query,
   canRequest,
+  table,
 }: {
-  query: LoansQuerySlice;
+  query: ListQuery<LoanListItem>;
+  table: TableState;
   canRequest: boolean;
 }) {
   const [requesting, setRequesting] = useState(false);
@@ -100,31 +71,29 @@ function ProfileLoansContent({
         </h2>
         {requestButton}
       </div>
-      {query.isPending ? <Skeleton className="h-48 w-full" /> : null}
-      {query.isError ? (
-        <ErrorState error={query.error} onRetry={() => void query.refetch()} />
-      ) : null}
-      {query.data !== undefined && query.data.items.length === 0 ? (
-        <div className="rounded-lg border bg-card">
-          <EmptyState title="No loan requests." action={requestButton} />
-        </div>
-      ) : null}
-      {query.data !== undefined && query.data.items.length > 0 ? (
-        <LoansTable items={query.data.items} />
-      ) : null}
+      <DataTable
+        columns={columns}
+        query={query}
+        table={table}
+        emptyState={{ title: "No loan requests.", action: requestButton }}
+        rowName={(loan) => loan.loanTypeName}
+        rowHref={(loan) => routes.loan(loan.id)}
+      />
       {requesting && <LoanFormDialog onClose={() => setRequesting(false)} />}
     </section>
   );
 }
 
 function SelfLoansTab() {
-  const query = useListMyLoans({ sort: "-submittedAt", pageSize: 50 });
-  return <ProfileLoansContent query={query} canRequest />;
+  const table = useTableState({ defaultSort: "-submittedAt" });
+  const query = useListMyLoans(table.params);
+  return <ProfileLoansContent query={query} table={table} canRequest />;
 }
 
 function PersonLoansTab({ employeeId }: { employeeId: string }) {
-  const query = useListLoans({ employeeId, sort: "-submittedAt", pageSize: 50 });
-  return <ProfileLoansContent query={query} canRequest={false} />;
+  const table = useTableState({ defaultSort: "-submittedAt" });
+  const query = useListLoans({ ...table.params, employeeId });
+  return <ProfileLoansContent query={query} table={table} canRequest={false} />;
 }
 
 // The loans tab of a person's private profile (01-product.md M13, D79). Uses the self endpoint on

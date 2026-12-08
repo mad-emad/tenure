@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   adjustmentSchema,
+  leaveDecisionSchema,
   leaveRequestSchema,
   policySchema,
   toPolicyRequest,
@@ -53,6 +54,27 @@ describe("leave policies", () => {
       validUntil: null,
     });
   });
+  it("clears the expiry when the date control sends null", () => {
+    expect(
+      toPolicyRequest(policySchema.parse({ ...terms, validUntil: null })).validUntil,
+    ).toBeNull();
+  });
+  it("asks for a waiting period when the number control is cleared", () => {
+    const result = policySchema.safeParse({ ...terms, waitingPeriodValue: null });
+    expect(result.error?.issues).toMatchObject([
+      { path: ["waitingPeriodValue"], message: "Enter a waiting period (0 to 999)." },
+    ]);
+  });
+  it("asks for a balance when the number control is cleared", () => {
+    const result = adjustmentSchema.safeParse({
+      balanceDays: null,
+      effectiveOn: "2027-01-01",
+      reason: "Correction",
+    });
+    expect(result.error?.issues).toMatchObject([
+      { path: ["balanceDays"], message: "Enter a balance in days." },
+    ]);
+  });
   it("requires selected members for a scoped policy", () => {
     expect(policySchema.safeParse({ ...terms, audienceScope: "department" }).success).toBe(false);
   });
@@ -64,5 +86,18 @@ describe("leave policies", () => {
         reason: "Correction",
       }).success,
     ).toBe(false);
+  });
+});
+
+describe("leave decisions", () => {
+  it("requires a reason only for decisions that need one", () => {
+    expect(leaveDecisionSchema(false).parse({ note: "  " })).toEqual({ note: "" });
+    expect(leaveDecisionSchema(true).safeParse({ note: "  " }).error?.issues).toMatchObject([
+      { path: ["note"], message: "Enter a reason." },
+    ]);
+    expect(leaveDecisionSchema(true).parse({ note: "  Dates changed  " }).note).toBe(
+      "Dates changed",
+    );
+    expect(leaveDecisionSchema(false).safeParse({ note: "a".repeat(501) }).success).toBe(false);
   });
 });

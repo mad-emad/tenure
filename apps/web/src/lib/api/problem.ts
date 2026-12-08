@@ -27,6 +27,12 @@ export class ApiError extends Error {
   }
 }
 
+export function refreshOnStateChanged(error: unknown, refresh: () => Promise<unknown>): void {
+  if (error instanceof ApiError && error.status === 409 && error.code === "common.state_changed") {
+    void refresh();
+  }
+}
+
 /** A JSON path of the API (`items[0].amount`) as a form path (`items.0.amount`), WEB-26. */
 export function toFormPath(jsonPath: string): string {
   return jsonPath.replace(/\[(\d+)\]/g, ".$1").replace(/^\$\.?/, "");

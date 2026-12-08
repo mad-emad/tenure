@@ -15,6 +15,7 @@ import {
   useListExpenseCategories,
 } from "@/lib/api/generated/expenses/expenses";
 import type { ListExpenseCategoriesItem } from "@/lib/api/generated/model";
+import { problemMessage } from "@/lib/api/problem";
 import { routes } from "@/lib/routes";
 import { useInvalidateExpenseCategories } from "../hooks/use-invalidate-expenses";
 import { ExpenseCategoryForm } from "./expense-category-form";
@@ -37,8 +38,18 @@ const columns: DataTableColumn<ListExpenseCategoriesItem>[] = [
     hideable: true,
     cell: (row) => row.description || "—",
   },
-  { id: "fieldCount", header: "Custom fields", align: "end", cell: (row) => row.fieldCount },
-  { id: "itemCount", header: "Expense items", align: "end", cell: (row) => row.itemCount },
+  {
+    id: "fieldCount",
+    header: "Custom fields",
+    align: "end",
+    cell: (row) => <span className="tabular-nums">{row.fieldCount}</span>,
+  },
+  {
+    id: "itemCount",
+    header: "Expense items",
+    align: "end",
+    cell: (row) => <span className="tabular-nums">{row.itemCount}</span>,
+  },
 ];
 
 export function ExpenseCategoriesPage() {
@@ -77,7 +88,10 @@ export function ExpenseCategoriesPage() {
         <ConfirmDialog
           open
           onOpenChange={(open) => {
-            if (!open) setDeleting(null);
+            if (!open) {
+              remove.reset();
+              setDeleting(null);
+            }
           }}
           title="Delete expense category?"
           description="Only unused categories can be deleted."
@@ -86,6 +100,7 @@ export function ExpenseCategoriesPage() {
           variant="typed"
           recordName={deleting.name}
           pending={remove.isPending}
+          error={remove.isError ? problemMessage(remove.error, "expense category") : undefined}
           onConfirm={async () => {
             await remove.mutateAsync({ id: deleting.id });
             await invalidate();

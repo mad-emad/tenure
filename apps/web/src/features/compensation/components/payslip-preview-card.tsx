@@ -46,8 +46,12 @@ function LinesSection({
         <p className="py-1 text-sm text-muted-foreground">{emptyText}</p>
       ) : (
         <ul className="divide-y text-sm">
-          {lines.map((line) => (
-            <li key={line.name} className="flex items-center justify-between gap-4 py-2">
+          {lines.map((line, index) => (
+            <li
+              // oxlint-disable-next-line react/no-array-index-key -- static lines can share a name
+              key={`${index}-${line.name}`}
+              className="flex items-center justify-between gap-4 py-2"
+            >
               <span className="min-w-0 break-words">{lineLabel(line)}</span>
               <span className="shrink-0">
                 <Money amount={line.amount} />
@@ -146,10 +150,10 @@ export function PayslipPreviewCard({ preview }: { preview: PayslipPreviewRespons
     <PrintLayout title={`Payslip preview for ${employee.name}, ${monthLabel}`}>
       <div className="flex flex-wrap items-baseline justify-between gap-2 border-b pb-4">
         <div>
-          <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+          <p className="text-xs font-medium tracking-wide text-muted-foreground">
             {preview.organizationName}
           </p>
-          <h2 className="text-xl font-semibold">Payslip preview</h2>
+          <h2 className="text-lg font-semibold">Payslip preview</h2>
         </div>
         <p className="text-sm font-medium text-muted-foreground">{monthLabel}</p>
       </div>

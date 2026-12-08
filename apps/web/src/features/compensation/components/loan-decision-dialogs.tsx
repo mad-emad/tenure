@@ -7,7 +7,7 @@ import { Field } from "@/components/shared/field";
 import { FormDialog } from "@/components/shared/form-dialog";
 import { notify } from "@/components/shared/notify";
 import { useApproveLoan, useRejectLoan } from "@/lib/api/generated/compensation/compensation";
-import { applyProblemDetails } from "@/lib/api/problem";
+import { applyProblemDetails, refreshOnStateChanged } from "@/lib/api/problem";
 import { useInvalidateLoans } from "../hooks/use-invalidate-compensation";
 import {
   type ApproveLoanFormValues,
@@ -27,7 +27,12 @@ export function ApproveLoanDialog({
   onClose: () => void;
 }) {
   const invalidate = useInvalidateLoans();
-  const approve = useApproveLoan({ mutation: { onSuccess: invalidate } });
+  const approve = useApproveLoan({
+    mutation: {
+      onSuccess: invalidate,
+      onError: (error) => refreshOnStateChanged(error, invalidate),
+    },
+  });
   const form = useForm<ApproveLoanFormValues, unknown, z.output<typeof approveLoanSchema>>({
     resolver: zodResolver(approveLoanSchema),
     defaultValues: { note: "" },
@@ -75,7 +80,12 @@ export function RejectLoanDialog({
   onClose: () => void;
 }) {
   const invalidate = useInvalidateLoans();
-  const reject = useRejectLoan({ mutation: { onSuccess: invalidate } });
+  const reject = useRejectLoan({
+    mutation: {
+      onSuccess: invalidate,
+      onError: (error) => refreshOnStateChanged(error, invalidate),
+    },
+  });
   const form = useForm<RejectLoanFormValues, unknown, z.output<typeof rejectLoanSchema>>({
     resolver: zodResolver(rejectLoanSchema),
     defaultValues: { reason: "" },

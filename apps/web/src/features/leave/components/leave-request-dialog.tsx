@@ -10,6 +10,13 @@ import { FormSheet } from "@/components/shared/form-dialog";
 import { DateText, Duration } from "@/components/shared/format";
 import { notify } from "@/components/shared/notify";
 import { Button } from "@/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { usePreviewLeaveRequest, useSubmitLeaveRequest } from "@/lib/api/generated/leave/leave";
 import {
   DayHalf,
@@ -56,20 +63,23 @@ function PreviewDays({
               <label htmlFor={selectId}>
                 <DateText value={day.date} />
               </label>
-              <select
-                id={selectId}
-                className="h-9 rounded-md border bg-background px-2 text-sm"
+              <Select
                 value={values.find((value) => value.date === day.date)?.half ?? "full"}
-                onChange={(event) => {
-                  const half = Object.values(DayHalf).find((value) => value === event.target.value);
+                onValueChange={(next) => {
+                  const half = Object.values(DayHalf).find((value) => value === next);
                   const rest = values.filter((value) => value.date !== day.date);
                   onChange(half ? [...rest, { date: day.date, half }] : rest);
                 }}
               >
-                <option value="full">Full day</option>
-                <option value={DayHalf.morning}>Morning</option>
-                <option value={DayHalf.afternoon}>Afternoon</option>
-              </select>
+                <SelectTrigger id={selectId} className="w-auto">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="full">Full day</SelectItem>
+                  <SelectItem value={DayHalf.morning}>Morning</SelectItem>
+                  <SelectItem value={DayHalf.afternoon}>Afternoon</SelectItem>
+                </SelectContent>
+              </Select>
             </li>
           );
         })}

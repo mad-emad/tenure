@@ -12,7 +12,7 @@ import {
   useUpdateLoan,
 } from "@/lib/api/generated/compensation/compensation";
 import type { LoanResponse } from "@/lib/api/generated/model";
-import { applyProblemDetails } from "@/lib/api/problem";
+import { applyProblemDetails, refreshOnStateChanged } from "@/lib/api/problem";
 import { useInvalidateLoans } from "../hooks/use-invalidate-compensation";
 import { type LoanFormValues, loanSchema } from "../schemas";
 
@@ -51,7 +51,12 @@ function inactiveTypeHint(loan: LoanResponse | undefined): string | undefined {
 export function LoanFormDialog({ loan, onClose }: LoanFormDialogProps) {
   const invalidate = useInvalidateLoans();
   const request = useRequestLoan({ mutation: { onSuccess: invalidate } });
-  const update = useUpdateLoan({ mutation: { onSuccess: invalidate } });
+  const update = useUpdateLoan({
+    mutation: {
+      onSuccess: invalidate,
+      onError: (error) => refreshOnStateChanged(error, invalidate),
+    },
+  });
   const typesQuery = useListLoanTypeOptions();
   const typeOptions = (typesQuery.data ?? []).map((t) => ({ value: t.id, label: t.name }));
 

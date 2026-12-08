@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
-import { type UseFormReturn, useForm, useWatch } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { DateField } from "@/components/shared/date-fields";
 import { useDiscardChanges } from "@/components/shared/discard-changes";
 import { ErrorState } from "@/components/shared/error-state";
@@ -30,7 +30,13 @@ import {
 import { applyProblemDetails } from "@/lib/api/problem";
 import { routes } from "@/lib/routes";
 import { useInvalidateLeave } from "../hooks/use-invalidate-leave";
-import { type PolicyValues, policySchema, toPolicyRequest } from "../schemas";
+import {
+  type PolicyForm,
+  type PolicyPayload,
+  type PolicyValues,
+  policySchema,
+  toPolicyRequest,
+} from "../schemas";
 import { LeavePolicyAudience } from "./leave-policy-audience";
 
 function defaults(policy?: PolicyResponse): PolicyValues {
@@ -86,7 +92,7 @@ const periods = [
   { value: WaitingPeriodUnit.years, label: "Years" },
 ];
 
-function PolicyDetails({ form, locked }: { form: UseFormReturn<PolicyValues>; locked: boolean }) {
+function PolicyDetails({ form, locked }: { form: PolicyForm; locked: boolean }) {
   return (
     <FormSection title="Policy details">
       <Field variant="text" control={form.control} name="name" label="Name" required />
@@ -131,7 +137,7 @@ function PolicyDetails({ form, locked }: { form: UseFormReturn<PolicyValues>; lo
   );
 }
 
-function PaidTerms({ form }: { form: UseFormReturn<PolicyValues> }) {
+function PaidTerms({ form }: { form: PolicyForm }) {
   const type = useWatch({ control: form.control, name: "type" });
   const reset = useWatch({ control: form.control, name: "resetFrequency" });
   if (type !== LeavePolicyType.paid) return null;
@@ -190,7 +196,7 @@ function PaidTerms({ form }: { form: UseFormReturn<PolicyValues> }) {
 function PolicyForm({ policy }: { policy?: PolicyResponse }) {
   const router = useRouter();
   const leave = () => router.push(routes.admin.leavePolicies);
-  const form = useForm<PolicyValues>({
+  const form = useForm({
     resolver: zodResolver(policySchema),
     defaultValues: defaults(policy),
   });
@@ -198,7 +204,7 @@ function PolicyForm({ policy }: { policy?: PolicyResponse }) {
   const create = useCreateLeavePolicy();
   const update = useUpdateLeavePolicy();
   const invalidate = useInvalidateLeave();
-  async function save(value: PolicyValues) {
+  async function save(value: PolicyPayload) {
     const data = toPolicyRequest(value);
     try {
       const saved = policy

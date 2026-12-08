@@ -8,6 +8,7 @@ import {
   formatHolidayWork,
   formatHours,
   formatMoney,
+  formatMonth,
   formatRelative,
   formatTime,
 } from "@/lib/format";
@@ -24,13 +25,15 @@ export function Money({ amount }: { amount: number }) {
 }
 
 export type DateTextProps =
-  | { value: string; show?: "date" | "time" | "dateTime" }
+  | { value: string; show?: "date" | "time" | "dateTime" | "month" }
   | { value: string; show: "range"; end: string }
   /** "3 hours ago"; `now` is the moment to count from (the API's clock in tests and the demo). */
   | { value: string; show: "relative"; now?: Date };
 
 function textFor(props: DateTextProps, timeZone: string): string {
   switch (props.show) {
+    case "month":
+      return formatMonth(props.value);
     case "time":
       return formatTime(props.value, timeZone);
     case "dateTime":

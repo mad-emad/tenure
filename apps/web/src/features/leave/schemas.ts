@@ -1,3 +1,4 @@
+import type { UseFormReturn } from "react-hook-form";
 import { z } from "zod";
 import { tagColors } from "@/components/shared/tag-dot";
 import {
@@ -9,6 +10,9 @@ import {
   NullableOfResetFrequency as ResetFrequency,
   WaitingPeriodUnit,
   type AdjustLeaveBalanceRequest,
+  type ApproveLeaveRequestRequest,
+  type CancelLeaveRequestRequest,
+  type RejectLeaveRequestRequest,
   type LeaveRequestInput,
   type PolicyRequest,
 } from "@/lib/api/generated/model";
@@ -52,15 +56,19 @@ export const policySchema = z
     grantTiming: z.enum(GrantTiming).nullable(),
     resetFrequency: z.enum(ResetFrequency).nullable(),
     carryForwardDays: days.nullable(),
-    waitingPeriodValue: z.number().int().min(0).max(999),
+    waitingPeriodValue: z
+      .number()
+      .nullable()
+      .refine((value): value is number => value !== null, "Enter a waiting period (0 to 999).")
+      .pipe(z.number().int().min(0).max(999)),
     waitingPeriodUnit: z.enum(WaitingPeriodUnit),
     validFrom: z.iso.date("Choose the start of validity."),
-    validUntil: z.union([z.iso.date(), z.literal("")]),
+    validUntil: z.union([z.iso.date(), z.literal("")]).nullable(),
     audienceScope: z.enum(AudienceScope),
     audienceIds: z.array(z.uuid()).max(500),
   })
   .superRefine((value, context) => {
-    if (value.validUntil !== "" && value.validUntil < value.validFrom) {
+    if (value.validUntil && value.validUntil < value.validFrom) {
       context.addIssue({
         code: "custom",
         path: ["validUntil"],
@@ -87,11 +95,13 @@ export const policySchema = z
     if (value.audienceScope !== AudienceScope.everyone && value.audienceIds.length === 0) {
       context.addIssue({ code: "custom", path: ["audienceIds"], message: "Choose at least one." });
     }
-  });
+  }) satisfies z.ZodType<PolicyRequest>;
 
-export type PolicyValues = z.infer<typeof policySchema>;
+export type PolicyValues = z.input<typeof policySchema>;
+export type PolicyPayload = z.output<typeof policySchema>;
+export type PolicyForm = UseFormReturn<PolicyValues, unknown, PolicyPayload>;
 
-export function toPolicyRequest(value: PolicyValues): PolicyRequest {
+export function toPolicyRequest(value: PolicyPayload): PolicyRequest {
   const paid = value.type === LeavePolicyType.paid;
   return {
     ...value,
@@ -106,8 +116,24 @@ export function toPolicyRequest(value: PolicyValues): PolicyRequest {
   };
 }
 
+export function leaveDecisionSchema(needsNote: boolean) {
+  return z.object({
+    note: z
+      .string()
+      .trim()
+      .min(needsNote ? 1 : 0, "Enter a reason.")
+      .max(500),
+  }) satisfies z.ZodType<
+    ApproveLeaveRequestRequest & RejectLeaveRequestRequest & CancelLeaveRequestRequest
+  >;
+}
+
 export const adjustmentSchema = z.object({
-  balanceDays: days,
+  balanceDays: z
+    .number()
+    .nullable()
+    .refine((value): value is number => value !== null, "Enter a balance in days.")
+    .pipe(days),
   effectiveOn: z.iso.date("Choose an effective date."),
   reason: z.string().trim().min(1, "Enter a reason.").max(500),
 }) satisfies z.ZodType<AdjustLeaveBalanceRequest>;

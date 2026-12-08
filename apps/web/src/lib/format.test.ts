@@ -10,6 +10,7 @@ import {
   formatHolidayWork,
   formatHours,
   formatMoney,
+  formatMonth,
   formatRelative,
   formatTime,
 } from "./format";
@@ -85,4 +86,9 @@ describe("numbers", () => {
     expect(formatCountry("de")).toBe("Germany");
     expect(formatCurrencyName("USD")).toBe("US Dollar");
   });
+});
+
+it("formats a year and month without time-zone shifts", () => {
+  expect(formatMonth("2027-01")).toBe("Jan 2027");
+  expect(formatMonth("2027-12")).toBe("Dec 2027");
 });

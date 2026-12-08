@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
 import { Page } from "@/components/shared/page";
@@ -41,6 +41,7 @@ function SelectedBalances({ person }: { person: PersonOption }) {
 }
 
 export function AdminLeaveBalancesPage() {
+  const labelId = useId();
   const [q, setQ] = useState("");
   const [person, setPerson] = useState<PersonOption | null>(null);
   const employees = useListEmployees({ q, pageSize: 20 });
@@ -55,14 +56,17 @@ export function AdminLeaveBalancesPage() {
       {employees.isError ? (
         <ErrorState error={employees.error} onRetry={() => void employees.refetch()} />
       ) : (
-        <PersonPicker
-          aria-label="Choose a person"
-          value={person}
-          onChange={setPerson}
-          onSearch={setQ}
-          people={options}
-          loading={employees.isPending}
-        />
+        <div className="grid gap-2 text-sm">
+          <span id={labelId}>Person</span>
+          <PersonPicker
+            aria-labelledby={labelId}
+            value={person}
+            onChange={setPerson}
+            onSearch={setQ}
+            people={options}
+            loading={employees.isPending}
+          />
+        </div>
       )}
       {person ? (
         <SelectedBalances key={person.id} person={person} />
