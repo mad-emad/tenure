@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { PlaceholderPage } from "@/components/shared/placeholder-page";
+import { AssetsPage } from "@/features/assets/components/assets-page";
 
 export const metadata: Metadata = { title: "Assets" };
 
 export default function AdminAssetsPage() {
-  return <PlaceholderPage title="Assets" />;
+  return <AssetsPage />;
 }
