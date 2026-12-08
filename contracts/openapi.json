@@ -3074,7 +3074,7 @@
         "tags": [
           "compensation"
         ],
-        "description": "`q` searches the component name.",
+        "description": "`q` searches the component name. Sort by `name`, `kind` or `isActive`.",
         "operationId": "ListSalaryComponents",
         "parameters": [
           {
@@ -4351,7 +4351,7 @@
         "tags": [
           "compensation"
         ],
-        "description": "`q` searches the loan type name.",
+        "description": "`q` searches the loan type name. Sort by `name` or `isActive`.",
         "operationId": "ListLoanTypes",
         "parameters": [
           {

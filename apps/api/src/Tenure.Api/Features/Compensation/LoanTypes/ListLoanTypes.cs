@@ -9,13 +9,17 @@ namespace Tenure.Api.Features.Compensation.LoanTypes;
 /// <summary><c>GET /api/v1/loan-types</c>: every loan type, active or not, for Admins (LOAN-01).</summary>
 public static class ListLoanTypes
 {
-    private static readonly SortKeys<LoanType> Sorts = new("name") { ["name"] = t => t.Name };
+    private static readonly SortKeys<LoanType> Sorts = new("name")
+    {
+        ["name"] = t => t.Name,
+        ["isActive"] = t => t.IsActive,
+    };
 
     public static RouteHandlerBuilder Map(RouteGroupBuilder group) =>
         group
             .MapGet("", Handle)
             .WithName(nameof(ListLoanTypes))
-            .WithDescription("`q` searches the loan type name.")
+            .WithDescription("`q` searches the loan type name. Sort by `name` or `isActive`.")
             .RequireAuthorization(Policies.Admin);
 
     internal static async Task<Ok<PagedResponse<LoanTypeResponse>>> Handle(

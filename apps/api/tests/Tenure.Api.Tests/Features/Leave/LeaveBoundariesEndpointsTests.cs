@@ -107,6 +107,44 @@ public sealed class LeaveBoundariesEndpointsTests(TestHost host)
         Assert.False(result.Can.Cancel);
     }
 
+    [Theory]
+    [InlineData("reject")]
+    [InlineData("cancel")]
+    [Trait("Req", "LEAVE-72")]
+    public async Task Decider_gets_a_conflict_when_cancelling_terminal_leave(string action)
+    {
+        var org = await TestOrganization.CreateAsync(await host.ApiAsync(), Ct);
+        var employee = await org.AddStaffAsync(Ct);
+        var unrelated = await org.AddStaffAsync(Ct);
+        using var owner = await AuthedClient.ForAsync(employee, Ct);
+        using var admin = await AuthedClient.ForAsync(org.Admin, Ct);
+        using var stranger = await AuthedClient.ForAsync(unrelated, Ct);
+        var policy = await LeaveRequestsEndpointsTests.AddPolicyAsync(org, unpaid: true);
+        var request = await LeaveRequestsEndpointsTests.SubmitAsync(
+            owner,
+            policy,
+            AttendanceBuilders.Monday.AddDays(7)
+        );
+        var path = $"/api/v1/leave-requests/{request.Id}";
+        var note = new { note = "The leave dates have changed." };
+        if (string.Equals(action, "cancel", StringComparison.Ordinal))
+        {
+            using var approved = await AttendanceBuilders.PostAsync(
+                admin,
+                $"{path}/approve",
+                new { }
+            );
+            Assert.Equal(HttpStatusCode.OK, approved.StatusCode);
+        }
+
+        using var terminal = await AttendanceBuilders.PostAsync(admin, $"{path}/{action}", note);
+        Assert.Equal(HttpStatusCode.OK, terminal.StatusCode);
+        using var conflict = await AttendanceBuilders.PostAsync(admin, $"{path}/cancel", note);
+        await Problems.AssertAsync(conflict, HttpStatusCode.Conflict, "common.state_changed");
+        using var forbidden = await AttendanceBuilders.PostAsync(stranger, $"{path}/cancel", note);
+        await Problems.AssertAsync(forbidden, HttpStatusCode.Forbidden, "common.forbidden");
+    }
+
     [Fact]
     public async Task Managers_see_only_direct_reports_in_requests_calendar_and_balances()
     {

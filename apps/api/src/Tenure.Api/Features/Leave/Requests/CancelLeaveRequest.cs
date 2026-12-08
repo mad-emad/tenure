@@ -49,15 +49,7 @@ public static class CancelLeaveRequest
     {
         await using var transaction = await db.Database.BeginTransactionAsync(ct);
         var leave = await LeaveRequestAccess.LockAsync(db, locks, access, id, ct, decision: false);
-        var approved = leave.Status == LeaveRequestStatus.Approved;
-        if (approved)
-        {
-            await access.EnsureMayDecideAsync(DecisionKind.Leave, leave.EmployeeId, ct);
-        }
-        else if (!access.IsSelf(leave.EmployeeId))
-        {
-            throw new DomainException(CommonErrors.Forbidden);
-        }
+        var approved = await CheckCancellationAsync(leave, access, ct);
 
         var days = await db.Set<LeaveRequestDay>()
             .Where(day => day.LeaveRequestId == id)
@@ -92,5 +84,31 @@ public static class CancelLeaveRequest
         return TypedResults.Ok(
             await LeaveRequestResponse.ReadAsync(leave, db, calendar, access, clock.Today, ct)
         );
+    }
+
+    private static async Task<bool> CheckCancellationAsync(
+        LeaveRequest leave,
+        Access access,
+        CancellationToken ct
+    )
+    {
+        if (leave.Status == LeaveRequestStatus.Approved)
+        {
+            await access.EnsureMayDecideAsync(DecisionKind.Leave, leave.EmployeeId, ct);
+            return true;
+        }
+
+        var self = access.IsSelf(leave.EmployeeId);
+        if (leave.Status == LeaveRequestStatus.Waiting)
+        {
+            return self ? false : throw new DomainException(CommonErrors.Forbidden);
+        }
+
+        if (!self && !await access.CanDecideAsync(DecisionKind.Leave, leave.EmployeeId, ct))
+        {
+            throw new DomainException(CommonErrors.Forbidden);
+        }
+
+        throw DomainException.StateChanged(leave.Status);
     }
 }

@@ -3,7 +3,6 @@ using Tenure.Api.Common.Auth;
 using Tenure.Api.Common.Contracts;
 using Tenure.Api.Common.Errors;
 using Tenure.Api.Common.Persistence;
-using Tenure.Api.Features.Demo;
 
 namespace Tenure.Api.Common.Files;
 
@@ -37,7 +36,7 @@ public sealed class FileUploads(AppDbContext db, IFileStore store, CurrentUser u
     {
         if (file is not null && user.IsSignedIn && user.IsDemoOrganization)
         {
-            throw new DomainException(DemoErrors.UploadsDisabled);
+            throw DemoRestrictions.UploadsDisabled();
         }
 
         StoredFile row;

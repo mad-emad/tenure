@@ -30,11 +30,14 @@ public static class UpdateExpenseCategory
         ExpenseCategoryRequest request,
         AppDbContext db,
         IActivityLog activity,
+        RowLocks locks,
         CancellationToken ct
     )
     {
-        var category = await db.RequireAsync<ExpenseCategory>(id, ct);
         request.Validate();
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        await locks.LockAsync<ExpenseCategory>(id, ct);
+        var category = await db.RequireAsync<ExpenseCategory>(id, ct);
         var name = request.Name;
         if (await db.Set<ExpenseCategory>().AnyAsync(c => c.Id != id && c.Name == name, ct))
         {
@@ -48,6 +51,7 @@ public static class UpdateExpenseCategory
             await db.SaveChangesAsync(ct);
         }
 
+        await transaction.CommitAsync(ct);
         return TypedResults.Ok(await ExpenseCategoryResponse.LoadAsync(db, category, ct));
     }
 }

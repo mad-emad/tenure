@@ -13,6 +13,9 @@ public sealed class LeaveDemoSeed(AppDbContext db, OrgClock clock) : IDemoSeed
 {
     public int Order => 400;
 
+    private static readonly TimeOnly SubmissionTime = new(9, 0);
+    private static readonly TimeOnly DecisionTime = new(10, 0);
+
     public async Task SeedAsync(DemoSeedContext context, CancellationToken ct)
     {
         var calendar = new DemoCalendar(context.Today);
@@ -27,6 +30,7 @@ public sealed class LeaveDemoSeed(AppDbContext db, OrgClock clock) : IDemoSeed
             .ToDictionary(employee => employee.Id);
         var policies = AddPolicies(context);
         List<(LeaveRequest Request, IReadOnlyList<DateOnly> Days, DayHalf? Half)> claims = [];
+        List<(LeaveRequest Request, DateOnly Submitted)> submissions = [];
         foreach (var demo in LeaveDemoStory.Named)
         {
             var owner = employees[context.Get($"employee:{demo.Employee}")];
@@ -35,11 +39,28 @@ public sealed class LeaveDemoSeed(AppDbContext db, OrgClock clock) : IDemoSeed
             var days = LeaveDemoStory.WorkingDays(calendar, start, end);
             var request = AddNamed(context, calendar, policies[demo.Policy], owner.Id, demo, days);
             claims.Add((request, days, demo.Half));
+            submissions.Add((request, LeaveDemoStory.On(calendar, demo.Submitted)));
         }
 
         var further = AddFurther(context, calendar, policies[DemoPolicy.Annual], employees);
         claims.AddRange(further.Select(claim => (claim.Request, claim.Days, (DayHalf?)null)));
+        submissions.AddRange(further.Select(claim => (claim.Request, claim.Submitted)));
         AddAdjustments(context, calendar, policies, employees, claims);
+        await db.SaveChangesAsync(ct);
+
+        // The insert stamps CreatedAt with now. Apply the story's timestamps once the rows exist.
+        foreach (var (request, submitted) in submissions)
+        {
+            db.Entry(request).Property(row => row.CreatedAt).CurrentValue = new[]
+            {
+                clock.ToInstant(submitted, SubmissionTime),
+                clock.Now,
+                request.DecidedAt ?? clock.Now,
+                request.CancelledAt ?? clock.Now,
+            }.Min();
+        }
+
+        await db.SaveChangesAsync(ct);
     }
 
     private Dictionary<DemoPolicy, LeavePolicy> AddPolicies(DemoSeedContext context)
@@ -113,7 +134,7 @@ public sealed class LeaveDemoSeed(AppDbContext db, OrgClock clock) : IDemoSeed
         var days = AddDays(request, dates, demo.Half);
         if (demo is { Decided: { } offset, Decider: { } number })
         {
-            var at = clock.ToInstant(LeaveDemoStory.On(calendar, offset), new TimeOnly(10, 0));
+            var at = clock.ToInstant(LeaveDemoStory.On(calendar, offset), DecisionTime);
             if (at > clock.Now)
             {
                 at = clock.Now;
@@ -138,14 +159,18 @@ public sealed class LeaveDemoSeed(AppDbContext db, OrgClock clock) : IDemoSeed
         return request;
     }
 
-    private List<(LeaveRequest Request, IReadOnlyList<DateOnly> Days)> AddFurther(
+    private List<(
+        LeaveRequest Request,
+        IReadOnlyList<DateOnly> Days,
+        DateOnly Submitted
+    )> AddFurther(
         DemoSeedContext context,
         DemoCalendar calendar,
         LeavePolicy policy,
         Dictionary<Guid, Employee> employees
     )
     {
-        List<(LeaveRequest Request, IReadOnlyList<DateOnly> Days)> claims = [];
+        List<(LeaveRequest Request, IReadOnlyList<DateOnly> Days, DateOnly Submitted)> claims = [];
         foreach (var number in LeaveDemoStory.FurtherPeople)
         {
             var owner = employees[context.Get($"employee:{number}")];
@@ -162,17 +187,29 @@ public sealed class LeaveDemoSeed(AppDbContext db, OrgClock clock) : IDemoSeed
             var request = new LeaveRequest(owner.Id, policy.Id, dates[0], dates[^1], "");
             AddDays(request, dates, null);
             var approver = owner.ReportingManagerId ?? context.Get("employee:1");
-            var decided =
-                dates[0] > calendar.Today ? calendar.Before(1 + number % 10) : dates[0].AddDays(-4);
-            request.Approve(
-                approver,
-                clock.ToInstant(calendar.OnOrBefore(decided), new TimeOnly(10, 0)),
-                null
-            );
-            claims.Add((request, dates));
+            var submitted = FurtherSubmission(calendar, dates[0], number);
+            var decided = calendar.OnOrAfter(submitted.AddDays(1));
+            var decidedAt = clock.ToInstant(decided, DecisionTime);
+            request.Approve(approver, decidedAt <= clock.Now ? decidedAt : clock.Now, null);
+            claims.Add((request, dates, submitted));
         }
 
         return claims;
+    }
+
+    private static DateOnly FurtherSubmission(DemoCalendar calendar, DateOnly first, int number)
+    {
+        if (first > calendar.Today)
+        {
+            return calendar.Before(1 + number % 10);
+        }
+
+        for (var i = 0; i < 6; i++)
+        {
+            first = calendar.OnOrBefore(first.AddDays(-1));
+        }
+
+        return first;
     }
 
     private static List<DateOnly> FurtherDates(DemoCalendar calendar, int number, DateOnly first)

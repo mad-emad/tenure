@@ -16,13 +16,16 @@ public static class ListSalaryComponents
     {
         ["name"] = c => c.Name,
         ["kind"] = c => c.Kind,
+        ["isActive"] = c => c.IsActive,
     };
 
     public static RouteHandlerBuilder Map(RouteGroupBuilder group) =>
         group
             .MapGet("", Handle)
             .WithName(nameof(ListSalaryComponents))
-            .WithDescription("`q` searches the component name.")
+            .WithDescription(
+                "`q` searches the component name. Sort by `name`, `kind` or `isActive`."
+            )
             .RequireAuthorization(Policies.Admin);
 
     internal static async Task<Ok<PagedResponse<SalaryComponentResponse>>> Handle(

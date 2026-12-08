@@ -116,8 +116,8 @@ public sealed record ExpenseCategoryRequest
             Compare(changes, "color", category.Color.ToString(), color.ToString());
         }
 
-        category.Change(Name, description, icon, color);
         await ApplyFieldsAsync(db, category, isNew, changes, ct);
+        category.Change(Name, description, icon, color);
         return changes;
     }
 
@@ -148,21 +148,68 @@ public sealed record ExpenseCategoryRequest
             throw DomainException.InUse(EntityReferences.Of(("ExpenseItemFieldValue", inUse)));
         }
 
+        var originalNames = existing.ToDictionary(field => field.Id, field => field.Name);
+        await StageReusedNamesAsync(db, inputs, existing, ct);
         db.RemoveRange(removed);
-        var (added, edited) = ApplyFieldInputs(db, category.Id, inputs, existing, used);
-        RecordFieldChanges(changes, isNew, added, removed, edited);
+        var (added, edited) = ApplyFieldInputs(
+            db,
+            category.Id,
+            inputs,
+            existing,
+            used,
+            originalNames
+        );
+        RecordFieldChanges(changes, isNew, added, removed, edited, originalNames);
     }
 
-    private static (List<string> Added, List<string> Edited) ApplyFieldInputs(
+    private static async Task StageReusedNamesAsync(
+        AppDbContext db,
+        IReadOnlyList<FieldInput> inputs,
+        List<ExpenseCategoryField> existing,
+        CancellationToken ct
+    )
+    {
+        var destinations = inputs.ToDictionary(
+            input => input.Name,
+            StringComparer.OrdinalIgnoreCase
+        );
+        var displaced = existing.FindAll(field =>
+            destinations.TryGetValue(field.Name, out var destination)
+            && destination.FieldId != field.Id
+        );
+        if (displaced.Count == 0)
+        {
+            return;
+        }
+
+        // Release reused names first so the unique index can accept a swap or longer cycle.
+        var reserved = new HashSet<string>(destinations.Keys, StringComparer.OrdinalIgnoreCase);
+        reserved.UnionWith(existing.Select(field => field.Name));
+        foreach (var field in displaced)
+        {
+            string temporary;
+            do
+            {
+                temporary = $"temporary-{Guid.NewGuid():N}";
+            } while (!reserved.Add(temporary));
+
+            field.Change(temporary, field.FieldType, field.IsMandatory, field.Position);
+        }
+
+        await db.SaveChangesAsync(ct);
+    }
+
+    private static (List<string> Added, List<(string From, string To)> Edited) ApplyFieldInputs(
         AppDbContext db,
         Guid categoryId,
         IReadOnlyList<FieldInput> inputs,
         List<ExpenseCategoryField> existing,
-        Dictionary<Guid, int> used
+        Dictionary<Guid, int> used,
+        Dictionary<Guid, string> originalNames
     )
     {
         List<string> added = [];
-        List<string> edited = [];
+        List<(string From, string To)> edited = [];
         for (var position = 0; position < inputs.Count; position++)
         {
             var input = inputs[position];
@@ -201,7 +248,7 @@ public sealed record ExpenseCategoryRequest
                 || field.Position != position
             )
             {
-                edited.Add(input.Name);
+                edited.Add((originalNames[field.Id], input.Name));
                 field.Change(input.Name, type, input.IsMandatory, position);
             }
         }
@@ -214,7 +261,8 @@ public sealed record ExpenseCategoryRequest
         bool isNew,
         List<string> added,
         List<ExpenseCategoryField> removed,
-        List<string> edited
+        List<(string From, string To)> edited,
+        Dictionary<Guid, string> originalNames
     )
     {
         if (added.Count > 0 && !isNew)
@@ -227,7 +275,7 @@ public sealed record ExpenseCategoryRequest
             changes.Add(
                 new FieldChange(
                     "fieldsRemoved",
-                    string.Join(", ", removed.Select(f => f.Name)),
+                    string.Join(", ", removed.Select(f => originalNames[f.Id])),
                     null
                 )
             );
@@ -235,7 +283,13 @@ public sealed record ExpenseCategoryRequest
 
         if (edited.Count > 0)
         {
-            changes.Add(new FieldChange("fieldsChanged", null, string.Join(", ", edited)));
+            changes.Add(
+                new FieldChange(
+                    "fieldsChanged",
+                    string.Join(", ", edited.Select(field => field.From)),
+                    string.Join(", ", edited.Select(field => field.To))
+                )
+            );
         }
     }
 

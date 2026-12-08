@@ -4,7 +4,9 @@ using Microsoft.Extensions.Time.Testing;
 using Tenure.Api.Common.Contracts;
 using Tenure.Api.Common.Persistence;
 using Tenure.Api.Common.Tenancy;
+using Tenure.Api.Common.Time;
 using Tenure.Api.Features.Expenses.Domain;
+using Tenure.Api.Features.Expenses.ExpenseSummary;
 using Tenure.Api.Tests.Support;
 
 namespace Tenure.Api.Tests.Features.Expenses;
@@ -16,7 +18,7 @@ public sealed class ExpensesDemoSeedTests
     public async Task Demo_provisions_three_categories_and_the_complete_expense_story()
     {
         var ct = TestContext.Current.CancellationToken;
-        var now = new DateTimeOffset(2027, 3, 10, 18, 0, 0, TimeSpan.Zero);
+        var now = new DateTimeOffset(2027, 6, 15, 16, 0, 0, TimeSpan.Zero);
         await using var api = new ApiFactory(
             await TestDatabase.SharedAsync(),
             new FakeTimeProvider(now)
@@ -64,6 +66,27 @@ public sealed class ExpensesDemoSeedTests
             Assert.NotEqual(request.EmployeeId, request.DecidedBy);
             Assert.NotEqual(request.EmployeeId, request.PaidBy);
             Assert.True(request.CreatedAt <= now);
+            Assert.True(request.DecidedAt is null || request.CreatedAt <= request.DecidedAt);
+            Assert.True(request.PaidAt is null || request.CreatedAt <= request.PaidAt);
         });
+
+        await AssertPastSummaryAsync(db, services.GetRequiredService<OrgClock>(), ct);
+    }
+
+    private static async Task AssertPastSummaryAsync(
+        AppDbContext db,
+        OrgClock clock,
+        CancellationToken ct
+    )
+    {
+        var summary = await GetExpenseSummary.Handle(
+            new DateOnly(2027, 5, 1),
+            new DateOnly(2027, 6, 10),
+            db,
+            clock,
+            ct
+        );
+        Assert.True(summary.Value!.PaidRequests > 0);
+        Assert.True(summary.Value.RequestsByStatus.Sum(status => status.Count) > 0);
     }
 }

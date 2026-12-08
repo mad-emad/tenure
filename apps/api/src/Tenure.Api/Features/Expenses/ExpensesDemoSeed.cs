@@ -20,6 +20,7 @@ public sealed class ExpensesDemoSeed(AppDbContext db, OrgClock clock) : IDemoSee
     /// <summary>After Compensation (600) and every person (API-41).</summary>
     public int Order => 700;
 
+    private static readonly TimeOnly SubmissionTime = new(9, 0);
     private static readonly TimeOnly DecisionTime = new(11, 0);
     private static readonly TimeOnly PaymentTime = new(15, 0);
 
@@ -204,10 +205,29 @@ public sealed class ExpensesDemoSeed(AppDbContext db, OrgClock clock) : IDemoSee
         var categories = AddCategories(context);
         var managers = await LoadManagersAsync(context, ct);
         var claims = Claims.Concat(FurtherPaid.Select(r => Further(r, managers)));
+        List<(ExpenseRequest Request, DateOnly Submitted)> submissions = [];
         foreach (var claim in claims)
         {
-            AddClaim(context, calendar, categories, claim);
+            if (AddClaim(context, calendar, categories, claim) is { } request)
+            {
+                submissions.Add((request, calendar.Before(claim.SubmittedBack)));
+            }
         }
+
+        await db.SaveChangesAsync(ct);
+        // The insert stamps CreatedAt with now. Apply the story's timestamps once the rows exist.
+        foreach (var (request, submitted) in submissions)
+        {
+            db.Entry(request).Property(row => row.CreatedAt).CurrentValue = new[]
+            {
+                clock.ToInstant(submitted, SubmissionTime),
+                clock.Now,
+                request.DecidedAt ?? clock.Now,
+                request.PaidAt ?? clock.Now,
+            }.Min();
+        }
+
+        await db.SaveChangesAsync(ct);
     }
 
     private async Task<Dictionary<int, int?>> LoadManagersAsync(
@@ -328,7 +348,7 @@ public sealed class ExpensesDemoSeed(AppDbContext db, OrgClock clock) : IDemoSee
         return result;
     }
 
-    private void AddClaim(
+    private ExpenseRequest? AddClaim(
         DemoSeedContext context,
         DemoCalendar calendar,
         Dictionary<string, (Guid Id, List<Guid> Fields)> categories,
@@ -337,7 +357,7 @@ public sealed class ExpensesDemoSeed(AppDbContext db, OrgClock clock) : IDemoSee
     {
         if (!TryPerson(context, claim.Number, out var owner))
         {
-            return;
+            return null;
         }
 
         var request = new ExpenseRequest(owner, claim.Title);
@@ -384,6 +404,7 @@ public sealed class ExpensesDemoSeed(AppDbContext db, OrgClock clock) : IDemoSee
         }
 
         context.Register($"expense-request:{claim.Key}", request.Id);
+        return request;
     }
 
     private static bool TryPerson(DemoSeedContext context, int number, out Guid id)

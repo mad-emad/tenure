@@ -111,7 +111,7 @@ export const getListSalaryComponentsUrl = (params?: ListSalaryComponentsParams,)
 }
 
 /**
- * `q` searches the component name.
+ * `q` searches the component name. Sort by `name`, `kind` or `isActive`.
  */
 export const listSalaryComponents = async (params?: ListSalaryComponentsParams, options?: Parameters<typeof apiFetch>[1]): Promise<PagedResponseOfSalaryComponentResponse> => {
 
@@ -157,7 +157,7 @@ export type ListSalaryComponentsQueryResult = NonNullable<Awaited<ReturnType<typ
 export type ListSalaryComponentsQueryError = ErrorType<ProblemDetails>
 
 
-/** `q` searches the component name. */
+/** `q` searches the component name. Sort by `name`, `kind` or `isActive`. */
 export function useListSalaryComponents<TData = Awaited<ReturnType<typeof listSalaryComponents>>, TError = ErrorType<ProblemDetails>>(
  params: undefined |  ListSalaryComponentsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listSalaryComponents>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -168,7 +168,7 @@ export function useListSalaryComponents<TData = Awaited<ReturnType<typeof listSa
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** `q` searches the component name. */
+/** `q` searches the component name. Sort by `name`, `kind` or `isActive`. */
 export function useListSalaryComponents<TData = Awaited<ReturnType<typeof listSalaryComponents>>, TError = ErrorType<ProblemDetails>>(
  params?: ListSalaryComponentsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listSalaryComponents>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -179,12 +179,12 @@ export function useListSalaryComponents<TData = Awaited<ReturnType<typeof listSa
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** `q` searches the component name. */
+/** `q` searches the component name. Sort by `name`, `kind` or `isActive`. */
 export function useListSalaryComponents<TData = Awaited<ReturnType<typeof listSalaryComponents>>, TError = ErrorType<ProblemDetails>>(
  params?: ListSalaryComponentsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listSalaryComponents>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** `q` searches the component name. */
+/** `q` searches the component name. Sort by `name`, `kind` or `isActive`. */
 export function useListSalaryComponents<TData = Awaited<ReturnType<typeof listSalaryComponents>>, TError = ErrorType<ProblemDetails>>(
  params?: ListSalaryComponentsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listSalaryComponents>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
@@ -1267,7 +1267,7 @@ export const getListLoanTypesUrl = (params?: ListLoanTypesParams,) => {
 }
 
 /**
- * `q` searches the loan type name.
+ * `q` searches the loan type name. Sort by `name` or `isActive`.
  */
 export const listLoanTypes = async (params?: ListLoanTypesParams, options?: Parameters<typeof apiFetch>[1]): Promise<PagedResponseOfLoanTypeResponse> => {
 
@@ -1313,7 +1313,7 @@ export type ListLoanTypesQueryResult = NonNullable<Awaited<ReturnType<typeof lis
 export type ListLoanTypesQueryError = ErrorType<ProblemDetails>
 
 
-/** `q` searches the loan type name. */
+/** `q` searches the loan type name. Sort by `name` or `isActive`. */
 export function useListLoanTypes<TData = Awaited<ReturnType<typeof listLoanTypes>>, TError = ErrorType<ProblemDetails>>(
  params: undefined |  ListLoanTypesParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listLoanTypes>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -1324,7 +1324,7 @@ export function useListLoanTypes<TData = Awaited<ReturnType<typeof listLoanTypes
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** `q` searches the loan type name. */
+/** `q` searches the loan type name. Sort by `name` or `isActive`. */
 export function useListLoanTypes<TData = Awaited<ReturnType<typeof listLoanTypes>>, TError = ErrorType<ProblemDetails>>(
  params?: ListLoanTypesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listLoanTypes>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -1335,12 +1335,12 @@ export function useListLoanTypes<TData = Awaited<ReturnType<typeof listLoanTypes
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** `q` searches the loan type name. */
+/** `q` searches the loan type name. Sort by `name` or `isActive`. */
 export function useListLoanTypes<TData = Awaited<ReturnType<typeof listLoanTypes>>, TError = ErrorType<ProblemDetails>>(
  params?: ListLoanTypesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listLoanTypes>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** `q` searches the loan type name. */
+/** `q` searches the loan type name. Sort by `name` or `isActive`. */
 export function useListLoanTypes<TData = Awaited<ReturnType<typeof listLoanTypes>>, TError = ErrorType<ProblemDetails>>(
  params?: ListLoanTypesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listLoanTypes>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient

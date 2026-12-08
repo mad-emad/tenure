@@ -20,6 +20,7 @@ public sealed class ExpensesEndpoints : IEndpointGroup
         services.AddScoped<IWaitingSteps>(sp => sp.GetRequiredService<WaitingSteps>());
         services.AddScoped<IDailyTask, ExpensesDailyTask>();
         services.AddScoped<IDemoSeed, ExpensesDemoSeed>();
+        services.AddScoped<IFileReadRule, ExpenseReceiptFileReadRule>();
     }
 
     public void Map(IEndpointRouteBuilder app)

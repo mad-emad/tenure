@@ -195,6 +195,26 @@ public sealed class SalaryComponentsEndpointsTests(TestHost host)
         );
     }
 
+    [Theory]
+    [InlineData("isActive", false)]
+    [InlineData("-isActive", true)]
+    [Trait("Req", "API-58")]
+    public async Task Availability_sorts_both_directions(string sort, bool firstIsActive)
+    {
+        var org = await TestOrganization.CreateAsync(await host.ApiAsync(), Ct);
+        await org.AddSalaryComponentAsync("Active", ct: Ct);
+        await org.AddSalaryComponentAsync("Paused", isActive: false, ct: Ct);
+        using var admin = await AuthedClient.ForAsync(org.Admin, Ct);
+
+        using var response = await admin.GetAsync($"/api/v1/salary-components?sort={sort}", Ct);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var page = await response.Content.ReadFromJsonAsync<PagedResponse<SalaryComponentResponse>>(
+            CompensationBuilders.Json,
+            Ct
+        );
+        Assert.Equal([firstIsActive, !firstIsActive], page!.Items.Select(item => item.IsActive));
+    }
+
     private static async Task AssertAuditTrailAsync(TestOrganization org, Guid componentId)
     {
         var actions = await org.ReadAsync(db =>

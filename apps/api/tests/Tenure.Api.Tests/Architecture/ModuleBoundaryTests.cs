@@ -12,6 +12,7 @@ namespace Tenure.Api.Tests.Architecture;
 [Trait("Kind", "Unit")]
 public sealed class ModuleBoundaryTests
 {
+    private const string CommonNamespace = "Tenure.Api.Common.";
     private const string FeaturesNamespace = "Tenure.Api.Features.";
 
     private const BindingFlags Declared =
@@ -49,16 +50,30 @@ public sealed class ModuleBoundaryTests
         );
     }
 
+    [Fact]
+    [Trait("Req", "API-04")]
+    public void Common_cannot_reference_feature_use_cases()
+    {
+        Assert.True(
+            IsCrossing(typeof(ErrorCode), typeof(Tenure.Api.Features.Identity.IdentityErrors))
+        );
+        Assert.False(
+            IsCrossing(typeof(ErrorCode), typeof(Tenure.Api.Features.Identity.Domain.Account))
+        );
+    }
+
     private static ErrorCode Probe() => Tenure.Api.Features.Identity.IdentityErrors.LinkInvalid;
 
     public static IEnumerable<string> Violations(IEnumerable<Type> types) =>
         types
-            .Select(type => (type, module: ModuleOf(type)))
-            .Where(t => t.module is not null)
-            .SelectMany(t =>
-                References(t.type)
-                    .Where(r => IsCrossing(t.module!, r))
-                    .Select(r => $"{t.type.FullName} references {r.FullName}")
+            .Where(type =>
+                ModuleOf(type) is not null
+                || type.Namespace?.StartsWith(CommonNamespace, StringComparison.Ordinal) == true
+            )
+            .SelectMany(type =>
+                References(type)
+                    .Where(r => IsCrossing(type, r))
+                    .Select(r => $"{type.FullName} references {r.FullName}")
             )
             .Distinct(StringComparer.Ordinal);
 
@@ -67,7 +82,27 @@ public sealed class ModuleBoundaryTests
             ? type.Namespace[FeaturesNamespace.Length..].Split('.')[0]
             : null;
 
-    private static bool IsCrossing(string module, Type referenced)
+    private static bool IsCrossing(Type source, Type referenced)
+    {
+        // These adapters translate demo policy refusals into the existing public error codes.
+        if (
+            string.Equals(
+                referenced.FullName,
+                "Tenure.Api.Features.Demo.DemoErrors",
+                StringComparison.Ordinal
+            )
+            && source.FullName
+                is "Tenure.Api.Common.Auth.DemoRestrictions"
+                    or "Tenure.Api.Common.Auth.ProblemAuthorizationResultHandler"
+        )
+        {
+            return false;
+        }
+
+        return IsCrossing(ModuleOf(source), referenced);
+    }
+
+    private static bool IsCrossing(string? module, Type referenced)
     {
         var other = ModuleOf(referenced);
         return other is not null

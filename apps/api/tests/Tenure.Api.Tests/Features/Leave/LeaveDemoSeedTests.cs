@@ -53,12 +53,7 @@ public sealed class LeaveDemoSeedTests
         var requests = await db.Set<LeaveRequest>().ToListAsync(ct);
         Assert.Equal(40, requests.Count);
         Assert.Equal(3, requests.Count(request => request.Status == LeaveRequestStatus.Waiting));
-        // SEED-03: no seeded timestamp in the future.
-        Assert.All(requests, request =>
-        {
-            Assert.True(request.DecidedAt is null || request.DecidedAt <= now);
-            Assert.True(request.CancelledAt is null || request.CancelledAt <= now);
-        });
+        await AssertSubmissionsAsync(db, requests, now, ct);
 
         var approved = requests
             .Where(request => request.Status == LeaveRequestStatus.Approved)
@@ -79,6 +74,43 @@ public sealed class LeaveDemoSeedTests
             policies,
             requests,
             ct
+        );
+    }
+
+    private static async Task AssertSubmissionsAsync(
+        AppDbContext db,
+        List<LeaveRequest> requests,
+        DateTimeOffset now,
+        CancellationToken ct
+    )
+    {
+        // SEED-03: no seeded timestamp in the future.
+        Assert.All(requests, request =>
+        {
+            Assert.True(request.CreatedAt <= now);
+            Assert.True(request.DecidedAt is null || request.CreatedAt <= request.DecidedAt);
+            Assert.True(request.CancelledAt is null || request.CreatedAt <= request.CancelledAt);
+            Assert.True(request.DecidedAt is null || request.DecidedAt <= now);
+            Assert.True(request.CancelledAt is null || request.CancelledAt <= now);
+        });
+
+        var lina = await db.Set<Employee>().SingleAsync(e => e.EmployeeNumber == "NSL-1015", ct);
+        var linaRequests = requests
+            .Where(request => request.EmployeeId == lina.Id)
+            .OrderByDescending(request => request.CreatedAt)
+            .ThenByDescending(request => request.Id)
+            .ToArray();
+        Assert.Equal(4, linaRequests.Length);
+        Assert.Equal("Family visit", linaRequests[0].Reason);
+        Assert.Equal(
+            new[]
+            {
+                LeaveRequestStatus.Waiting,
+                LeaveRequestStatus.Approved,
+                LeaveRequestStatus.Approved,
+                LeaveRequestStatus.Approved,
+            },
+            linaRequests.Select(request => request.Status)
         );
     }
 

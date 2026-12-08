@@ -119,6 +119,26 @@ public sealed class LoanTypesEndpointsTests(TestHost host)
         Assert.Equal(1, Assert.Single(list!.Items).LoanCount);
     }
 
+    [Theory]
+    [InlineData("isActive", false)]
+    [InlineData("-isActive", true)]
+    [Trait("Req", "API-58")]
+    public async Task Availability_sorts_both_directions(string sort, bool firstIsActive)
+    {
+        var org = await TestOrganization.CreateAsync(await host.ApiAsync(), Ct);
+        await org.AddLoanTypeAsync("Active", ct: Ct);
+        await org.AddLoanTypeAsync("Paused", isActive: false, ct: Ct);
+        using var admin = await AuthedClient.ForAsync(org.Admin, Ct);
+
+        using var response = await admin.GetAsync($"/api/v1/loan-types?sort={sort}", Ct);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var page = await response.Content.ReadFromJsonAsync<PagedResponse<LoanTypeResponse>>(
+            CompensationBuilders.Json,
+            Ct
+        );
+        Assert.Equal([firstIsActive, !firstIsActive], page!.Items.Select(item => item.IsActive));
+    }
+
     private static async Task AssertAuditTrailAsync(TestOrganization org, Guid typeId)
     {
         var events = await org.ReadAsync(db =>
