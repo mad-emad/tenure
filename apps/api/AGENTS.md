@@ -120,12 +120,25 @@ Copy the Departments slice: `src/Tenure.Api/Features/Organization/Departments/` 
   (structure, then people, then their records; API-41; until WP-21 adds that file, a literal with
   a comment, like `OrganizationDemoSeed.Order`); add the rows and
   `context.Register("<entity>:<slug>", id)` each one other seeds refer to, and test the result in
-  `<Module>DemoSeedTests.cs`.
+  `<Module>DemoSeedTests.cs`. After inserting seeded requests (`LeaveRequest`, `ExpenseRequest`,
+  `Loan`, `ExitRequest`, etc.), backdate `CreatedAt` via
+  `db.Entry(entity).Property(x => x.CreatedAt).CurrentValue` and save again (clamped
+  `<= min(now, DecidedAt, CancelledAt, ...)`) so submission timestamps never follow later events
+  (`SEED-06`, `X-06`; example: `LeaveDemoSeed.cs`).
+- **Authorize file downloads (`IFileReadRule`, API-04, SEC-52):** implement `IFileReadRule`
+  (`Common/Contracts/IFileReadRule.cs`) inside the owning feature module and register it in
+  `<Module>Endpoints.AddServices` (example: `Features/Expenses/ExpenseReceiptFileReadRule.cs`).
+  Never import a feature's non-Domain types inside `Common/Files/` (`ModuleBoundaryTests`).
 - **Delete a record that owns files:** call `FileUploads.DeleteForOwnerAsync(<kind>, id, ct)` (or
   `DeleteForOwnersAsync` for cascaded children) before the save, and save with
   `FileUploads.SaveAsync(ct)`, which removes the uploaded bytes afterwards; a handler that commits
   its own transaction calls `RemoveReleasedBytesAsync` after the commit. Never delete `StoredFile`
   rows or bytes yourself.
+- **Unique child names on bulk edit (`X-72`):** when editing child definitions constrained by a
+  unique `(parent_id, name)` index (such as custom fields on a category or document type), run
+  inside a transaction with `RowLocks.LockAsync<Parent>` and stage displaced names to temporary
+  values before applying final names so swaps and cyclic renames succeed (example:
+  `Features/Expenses/ExpenseCategories/ExpenseCategoryRequest.cs`).
 - **Guard a state change in the entity:** each transition method first checks the state
   (`DomainException.StateChanged(Status)` unless Waiting) and, for a decision, that the decider is
   not the requester (AUTHZ-10), even though `Access.CanDecide` already checked both. Test every

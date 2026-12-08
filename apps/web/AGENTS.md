@@ -77,6 +77,10 @@ Copy the Departments slice: `src/app/(app)/admin/departments/` and
 - **Add a form:**
   1. Put the zod schema in `src/features/<module>/schemas.ts`, typed against the generated
      request with `satisfies z.ZodType<Create<Entity>Request>`, and test it in `schemas.test.ts`.
+     `DateField` and `Field variant="number"` emit `null` when cleared (`UI-46`), so schemas for
+     those fields must accept `null` (transform optional dates/strings cleanly and refine required
+     numbers with a human message, typing `useForm` with `z.input<...>` and `z.output<...>`;
+     examples: `features/leave/schemas.ts`, `features/expenses/schemas.ts`).
   2. Write the dialog in `components/<entity>-form-dialog.tsx`, like `department-form-dialog.tsx`:
      `useForm` with `zodResolver`, the generated mutation hooks with
      `{ mutation: { onSuccess: invalidate } }`, `FormDialog` around one `Field` per input,
@@ -91,23 +95,34 @@ Copy the Departments slice: `src/app/(app)/admin/departments/` and
      helpers, never from path strings (PERF-04); a module with many queries describes them as
      `{ lists, records }`, like `features/attendance/hooks/use-invalidate-attendance.ts`.
   5. A delete is `ConfirmDialog` with `variant="typed"` and `recordName` when it cannot be undone,
-     showing `problemMessage(error, "<entity>")` so an in-use refusal stays in the dialog.
-     `ConfirmDialog` closes itself when `onConfirm` resolves, so `onConfirm` does not call
-     `onClose` (`delete-department-dialog.tsx`).
-- **Empty states and images:** an empty list or section is `EmptyState` with an icon and a
-  title, never a bare `<p>` (UI-43); every `<img>` has `width` and `height`, plus `h-auto` when
-  CSS sets the width (PERF-09).
+     showing `problemMessage(error, "<entity>")` so an in-use refusal stays in the dialog and
+     calling `mutation.reset()` when opening/closing. `ConfirmDialog` closes itself when
+     `onConfirm` resolves, so `onConfirm` does not call `onClose` (`delete-department-dialog.tsx`).
+- **Filter controls (`UI-23`, `A11Y-19`):** use shared `SelectFilter`
+  (`components/shared/data-table/select-filter.tsx`) and `DatePicker`
+  (`components/shared/date-fields.tsx`) for table and summary filters instead of raw `<select>`
+  or `<Input type="date">`.
+- **Concurrent state changes (`X-43`):** call `refreshOnStateChanged(error, invalidate)`
+  (`lib/api/problem.ts`) in decision, edit, withdraw, cancel and attachment error handlers so
+  `409 common.state_changed` automatically refreshes the record.
+- **Empty states, error text and images:** an empty list or section is `EmptyState` with an icon
+  and a title, never a bare `<p>` (UI-43); inline error text uses `text-danger-foreground` (never
+  `text-destructive`, which is button fill only); every `<img>` has `width` and `height`, plus
+  `h-auto` when CSS sets the width (PERF-09).
 - **A form page's Cancel:** go through `useDiscardChanges(form.formState.isDirty, leave)`
   (`components/shared/discard-changes.tsx`) and render its `dialog` inside the form, so unsaved
   edits ask before leaving (UI-47).
 - **A file field in a demo organization:** render `SamplePicker` with the samples that suit the
   field instead of `FileUpload` (DEMO-43).
-- **Pick people:** search `GET /employees/directory` (`useListDirectory`); use `/employees` only
-  when Ended people must be found too.
+- **Pick people (`A11Y-07`):** bind Admin Organization-area filters and named-people audiences to
+  `useListEmployees` (`GET /employees`, which includes Invited and Ended people); bind non-Admin
+  and team pickers to `useListDirectory` (`GET /employees/directory`). Always pair `PersonPicker`
+  with a visible label (`aria-labelledby`).
 - **Your module's profile tab (D79):** it already exists as a stub at
   `features/<module>/components/<module>-profile-tab.tsx`, exporting
   `<Module>ProfileTab({ employeeId })`. Replace its body and keep its name and props. It fetches
-  its own endpoint, has loading, error and empty states, and shows actions only from that
+  its own endpoint, has loading, error and empty states, uses server-paged `DataTable` with
+  `useTableState` for paged lists (like `loans-profile-tab.tsx`), and shows actions only from that
   endpoint's `can` flags; `app/(app)/people/[id]/page.tsx` places it, because a feature never
   imports another. Whether the tab shows comes from the profile's `can` flags (`viewPay`,
   `viewHistory`, `comment`); ask the integrator for a new flag. Example:
