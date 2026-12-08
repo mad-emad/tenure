@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import { PlaceholderPage } from "@/components/shared/placeholder-page";
+import { LeavePolicyPage } from "@/features/leave/components/leave-policy-page";
 
 export const metadata: Metadata = { title: "Edit leave policy" };
 
-export default function AdminLeavePoliciesDetailEditPage() {
-  return <PlaceholderPage title="Edit leave policy" />;
+export default async function RoutePage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  return <LeavePolicyPage id={id} />;
 }

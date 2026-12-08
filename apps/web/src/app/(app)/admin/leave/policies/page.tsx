@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { PlaceholderPage } from "@/components/shared/placeholder-page";
+import { LeavePoliciesPage } from "@/features/leave/components/leave-policies-page";
 
 export const metadata: Metadata = { title: "Leave policies" };
 
-export default function AdminLeavePoliciesPage() {
-  return <PlaceholderPage title="Leave policies" />;
+export default function RoutePage() {
+  return <LeavePoliciesPage />;
 }
