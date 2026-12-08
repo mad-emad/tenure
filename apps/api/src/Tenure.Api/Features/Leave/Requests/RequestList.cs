@@ -1,5 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Tenure.Api.Common.Auth;
+using Tenure.Api.Common.Contracts;
+using Tenure.Api.Common.Errors;
 using Tenure.Api.Common.Persistence;
 using Tenure.Api.Features.Leave.Balances;
 using Tenure.Api.Features.Leave.Domain;
@@ -32,9 +34,7 @@ public sealed record RequestFilters
 }
 
 /// <summary>
-/// The one shape of the leave request lists (own, team, everyone; 04-security.md AUTHZ-09); each
-/// endpoint fixes its scope before calling it. The days are the request's halves × 0.5 as filed
-/// (DM-82); the detail reads their cost now.
+/// The one shape of the leave request lists (own, team, everyone; 04-security.md AUTHZ-09); each endpoint fixes its scope before calling it. The current working calendar determines the day cost.
 /// </summary>
 public static class RequestList
 {
@@ -64,7 +64,7 @@ public static class RequestList
         public DateOnly StartDate { get; init; }
         public DateOnly EndDate { get; init; }
         public DateOnly? FirstDay { get; init; }
-        public int Halves { get; init; }
+        public DateOnly JoiningDate { get; init; }
         public LeaveRequestStatus Status { get; init; }
         public DateTimeOffset CreatedAt { get; init; }
         public DateOnly? EndOfEmployment { get; init; }
@@ -78,50 +78,81 @@ public static class RequestList
     };
 
     public const string Description =
-        "`q` searches the person's name. The default sort is the first leave day, latest first.";
+        "`q` searches the person and policy names. The default sort is the first leave day, latest first.";
 
     public static async Task<PagedResponse<Item>> PageAsync(
         AppDbContext db,
         Access access,
+        IWorkCalendar calendar,
         IQueryable<LeaveRequest> scoped,
         RequestFilters filters,
         PagedRequest paging,
         CancellationToken ct
     )
     {
+        if (filters.From > filters.To)
+        {
+            throw new InvalidRequestException("to", "The end date is before the start date.");
+        }
+
         var page = await Rows(db, scoped, filters)
-            .WhereSearch(paging.Q, r => r.Name)
+            .WhereSearch(paging.Q, r => r.Name, r => r.PolicyName)
             .SortBy(paging.Sort, Sorts)
             .ToPagedResponseAsync(paging, ct);
+        var days = await CostsAsync(db, calendar, page.Items, ct);
         return new PagedResponse<Item>(
-            [.. page.Items.Select(r => ToItem(access, r))],
+            [.. page.Items.Select(r => ToItem(access, r, days.GetValueOrDefault(r.Id)))],
             page.Total,
             page.Page,
             page.PageSize
         );
     }
 
-    /// <summary>
-    /// A person's requests of today's leave year and the next, newest first, for their profile:
-    /// a request covers at most these two years (LEAVE-51), so the list stays short.
-    /// </summary>
-    public static async Task<IReadOnlyList<Item>> OfPersonAsync(
+    private static async Task<Dictionary<Guid, decimal>> CostsAsync(
         AppDbContext db,
-        Access access,
-        Guid employeeId,
-        DateOnly today,
+        IWorkCalendar calendar,
+        IReadOnlyList<Row> rows,
         CancellationToken ct
     )
     {
-        var rows = await Rows(
-                db,
-                db.Set<LeaveRequest>().Where(r => r.EmployeeId == employeeId),
-                new RequestFilters { From = new DateOnly(today.Year, 1, 1) }
-            )
-            .OrderByDescending(r => r.FirstDay)
-            .ThenByDescending(r => r.Id)
-            .ToListAsync(ct);
-        return [.. rows.Select(r => ToItem(access, r))];
+        if (rows.Count == 0)
+        {
+            return [];
+        }
+
+        var ids = rows.Select(row => row.Id).ToList();
+        var halves = (
+            await db.Set<LeaveRequestDay>()
+                .AsNoTracking()
+                .Where(day => ids.Contains(day.LeaveRequestId))
+                .Select(day => new { day.LeaveRequestId, day.Date })
+                .ToListAsync(ct)
+        ).ToLookup(day => day.LeaveRequestId, day => day.Date);
+        var result = new Dictionary<Guid, decimal>();
+        foreach (var group in rows.GroupBy(row => row.EmployeeId))
+        {
+            var person = group.First();
+            var schedule = await calendar.GetDaysAsync(
+                group.Key,
+                group.Min(row => row.StartDate),
+                group.Max(row => row.EndDate),
+                ct
+            );
+            var employment = new EmploymentWindow(person.JoiningDate, person.EndOfEmployment);
+            var working = schedule
+                .Where(day => LeaveRules.IsWorkingDay(day.Kind, day.Date, employment))
+                .Select(day => day.Date)
+                .ToHashSet();
+            foreach (var row in group)
+            {
+                result[row.Id] = LeaveRules.Cost(
+                    halves[row.Id].Count(working.Contains),
+                    isWorkingDay: true
+                );
+            }
+        }
+
+        return result;
     }
 
     private static IQueryable<Row> Rows(
@@ -183,14 +214,14 @@ public static class RequestList
                 FirstDay = db.Set<LeaveRequestDay>()
                     .Where(d => d.LeaveRequestId == r.Id)
                     .Min(d => (DateOnly?)d.Date),
-                Halves = db.Set<LeaveRequestDay>().Count(d => d.LeaveRequestId == r.Id),
+                JoiningDate = e.JoiningDate,
                 Status = r.Status,
                 CreatedAt = r.CreatedAt,
                 EndOfEmployment = e.EndDate,
             };
     }
 
-    private static Item ToItem(Access access, Row r) =>
+    private static Item ToItem(Access access, Row r, decimal days) =>
         new(
             r.Id,
             new LeaveEmployee(r.EmployeeId, r.Name),
@@ -198,7 +229,7 @@ public static class RequestList
             r.StartDate,
             r.EndDate,
             r.FirstDay,
-            r.Halves * LeaveRules.HalfDayCost,
+            days,
             r.Status,
             r.CreatedAt,
             RequestNotes.EmploymentEndsOn(

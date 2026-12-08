@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Http.HttpResults;
 using Tenure.Api.Common.Auth;
+using Tenure.Api.Common.Contracts;
 using Tenure.Api.Common.Persistence;
 using Tenure.Api.Features.Leave.Domain;
 
@@ -20,6 +21,7 @@ public static class ListMyLeaveRequests
         LeaveRequestStatus? status,
         AppDbContext db,
         Access access,
+        IWorkCalendar calendar,
         CancellationToken ct
     )
     {
@@ -28,9 +30,13 @@ public static class ListMyLeaveRequests
             await RequestList.PageAsync(
                 db,
                 access,
+                calendar,
                 scoped,
                 new RequestFilters { Status = status },
-                paging,
+                paging with
+                {
+                    Sort = paging.Sort ?? "-createdAt",
+                },
                 ct
             )
         );

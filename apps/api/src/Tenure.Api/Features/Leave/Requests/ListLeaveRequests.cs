@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Http.HttpResults;
 using Tenure.Api.Common.Auth;
+using Tenure.Api.Common.Contracts;
 using Tenure.Api.Common.Persistence;
 using Tenure.Api.Features.Leave.Domain;
 
@@ -23,12 +24,13 @@ public static class ListLeaveRequests
         [AsParameters] RequestFilters filters,
         AppDbContext db,
         Access access,
+        IWorkCalendar calendar,
         CancellationToken ct
     )
     {
         var scoped = access.Scope(db.Set<LeaveRequest>(), ListScope.Everyone, r => r.EmployeeId);
         return TypedResults.Ok(
-            await RequestList.PageAsync(db, access, scoped, filters, paging, ct)
+            await RequestList.PageAsync(db, access, calendar, scoped, filters, paging, ct)
         );
     }
 }

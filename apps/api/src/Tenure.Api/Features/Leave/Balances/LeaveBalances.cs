@@ -121,10 +121,8 @@ public static class LeaveBalances
         var reason = leave.Adjustments.TryGetValue(policy.Id, out var adjustment)
             ? adjustment.Reason
             : "";
-        var newYear = new DateOnly(today.Year, 1, 1);
         var history = LeaveRules
             .Ledger(terms, leave.Person.Employment, statement, days, today, withWaiting: false)
-            .Where(e => e.Date >= newYear)
             .Select(e => new LeaveHistoryLine(
                 e.Date,
                 e.Kind,
