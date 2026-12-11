@@ -13,11 +13,19 @@ public sealed class Announcement : ITenantOwned, IAudited
     private Announcement() { } // for EF Core
 
     public Announcement(Guid authorId, string title, string body)
+        : this(authorId, title, body, AudienceScope.Everyone, []) { }
+
+    public Announcement(
+        Guid authorId,
+        string title,
+        string body,
+        AudienceScope audienceScope,
+        Guid[] audienceIds
+    )
     {
         Id = Guid.CreateVersion7();
         AuthorId = authorId;
-        Title = title;
-        Body = body;
+        Change(title, body, audienceScope, audienceIds);
     }
 
     public Guid Id { get; private set; }
@@ -38,4 +46,13 @@ public sealed class Announcement : ITenantOwned, IAudited
     public Guid? CreatedBy { get; private set; }
     public DateTimeOffset UpdatedAt { get; private set; }
     public Guid? UpdatedBy { get; private set; }
+
+    /// <summary>Updates the editable fields; the handler has validated the audience (ANN-03, ANN-07).</summary>
+    public void Change(string title, string body, AudienceScope audienceScope, Guid[] audienceIds)
+    {
+        Title = title;
+        Body = body;
+        AudienceScope = audienceScope;
+        AudienceIds = audienceIds;
+    }
 }

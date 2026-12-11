@@ -16,7 +16,7 @@ if (!clientOnly) {
 await runOrExit("pnpm --filter web gen");
 if (!clientOnly) {
   await runOrExit(
-    `dotnet test --project ${testProject} --no-build --filter-namespace "*Architecture*"`,
+    `dotnet test --project ${testProject} --no-build --filter-class "Tenure.Api.Tests.Architecture.PermissionGoldenTests"`,
     {
       env: { TENURE_UPDATE_GOLDEN: "1" },
     },

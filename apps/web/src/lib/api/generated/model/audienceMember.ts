@@ -5,9 +5,6 @@
  * OpenAPI spec version: 1.0.0
  */
 
-/**
- * A company, department or person an audience names, with its name for the form.
- */
 export interface AudienceMember {
   id: string;
   name: string;

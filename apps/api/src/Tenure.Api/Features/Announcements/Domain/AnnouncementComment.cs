@@ -43,4 +43,7 @@ public sealed class AnnouncementComment : ITenantOwned, IAudited
     public Guid? CreatedBy { get; private set; }
     public DateTimeOffset UpdatedAt { get; private set; }
     public Guid? UpdatedBy { get; private set; }
+
+    /// <summary>Updates the comment body (ANN-12).</summary>
+    public void Change(string body) => Body = body;
 }

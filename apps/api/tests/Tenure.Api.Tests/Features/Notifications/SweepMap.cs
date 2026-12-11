@@ -1,3 +1,4 @@
+using Tenure.Api.Common.Notifications;
 using Tenure.Api.Tests.Support;
 
 namespace Tenure.Api.Tests.Features.Notifications;
@@ -6,7 +7,10 @@ namespace Tenure.Api.Tests.Features.Notifications;
 public sealed class NotificationsSweepMap : ISweepMap
 {
     public IReadOnlyDictionary<string, Type> Routes { get; } =
-        new Dictionary<string, Type>(StringComparer.Ordinal);
+        new Dictionary<string, Type>(StringComparer.Ordinal)
+        {
+            ["/api/v1/me/notifications"] = typeof(Notification),
+        };
 
     public IReadOnlyDictionary<string, Type> Members { get; } =
         new Dictionary<string, Type>(StringComparer.Ordinal);

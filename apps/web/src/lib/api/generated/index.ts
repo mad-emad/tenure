@@ -1,3 +1,5 @@
+export * from './activity/activity';
+export * from './announcements/announcements';
 export * from './assets/assets';
 export * from './attendance/attendance';
 export * from './compensation/compensation';
@@ -5,6 +7,8 @@ export * from './expenses/expenses';
 export * from './files/files';
 export * from './identity/identity';
 export * from './leave/leave';
+export * from './notifications/notifications';
 export * from './organization/organization';
 export * from './people/people';
+export * from './praise/praise';
 export * from './setup/setup';
