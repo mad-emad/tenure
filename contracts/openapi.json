@@ -11662,6 +11662,7 @@
         "tags": [
           "exits"
         ],
+        "description": "`q` searches employee name and number.",
         "operationId": "GetExitCounts",
         "parameters": [
           {
@@ -11695,7 +11696,7 @@
             "name": "q",
             "in": "query",
             "schema": {
-              "maxLength": 200,
+              "maxLength": 100,
               "minLength": 0,
               "type": "string"
             }
@@ -31432,7 +31433,8 @@
           "shiftId",
           "workType",
           "timeType",
-          "noticePeriod"
+          "noticePeriod",
+          "sendInvitation"
         ],
         "type": "object",
         "properties": {
@@ -31579,6 +31581,9 @@
               "null",
               "string"
             ]
+          },
+          "sendInvitation": {
+            "type": "boolean"
           }
         },
         "additionalProperties": false
@@ -31586,7 +31591,8 @@
       "HireCandidateResponse": {
         "required": [
           "employeeId",
-          "employeeNumber"
+          "employeeNumber",
+          "invitation"
         ],
         "type": "object",
         "properties": {
@@ -31596,6 +31602,16 @@
           },
           "employeeNumber": {
             "type": "string"
+          },
+          "invitation": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/LinkDelivery"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": false

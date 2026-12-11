@@ -89,4 +89,5 @@ export interface HireCandidateRequest {
      * @nullable
      */
   emergencyContactRelation?: string | null;
+  sendInvitation: boolean;
 }

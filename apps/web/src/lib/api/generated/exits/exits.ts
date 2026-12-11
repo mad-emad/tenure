@@ -432,6 +432,9 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return stringifiedParams.length > 0 ? `/api/v1/exits/counts?${stringifiedParams}` : `/api/v1/exits/counts`
 }
 
+/**
+ * `q` searches employee name and number.
+ */
 export const getExitCounts = async (params?: GetExitCountsParams, options?: Parameters<typeof apiFetch>[1]): Promise<GetExitCountsResponse> => {
 
   return apiFetch<GetExitCountsResponse>(getGetExitCountsUrl(params),
@@ -476,6 +479,7 @@ export type GetExitCountsQueryResult = NonNullable<Awaited<ReturnType<typeof get
 export type GetExitCountsQueryError = ErrorType<ProblemDetails>
 
 
+/** `q` searches employee name and number. */
 export function useGetExitCounts<TData = Awaited<ReturnType<typeof getExitCounts>>, TError = ErrorType<ProblemDetails>>(
  params: undefined |  GetExitCountsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getExitCounts>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -486,6 +490,7 @@ export function useGetExitCounts<TData = Awaited<ReturnType<typeof getExitCounts
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** `q` searches employee name and number. */
 export function useGetExitCounts<TData = Awaited<ReturnType<typeof getExitCounts>>, TError = ErrorType<ProblemDetails>>(
  params?: GetExitCountsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getExitCounts>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -496,10 +501,12 @@ export function useGetExitCounts<TData = Awaited<ReturnType<typeof getExitCounts
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** `q` searches employee name and number. */
 export function useGetExitCounts<TData = Awaited<ReturnType<typeof getExitCounts>>, TError = ErrorType<ProblemDetails>>(
  params?: GetExitCountsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getExitCounts>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** `q` searches employee name and number. */
 export function useGetExitCounts<TData = Awaited<ReturnType<typeof getExitCounts>>, TError = ErrorType<ProblemDetails>>(
  params?: GetExitCountsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getExitCounts>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient

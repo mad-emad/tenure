@@ -12,7 +12,7 @@ export type GetExitCountsParams = {
   departmentId?: string;
   /**
    * @minLength 0
-   * @maxLength 200
+   * @maxLength 100
    */
   q?: string;
 };

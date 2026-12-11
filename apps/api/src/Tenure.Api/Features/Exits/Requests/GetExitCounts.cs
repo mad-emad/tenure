@@ -21,7 +21,7 @@ public static class GetExitCounts
         public Guid? CompanyId { get; init; }
         public Guid? DepartmentId { get; init; }
 
-        [StringLength(200)]
+        [StringLength(100)]
         public string? Q
         {
             get;
@@ -35,6 +35,7 @@ public static class GetExitCounts
         group
             .MapGet("/counts", Handle)
             .WithName(nameof(GetExitCounts))
+            .WithDescription("`q` searches employee name and number.")
             .RequireAuthorization(Policies.Admin);
 
     internal static async Task<Ok<Response>> Handle(

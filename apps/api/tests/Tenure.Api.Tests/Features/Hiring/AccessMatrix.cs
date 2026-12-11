@@ -19,7 +19,7 @@ public sealed class HiringAccessMatrix : IAccessMatrix
             new("PUT", "/api/v1/candidates/{id:guid}/tasks/{taskId:guid}", AccessWords.Admin),
             new("DELETE", "/api/v1/candidates/{id:guid}/tasks/{taskId:guid}", AccessWords.Admin),
             new(
-                "PUT",
+                "POST",
                 "/api/v1/candidates/{id:guid}/tasks/{taskId:guid}/feedback",
                 AccessWords.Self | AccessWords.Admin
             ),

@@ -1,6 +1,5 @@
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Http.HttpResults;
-using Tenure.Api.Common.Activity;
 using Tenure.Api.Common.Auth;
 using Tenure.Api.Common.Contracts;
 using Tenure.Api.Common.Endpoints;
@@ -44,37 +43,23 @@ public static class CreateEmployee
     internal static async Task<Created<Response>> Handle(
         Request request,
         AppDbContext db,
-        PersonWriter writer,
-        PeopleGuards guards,
-        LinkIssuer links,
-        IActivityLog activity,
+        IEmployeeDirectory directory,
         CancellationToken ct
     )
     {
-        var fields = request.ToFields(request.WorkEmail);
-        await writer.ValidateAsync(fields, request.ShiftId, ct);
-
-        PendingLink? pending = null;
         await using var transaction = await db.Database.BeginTransactionAsync(ct);
-        var (employee, account) = await writer.AddAsync(fields, request.ShiftId, ct);
-        activity.Record(ActivityAction.Created, employee);
-        if (request.SendInvitation)
-        {
-            var organization = await guards.OrganizationAsync(ct);
-            pending = await links.PrepareAsync(
-                employee,
-                account,
-                TokenPurpose.Invitation,
-                organization.Name,
-                ct
-            );
-            activity.Record(ActivityAction.InvitationIssued, employee);
-        }
-
+        var employee = await directory.CreateEmployeeAsync(
+            new NewEmployee(
+                request.ToFields(request.WorkEmail),
+                request.ShiftId,
+                SendInvitation: request.SendInvitation
+            ),
+            ct
+        );
         await db.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
 
-        var delivery = pending is null ? null : await links.DeliverAsync(pending, ct);
+        var delivery = await directory.DeliverInvitationAsync(employee, ct);
         return TypedResults.Created(
             $"/api/v1/employees/{employee.Id}",
             new Response(employee.Id, employee.EmployeeNumber, delivery)

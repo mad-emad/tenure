@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using Tenure.Api.Common.Contracts;
 using Tenure.Api.Common.Endpoints;
 using Tenure.Api.Features.People.Domain;
 

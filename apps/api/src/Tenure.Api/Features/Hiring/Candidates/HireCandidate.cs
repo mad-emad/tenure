@@ -8,7 +8,6 @@ using Tenure.Api.Common.Endpoints;
 using Tenure.Api.Common.Errors;
 using Tenure.Api.Common.Persistence;
 using Tenure.Api.Common.Time;
-using Tenure.Api.Features.Compensation.Domain;
 using Tenure.Api.Features.Hiring.Domain;
 using Tenure.Api.Features.Identity.Domain;
 using Tenure.Api.Features.People.Domain;
@@ -119,9 +118,36 @@ public static class HireCandidate
             get;
             init => field = TextInput.Clean(value);
         }
+        public bool SendInvitation { get; init; } = true;
+
+        public PersonFields ToFields() =>
+            new()
+            {
+                Name = Name,
+                WorkEmail = WorkEmail,
+                CompanyId = CompanyId,
+                DepartmentId = DepartmentId,
+                ReportingManagerId = ReportingManagerId,
+                JobTitle = JobTitle ?? "",
+                JoiningDate = JoiningDate,
+                WorkType = WorkType,
+                TimeType = TimeType,
+                NoticePeriod = NoticePeriod,
+                WorkLocation = WorkLocation ?? "",
+                Gender = Gender,
+                DateOfBirth = DateOfBirth,
+                Nationality = Nationality ?? "",
+                MaritalStatus = MaritalStatus,
+                Phone = Phone ?? "",
+                PersonalEmail = PersonalEmail ?? "",
+                Address = Address ?? "",
+                EmergencyContactName = EmergencyContactName ?? "",
+                EmergencyContactPhone = EmergencyContactPhone ?? "",
+                EmergencyContactRelation = EmergencyContactRelation ?? "",
+            };
     }
 
-    public sealed record Response(Guid EmployeeId, string EmployeeNumber);
+    public sealed record Response(Guid EmployeeId, string EmployeeNumber, LinkDelivery? Invitation);
 
     public static RouteHandlerBuilder Map(RouteGroupBuilder group) =>
         group
@@ -170,30 +196,34 @@ public static class HireCandidate
         }
 
         // HIRE-42: creates the employee via People's directory contract and copies the offer's pay.
-        var employeeId = await directory.CreateEmployeeAsync(
+        var created = await directory.CreateEmployeeAsync(
             new NewEmployee(
-                request.Name,
-                request.WorkEmail,
-                request.CompanyId,
-                request.DepartmentId,
-                request.JobTitle ?? "",
-                request.JoiningDate,
-                request.ReportingManagerId,
+                request.ToFields(),
                 request.ShiftId,
-                offer.BasicSalary
+                offer.BasicSalary,
+                offer.PaymentMethod,
+                request.SendInvitation
             ),
             ct
         );
-
-        var employeeNumber = ApplyExtraHireFields(db, employeeId, request, offer);
-        candidate.MarkHired(employeeId);
+        candidate.MarkHired(created.Id);
         // HIRE-45: audit event on the candidate naming the new employee number.
-        activity.Record(ActivityAction.Hired, candidate, $"Hired as employee {employeeNumber}");
+        activity.Record(
+            ActivityAction.Hired,
+            candidate,
+            $"Hired as employee {created.EmployeeNumber}"
+        );
 
         await db.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
 
-        return TypedResults.Ok(new Response(employeeId, employeeNumber));
+        return TypedResults.Ok(
+            new Response(
+                created.Id,
+                created.EmployeeNumber,
+                await directory.DeliverInvitationAsync(created, ct)
+            )
+        );
     }
 
     private static void ValidateExtraFields(Request request, DateOnly today)
@@ -213,52 +243,5 @@ public static class HireCandidate
         {
             throw new InvalidRequestException("personalEmail", "Enter a valid email address.");
         }
-    }
-
-    // Interim: NewEmployee currently carries core fields and BasicSalary only. Once the integrator
-    // extends NewEmployee and EmployeeDirectory.CreateEmployeeAsync with the remaining Add-person
-    // fields and PaymentMethod (WP-17 report request), this helper can be removed.
-    private static string ApplyExtraHireFields(
-        AppDbContext db,
-        Guid employeeId,
-        Request request,
-        JobOffer offer
-    )
-    {
-        var employee = db
-            .ChangeTracker.Entries<Employee>()
-            .Single(e => e.Entity.Id == employeeId)
-            .Entity;
-        employee.ChangeEmployment(
-            request.CompanyId,
-            request.JobTitle ?? "",
-            request.JoiningDate,
-            request.WorkType,
-            request.TimeType,
-            request.NoticePeriod,
-            request.WorkLocation ?? ""
-        );
-        employee.ChangePersonalDetails(
-            request.Gender,
-            request.DateOfBirth,
-            request.Nationality ?? "",
-            request.MaritalStatus
-        );
-        employee.ChangeContactDetails(
-            request.Phone ?? "",
-            request.PersonalEmail ?? "",
-            request.Address ?? "",
-            request.EmergencyContactName ?? "",
-            request.EmergencyContactPhone ?? "",
-            request.EmergencyContactRelation ?? ""
-        );
-
-        var pay = db
-            .ChangeTracker.Entries<PayStructure>()
-            .Single(e => e.Entity.EmployeeId == employeeId)
-            .Entity;
-        pay.Change(offer.BasicSalary ?? 0m, offer.PaymentMethod);
-
-        return employee.EmployeeNumber;
     }
 }

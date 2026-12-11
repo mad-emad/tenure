@@ -8,8 +8,14 @@ namespace Tenure.Api.Common.Contracts;
 /// </summary>
 public interface IEmployeeDirectory
 {
-    /// <summary>Creates the person with their number and first shift (02-rules/people.md); returns the new id.</summary>
-    public Task<Guid> CreateEmployeeAsync(NewEmployee input, CancellationToken ct);
+    /// <summary>Creates the person with their number and first shift (02-rules/people.md); returns the new id and any pending invitation.</summary>
+    public Task<CreatedEmployee> CreateEmployeeAsync(NewEmployee input, CancellationToken ct);
+
+    /// <summary>Only after the transaction commits.</summary>
+    public Task<LinkDelivery?> DeliverInvitationAsync(
+        CreatedEmployee employee,
+        CancellationToken ct
+    );
 
     /// <summary>Locks the organization row and throws <c>people.last_admin</c> or <c>people.last_compensation_holder</c> (DM-151).</summary>
     public Task EnsureMayLeaveAsync(Guid employeeId, CancellationToken ct);

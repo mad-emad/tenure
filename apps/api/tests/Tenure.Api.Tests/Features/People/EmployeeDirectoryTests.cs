@@ -28,22 +28,26 @@ public sealed class EmployeeDirectoryTests(TestHost host)
 
         await org.WriteAsync(
             async (services, _) =>
-                id = await services
-                    .GetRequiredService<IEmployeeDirectory>()
-                    .CreateEmployeeAsync(
-                        new NewEmployee(
-                            "Hana Hired",
-                            $"hana.{Guid.NewGuid():N}@example.test",
-                            org.CompanyId,
-                            null,
-                            "Designer",
-                            org.Today.AddDays(7),
-                            org.Admin.Id,
-                            shiftId,
-                            4200m
-                        ),
-                        Ct
-                    ),
+                id = (
+                    await services
+                        .GetRequiredService<IEmployeeDirectory>()
+                        .CreateEmployeeAsync(
+                            new NewEmployee(
+                                new PersonFields
+                                {
+                                    Name = "Hana Hired",
+                                    WorkEmail = $"hana.{Guid.NewGuid():N}@example.test",
+                                    CompanyId = org.CompanyId,
+                                    JobTitle = "Designer",
+                                    JoiningDate = org.Today.AddDays(7),
+                                    ReportingManagerId = org.Admin.Id,
+                                },
+                                shiftId,
+                                4200m
+                            ),
+                            Ct
+                        )
+                ).Id,
             Ct
         );
 

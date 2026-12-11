@@ -1,7 +1,7 @@
 using Tenure.Api.Common.Activity;
 using Tenure.Api.Common.Contracts;
 using Tenure.Api.Common.Persistence;
-using Tenure.Api.Features.Compensation.Domain;
+using Tenure.Api.Features.Identity.Domain;
 using Tenure.Api.Features.People.Domain;
 
 namespace Tenure.Api.Features.People;
@@ -15,36 +15,42 @@ namespace Tenure.Api.Features.People;
 public sealed class EmployeeDirectory(
     AppDbContext db,
     PersonWriter writer,
+    LinkIssuer links,
     PeopleGuards guards,
     IActivityLog activity
 ) : IEmployeeDirectory
 {
-    public async Task<Guid> CreateEmployeeAsync(NewEmployee input, CancellationToken ct)
+    public async Task<CreatedEmployee> CreateEmployeeAsync(NewEmployee input, CancellationToken ct)
     {
-        var fields = new PersonFields
-        {
-            Name = input.Name,
-            WorkEmail = input.WorkEmail,
-            CompanyId = input.CompanyId,
-            DepartmentId = input.DepartmentId,
-            ReportingManagerId = input.ReportingManagerId,
-            JobTitle = input.JobTitle,
-            JoiningDate = input.JoiningDate,
-        };
-        await writer.ValidateAsync(fields, input.ShiftId, ct);
-        var (employee, _) = await writer.AddAsync(fields, input.ShiftId, ct);
-        if (input.BasicSalary is { } salary)
-        {
-            var pay = db
-                .ChangeTracker.Entries<PayStructure>()
-                .Single(e => e.Entity.EmployeeId == employee.Id)
-                .Entity;
-            pay.SetBasicSalary(salary);
-        }
-
+        await writer.ValidateAsync(input.Fields, input.ShiftId, ct);
+        var (employee, account) = await writer.AddAsync(
+            input.Fields,
+            input.ShiftId,
+            ct,
+            basicSalary: input.BasicSalary ?? 0m,
+            paymentMethod: input.PaymentMethod
+        );
         activity.Record(ActivityAction.Created, employee);
-        return employee.Id;
+        PendingLink? pending = null;
+        if (input.SendInvitation)
+        {
+            var organization = await guards.OrganizationAsync(ct);
+            pending = await links.PrepareAsync(
+                employee,
+                account,
+                TokenPurpose.Invitation,
+                organization.Name,
+                ct
+            );
+            activity.Record(ActivityAction.InvitationIssued, employee);
+        }
+        return new CreatedEmployee(employee.Id, employee.EmployeeNumber, pending);
     }
+
+    public async Task<LinkDelivery?> DeliverInvitationAsync(
+        CreatedEmployee employee,
+        CancellationToken ct
+    ) => employee.Invitation is null ? null : await links.DeliverAsync(employee.Invitation, ct);
 
     // The person no longer counts once they leave; everyone else is counted after the lock (DM-151).
     public Task EnsureMayLeaveAsync(Guid employeeId, CancellationToken ct) =>

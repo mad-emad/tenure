@@ -1,8 +1,8 @@
 using System.Net;
 using Microsoft.EntityFrameworkCore;
+using Tenure.Api.Common.Contracts;
 using Tenure.Api.Features.Attendance.Domain;
 using Tenure.Api.Features.Identity.Domain;
-using Tenure.Api.Features.People;
 using Tenure.Api.Features.People.Domain;
 using Tenure.Api.Features.People.Employees;
 using Tenure.Api.Tests.Support;

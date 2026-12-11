@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Tenure.Api.Common.Contracts;
 using Tenure.Api.Common.Errors;
 using Tenure.Api.Common.Persistence;
 using Tenure.Api.Common.Time;
@@ -9,32 +10,6 @@ using Tenure.Api.Features.Organization.Domain;
 using Tenure.Api.Features.People.Domain;
 
 namespace Tenure.Api.Features.People;
-
-/// <summary>Every non-pay field a new person may be given (PPL-02, PPL-30).</summary>
-public sealed record PersonFields
-{
-    public required string Name { get; init; }
-    public required string WorkEmail { get; init; }
-    public required Guid CompanyId { get; init; }
-    public Guid? DepartmentId { get; init; }
-    public Guid? ReportingManagerId { get; init; }
-    public string JobTitle { get; init; } = "";
-    public required DateOnly JoiningDate { get; init; }
-    public WorkType WorkType { get; init; } = WorkType.Permanent;
-    public TimeType TimeType { get; init; } = TimeType.FullTime;
-    public NoticePeriod NoticePeriod { get; init; } = NoticePeriod.None;
-    public string WorkLocation { get; init; } = "";
-    public Gender? Gender { get; init; }
-    public DateOnly? DateOfBirth { get; init; }
-    public string Nationality { get; init; } = "";
-    public MaritalStatus? MaritalStatus { get; init; }
-    public string Phone { get; init; } = "";
-    public string PersonalEmail { get; init; } = "";
-    public string Address { get; init; } = "";
-    public string EmergencyContactName { get; init; } = "";
-    public string EmergencyContactPhone { get; init; } = "";
-    public string EmergencyContactRelation { get; init; } = "";
-}
 
 /// <summary>
 /// The one way a person is created, by the form, by "Hire" and by import (PPL-30, PPL-31,
@@ -134,7 +109,9 @@ public sealed class PersonWriter(
         CancellationToken ct,
         string? employeeNumber = null,
         Guid? id = null,
-        bool checkLimit = true
+        bool checkLimit = true,
+        decimal basicSalary = 0m,
+        PaymentMethod paymentMethod = PaymentMethod.BankTransfer
     )
     {
         if (checkLimit)
@@ -152,11 +129,13 @@ public sealed class PersonWriter(
         );
         Apply(employee, fields);
         var account = new Account(employee.Id, fields.WorkEmail, AccountKind.Employee, false);
+        var pay = new PayStructure(employee.Id);
+        pay.Change(basicSalary, paymentMethod);
         db.AddRange(
             employee,
             account,
             new ShiftAssignment(employee.Id, shiftId, fields.JoiningDate, ""),
-            new PayStructure(employee.Id)
+            pay
         );
         return (employee, account);
     }

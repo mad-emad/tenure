@@ -4,8 +4,10 @@
  * Tenure.Api | v1
  * OpenAPI spec version: 1.0.0
  */
+import type { LinkDelivery } from './linkDelivery';
 
 export interface HireCandidateResponse {
   employeeId: string;
   employeeNumber: string;
+  invitation: LinkDelivery | null;
 }

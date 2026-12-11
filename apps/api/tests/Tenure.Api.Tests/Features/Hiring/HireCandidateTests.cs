@@ -66,6 +66,7 @@ public sealed class HireCandidateTests(TestHost host)
             )
         )!;
 
+        Assert.NotNull(hired.Invitation);
         await AssertPostHireLocksAsync(plainAdmin, candidate.Id, input);
         await AssertHiredRecordAsync(org, candidate.Id, manager.Id, hired);
     }
