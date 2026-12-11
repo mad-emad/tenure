@@ -2,7 +2,7 @@
 # `migrate` and `reset-link`, chosen by the argument (HOST-15). Build from the repository root:
 #   docker build -f apps/api/Dockerfile .
 
-FROM mcr.microsoft.com/dotnet/sdk:11.0.100-alpine3.24@sha256:52556c0fb9d0f609ae9aeab9efeeba96f4acc2f7038f7696f2235ccbdbb8e290 AS build
+FROM mcr.microsoft.com/dotnet/sdk:11.0.101-alpine3.24@sha256:92a0af16d2c12d44bcbac29e985153764654e7242a42f3627cb5e03aa0a71a73 AS build
 WORKDIR /src
 
 # Restore first, on the files that decide the packages, so a code-only change reuses this layer.
@@ -20,7 +20,7 @@ RUN dotnet publish apps/api/src/Tenure.Api/Tenure.Api.csproj -c Release -o /out 
     && rm -f /out/appsettings.Development.json
 
 # The -extra variant carries ICU and time-zone data, so nothing is installed (HOST-11).
-FROM mcr.microsoft.com/dotnet/aspnet:11.0.0-alpine3.24-extra@sha256:cd3d2caabadeef985cafe1cedd48f80357c2c72887ac3e74d48a1e70011277c9 AS runtime
+FROM mcr.microsoft.com/dotnet/aspnet:11.0.1-alpine3.24-extra@sha256:94bb4a3886fabfaa6568994feefe2f87d4a12f9ff3886d73cc30b92ce58467f9 AS runtime
 ENV DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=false \
     ASPNETCORE_HTTP_PORTS=8080 \
     Tenure__Storage__Path=/data/files
