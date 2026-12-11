@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { PlaceholderPage } from "@/components/shared/placeholder-page";
+import { AdminExit } from "@/features/exits/components/exit-pages";
 
 export const metadata: Metadata = { title: "Exit" };
 
-export default function AdminExitsDetailPage() {
-  return <PlaceholderPage title="Exit" />;
+export default async function Page({ params }: { params: Promise<{ id: string }> }) {
+  return <AdminExit id={(await params).id} />;
 }

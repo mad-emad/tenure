@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { PlaceholderPage } from "@/components/shared/placeholder-page";
+import { AdminExits } from "@/features/exits/components/exit-pages";
 
 export const metadata: Metadata = { title: "Exits" };
 
-export default function AdminExitsPage() {
-  return <PlaceholderPage title="Exits" />;
+export default function Page() {
+  return <AdminExits />;
 }

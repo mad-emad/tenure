@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { PlaceholderPage } from "@/components/shared/placeholder-page";
+import { MyResignation } from "@/features/exits/components/exit-pages";
 
 export const metadata: Metadata = { title: "My resignation" };
 
-export default function ExitPage() {
-  return <PlaceholderPage title="My resignation" />;
+export default function Page() {
+  return <MyResignation />;
 }
