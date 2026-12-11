@@ -137,7 +137,7 @@ function CommentView({
   onDelete: (comment: CommentItem) => void;
 }) {
   return (
-    <article className="flex flex-col gap-1">
+    <article id={`comment-${comment.id}`} className="flex scroll-mt-20 flex-col gap-1">
       <div className="flex flex-wrap items-center gap-2">
         <UserCell person={comment.author} href={comment.authorHref} size="sm" />
         <span className="text-xs text-muted-foreground">

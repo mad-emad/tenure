@@ -47,6 +47,7 @@ export type ModuleTabs = {
   documents: ReactNode;
   assets: ReactNode;
   history: ReactNode;
+  praise: ReactNode;
 };
 
 type ProfileTab = {
@@ -96,6 +97,11 @@ function PrivateProfile({
       label: "Comments",
       shown: profile.can.comment,
       content: <RecordComments employeeId={id} />,
+    },
+    {
+      value: "praise",
+      label: "Praise",
+      content: moduleTabs.praise,
     },
     {
       value: "history",
@@ -158,7 +164,13 @@ export function PersonDetailPage({ id, moduleTabs }: { id: string; moduleTabs: M
         </div>
       </div>
       {details === null ? (
-        <CardSection person={person} />
+        <>
+          <CardSection person={person} />
+          <section className="grid gap-3">
+            <h2 className="font-semibold">Praise</h2>
+            {moduleTabs.praise}
+          </section>
+        </>
       ) : (
         <>
           <StateLine profile={details} />

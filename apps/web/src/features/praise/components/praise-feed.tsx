@@ -189,11 +189,7 @@ function EmptyPraise({
       <EmptyState
         variant={narrowed ? "no-results" : "no-data"}
         icon={AwardIcon}
-        title={
-          narrowed
-            ? "No praise matches those filters."
-            : "No praise has been given yet. Be the first to recognize a colleague."
-        }
+        title={narrowed ? "No praise matches those filters." : "No praise yet."}
         onClearFilters={narrowed ? onClearFilters : undefined}
         action={
           !narrowed && onGivePraise ? (

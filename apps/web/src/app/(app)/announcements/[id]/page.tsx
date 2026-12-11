@@ -1,8 +1,13 @@
 import type { Metadata } from "next";
-import { PlaceholderPage } from "@/components/shared/placeholder-page";
+import { AnnouncementDetail } from "@/features/announcements/components/announcements-page";
 
 export const metadata: Metadata = { title: "Announcement" };
 
-export default function AnnouncementsDetailPage() {
-  return <PlaceholderPage title="Announcement" />;
+export default async function AnnouncementsDetailPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  return <AnnouncementDetail id={id} />;
 }

@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { PlaceholderPage } from "@/components/shared/placeholder-page";
+import { AnnouncementFeed } from "@/features/announcements/components/announcements-page";
 
 export const metadata: Metadata = { title: "Announcements" };
 
 export default function AnnouncementsPage() {
-  return <PlaceholderPage title="Announcements" />;
+  return <AnnouncementFeed />;
 }

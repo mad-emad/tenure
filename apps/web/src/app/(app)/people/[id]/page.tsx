@@ -1,3 +1,4 @@
+import { ProfilePraise } from "@/features/praise/components/profile-praise";
 import type { Metadata } from "next";
 import { ActivityProfileTab } from "@/features/activity/components/activity-profile-tab";
 import { AssetsProfileTab } from "@/features/assets/components/assets-profile-tab";
@@ -26,6 +27,7 @@ export default async function Page({ params }: PageProps<"/people/[id]">) {
         expenses: <ExpensesProfileTab employeeId={id} />,
         documents: <DocumentsProfileTab employeeId={id} />,
         assets: <AssetsProfileTab employeeId={id} />,
+        praise: <ProfilePraise employeeId={id} />,
         history: <ActivityProfileTab employeeId={id} />,
       }}
     />
