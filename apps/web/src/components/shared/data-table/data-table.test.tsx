@@ -193,15 +193,19 @@ describe("DataTable layouts (UI-40, UI-57)", () => {
 
   it("renders cards that keep the column labels below md", () => {
     setViewportWidth(360);
-    renderTable(listQuery(page2));
+    const name = "A".repeat(150);
+    renderTable(
+      listQuery({ ...page2, items: [{ id: "d1", name, head: "Mira Holt", people: 12 }] }),
+    );
     expect(screen.queryByRole("table")).toBeNull();
     const card = screen.getAllByRole("listitem")[0];
     if (card === undefined) {
       throw new Error("no card");
     }
-    expect(within(card).getByRole("link", { name: "Operations" })).toBeTruthy();
+    const link = within(card).getByRole("link", { name });
+    expect(link.closest(".wrap-anywhere")).not.toBeNull();
     expect(within(card).getByText("Head")).toBeTruthy();
     expect(within(card).getByText("Mira Holt")).toBeTruthy();
-    expect(within(card).getByRole("button", { name: "Actions for Operations" })).toBeTruthy();
+    expect(within(card).getByRole("button", { name: `Actions for ${name}` })).toBeTruthy();
   });
 });

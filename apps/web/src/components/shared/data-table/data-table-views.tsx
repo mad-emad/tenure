@@ -237,9 +237,11 @@ export function CardList<T>({ columns, rows, selectAll, hasActions }: ViewProps<
               />
             )}
             <div className="flex min-w-0 flex-1 flex-col gap-2">
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex min-w-0 flex-wrap items-center gap-2 wrap-anywhere">
                 {primary === undefined ? null : (
-                  <Primary href={row.href}>{primary.cell(row.original)}</Primary>
+                  <div className="max-w-full min-w-0">
+                    <Primary href={row.href}>{primary.cell(row.original)}</Primary>
+                  </div>
                 )}
                 {badges.map((column) => (
                   <span key={column.id}>{column.cell(row.original)}</span>
