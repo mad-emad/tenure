@@ -1,56 +1,17 @@
 "use client";
+import { EmployeeFilter } from "@/components/shared/data-table/employee-filter";
 
-import { useId, useState } from "react";
 import { SelectFilter } from "@/components/shared/data-table/select-filter";
 import type { TableState } from "@/components/shared/data-table/use-table-state";
-import { type PersonOption, PersonPicker } from "@/components/shared/person-picker";
 import {
   useListAssetCategoryOptions,
   useListAssetTypeOptions,
 } from "@/lib/api/generated/assets/assets";
-import { useListEmployees } from "@/lib/api/generated/people/people";
 import { assetConditionOptions, assetStatusOptions } from "../labels";
 
 export function filterText(table: TableState, name: string): string {
   const value = table.filters[name];
   return typeof value === "string" ? value : "";
-}
-
-function HolderFilter({ table }: { table: TableState }) {
-  const labelId = useId();
-  const [search, setSearch] = useState("");
-  const [selected, setSelected] = useState<PersonOption | null>(null);
-  const employees = useListEmployees({ q: search, pageSize: 15 });
-  const options: PersonOption[] = (employees.data?.items ?? []).map((person) => ({
-    id: person.id,
-    displayName: person.name,
-    secondary: person.employeeNumber,
-    pictureUrl: person.pictureUrl,
-  }));
-  const currentId = filterText(table, "holderId");
-  return (
-    <div className="grid gap-2 text-sm">
-      <span id={labelId} className="font-medium">
-        Holder
-      </span>
-      <PersonPicker
-        aria-labelledby={labelId}
-        placeholder="Anyone"
-        value={
-          selected?.id === currentId
-            ? selected
-            : (options.find((person) => person.id === currentId) ?? null)
-        }
-        people={options}
-        loading={employees.isPending}
-        onSearch={setSearch}
-        onChange={(person) => {
-          setSelected(person);
-          table.setFilter("holderId", person?.id ?? null);
-        }}
-      />
-    </div>
-  );
 }
 
 export function AssetsFilters({ table }: { table: TableState }) {
@@ -98,7 +59,7 @@ export function AssetsFilters({ table }: { table: TableState }) {
         allLabel="All assets"
         options={[{ value: "true", label: "To recover (employment ended)" }]}
       />
-      <HolderFilter table={table} />
+      <EmployeeFilter label="Holder" name="holderId" table={table} />
     </div>
   );
 }

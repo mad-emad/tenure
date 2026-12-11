@@ -20,7 +20,7 @@ import {
 import type { ShiftPeriodResponse } from "@/lib/api/generated/model";
 import { problemMessage } from "@/lib/api/problem";
 import { useInvalidateShifts } from "../hooks/use-invalidate-shifts";
-import { useEmployeeSearch } from "../hooks/use-people-search";
+import { useEmployeeSearch } from "@/lib/api/use-employee-search";
 import { ChangeShiftDialog } from "./change-shift-dialog";
 
 function Periods({ employeeId }: { employeeId: string }) {

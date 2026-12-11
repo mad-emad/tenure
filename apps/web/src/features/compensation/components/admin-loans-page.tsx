@@ -25,7 +25,7 @@ import {
   type LoanListItem,
 } from "@/lib/api/generated/model";
 import { routes } from "@/lib/routes";
-import { useEmployeeSearch } from "../hooks/use-employee-search";
+import { useEmployeeSearch } from "@/lib/api/use-employee-search";
 import { loanStatusTabs, loanStatuses } from "../labels";
 import { LoanTypesPanel } from "./loan-types-panel";
 

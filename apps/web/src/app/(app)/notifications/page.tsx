@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { PlaceholderPage } from "@/components/shared/placeholder-page";
+import { NotificationsPage } from "@/features/notifications/components/notifications-page";
 
 export const metadata: Metadata = { title: "Notifications" };
 
-export default function NotificationsPage() {
-  return <PlaceholderPage title="Notifications" />;
+export default function NotificationsRoutePage() {
+  return <NotificationsPage />;
 }

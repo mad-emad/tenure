@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { PlaceholderPage } from "@/components/shared/placeholder-page";
+import { ActivityPage } from "@/features/activity/components/activity-page";
 
 export const metadata: Metadata = { title: "Audit trail" };
 
 export default function AdminActivityPage() {
-  return <PlaceholderPage title="Audit trail" />;
+  return <ActivityPage />;
 }

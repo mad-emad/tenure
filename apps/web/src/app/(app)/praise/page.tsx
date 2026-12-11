@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { PlaceholderPage } from "@/components/shared/placeholder-page";
+import { PraisePage } from "@/features/praise/components/praise-page";
 
 export const metadata: Metadata = { title: "Praise" };
 
-export default function PraisePage() {
-  return <PlaceholderPage title="Praise" />;
+export default function PraiseRoutePage() {
+  return <PraisePage />;
 }

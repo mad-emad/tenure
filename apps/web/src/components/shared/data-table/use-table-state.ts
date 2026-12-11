@@ -25,6 +25,7 @@ export type FilterDefinition = { multiple?: boolean; defaultValue?: string | str
 export type TableStateOptions = {
   /** The list's default sort key (API-58), left out of the URL. */
   defaultSort: string;
+  defaultPageSize?: PageSize;
   /** Filter names are the API's (`status`, `departmentId`); `multiple` repeats the parameter. */
   filters?: Record<string, FilterDefinition>;
 };
@@ -72,11 +73,11 @@ function useFilters(definitions: Record<string, FilterDefinition>) {
   return { filters, activeFilterCount, setLists };
 }
 
-const coreParsers = {
+const coreParsers = (size: PageSize) => ({
   page: parseAsInteger.withDefault(1),
-  pageSize: parseAsNumberLiteral(pageSizes).withDefault(defaultPageSize),
+  pageSize: parseAsNumberLiteral(pageSizes).withDefault(size),
   q: parseAsString.withDefault(""),
-};
+});
 
 // The one owner of a table's page, page size, sort, search and filters (05-architecture.md
 // WEB-28, WEB-29): in the query string, defaults left out, search debounced 300 ms with
@@ -86,7 +87,7 @@ export function useTableState(options: TableStateOptions) {
     () => parseAsString.withDefault(options.defaultSort),
     [options.defaultSort],
   );
-  const [core, setCore] = useQueryStates(coreParsers);
+  const [core, setCore] = useQueryStates(coreParsers(options.defaultPageSize ?? defaultPageSize));
   const { pageSize, q } = core;
   const page = clampPage(core.page);
   const [sort, setSort] = useQueryStates({ sort: sortParser });
