@@ -34,7 +34,7 @@ export const assetConditionLabels: Record<AssetCondition, string> = {
   [AssetCondition.broken]: "Broken",
 };
 
-export const assetStatusLabels: Record<AssetStatus, string> = {
+const assetStatusLabels: Record<AssetStatus, string> = {
   [AssetStatus.available]: "Available",
   [AssetStatus.assigned]: "Assigned",
   [AssetStatus.underMaintenance]: "Under maintenance",
@@ -64,11 +64,11 @@ function formatEnumValue(value: string | null): string {
     return "—";
   }
   const camel = value.charAt(0).toLowerCase() + value.slice(1);
-  if (camel in assetStatusLabels) {
+  if (Object.hasOwn(assetStatusLabels, camel)) {
     // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- guarded by key check
     return assetStatusLabels[camel as AssetStatus];
   }
-  if (camel in assetConditionLabels) {
+  if (Object.hasOwn(assetConditionLabels, camel)) {
     // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- guarded by key check
     return assetConditionLabels[camel as AssetCondition];
   }

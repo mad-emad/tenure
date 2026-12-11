@@ -6,6 +6,8 @@ export default defineConfig({
   test: {
     environment: "node",
     include: ["src/**/*.test.{ts,tsx}", "tools/**/*.test.ts"],
+    // Leave memory for the API suite and type-aware lint during parallel verification.
+    maxWorkers: 4,
     testTimeout: 60_000,
   },
 });
