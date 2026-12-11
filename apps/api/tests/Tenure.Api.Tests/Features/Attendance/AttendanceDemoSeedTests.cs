@@ -5,7 +5,6 @@ using Tenure.Api.Common.Contracts;
 using Tenure.Api.Common.Persistence;
 using Tenure.Api.Common.Tenancy;
 using Tenure.Api.Common.Time;
-using Tenure.Api.Features.Attendance;
 using Tenure.Api.Features.Attendance.Domain;
 using Tenure.Api.Features.Leave.Domain;
 using Tenure.Api.Features.People.Domain;
@@ -117,16 +116,24 @@ public sealed class AttendanceDemoSeedTests : IAsyncLifetime
     [Trait("Req", "SEED-22")]
     public async Task The_exceptions_and_corrections_tell_their_story()
     {
-        var calendar = await CalendarAsync();
-        DateOnly Wd(int n) => AttendanceDemoStory.WorkingDaysBefore(T, n, calendar);
+        var calendar = new DemoCalendar(T);
 
-        Assert.Equal([PunchKind.CheckIn], (await PunchesAsync(15, Wd(3))).Select(p => p.Kind));
-        Assert.Equal([PunchKind.CheckIn], (await PunchesAsync(22, Wd(1))).Select(p => p.Kind));
-        Assert.Empty(await PunchesAsync(47, Wd(9)));
-        Assert.Equal(2, (await PunchesAsync(15, Wd(4))).Count);
-        var chloe = await PunchesAsync(53, Wd(8));
+        Assert.Equal(
+            [PunchKind.CheckIn],
+            (await PunchesAsync(15, calendar.Before(3))).Select(p => p.Kind)
+        );
+        Assert.Equal(
+            [PunchKind.CheckIn],
+            (await PunchesAsync(22, calendar.Before(1))).Select(p => p.Kind)
+        );
+        Assert.Empty(await PunchesAsync(47, calendar.Before(9)));
+        Assert.Equal(2, (await PunchesAsync(15, calendar.Before(4))).Count);
+        var chloe = await PunchesAsync(53, calendar.Before(8));
         Assert.All(chloe, p => Assert.Equal(PunchSource.Correction, p.Source));
-        Assert.Equal(OrgClock.ToInstant(Wd(8), new TimeOnly(20, 10), Zone), chloe[1].OccurredAt);
+        Assert.Equal(
+            OrgClock.ToInstant(calendar.Before(8), new TimeOnly(20, 10), Zone),
+            chloe[1].OccurredAt
+        );
 
         var corrections = await _db.Set<AttendanceCorrection>()
             .OrderBy(c => c.Date)
@@ -180,9 +187,6 @@ public sealed class AttendanceDemoSeedTests : IAsyncLifetime
 
     private static TimeZoneInfo Zone =>
         TimeZoneInfo.FindSystemTimeZoneById(TestOrganization.TimeZone);
-
-    private async Task<HashSet<DateOnly>> CalendarAsync() =>
-        [.. await _db.Set<Holiday>().Select(h => h.Date).ToListAsync(Ct)];
 
     private Task<List<AttendancePunch>> PunchesAsync(int number, DateOnly date) =>
         (

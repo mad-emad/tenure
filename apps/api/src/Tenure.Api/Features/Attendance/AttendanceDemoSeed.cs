@@ -90,9 +90,9 @@ public sealed class AttendanceDemoSeed(AppDbContext db, OrgClock clock) : IDemoS
         context.Register("holiday-set:northstar-holidays", northstar.Id);
         context.Register("holiday-set:support-desk-holidays", support.Id);
 
-        foreach (var (key, name, offset) in AttendanceDemoStory.Holidays)
+        foreach (var (key, name, offset) in DemoCalendar.Holidays)
         {
-            var date = AttendanceDemoStory.HolidayDate(context.Today, offset);
+            var date = DemoCalendar.HolidayDate(context.Today, offset);
             var holiday = new Holiday(northstar.Id, date, name);
             db.Add(holiday);
             context.Register($"holiday:{key}", holiday.Id);

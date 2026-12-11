@@ -26,7 +26,7 @@ public sealed class AttendanceRecordsDemoSeed(AppDbContext db, OrgClock clock) :
             context,
             clock.Zone,
             clock.Now,
-            AttendanceDemoStory.HolidayDates(context.Today),
+            new DemoCalendar(context.Today),
             await AttendanceDemoStory.RosterAsync(db, ct),
             await AttendanceDemoStory.ApprovedLeaveAsync(db, ct)
         );
@@ -62,7 +62,7 @@ public sealed class AttendanceRecordsDemoSeed(AppDbContext db, OrgClock clock) :
     {
         var today = story.Context.Today;
         var first = Later(today.AddDays(-HistoryDays), person.JoiningDate);
-        var last = story.WorkingDaysBefore(1);
+        var last = story.Calendar.Before(1);
         if (person.EndDate is { } end && end < last)
         {
             last = end;
@@ -72,7 +72,7 @@ public sealed class AttendanceRecordsDemoSeed(AppDbContext db, OrgClock clock) :
         {
             var leave = story.Leave(person.Id, date);
             if (
-                AttendanceDemoStory.IsWorkingDay(date, story.Holidays)
+                story.Calendar.IsWorkingDay(date)
                 && !exceptions.ContainsKey((person.Number, date))
                 && leave != LeavePortion.Full
             )
@@ -87,7 +87,7 @@ public sealed class AttendanceRecordsDemoSeed(AppDbContext db, OrgClock clock) :
     private void AddToday(Story story)
     {
         var today = story.Context.Today;
-        if (!AttendanceDemoStory.IsWorkingDay(today, story.Holidays))
+        if (!story.Calendar.IsWorkingDay(today))
         {
             return;
         }
@@ -142,8 +142,8 @@ public sealed class AttendanceRecordsDemoSeed(AppDbContext db, OrgClock clock) :
     // SEED-22: each entry replaces the rule for that person and day; an empty list is an absence.
     private static Dictionary<(int, DateOnly), List<SeedPunch>> Exceptions(Story story)
     {
-        DateOnly Wd(int n) => story.WorkingDaysBefore(n);
-        var founders = AttendanceDemoStory.HolidayDate(story.Context.Today, -24);
+        DateOnly Wd(int n) => story.Calendar.Before(n);
+        var founders = DemoCalendar.HolidayDate(story.Context.Today, -24);
         List<SeedPunch> Pair(int h1, int m1, int h2, int m2) => [In(new(h1, m1)), Out(new(h2, m2))];
         var chloe = Regular(story, 53, Wd(8), LeavePortion.None);
         var kofi = Regular(story, 10, Wd(13), LeavePortion.None);
@@ -217,7 +217,7 @@ public sealed class AttendanceRecordsDemoSeed(AppDbContext db, OrgClock clock) :
     // requester or approver in the roster, a correction is left out.
     private void AddCorrection(Story story, CorrectionSeed seed)
     {
-        var date = story.WorkingDaysBefore(seed.WorkingDaysBack);
+        var date = story.Calendar.Before(seed.WorkingDaysBack);
         if (
             !story.Roster.TryGetValue(seed.Number, out var person)
             || !story.Roster.TryGetValue(seed.Approver, out var decider)
@@ -237,7 +237,7 @@ public sealed class AttendanceRecordsDemoSeed(AppDbContext db, OrgClock clock) :
         );
         if (seed.DecidedOn is { } decided)
         {
-            var at = story.At(story.WorkingDaysBefore(decided), DecisionTime);
+            var at = story.At(story.Calendar.Before(decided), DecisionTime);
             if (seed.Rejection is { } note)
             {
                 correction.Reject(decider.Id, at, note);
@@ -298,7 +298,7 @@ public sealed class AttendanceRecordsDemoSeed(AppDbContext db, OrgClock clock) :
         DemoSeedContext Context,
         TimeZoneInfo Zone,
         DateTimeOffset Now,
-        HashSet<DateOnly> Holidays,
+        DemoCalendar Calendar,
         Dictionary<int, RosterPerson> Roster,
         Dictionary<(Guid, DateOnly), LeavePortion> ApprovedLeave
     )
@@ -308,9 +308,6 @@ public sealed class AttendanceRecordsDemoSeed(AppDbContext db, OrgClock clock) :
 
         public static TimeOnly ShiftStart(int number) =>
             number is >= FirstLateShift and <= LastLateShift ? new(12, 0) : new(9, 0);
-
-        public DateOnly WorkingDaysBefore(int n) =>
-            AttendanceDemoStory.WorkingDaysBefore(Context.Today, n, Holidays);
 
         public LeavePortion Leave(Guid id, DateOnly date) =>
             ApprovedLeave.TryGetValue((id, date), out var portion) ? portion : LeavePortion.None;

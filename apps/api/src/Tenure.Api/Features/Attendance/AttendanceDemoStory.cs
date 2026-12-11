@@ -8,63 +8,13 @@ using Tenure.Api.Features.People.Domain;
 namespace Tenure.Api.Features.Attendance;
 
 /// <summary>
-/// What the two attendance demo seeds share (09-demo.md §1 and §5.3): the calendar of working
-/// days around T, and the roster as the People and Leave seeds left it. The demo profile saves
+/// What the two attendance demo seeds share (09-demo.md §1 and §5.3): the roster as the People and Leave seeds left it. The demo profile saves
 /// once at the end (05-architecture.md §3.4), so rows of earlier seeds are read from the change
 /// tracker as well as from the database.
 /// </summary>
 internal static class AttendanceDemoStory
 {
     public const string EmployeeNumberPrefix = "NSL-";
-
-    /// <summary>The ten holidays of 09-demo.md §5.3 as calendar-day offsets from T.</summary>
-    public static readonly (string Key, string Name, int Offset)[] Holidays =
-    [
-        ("wellness-day", "Wellness Day", -52),
-        ("founders-day", "Founders' Day", -24),
-        ("community-day", "Community Day", 4),
-        ("volunteer-day", "Volunteer Day", 38),
-        ("culture-day", "Culture Day", 73),
-        ("recharge-day", "Recharge Day", 109),
-        ("family-day", "Family Day", 151),
-        ("learning-day", "Learning Day", 198),
-        ("northstar-day", "Northstar Day", 246),
-        ("quiet-day", "Quiet Day", 301),
-    ];
-
-    /// <summary>"Adjusted to a weekday": a Saturday or a Sunday moves to the following Monday.</summary>
-    public static DateOnly HolidayDate(DateOnly today, int offset)
-    {
-        var date = today.AddDays(offset);
-        return date.DayOfWeek switch
-        {
-            DayOfWeek.Saturday => date.AddDays(2),
-            DayOfWeek.Sunday => date.AddDays(1),
-            _ => date,
-        };
-    }
-
-    public static HashSet<DateOnly> HolidayDates(DateOnly today) =>
-        [.. Holidays.Select(h => HolidayDate(today, h.Offset))];
-
-    public static bool IsWorkingDay(DateOnly date, HashSet<DateOnly> holidays) =>
-        date.DayOfWeek is not (DayOfWeek.Saturday or DayOfWeek.Sunday) && !holidays.Contains(date);
-
-    /// <summary><c>WD−n</c>: the n-th working day strictly before T.</summary>
-    public static DateOnly WorkingDaysBefore(DateOnly today, int n, HashSet<DateOnly> holidays)
-    {
-        var date = today;
-        for (var found = 0; found < n; )
-        {
-            date = date.AddDays(-1);
-            if (IsWorkingDay(date, holidays))
-            {
-                found++;
-            }
-        }
-
-        return date;
-    }
 
     /// <summary>The roster number r of <c>NSL-1000+r</c>, or null for anyone else.</summary>
     public static int? RosterNumber(string employeeNumber) =>
