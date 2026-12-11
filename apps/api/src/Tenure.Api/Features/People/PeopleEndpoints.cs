@@ -16,6 +16,7 @@ public sealed class PeopleEndpoints : IEndpointGroup
     public void AddServices(IServiceCollection services)
     {
         services.AddScoped<PeopleGuards>();
+        services.AddScoped<OrphanedApprovals>();
         services.AddScoped<PersonWriter>();
         services.AddScoped<LinkIssuer>();
         services.AddScoped<RecordCommentWriter>();

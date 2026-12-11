@@ -1,6 +1,5 @@
 using Microsoft.EntityFrameworkCore;
 using Tenure.Api.Common.Auth;
-using Tenure.Api.Common.Contracts;
 using Tenure.Api.Common.Errors;
 using Tenure.Api.Common.Persistence;
 using Tenure.Api.Common.Time;
@@ -16,16 +15,10 @@ namespace Tenure.Api.Features.People;
 /// <summary>
 /// The checks several People use cases share: the last Admin and the last compensation holder
 /// (PPL-49, PPL-86, DM-151), the reporting line (ORG-31, ORG-32, DM-152), the protected demo
-/// people (DEMO-22) and the demo's people limit (DEMO-55), and the Waiting steps a change can
-/// orphan (X-47). Every check that counts or walks rows first locks the organization's row, so
+/// people (DEMO-22) and the demo's people limit (DEMO-55). Every check that counts or walks rows first locks the organization's row, so
 /// two concurrent changes are checked one after the other; callers run inside a transaction.
 /// </summary>
-public sealed class PeopleGuards(
-    AppDbContext db,
-    RowLocks locks,
-    OrgClock clock,
-    IEnumerable<IWaitingSteps> waitingSteps
-)
+public sealed class PeopleGuards(AppDbContext db, RowLocks locks, OrgClock clock)
 {
     public const int DemoPeopleLimit = 100;
 
@@ -252,19 +245,6 @@ public sealed class PeopleGuards(
             .AsNoTracking()
             .Select(e => new { e.Id, e.ReportingManagerId })
             .ToDictionaryAsync(e => e.Id, e => e.ReportingManagerId, ct);
-
-    /// <summary>
-    /// Lets every module take the Waiting steps the saved change left without a decider (X-47).
-    /// Called after the change is saved inside the caller's transaction, so the owners' queries
-    /// see it; the caller saves again and commits.
-    /// </summary>
-    public async Task TakeOrphanedStepsAsync(CancellationToken ct)
-    {
-        foreach (var steps in waitingSteps)
-        {
-            await steps.TakeOrphanedStepsAsync(ct);
-        }
-    }
 }
 
 /// <summary>A person loaded for a lifecycle action: both rows tracked, the state derived today.</summary>

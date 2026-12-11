@@ -1,3 +1,6 @@
+using Tenure.Api.Common.Files;
+using Tenure.Api.Features.Hiring.Domain;
+using Tenure.Api.Features.People.Domain;
 using Tenure.Api.Tests.Support;
 
 namespace Tenure.Api.Tests.Features.Hiring;
@@ -6,8 +9,17 @@ namespace Tenure.Api.Tests.Features.Hiring;
 public sealed class HiringSweepMap : ISweepMap
 {
     public IReadOnlyDictionary<string, Type> Routes { get; } =
-        new Dictionary<string, Type>(StringComparer.Ordinal);
+        new Dictionary<string, Type>(StringComparer.Ordinal)
+        {
+            ["/api/v1/candidates"] = typeof(Candidate),
+            ["/api/v1/candidates/{id}/tasks"] = typeof(CandidateTask),
+            ["/api/v1/job-offers"] = typeof(JobOffer),
+            ["/api/v1/job-offers/{id}/documents"] = typeof(StoredFile),
+        };
 
     public IReadOnlyDictionary<string, Type> Members { get; } =
-        new Dictionary<string, Type>(StringComparer.Ordinal);
+        new Dictionary<string, Type>(StringComparer.Ordinal)
+        {
+            ["feedbackProviderId"] = typeof(Employee),
+        };
 }

@@ -8,9 +8,7 @@ using Tenure.Api.Features.Assets.Domain;
 using Tenure.Api.Features.Attendance.Domain;
 using Tenure.Api.Features.Compensation.Domain;
 using Tenure.Api.Features.Documents.Domain;
-using Tenure.Api.Features.Exits.Domain;
 using Tenure.Api.Features.Expenses.Domain;
-using Tenure.Api.Features.Hiring.Domain;
 using Tenure.Api.Features.Identity.Domain;
 using Tenure.Api.Features.Leave.Domain;
 using Tenure.Api.Features.People.Domain;
@@ -20,8 +18,8 @@ namespace Tenure.Api.Features.Activity;
 
 /// <summary>
 /// The Activity module's part of the demo story (09-demo.md SEED-61, SEED-62): earlier sign-in
-/// events for the three demo people, the organization-created event, #46 Grace's withdrawn
-/// resignation trail, and audit events for every seeded decision across the organization.
+/// events for the three demo people, the organization-created event, and decisions whose modules
+/// do not seed their own audit trail. Hiring and Exits record their events at the source.
 /// </summary>
 public sealed class ActivityDemoSeed(AppDbContext db, OrgClock clock) : IDemoSeed
 {
@@ -38,8 +36,6 @@ public sealed class ActivityDemoSeed(AppDbContext db, OrgClock clock) : IDemoSee
         await run.SeedLoansAsync(ct);
         await run.SeedExpensesAsync(ct);
         await run.SeedDocumentsAndAssetsAsync(ct);
-        await run.SeedHiringAsync(ct);
-        await run.SeedExitsAsync(ct);
         await db.SaveChangesAsync(ct);
     }
 
@@ -93,28 +89,6 @@ public sealed class ActivityDemoSeed(AppDbContext db, OrgClock clock) : IDemoSee
                     null,
                     "Demo organization created"
                 )
-            );
-
-            // SEED-62: #46 Grace's withdrawn resignation (deleted record; only its two audit events remain).
-            var graceId = context.Get("employee:46");
-            var graceName = NameOf(graceId);
-            var withdrawnExitId = Guid.CreateVersion7();
-            Add(
-                At(30, 10, 0),
-                graceId,
-                nameof(ExitRequest),
-                ActivityAction.Created,
-                withdrawnExitId,
-                graceName,
-                "Personal reasons"
-            );
-            Add(
-                At(25, 14, 30),
-                graceId,
-                nameof(ExitRequest),
-                ActivityAction.Withdrawn,
-                withdrawnExitId,
-                graceName
             );
         }
 
@@ -308,89 +282,6 @@ public sealed class ActivityDemoSeed(AppDbContext db, OrgClock clock) : IDemoSee
                     r.AssetId,
                     r.Tag,
                     r.Note
-                );
-            }
-        }
-
-        public async Task SeedHiringAsync(CancellationToken ct)
-        {
-            var candidates = await db.Set<Candidate>()
-                .AsNoTracking()
-                .ToDictionaryAsync(c => c.Id, c => c.Name, ct);
-            var offers = await db.Set<JobOffer>().AsNoTracking().ToListAsync(ct);
-            foreach (var o in offers)
-            {
-                var label = candidates.GetValueOrDefault(o.CandidateId) ?? o.JobTitle;
-                if (o.ReleasedAt is { } releasedAt)
-                {
-                    Add(
-                        releasedAt,
-                        o.ReleasedBy,
-                        nameof(JobOffer),
-                        ActivityAction.Released,
-                        o.Id,
-                        label
-                    );
-                }
-
-                if (
-                    o.RespondedAt is { } respondedAt
-                    && o.Status is JobOfferStatus.Accepted or JobOfferStatus.Rejected
-                )
-                {
-                    var action =
-                        o.Status == JobOfferStatus.Accepted
-                            ? ActivityAction.Accepted
-                            : ActivityAction.Declined;
-                    Add(
-                        respondedAt,
-                        o.ResponseRecordedBy,
-                        nameof(JobOffer),
-                        action,
-                        o.Id,
-                        label,
-                        o.ResponseNote
-                    );
-                }
-            }
-
-            var hired = await db.Set<Candidate>()
-                .AsNoTracking()
-                .Where(c => c.HiredEmployeeId != null)
-                .ToListAsync(ct);
-            foreach (var c in hired)
-            {
-                Add(
-                    c.UpdatedAt,
-                    context.HrAdminId,
-                    nameof(Candidate),
-                    ActivityAction.Hired,
-                    c.Id,
-                    c.Name
-                );
-            }
-        }
-
-        public async Task SeedExitsAsync(CancellationToken ct)
-        {
-            var exits = await db.Set<ExitRequest>()
-                .AsNoTracking()
-                .Where(x => x.Status != ExitRequestStatus.Waiting && x.DecidedAt != null)
-                .ToListAsync(ct);
-            foreach (var x in exits)
-            {
-                var action =
-                    x.Status == ExitRequestStatus.Approved
-                        ? ActivityAction.Approved
-                        : ActivityAction.Rejected;
-                Add(
-                    x.DecidedAt!.Value,
-                    x.DecidedBy,
-                    nameof(ExitRequest),
-                    action,
-                    x.Id,
-                    NameOf(x.EmployeeId),
-                    x.DecisionNote
                 );
             }
         }

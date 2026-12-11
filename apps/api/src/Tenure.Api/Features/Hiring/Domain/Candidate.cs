@@ -1,3 +1,4 @@
+using Tenure.Api.Common.Errors;
 using Tenure.Api.Common.Persistence;
 using Tenure.Api.Common.Tenancy;
 
@@ -23,6 +24,14 @@ public sealed class Candidate : ITenantOwned, IAudited
         Email = email;
     }
 
+    public Candidate(string name, string email, string? phone, string jobTitle, Guid? departmentId)
+        : this(name, email)
+    {
+        Phone = phone ?? "";
+        JobTitle = jobTitle;
+        DepartmentId = departmentId;
+    }
+
     public Guid Id { get; private set; }
     public Guid OrganizationId { get; private set; } // stamped by the save interceptor
     public string Name { get; private set; } = "";
@@ -44,4 +53,40 @@ public sealed class Candidate : ITenantOwned, IAudited
     public Guid? CreatedBy { get; private set; }
     public DateTimeOffset UpdatedAt { get; private set; }
     public Guid? UpdatedBy { get; private set; }
+
+    /// <summary>Whether the candidate has already become an employee (HIRE-05).</summary>
+    public bool IsHired => HiredEmployeeId is not null;
+
+    /// <summary>Refuses any edit, task change, offer change or delete after hiring (HIRE-05, HIRE-44).</summary>
+    public void EnsureNotHired()
+    {
+        if (IsHired)
+        {
+            throw DomainException.StateChanged(CandidateStage.Hired);
+        }
+    }
+
+    /// <summary>Updates candidate details while not yet hired (HIRE-01, HIRE-05).</summary>
+    public void Change(
+        string name,
+        string email,
+        string? phone,
+        string jobTitle,
+        Guid? departmentId
+    )
+    {
+        EnsureNotHired();
+        Name = name;
+        Email = email;
+        Phone = phone ?? "";
+        JobTitle = jobTitle;
+        DepartmentId = departmentId;
+    }
+
+    /// <summary>Links the candidate to the newly created employee in the same transaction (HIRE-42).</summary>
+    public void MarkHired(Guid employeeId)
+    {
+        EnsureNotHired();
+        HiredEmployeeId = employeeId;
+    }
 }

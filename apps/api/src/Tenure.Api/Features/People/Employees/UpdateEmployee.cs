@@ -33,6 +33,7 @@ public static class UpdateEmployee
         AppDbContext db,
         PersonWriter writer,
         PeopleGuards guards,
+        OrphanedApprovals approvals,
         IActivityLog activity,
         CancellationToken ct
     )
@@ -77,7 +78,7 @@ public static class UpdateEmployee
         if (managerChanged)
         {
             // A new reporting line can leave a Waiting step with no eligible decider (X-47).
-            await guards.TakeOrphanedStepsAsync(ct);
+            await approvals.TakeOrphanedStepsAsync(ct);
             await db.SaveChangesAsync(ct);
         }
 

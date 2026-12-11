@@ -1,3 +1,4 @@
+using Tenure.Api.Common.Errors;
 using Tenure.Api.Common.Persistence;
 using Tenure.Api.Common.Tenancy;
 using Tenure.Api.Features.Compensation.Domain;
@@ -64,4 +65,115 @@ public sealed class JobOffer : ITenantOwned, IAudited, IHasStatus
     public Guid? CreatedBy { get; private set; }
     public DateTimeOffset UpdatedAt { get; private set; }
     public Guid? UpdatedBy { get; private set; }
+
+    /// <summary>Derived expiry (HIRE-24): Released past the validity date.</summary>
+    public bool IsExpired(DateOnly today) => HiringRules.IsOfferExpired(Status, ValidUntil, today);
+
+    /// <summary>Only Draft offers may be edited or have documents attached/removed (HIRE-22, HIRE-27).</summary>
+    public void EnsureDraft()
+    {
+        if (Status != JobOfferStatus.Draft)
+        {
+            throw DomainException.StateChanged(Status);
+        }
+    }
+
+    /// <summary>Updates non-pay offer terms while Draft (HIRE-20, HIRE-21, HIRE-22).</summary>
+    public void Change(
+        string jobTitle,
+        Guid companyId,
+        Guid? departmentId,
+        WorkType workType,
+        TimeType timeType,
+        DateOnly joiningDate,
+        DateOnly validUntil
+    )
+    {
+        EnsureDraft();
+        JobTitle = jobTitle;
+        CompanyId = companyId;
+        DepartmentId = departmentId;
+        WorkType = workType;
+        TimeType = timeType;
+        JoiningDate = joiningDate;
+        ValidUntil = validUntil;
+    }
+
+    /// <summary>Sets the offer's pay terms while Draft (HIRE-20, HIRE-21, HIRE-22).</summary>
+    public void SetPay(decimal? basicSalary, PaymentMethod paymentMethod)
+    {
+        EnsureDraft();
+        if (basicSalary is { } amount)
+        {
+            if (amount < 0m || amount > HiringRules.MaxMoneyAmount)
+            {
+                throw new InvalidRequestException(
+                    "basicSalary",
+                    "Basic salary must be between 0 and 9,999,999,999.99."
+                );
+            }
+
+            if (!HiringRules.HasAtMostTwoDecimals(amount))
+            {
+                throw new InvalidRequestException("basicSalary", "Use at most two decimals.");
+            }
+        }
+
+        BasicSalary = basicSalary;
+        PaymentMethod = paymentMethod;
+    }
+
+    /// <summary>
+    /// Draft -> Released (HIRE-23): allowed only when today &lt;= validity date &lt;= joining date.
+    /// </summary>
+    public void Release(Guid actorId, DateTimeOffset at, DateOnly today)
+    {
+        EnsureDraft();
+        if (ValidUntil < today)
+        {
+            throw new InvalidRequestException(
+                "validUntil",
+                "The offer validity date must be today or later."
+            );
+        }
+
+        if (JoiningDate < ValidUntil)
+        {
+            throw new InvalidRequestException(
+                "joiningDate",
+                "The joining date must be on or after the offer validity date."
+            );
+        }
+
+        Status = JobOfferStatus.Released;
+        ReleasedAt = at;
+        ReleasedBy = actorId;
+    }
+
+    /// <summary>
+    /// Released -> Accepted or Rejected, recorded once while not expired (HIRE-24, HIRE-25).
+    /// </summary>
+    public void RecordAnswer(
+        bool accepted,
+        Guid actorId,
+        DateTimeOffset at,
+        DateOnly today,
+        string? note
+    )
+    {
+        if (Status != JobOfferStatus.Released)
+        {
+            throw DomainException.StateChanged(Status);
+        }
+
+        if (IsExpired(today))
+        {
+            throw DomainException.StateChanged("expired");
+        }
+
+        Status = accepted ? JobOfferStatus.Accepted : JobOfferStatus.Rejected;
+        RespondedAt = at;
+        ResponseRecordedBy = actorId;
+        ResponseNote = accepted ? "" : (note ?? "");
+    }
 }

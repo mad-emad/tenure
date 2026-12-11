@@ -1,3 +1,5 @@
+using Tenure.Api.Common.Auth;
+using Tenure.Api.Common.Errors;
 using Tenure.Api.Common.Persistence;
 using Tenure.Api.Common.Tenancy;
 
@@ -29,7 +31,7 @@ public sealed class ExitRequest : ITenantOwned, IAudited, IHasStatus
         Kind = kind;
         LastWorkingDate = lastWorkingDate;
         Reason = reason;
-        DiscussedWithEmployee = discussedWithEmployee;
+        DiscussedWithEmployee = kind == ExitKind.Termination && discussedWithEmployee;
     }
 
     public Guid Id { get; private set; }
@@ -60,4 +62,80 @@ public sealed class ExitRequest : ITenantOwned, IAudited, IHasStatus
     public Guid? CreatedBy { get; private set; }
     public DateTimeOffset UpdatedAt { get; private set; }
     public Guid? UpdatedBy { get; private set; }
+
+    /// <summary>Null <see cref="DecidedBy"/> with <see cref="DecidedAt"/> set (X-47).</summary>
+    public bool WasApprovedAutomatically =>
+        DecidedAt is not null && DecidedBy is null && Status == ExitRequestStatus.Approved;
+
+    /// <summary>Refuses changes once the request has left Waiting (EXIT-05, EXIT-14, X-43).</summary>
+    public void EnsureWaiting()
+    {
+        if (Status != ExitRequestStatus.Waiting)
+        {
+            throw DomainException.StateChanged(Status);
+        }
+    }
+
+    /// <summary>The filer edits the date, reason and discussed flag while Waiting (EXIT-05).</summary>
+    public void Edit(DateOnly lastWorkingDate, string reason, bool discussedWithEmployee)
+    {
+        EnsureWaiting();
+        LastWorkingDate = lastWorkingDate;
+        Reason = reason;
+        DiscussedWithEmployee = Kind == ExitKind.Termination && discussedWithEmployee;
+    }
+
+    /// <summary>
+    /// Waiting -> Approved by an eligible Admin who is neither the leaver nor the filer
+    /// (EXIT-10, EXIT-11, AUTHZ-10).
+    /// </summary>
+    public void Approve(Guid deciderId, DateTimeOffset at, DateOnly today, string? note)
+    {
+        EnsureDecidableBy(deciderId);
+        if (LastWorkingDate < today)
+        {
+            throw new DomainException(ExitsErrors.LastDayPassed);
+        }
+
+        Status = ExitRequestStatus.Approved;
+        DecidedBy = deciderId;
+        DecidedAt = at;
+        DecisionNote = note ?? "";
+    }
+
+    /// <summary>Approved by the system because no other Admin may decide it (EXIT-10, X-47).</summary>
+    public void ApproveAutomatically(DateTimeOffset at, DateOnly today, string note)
+    {
+        EnsureWaiting();
+        if (LastWorkingDate < today)
+        {
+            throw new DomainException(ExitsErrors.LastDayPassed);
+        }
+
+        Status = ExitRequestStatus.Approved;
+        DecidedBy = null;
+        DecidedAt = at;
+        DecisionNote = note;
+    }
+
+    /// <summary>Waiting -> Rejected with a required reason (EXIT-10, EXIT-12, AUTHZ-10).</summary>
+    public void Reject(Guid deciderId, DateTimeOffset at, string reason)
+    {
+        EnsureDecidableBy(deciderId);
+        Status = ExitRequestStatus.Rejected;
+        DecidedBy = deciderId;
+        DecidedAt = at;
+        DecisionNote = reason;
+    }
+
+    // AUTHZ-10 step 1 before the state check, matching Access.EnsureMayDecideAsync.
+    private void EnsureDecidableBy(Guid deciderId)
+    {
+        if (deciderId == EmployeeId || deciderId == FiledById)
+        {
+            throw new DomainException(AccessErrors.ExitsOwnRequest);
+        }
+
+        EnsureWaiting();
+    }
 }

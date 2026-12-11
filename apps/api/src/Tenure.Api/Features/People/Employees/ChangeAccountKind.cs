@@ -32,6 +32,7 @@ public static class ChangeAccountKind
         AppDbContext db,
         Access access,
         PeopleGuards guards,
+        OrphanedApprovals approvals,
         IActivityLog activity,
         CancellationToken ct
     )
@@ -68,7 +69,7 @@ public static class ChangeAccountKind
         await db.SaveChangesAsync(ct);
 
         // An Admin who is no longer one decides nothing as an Admin (X-47).
-        await guards.TakeOrphanedStepsAsync(ct);
+        await approvals.TakeOrphanedStepsAsync(ct);
         await db.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
         return TypedResults.NoContent();

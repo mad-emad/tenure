@@ -19,6 +19,7 @@ public sealed class ImportApplier(
     AppDbContext db,
     RowLocks locks,
     PeopleGuards guards,
+    OrphanedApprovals approvals,
     PersonWriter writer,
     IActivityLog activity
 )
@@ -78,7 +79,7 @@ public sealed class ImportApplier(
         await db.SaveChangesAsync(ct);
 
         // A new reporting line can leave a Waiting step with no eligible decider (X-47).
-        await guards.TakeOrphanedStepsAsync(ct);
+        await approvals.TakeOrphanedStepsAsync(ct);
         await db.SaveChangesAsync(ct);
         return (creates.Count, updates.Count);
     }

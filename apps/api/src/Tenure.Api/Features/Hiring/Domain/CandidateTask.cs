@@ -1,3 +1,4 @@
+using Tenure.Api.Common.Errors;
 using Tenure.Api.Common.Persistence;
 using Tenure.Api.Common.Tenancy;
 
@@ -24,6 +25,14 @@ public sealed class CandidateTask : ITenantOwned, IAudited, IHasStatus
         Guid? feedbackProviderId
     )
     {
+        if (endsOn < startsOn)
+        {
+            throw new InvalidRequestException(
+                "endsOn",
+                "The end date must be on or after the start date."
+            );
+        }
+
         Id = Guid.CreateVersion7();
         CandidateId = candidateId;
         Name = name;
@@ -48,4 +57,47 @@ public sealed class CandidateTask : ITenantOwned, IAudited, IHasStatus
     public Guid? CreatedBy { get; private set; }
     public DateTimeOffset UpdatedAt { get; private set; }
     public Guid? UpdatedBy { get; private set; }
+
+    /// <summary>Updates task details and assignment while the candidate is not hired (HIRE-10, HIRE-11).</summary>
+    public void Edit(
+        string name,
+        string? description,
+        DateOnly startsOn,
+        DateOnly endsOn,
+        Guid? feedbackProviderId
+    )
+    {
+        if (endsOn < startsOn)
+        {
+            throw new InvalidRequestException(
+                "endsOn",
+                "The end date must be on or after the start date."
+            );
+        }
+
+        Name = name;
+        Description = description ?? "";
+        StartsOn = startsOn;
+        EndsOn = endsOn;
+        FeedbackProviderId = feedbackProviderId;
+    }
+
+    /// <summary>
+    /// Updates the outcome and feedback (HIRE-12): Passed and Failed require feedback, and any
+    /// status may follow any other while the candidate is not hired.
+    /// </summary>
+    public void RecordFeedback(CandidateTaskStatus status, string? feedback)
+    {
+        var text = (feedback ?? "").Trim();
+        if (HiringRules.RequiresFeedback(status) && text.Length == 0)
+        {
+            throw new InvalidRequestException(
+                "feedback",
+                "Enter feedback before marking this task passed or failed."
+            );
+        }
+
+        Status = status;
+        Feedback = text;
+    }
 }

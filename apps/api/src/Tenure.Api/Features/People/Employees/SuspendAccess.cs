@@ -29,6 +29,7 @@ public static class SuspendAccess
         AppDbContext db,
         Access access,
         PeopleGuards guards,
+        OrphanedApprovals approvals,
         OrgClock clock,
         IActivityLog activity,
         CancellationToken ct
@@ -50,7 +51,7 @@ public static class SuspendAccess
         await db.SaveChangesAsync(ct);
 
         // A suspended Admin decides nothing, so a Waiting step may have no decider left (X-47).
-        await guards.TakeOrphanedStepsAsync(ct);
+        await approvals.TakeOrphanedStepsAsync(ct);
         await db.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
         return TypedResults.NoContent();
