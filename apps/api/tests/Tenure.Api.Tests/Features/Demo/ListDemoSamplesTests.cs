@@ -1,6 +1,7 @@
 using System.Net;
 using Tenure.Api.Common.Files;
 using Tenure.Api.Features.Demo;
+using Tenure.Api.Features.People.EmployeeImports;
 using Tenure.Api.Tests.Support;
 
 namespace Tenure.Api.Tests.Features.Demo;
@@ -45,6 +46,27 @@ public sealed class ListDemoSamplesTests(DemoApi demo) : IClassFixture<DemoApi>
 
         Assert.Equal(count, samples!.Count);
         Assert.All(samples, s => Assert.StartsWith("sample/", s.Key, StringComparison.Ordinal));
+    }
+
+    [Fact]
+    [Trait("Req", "DEMO-45")]
+    public async Task The_new_hires_sample_imports_five_people_in_two_departments()
+    {
+        var (browser, _) = await demo.StartAsync();
+        using var form = new MultipartFormDataContent
+        {
+            { new StringContent("sample/new-hires.xlsx"), "sampleKey" },
+        };
+
+        using var response = await browser.PostAsync("/api/v1/employee-imports/preview", form, Ct);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var preview = await response.Content.ReadFromJsonAsync<PreviewEmployeeImport.Response>(
+            DemoApi.Json,
+            Ct
+        );
+        Assert.Equal(5, preview!.ToCreate);
+        Assert.Equal(0, preview.WithErrors);
     }
 
     [Fact]
