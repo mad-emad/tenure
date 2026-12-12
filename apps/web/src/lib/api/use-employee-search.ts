@@ -33,5 +33,3 @@ export function useEmployeeSearch(selectedId?: string | null) {
         });
   return { people, onSearch: setSearch, loading: list.isFetching, selected };
 }
-
-export type EmployeeSearch = ReturnType<typeof useEmployeeSearch>;
