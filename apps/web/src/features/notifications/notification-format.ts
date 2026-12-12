@@ -155,8 +155,8 @@ const messages: Record<
     return `${actor} ${decisionWord(v)} your exit request.`;
   },
   [NotificationKind.candidateTaskAssigned]: (actor, v) => {
-    return v["title"]
-      ? `${actor} assigned you feedback task "${v["title"]}"${v["candidate"] ? ` for ${v["candidate"]}` : ""}.`
+    return v["taskName"]
+      ? `${actor} assigned you feedback task "${v["taskName"]}"${v["candidateName"] ? ` for ${v["candidateName"]}` : ""}.`
       : `${actor} assigned you a candidate feedback task.`;
   },
   [NotificationKind.announcementPosted]: (actor, v) => {

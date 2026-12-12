@@ -9,7 +9,7 @@ import { useListActivity } from "@/lib/api/generated/activity/activity";
 import { ActivityEntry } from "./activity-entry";
 
 export function ActivityProfileTab({ employeeId }: { employeeId: string }) {
-  return <RecordHistory key={employeeId} entityId={employeeId} entityType="employee" />;
+  return <RecordHistory key={employeeId} entityId={employeeId} entityType="Employee" />;
 }
 
 function RecordHistory({ entityId, entityType }: { entityId: string; entityType: string }) {

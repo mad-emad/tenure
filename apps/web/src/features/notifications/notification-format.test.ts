@@ -32,6 +32,17 @@ describe("notification-format", () => {
     }
   });
 
+  it("formats candidate task assignments with the keys the API sends", () => {
+    const item = baseItem(
+      NotificationKind.candidateTaskAssigned,
+      { taskName: "Team interview", candidateName: "Sebastián Herrera" },
+      "CandidateTask",
+    );
+    expect(notificationMessage(item)).toBe(
+      'Sara Ruiz assigned you feedback task "Team interview" for Sebastián Herrera.',
+    );
+  });
+
   it("formats expense decisions with the actor name and title", () => {
     const item = baseItem(
       NotificationKind.expenseDecided,

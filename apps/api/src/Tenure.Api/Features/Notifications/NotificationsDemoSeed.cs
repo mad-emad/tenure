@@ -203,8 +203,8 @@ public sealed class NotificationsDemoSeed(AppDbContext db, OrgClock clock) : IDe
                 taskId,
                 2,
                 At(3, 10, 0),
-                ("title", "Team interview"),
-                ("candidate", "Sebastián Herrera")
+                ("taskName", "Team interview"),
+                ("candidateName", "Sebastián Herrera")
             );
             Add(
                 mateo,

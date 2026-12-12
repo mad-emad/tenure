@@ -5,7 +5,7 @@ it("keeps the historical actor and record label", () => {
     describeEvent({
       actorName: "Sara Ruiz",
       action: "expense-request.approved",
-      entityType: "expense-request",
+      entityType: "ExpenseRequest",
       entityLabel: "Client visit",
     }),
   ).toBe("Sara Ruiz approved expense request “Client visit”");
