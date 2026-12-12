@@ -1,6 +1,14 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useQueryClient } from "@tanstack/react-query";
+import { type ReactNode } from "react";
+import {
+  useHireCandidate,
+  getListCandidatesQueryKey,
+  getGetCandidateQueryKey,
+} from "@/lib/api/generated/hiring/hiring";
+import type { CandidateDetailResponse } from "@/lib/api/generated/model";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -46,22 +54,65 @@ const newPersonDefaults: NewPersonValues = {
 
 // "Add person" (02-rules/people.md PPL-30, PPL-40): a long form, so a full page (UI-45). Without
 // email the invitation link is shown once before the person's page opens (PPL-22).
-export function PersonFormPage() {
+function initialValues(candidate?: CandidateDetailResponse): NewPersonValues {
+  const offer = candidate?.offer;
+  if (!candidate || !offer) return newPersonDefaults;
+  return {
+    ...newPersonDefaults,
+    name: candidate.name,
+    workEmail: candidate.email,
+    phone: candidate.phone,
+    jobTitle: offer.jobTitle,
+    companyId: offer.company.id,
+    departmentId: offer.department?.id ?? noneValue,
+    joiningDate: offer.joiningDate,
+    workType: offer.workType,
+    timeType: offer.timeType,
+  };
+}
+type PersonFormProps = {
+  candidate?: CandidateDetailResponse;
+  pay?: ReactNode;
+  onCancel?: () => void;
+};
+export function PersonFormPage({ candidate, pay, onCancel }: PersonFormProps) {
+  const client = useQueryClient();
+  const hire = useHireCandidate();
+  const title = candidate ? "Hire candidate" : "Add person";
   const router = useRouter();
   const invalidate = useInvalidatePeople();
   const create = useCreateEmployee({ mutation: { onSuccess: invalidate } });
   const [issued, setIssued] = useState<{ id: string; link: IssuedLink } | null>(null);
   const form = useForm({
     resolver: zodResolver(newPersonSchema),
-    defaultValues: newPersonDefaults,
+    defaultValues: initialValues(candidate),
   });
-  const discard = useDiscardChanges(form.formState.isDirty, () =>
-    router.push(routes.admin.employees),
+  const discard = useDiscardChanges(
+    form.formState.isDirty,
+    onCancel ??
+      (() =>
+        router.push(candidate ? routes.admin.candidate(candidate.id) : routes.admin.employees)),
   );
 
   async function submit(values: PersonOutput) {
     try {
-      const created = await create.mutateAsync({ data: values });
+      const result = candidate
+        ? await hire.mutateAsync({ id: candidate.id, data: values })
+        : await create.mutateAsync({ data: values });
+      const created = {
+        id: "employeeId" in result ? result.employeeId : result.id,
+        invitation: result.invitation,
+      };
+      if (candidate) {
+        await Promise.all([
+          invalidate(),
+          client.invalidateQueries({ queryKey: getListCandidatesQueryKey() }),
+          client.invalidateQueries({
+            queryKey: getGetCandidateQueryKey(candidate.id),
+            refetchType: "none",
+          }),
+        ]);
+      }
       notify.success("Person added.");
       const link = created.invitation?.link ?? null;
       if (link === null) {
@@ -77,15 +128,16 @@ export function PersonFormPage() {
 
   return (
     <Page>
-      <PageHeader title="Add person" />
+      <PageHeader title={title} />
       <form
         noValidate
         className="flex flex-col gap-8"
         onSubmit={(event) => void form.handleSubmit(submit)(event)}
       >
+        {pay}
         <PersonFormFields form={form} mode="new" manager={null} />
         <FormActions
-          submitLabel="Add person"
+          submitLabel={title}
           pending={form.formState.isSubmitting}
           onCancel={discard.cancel}
         />

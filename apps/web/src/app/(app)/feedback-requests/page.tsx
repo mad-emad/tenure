@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { PlaceholderPage } from "@/components/shared/placeholder-page";
+import { FeedbackPage } from "@/features/hiring/components/feedback-page";
 
 export const metadata: Metadata = { title: "Feedback requests" };
 
-export default function FeedbackRequestsPage() {
-  return <PlaceholderPage title="Feedback requests" />;
+export default function Page() {
+  return <FeedbackPage />;
 }
