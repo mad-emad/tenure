@@ -54,12 +54,17 @@ public static class CreateCandidateTask
         Guid id,
         Request request,
         AppDbContext db,
+        RowLocks locks,
         OrgClock clock,
         IActivityLog activity,
         INotifier notifier,
         CancellationToken ct
     )
     {
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        // HIRE-05, HIRE-44: lock the candidate row and re-read it, so this waits for a concurrent
+        // "Hire" and then refuses a now-hired candidate instead of changing it.
+        await locks.LockAsync<Candidate>(id, ct);
         var candidate = await db.RequireAsync<Candidate>(id, ct);
         candidate.EnsureNotHired();
 
@@ -84,6 +89,7 @@ public static class CreateCandidateTask
         }
 
         await db.SaveChangesAsync(ct);
+        await transaction.CommitAsync(ct);
 
         return TypedResults.Created(
             $"/api/v1/candidates/{candidate.Id}",
@@ -104,11 +110,17 @@ public static class CreateCandidateTask
         );
     }
 
+    /// <summary>
+    /// The feedback provider a request names (HIRE-10). "Employment has not ended" is a rule of
+    /// assignment: a provider the task already has (<paramref name="keptProviderId"/>) is kept
+    /// unchecked, so the task stays editable after that person leaves.
+    /// </summary>
     internal static async Task<Employee?> ResolveProviderAsync(
         AppDbContext db,
         Guid? providerId,
         DateOnly today,
-        CancellationToken ct
+        CancellationToken ct,
+        Guid? keptProviderId = null
     )
     {
         if (providerId is not { } id)
@@ -117,7 +129,7 @@ public static class CreateCandidateTask
         }
 
         var employee = await db.RequireReferenceAsync<Employee>(id, "feedbackProviderId", ct);
-        if (employee.HasEnded(today))
+        if (id != keptProviderId && employee.HasEnded(today))
         {
             throw new InvalidRequestException(
                 "feedbackProviderId",

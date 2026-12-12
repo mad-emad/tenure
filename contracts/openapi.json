@@ -34510,6 +34510,7 @@
 "phone": {
 "maxLength": 30,
 "minLength": 0,
+"pattern": "^[0-9 +\\-()]*$",
 "type": [
 "null",
 "string"
@@ -34542,6 +34543,7 @@
 "emergencyContactPhone": {
 "maxLength": 30,
 "minLength": 0,
+"pattern": "^[0-9 +\\-()]*$",
 "type": [
 "null",
 "string"
@@ -34559,7 +34561,8 @@
 "type": "boolean"
 }
 },
-"additionalProperties": false
+"additionalProperties": false,
+"description": "The fields of \"Add person\" (PersonDetailsRequest plus the work email, shift and invitation),\r\nwith exactly its limits (HIRE-42)."
 },
 "HireCandidateResponse": {
 "required": [

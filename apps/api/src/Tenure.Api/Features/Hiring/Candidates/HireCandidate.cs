@@ -22,8 +22,16 @@ namespace Tenure.Api.Features.Hiring.Candidates;
 /// </summary>
 public static class HireCandidate
 {
-    private static readonly DateOnly EarliestBirthDate = new(1900, 1, 1);
+    // People's PeopleRules.PhonePattern and PersonalEmailMaxLength (PPL-02). Hiring may use
+    // only People's Domain types (API-07), so they are repeated here, and
+    // HireCandidateRequestTests fails when this request's rules drift from PersonDetailsRequest's.
+    private const string PhonePattern = @"^[0-9 +\-()]*$";
+    private const int PersonalEmailMaxLength = 255;
 
+    /// <summary>
+    /// The fields of "Add person" (PersonDetailsRequest plus the work email, shift and invitation),
+    /// with exactly its limits (HIRE-42).
+    /// </summary>
     public sealed record Request
     {
         [Required, StringLength(Employee.NameMaxLength)]
@@ -77,18 +85,19 @@ public static class HireCandidate
 
         public MaritalStatus? MaritalStatus { get; init; }
 
-        [StringLength(Employee.PhoneMaxLength)]
+        [StringLength(Employee.PhoneMaxLength), RegularExpression(PhonePattern)]
         public string? Phone
         {
             get;
             init => field = TextInput.Clean(value);
         }
 
-        [StringLength(255)]
+        [StringLength(PersonalEmailMaxLength), EmailAddress]
         public string? PersonalEmail
         {
             get;
-            init => field = TextInput.Clean(value);
+            // Null when empty, so [EmailAddress] checks only a value that was given (PPL-02).
+            init => field = TextInput.Clean(value) is { Length: > 0 } email ? email : null;
         }
 
         [StringLength(Employee.AddressMaxLength)]
@@ -105,7 +114,7 @@ public static class HireCandidate
             init => field = TextInput.Clean(value);
         }
 
-        [StringLength(Employee.PhoneMaxLength)]
+        [StringLength(Employee.PhoneMaxLength), RegularExpression(PhonePattern)]
         public string? EmergencyContactPhone
         {
             get;
@@ -118,6 +127,7 @@ public static class HireCandidate
             get;
             init => field = TextInput.Clean(value);
         }
+
         public bool SendInvitation { get; init; } = true;
 
         public PersonFields ToFields() =>
@@ -169,8 +179,6 @@ public static class HireCandidate
         CancellationToken ct
     )
     {
-        ValidateExtraFields(request, clock.Today);
-
         await using var transaction = await db.Database.BeginTransactionAsync(ct);
         // HIRE-44: lock the candidate row first and re-read it so concurrent hires produce one employee.
         await locks.LockAsync<Candidate>(id, ct);
@@ -224,24 +232,5 @@ public static class HireCandidate
                 await directory.DeliverInvitationAsync(created, ct)
             )
         );
-    }
-
-    private static void ValidateExtraFields(Request request, DateOnly today)
-    {
-        if (request.DateOfBirth is { } dob && (dob < EarliestBirthDate || dob > today))
-        {
-            throw new InvalidRequestException(
-                "dateOfBirth",
-                "The date of birth must be between 1900-01-01 and today."
-            );
-        }
-
-        if (
-            !string.IsNullOrEmpty(request.PersonalEmail)
-            && !new EmailAddressAttribute().IsValid(request.PersonalEmail)
-        )
-        {
-            throw new InvalidRequestException("personalEmail", "Enter a valid email address.");
-        }
     }
 }

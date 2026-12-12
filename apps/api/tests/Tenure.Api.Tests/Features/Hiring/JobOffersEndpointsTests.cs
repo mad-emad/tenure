@@ -41,6 +41,9 @@ public sealed class JobOffersEndpointsTests(TestHost host)
             Ct
         );
         Assert.Equal(JobOfferStatus.Draft, offer.Status);
+        // HIRE-23: a validity date in the past offers editing, not a Release that is refused.
+        Assert.True(offer.Can.Edit);
+        Assert.False(offer.Can.Release);
 
         await AssertDraftGuardsAsync(org, admin, candidate.Id, offer.Id);
         await EditAndReleaseAsync(org, admin, offer.Id);
@@ -139,20 +142,8 @@ public sealed class JobOffersEndpointsTests(TestHost host)
         Guid offerId
     )
     {
-        using var edited = await admin.PutAsJsonAsync(
-            $"/api/v1/job-offers/{offerId}",
-            new JobOfferInput
-            {
-                JobTitle = "Senior Backend Engineer",
-                CompanyId = org.CompanyId,
-                WorkType = WorkType.Contract,
-                TimeType = TimeType.FullTime,
-                JoiningDate = org.Today.AddDays(14),
-                ValidUntil = org.Today.AddDays(5),
-            },
-            Ct
-        );
-        Assert.Equal(HttpStatusCode.OK, edited.StatusCode);
+        Assert.False(await EditAsync(org, admin, offerId, joining: 4, validUntil: 5));
+        Assert.True(await EditAsync(org, admin, offerId, joining: 14, validUntil: 5));
 
         using var released = await admin.PostAsync(
             $"/api/v1/job-offers/{offerId}/release",
@@ -166,6 +157,34 @@ public sealed class JobOffersEndpointsTests(TestHost host)
         );
         Assert.Equal(JobOfferStatus.Released, dto!.Status);
         Assert.NotNull(dto.ReleasedAt);
+        Assert.False(dto.Can.Release);
+    }
+
+    // Edits the draft's dates (days from today) and returns whether it may now be released.
+    private static async Task<bool> EditAsync(
+        TestOrganization org,
+        HttpClient admin,
+        Guid offerId,
+        int joining,
+        int validUntil
+    )
+    {
+        using var edited = await admin.PutAsJsonAsync(
+            $"/api/v1/job-offers/{offerId}",
+            new JobOfferInput
+            {
+                JobTitle = "Senior Backend Engineer",
+                CompanyId = org.CompanyId,
+                WorkType = WorkType.Contract,
+                TimeType = TimeType.FullTime,
+                JoiningDate = org.Today.AddDays(joining),
+                ValidUntil = org.Today.AddDays(validUntil),
+            },
+            Ct
+        );
+        Assert.Equal(HttpStatusCode.OK, edited.StatusCode);
+        var dto = await edited.Content.ReadFromJsonAsync<JobOfferResponse>(HiringTestData.Json, Ct);
+        return dto!.Can.Release;
     }
 
     private static async Task AssertReleasedGuardsAsync(

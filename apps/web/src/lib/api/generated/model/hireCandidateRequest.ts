@@ -10,6 +10,10 @@ import type { NullableOfMaritalStatus } from './nullableOfMaritalStatus';
 import type { TimeType } from './timeType';
 import type { WorkType } from './workType';
 
+/**
+ * The fields of "Add person" (PersonDetailsRequest plus the work email, shift and invitation),
+ * with exactly its limits (HIRE-42).
+ */
 export interface HireCandidateRequest {
   /**
      * @minLength 0
@@ -57,6 +61,7 @@ export interface HireCandidateRequest {
      * @minLength 0
      * @maxLength 30
      * @nullable
+     * @pattern ^[0-9 +\-()]*$
      */
   phone?: string | null;
   /**
@@ -81,6 +86,7 @@ export interface HireCandidateRequest {
      * @minLength 0
      * @maxLength 30
      * @nullable
+     * @pattern ^[0-9 +\-()]*$
      */
   emergencyContactPhone?: string | null;
   /**

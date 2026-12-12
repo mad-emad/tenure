@@ -324,7 +324,15 @@ public sealed record CandidateDetailResponse(
             documents,
             new JobOfferAccess(
                 Edit: isDraft,
-                Release: isDraft,
+                // HIRE-23: offered only when Release would succeed today, so a Draft whose dates
+                // no longer allow it shows "Edit offer" instead of a button that is refused.
+                Release: !candidateIsHired
+                    && HiringRules.CanReleaseOffer(
+                        offer.Status,
+                        offer.ValidUntil,
+                        offer.JoiningDate,
+                        today
+                    ),
                 RecordAnswer: !candidateIsHired
                     && HiringRules.CanRecordOfferAnswer(offer.Status, offer.ValidUntil, today),
                 Delete: !candidateIsHired,

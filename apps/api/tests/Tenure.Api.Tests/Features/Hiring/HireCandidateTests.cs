@@ -17,9 +17,9 @@ public sealed class HireCandidateTests(TestHost host)
     [Fact]
     [Trait("Req", "HIRE-40")]
     [Trait("Req", "HIRE-42")]
-    [Trait("Req", "HIRE-44")]
+    [Trait("Req", "HIRE-05")]
     [Trait("Req", "HIRE-45")]
-    public async Task Plain_admin_hiring_copies_offer_pay_creates_employee_and_locks_candidate()
+    public async Task Plain_admin_hiring_copies_offer_pay_creates_employee_and_refuses_a_second_hire()
     {
         var org = await TestOrganization.CreateAsync(await host.ApiAsync(), Ct);
         var plainAdminPerson = await org.AddPersonAsync(Ct, "Casey Admin", admin: true);
@@ -67,14 +67,14 @@ public sealed class HireCandidateTests(TestHost host)
         )!;
 
         Assert.NotNull(hired.Invitation);
-        await AssertPostHireLocksAsync(plainAdmin, candidate.Id, input);
+        await AssertHiredCandidateIsReadOnlyAsync(plainAdmin, candidate.Id, input);
         await AssertHiredRecordAsync(org, candidate.Id, manager.Id, hired);
     }
 
     [Fact]
     [Trait("Req", "HIRE-40")]
     [Trait("Req", "HIRE-43")]
-    public async Task Hire_rolls_back_atomically_on_duplicate_email_and_rejects_unaccepted_offer()
+    public async Task Hire_refuses_a_taken_email_and_an_unaccepted_offer()
     {
         var org = await TestOrganization.CreateAsync(await host.ApiAsync(), Ct);
         using var admin = await AuthedClient.ForAsync(org.Admin, Ct);
@@ -118,7 +118,58 @@ public sealed class HireCandidateTests(TestHost host)
         Assert.Null(hiredEmployeeId);
     }
 
-    private static async Task AssertPostHireLocksAsync(
+    [Fact]
+    [Trait("Req", "HIRE-42")]
+    [Trait("Req", "PPL-02")]
+    public async Task Hire_applies_the_phone_rules_of_adding_a_person()
+    {
+        var org = await TestOrganization.CreateAsync(await host.ApiAsync(), Ct);
+        using var admin = await AuthedClient.ForAsync(org.Admin, Ct);
+        var candidate = await HiringTestData.CreateCandidateAsync(admin, Ct);
+        var offer = await HiringTestData.CreateOfferAsync(
+            admin,
+            candidate.Id,
+            org.CompanyId,
+            org.Today.AddDays(12),
+            org.Today.AddDays(2),
+            Ct
+        );
+        await HiringTestData.ReleaseAndAcceptAsync(admin, offer.Id, Ct);
+        var input = HiringTestData.HireInput(await org.DefaultShiftIdAsync(Ct), candidate, offer);
+
+        using var refused = await admin.PostAsJsonAsync(
+            $"/api/v1/candidates/{candidate.Id}/hire",
+            input with
+            {
+                Phone = "abc",
+                EmergencyContactPhone = "call me",
+                PersonalEmail = "not an email",
+            },
+            Ct
+        );
+        var problem = await Problems.AssertAsync(
+            refused,
+            HttpStatusCode.BadRequest,
+            "common.validation_failed"
+        );
+        var errors = problem.GetProperty("errors");
+        Assert.True(errors.TryGetProperty("phone", out _));
+        Assert.True(errors.TryGetProperty("emergencyContactPhone", out _));
+        Assert.True(errors.TryGetProperty("personalEmail", out _));
+
+        // A blank personal email is "none", as on "Add person".
+        using var hired = await admin.PostAsJsonAsync(
+            $"/api/v1/candidates/{candidate.Id}/hire",
+            input with
+            {
+                PersonalEmail = "  ",
+            },
+            Ct
+        );
+        Assert.Equal(HttpStatusCode.OK, hired.StatusCode);
+    }
+
+    private static async Task AssertHiredCandidateIsReadOnlyAsync(
         HttpClient plainAdmin,
         Guid candidateId,
         HireCandidate.Request input

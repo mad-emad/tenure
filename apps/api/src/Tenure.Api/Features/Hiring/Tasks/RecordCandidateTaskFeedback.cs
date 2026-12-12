@@ -57,11 +57,16 @@ public static class RecordCandidateTaskFeedback
         Guid taskId,
         Request request,
         AppDbContext db,
+        RowLocks locks,
         Access access,
         IActivityLog activity,
         CancellationToken ct
     )
     {
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        // HIRE-05, HIRE-44: lock the candidate row and re-read it, so this waits for a concurrent
+        // "Hire" and then refuses a now-hired candidate instead of changing it.
+        await locks.LockAsync<Candidate>(id, ct);
         var candidate = await db.RequireAsync<Candidate>(id, ct);
         var task = await db.Set<CandidateTask>()
             .SingleOrDefaultAsync(t => t.Id == taskId && t.CandidateId == id, ct)
@@ -81,19 +86,7 @@ public static class RecordCandidateTaskFeedback
         var previousStatus = task.Status;
         var previousFeedback = task.Feedback;
         task.RecordFeedback(request.Status, request.Feedback);
-
-        List<FieldChange> changes = [];
-        if (previousStatus != task.Status)
-        {
-            changes.Add(
-                new FieldChange("status", previousStatus.ToString(), task.Status.ToString())
-            );
-        }
-
-        if (!string.Equals(previousFeedback, task.Feedback, StringComparison.Ordinal))
-        {
-            changes.Add(new FieldChange("feedback", previousFeedback, task.Feedback));
-        }
+        var changes = CollectChanges(task, previousStatus, previousFeedback);
 
         activity.Record(
             ActivityAction.FeedbackRecorded,
@@ -101,6 +94,7 @@ public static class RecordCandidateTaskFeedback
             new ActivityDetails(changes, task.Feedback)
         );
         await db.SaveChangesAsync(ct);
+        await transaction.CommitAsync(ct);
 
         return TypedResults.Ok(
             new Response(
@@ -117,5 +111,27 @@ public static class RecordCandidateTaskFeedback
                 CanRecordFeedback: true
             )
         );
+    }
+
+    private static List<FieldChange> CollectChanges(
+        CandidateTask task,
+        CandidateTaskStatus previousStatus,
+        string previousFeedback
+    )
+    {
+        List<FieldChange> changes = [];
+        if (previousStatus != task.Status)
+        {
+            changes.Add(
+                new FieldChange("status", previousStatus.ToString(), task.Status.ToString())
+            );
+        }
+
+        if (!string.Equals(previousFeedback, task.Feedback, StringComparison.Ordinal))
+        {
+            changes.Add(new FieldChange("feedback", previousFeedback, task.Feedback));
+        }
+
+        return changes;
     }
 }

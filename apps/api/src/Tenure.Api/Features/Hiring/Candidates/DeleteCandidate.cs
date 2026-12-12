@@ -26,11 +26,16 @@ public static class DeleteCandidate
     internal static async Task<NoContent> Handle(
         Guid id,
         AppDbContext db,
+        RowLocks locks,
         FileUploads uploads,
         IActivityLog activity,
         CancellationToken ct
     )
     {
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        // HIRE-05, HIRE-44: lock the candidate row and re-read it, so this waits for a concurrent
+        // "Hire" and then refuses a now-hired candidate instead of changing it.
+        await locks.LockAsync<Candidate>(id, ct);
         var candidate = await db.RequireAsync<Candidate>(id, ct);
         candidate.EnsureNotHired();
 
@@ -45,7 +50,9 @@ public static class DeleteCandidate
 
         db.Remove(candidate);
         activity.Record(ActivityAction.Deleted, candidate);
-        await uploads.SaveAsync(ct);
+        await db.SaveChangesAsync(ct);
+        await transaction.CommitAsync(ct);
+        await uploads.RemoveReleasedBytesAsync(ct);
         return TypedResults.NoContent();
     }
 }

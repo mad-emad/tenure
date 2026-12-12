@@ -61,11 +61,16 @@ public static class UpdateCandidate
         Guid id,
         Request request,
         AppDbContext db,
+        RowLocks locks,
         OrgClock clock,
         IActivityLog activity,
         CancellationToken ct
     )
     {
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        // HIRE-05, HIRE-44: lock the candidate row and re-read it, so this waits for a concurrent
+        // "Hire" and then refuses a now-hired candidate instead of changing it.
+        await locks.LockAsync<Candidate>(id, ct);
         var candidate = await db.RequireAsync<Candidate>(id, ct);
         candidate.EnsureNotHired();
 
@@ -82,6 +87,7 @@ public static class UpdateCandidate
             await db.SaveChangesAsync(ct);
         }
 
+        await transaction.CommitAsync(ct);
         var stage = await ResolveStageAsync(db, candidate, clock.Today, ct);
         return TypedResults.Ok(
             new CandidateResponse(
