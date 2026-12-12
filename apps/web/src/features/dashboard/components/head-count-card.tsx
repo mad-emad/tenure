@@ -47,7 +47,11 @@ export function OrgUnitCard({
       ) : (
         <dl className="flex flex-col divide-y">
           {groups.map((group) => (
-            <CountRow key={group.id ?? "none"} label={group.name} count={group.count} />
+            <CountRow
+              key={group.id ?? "none"}
+              label={group.id === null ? "No department" : group.name}
+              count={group.count}
+            />
           ))}
         </dl>
       )}

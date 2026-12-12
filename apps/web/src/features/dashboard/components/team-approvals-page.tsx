@@ -49,8 +49,8 @@ const columns: DataTableColumn<ListTeamWaitingItem>[] = [
     id: "request",
     header: "Request",
     cell: (row) => (
-      <span className="flex flex-col">
-        <span className="font-medium">{row.request.title}</span>
+      <span className="flex min-w-0 flex-col">
+        <span className="font-medium break-words">{row.request.title}</span>
         <span className="text-xs text-muted-foreground">{requestKindText(row.request.kind)}</span>
       </span>
     ),

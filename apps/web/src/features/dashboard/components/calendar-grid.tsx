@@ -74,6 +74,7 @@ export function CalendarLegend() {
 
 // A dense grid that stays tabular on phones (UI-57): it scrolls sideways inside its own
 // bordered region with the names fixed at the start edge; the page never scrolls sideways.
+// `relative` keeps the cells' screen-reader text inside that region, or it widens the page.
 export function CalendarGrid({
   label,
   dates,
@@ -88,7 +89,7 @@ export function CalendarGrid({
   return (
     <section
       aria-label={label}
-      className="overflow-x-auto rounded-lg border bg-card outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="relative overflow-x-auto rounded-lg border bg-card outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <table className="w-full border-separate border-spacing-0 text-sm">
         <caption className="sr-only">{label}</caption>
