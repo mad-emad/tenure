@@ -155,7 +155,8 @@ function AdminAssetHistory({ employeeId }: { employeeId: string }) {
 }
 
 function AdminAssetsTab({ employeeId }: { employeeId: string }) {
-  const [view, setView] = useTabParam("assetsView", "current");
+  // Nested in the profile's own tabs: keep its `tab`, or switching would leave the Assets tab.
+  const [view, setView] = useTabParam("assetsView", "current", { keep: ["tab"] });
   return (
     <section aria-labelledby="assets-tab-heading" className="flex flex-col gap-4">
       <h2 id="assets-tab-heading" className="text-lg font-semibold">

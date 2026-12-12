@@ -43,17 +43,24 @@ export function Tabs({
 }
 
 /**
- * The chosen in-page tab, kept in the query string so it survives reload (section 5).
+ * The chosen in-page tab, kept in the query string so it survives reload (section 5). Switching
+ * clears the rest of the query string, the tables' state, except the keys in `keep`: tabs nested
+ * inside another tab keep their parent's param (`keep: ["tab"]`), so the sub-view stays linkable
+ * and the parent tab stays open.
  * @public
  */
 export function useTabParam(
   param: string,
   defaultValue: string,
+  options: { keep?: readonly string[] } = {},
 ): [string, (value: string) => void] {
   const search = useSearchParams();
   // A tab owns its query string. Reset core keys even when a debounced search is still queued.
   const keys = new Set(["sort", "page", "pageSize", "q", ...search.keys()]);
   keys.delete(param);
+  for (const key of options.keep ?? []) {
+    keys.delete(key);
+  }
   const parsers = Object.fromEntries([...keys].map((key) => [key, parseAsString]));
   const [state, setState] = useQueryStates(
     { ...parsers, [param]: parseAsString.withDefault(defaultValue) },

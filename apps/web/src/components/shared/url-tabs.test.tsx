@@ -71,3 +71,59 @@ it.each([
     });
   },
 );
+
+function NestedTabs() {
+  const [tab, setTab] = useTabParam("tab", "overview");
+  return (
+    <>
+      <button type="button" onClick={() => setTab("overview")}>
+        Overview
+      </button>
+      <output aria-label="Profile tab">{tab}</output>
+      {tab === "assets" ? <AssetViews /> : null}
+    </>
+  );
+}
+
+function AssetViews() {
+  const [view, setView] = useTabParam("assetsView", "current", { keep: ["tab"] });
+  return (
+    <>
+      <button type="button" onClick={() => setView("current")}>
+        Currently held
+      </button>
+      <button type="button" onClick={() => setView("previous")}>
+        Previously held
+      </button>
+      <output aria-label="Asset view">{view}</output>
+    </>
+  );
+}
+
+it("keeps the parent tab when a nested tab switches, and the parent still clears it", async () => {
+  const search = "?tab=assets&sort=name&page=2&q=old";
+  window.history.replaceState(null, "", search);
+  // The mocked `useSearchParams` reads the location, so follow each update as Next.js would.
+  const onUrlUpdate = vi.fn<(event: UrlUpdateEvent) => void>((event) => {
+    window.history.replaceState(null, "", event.queryString === "" ? "/" : event.queryString);
+  });
+  render(
+    <NuqsTestingAdapter searchParams={search} onUrlUpdate={onUrlUpdate} hasMemory>
+      <NestedTabs />
+    </NuqsTestingAdapter>,
+  );
+  const user = userEvent.setup();
+  const lastQuery = () => onUrlUpdate.mock.lastCall?.[0].queryString;
+
+  await user.click(screen.getByRole("button", { name: "Previously held" }));
+  await waitFor(() => expect(lastQuery()).toBe("?tab=assets&assetsView=previous"));
+  expect(screen.getByRole("status", { name: "Profile tab" }).textContent).toBe("assets");
+  expect(screen.getByRole("status", { name: "Asset view" }).textContent).toBe("previous");
+
+  await user.click(screen.getByRole("button", { name: "Currently held" }));
+  await waitFor(() => expect(lastQuery()).toBe("?tab=assets"));
+
+  await user.click(screen.getByRole("button", { name: "Previously held" }));
+  await user.click(screen.getByRole("button", { name: "Overview" }));
+  await waitFor(() => expect(lastQuery()).toBe(""));
+});
