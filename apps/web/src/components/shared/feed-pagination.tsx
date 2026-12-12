@@ -1,6 +1,16 @@
 "use client";
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
+import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
+
+/** The last page of a feed; an empty feed has one, empty, page. */
+export function lastPageOf(total: number, pageSize: number): number {
+  return Math.max(1, Math.ceil(total / pageSize));
+}
+
+// The pager under a paged feed. When the current page is past the last one (its last items were
+// read, removed or deleted), it moves the feed back to the last page, so the feed shows items or
+// its empty state rather than a blank card (UI-44).
 export function FeedPagination({
   page,
   pageSize,
@@ -12,7 +22,10 @@ export function FeedPagination({
   total: number;
   onPageChange: (page: number) => void;
 }) {
-  const totalPages = Math.max(1, Math.ceil(total / pageSize));
+  const totalPages = lastPageOf(total, pageSize);
+  useEffect(() => {
+    if (page > totalPages) onPageChange(totalPages);
+  }, [page, totalPages, onPageChange]);
   if (totalPages === 1 && page === 1) return null;
   return (
     <nav
