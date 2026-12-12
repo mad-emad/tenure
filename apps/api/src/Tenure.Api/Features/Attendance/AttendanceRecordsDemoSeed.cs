@@ -49,7 +49,22 @@ public sealed class AttendanceRecordsDemoSeed(AppDbContext db, OrgClock clock) :
         }
 
         AddToday(story);
-        AddCorrections(story);
+        var submissions = AddCorrections(story);
+        await db.SaveChangesAsync(ct);
+
+        // The insert stamps CreatedAt with now. A correction is asked for at 09:00 on the working
+        // day after the day it corrects, and never after its decision (SEED-06).
+        foreach (var (correction, submitted) in submissions)
+        {
+            db.Entry(correction).Property(row => row.CreatedAt).CurrentValue = new[]
+            {
+                submitted,
+                story.Now,
+                correction.DecidedAt ?? story.Now,
+            }.Min();
+        }
+
+        await db.SaveChangesAsync(ct);
     }
 
     // SEED-20: every working day from max(T−60, joining) to min(WD−1, last day), except the
@@ -205,17 +220,29 @@ public sealed class AttendanceRecordsDemoSeed(AppDbContext db, OrgClock clock) :
     /// <summary>A decision is seeded at 10:00 local on its day.</summary>
     private static readonly TimeOnly DecisionTime = new(10, 0);
 
-    private void AddCorrections(Story story)
+    /// <summary>A correction is asked for at 09:00 local.</summary>
+    private static readonly TimeOnly SubmissionTime = new(9, 0);
+
+    private List<(AttendanceCorrection Correction, DateTimeOffset Submitted)> AddCorrections(
+        Story story
+    )
     {
+        var added = new List<(AttendanceCorrection, DateTimeOffset)>();
         foreach (var seed in Corrections)
         {
-            AddCorrection(story, seed);
+            if (AddCorrection(story, seed) is { } correction)
+            {
+                var asked = story.Calendar.OnOrAfter(correction.Date.AddDays(1));
+                added.Add((correction, story.At(asked, SubmissionTime)));
+            }
         }
+
+        return added;
     }
 
     // A time the correction does not change is the rule's time for that day. Without its
     // requester or approver in the roster, a correction is left out.
-    private void AddCorrection(Story story, CorrectionSeed seed)
+    private AttendanceCorrection? AddCorrection(Story story, CorrectionSeed seed)
     {
         var date = story.Calendar.Before(seed.WorkingDaysBack);
         if (
@@ -224,7 +251,7 @@ public sealed class AttendanceRecordsDemoSeed(AppDbContext db, OrgClock clock) :
             || !Story.Employed(person, date)
         )
         {
-            return;
+            return null;
         }
 
         var rule = Regular(story, seed.Number, date, LeavePortion.None);
@@ -250,6 +277,7 @@ public sealed class AttendanceRecordsDemoSeed(AppDbContext db, OrgClock clock) :
 
         db.Add(correction);
         story.Context.Register($"attendance-correction:{seed.Key}", correction.Id);
+        return correction;
     }
 
     private void AddDay(Guid employeeId, DateOnly date, List<SeedPunch> punches)

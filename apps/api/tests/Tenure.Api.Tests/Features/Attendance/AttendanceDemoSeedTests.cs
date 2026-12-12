@@ -154,6 +154,21 @@ public sealed class AttendanceDemoSeedTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Req", "SEED-06")]
+    public async Task Each_correction_is_asked_for_after_its_day_and_before_its_decision()
+    {
+        var corrections = await _db.Set<AttendanceCorrection>().ToListAsync(Ct);
+
+        Assert.NotEmpty(corrections);
+        Assert.All(corrections, c =>
+        {
+            Assert.True(c.CreatedAt < P);
+            Assert.True(c.CreatedAt > OrgClock.ToInstant(c.Date, new TimeOnly(23, 59), Zone));
+            Assert.True(c.DecidedAt is null || c.CreatedAt <= c.DecidedAt);
+        });
+    }
+
+    [Fact]
     [Trait("Req", "SEED-23")]
     public async Task Today_has_the_check_ins_whose_time_has_come_and_none_for_the_demo_people()
     {
