@@ -33,9 +33,13 @@ export type ChartSpec = {
 
 const statusTones = new Set<ChartColor>(["success", "warning", "danger", "info", "neutral"]);
 
-/** The CSS colour of a chart token or a status tone (`-foreground`, UI-08). */
+/**
+ * The CSS colour of a chart token or a status tone (`-foreground`, UI-08). It reads the raw HSL
+ * tokens: the `--color-*` names exist only inside Tailwind's `@theme inline`, so the browser never
+ * sees them.
+ */
 export function chartColor(color: ChartColor): string {
-  return statusTones.has(color) ? `var(--color-${color}-foreground)` : `var(--color-${color})`;
+  return statusTones.has(color) ? `hsl(var(--${color}-foreground))` : `hsl(var(--${color}))`;
 }
 
 const sliceOrder: ChartColor[] = [
