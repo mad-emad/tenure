@@ -45,35 +45,20 @@ public static class GetExitCounts
         CancellationToken ct
     )
     {
+        // One COUNT per tab in the database, through the list's own tab predicates, so a count
+        // always equals the total of its tab and no exit row is loaded (EXIT-32).
         var today = clock.Today;
-        var rows = await ListExits
+        var query = ListExits
             .BuildBaseQuery(db, filter.Kind, filter.CompanyId, filter.DepartmentId)
-            .WhereSearch(filter.Q, r => r.EmployeeName, r => r.EmployeeNumber)
-            .Select(r => new { r.Status, r.LastWorkingDate })
-            .ToListAsync(ct);
-
-        var waiting = 0;
-        var inExitProcess = 0;
-        var exited = 0;
-        var rejected = 0;
-        foreach (var row in rows)
-        {
-            switch (ExitsRules.TabOf(row.Status, row.LastWorkingDate, today))
-            {
-                case ExitTab.Waiting:
-                    waiting++;
-                    break;
-                case ExitTab.InExitProcess:
-                    inExitProcess++;
-                    break;
-                case ExitTab.Exited:
-                    exited++;
-                    break;
-                case ExitTab.Rejected:
-                    rejected++;
-                    break;
-            }
-        }
+            .WhereSearch(filter.Q, r => r.EmployeeName, r => r.EmployeeNumber);
+        var waiting = await ListExits.ApplyTabFilter(query, ExitTab.Waiting, today).CountAsync(ct);
+        var inExitProcess = await ListExits
+            .ApplyTabFilter(query, ExitTab.InExitProcess, today)
+            .CountAsync(ct);
+        var exited = await ListExits.ApplyTabFilter(query, ExitTab.Exited, today).CountAsync(ct);
+        var rejected = await ListExits
+            .ApplyTabFilter(query, ExitTab.Rejected, today)
+            .CountAsync(ct);
 
         return TypedResults.Ok(new Response(waiting, inExitProcess, exited, rejected));
     }

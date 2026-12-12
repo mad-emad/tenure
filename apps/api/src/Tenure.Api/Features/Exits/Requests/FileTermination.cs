@@ -4,7 +4,6 @@ using Tenure.Api.Common.Activity;
 using Tenure.Api.Common.Auth;
 using Tenure.Api.Common.Contracts;
 using Tenure.Api.Common.Endpoints;
-using Tenure.Api.Common.Errors;
 using Tenure.Api.Common.Persistence;
 using Tenure.Api.Common.Time;
 using Tenure.Api.Features.Exits.Domain;
@@ -68,10 +67,7 @@ public static class FileTermination
         );
         await ExitApproval.EnsureNotDemoPersonAsync(db, employee.Id, ct);
 
-        if (employee.EndDate is not null)
-        {
-            throw DomainException.StateChanged("endDateSet");
-        }
+        ExitApproval.EnsureNoEndDate(employee);
 
         ExitsRules.ValidateLastWorkingDate(
             request.LastWorkingDate,
@@ -79,7 +75,7 @@ public static class FileTermination
             clock.Today
         );
 
-        await ExitApproval.EnsureNoWaitingRequestAsync(db, employee.Id, ct);
+        await ExitApproval.EnsureNoWaitingRequestAsync(db, employee.Id, "employeeId", ct);
 
         var exit = new ExitRequest(
             employee.Id,

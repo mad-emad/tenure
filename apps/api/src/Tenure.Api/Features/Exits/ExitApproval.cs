@@ -7,18 +7,29 @@ using Tenure.Api.Common.Notifications;
 using Tenure.Api.Common.Persistence;
 using Tenure.Api.Common.Time;
 using Tenure.Api.Features.Exits.Domain;
+using Tenure.Api.Features.People.Domain;
 
 namespace Tenure.Api.Features.Exits;
 
 /// <summary>
-/// Shared exit helpers: demo-person protection (DEMO-22), X-47 automatic approval (EXIT-10),
-/// and exit notifications (EXIT-33).
+/// Shared exit helpers: one Waiting request and no end date (EXIT-04), demo-person protection
+/// (DEMO-22), X-47 automatic approval (EXIT-10), and exit notifications (EXIT-33).
 /// </summary>
 internal static class ExitApproval
 {
+    /// <summary>The <c>currentStatus</c> of a refusal because the person already has an end date.</summary>
+    public const string EndDateSet = "endDateSet";
+
+    /// <summary>
+    /// EXIT-04: at most one Waiting exit request per person (409 <c>common.conflict</c>). A
+    /// termination names <paramref name="field"/> so the Admin's form shows it on the employee; a
+    /// resignation passes null, so the refusal is the form's own error and never says that a
+    /// hidden termination is Waiting (EXIT-30).
+    /// </summary>
     public static async Task EnsureNoWaitingRequestAsync(
         AppDbContext db,
         Guid employeeId,
+        string? field,
         CancellationToken ct
     )
     {
@@ -30,7 +41,23 @@ internal static class ExitApproval
                 )
         )
         {
-            throw DomainException.Taken("employeeId");
+            throw field is null
+                ? new DomainException(CommonErrors.Conflict)
+                : DomainException.Taken(field);
+        }
+    }
+
+    /// <summary>
+    /// EXIT-04, EXIT-14: no exit is filed or approved for a person who already has an end date.
+    /// At approval the date was set by "End employment" while the request waited, and approving
+    /// would overwrite it; the change of plan belongs on the employee, and the request can still
+    /// be rejected or withdrawn.
+    /// </summary>
+    public static void EnsureNoEndDate(Employee employee)
+    {
+        if (employee.EndDate is not null)
+        {
+            throw DomainException.StateChanged(EndDateSet);
         }
     }
 
@@ -119,6 +146,14 @@ internal static class ExitApproval
             await directory.EnsureMayLeaveAsync(request.EmployeeId, ct);
         }
         catch (DomainException) when (skipIfBlocked)
+        {
+            return false;
+        }
+
+        // As a manual approval (EnsureNoEndDate), read after the organization lock above; the step
+        // stays Waiting for an Admin to reject (X-47: a failing approval-time check skips it).
+        var employee = await db.RequireAsync<Employee>(request.EmployeeId, ct);
+        if (employee.EndDate is not null)
         {
             return false;
         }

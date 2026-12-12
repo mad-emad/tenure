@@ -143,7 +143,12 @@ public sealed record ExitDetailResponse(
             : null;
         var targetProtected =
             access.IsAdmin && await ExitApproval.IsDemoPersonAsync(db, exit.EmployeeId, ct);
-        var can = await ComputeAccessAsync(access, exit, targetProtected, ct);
+        var can = await ComputeAccessAsync(
+            access,
+            exit,
+            targetProtected || employee.EndDate is not null,
+            ct
+        );
 
         return new ExitDetailResponse(
             exit.Id,
@@ -177,10 +182,12 @@ public sealed record ExitDetailResponse(
         );
     }
 
+    // `approvalBlocked`: a protected demo person (DEMO-22), or a person who already has an end
+    // date (ExitApproval.EnsureNoEndDate); rejecting stays possible.
     private static async Task<ExitAccess> ComputeAccessAsync(
         Access access,
         ExitRequest exit,
-        bool targetProtected,
+        bool approvalBlocked,
         CancellationToken ct
     )
     {
@@ -192,7 +199,7 @@ public sealed record ExitDetailResponse(
         return new ExitAccess(
             Edit: isFiler && isWaiting,
             Withdraw: isFiler && isWaiting,
-            Approve: canDecide && !targetProtected,
+            Approve: canDecide && !approvalBlocked,
             Reject: canDecide,
             ManageAttachments: isFiler && isWaiting
         );

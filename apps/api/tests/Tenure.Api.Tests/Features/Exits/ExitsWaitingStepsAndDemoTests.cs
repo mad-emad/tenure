@@ -43,6 +43,8 @@ public sealed class ExitsWaitingStepsAndDemoTests(TestHost host)
             HasAudit = await db.Set<AuditEvent>()
                 .AnyAsync(e => e.EntityId == exit.Id && e.Action == "approval.auto-approved", Ct),
         });
+        // X-47's wording, the same in every module.
+        Assert.Equal("Approved automatically: no other approver", exit.DecisionNote);
         Assert.Equal(org.Today.AddDays(10), result.Employee.EndDate);
         Assert.Equal(EmploymentEndReason.Terminated, result.Employee.EndReason);
         Assert.True(result.HasAudit);
@@ -92,6 +94,58 @@ public sealed class ExitsWaitingStepsAndDemoTests(TestHost host)
         );
         Assert.Equal(ExitRequestStatus.Approved, status.Status);
         Assert.Null(status.DecidedBy);
+    }
+
+    [Fact]
+    [Trait("Req", "X-47")]
+    [Trait("Req", "EXIT-04")]
+    [Trait("Req", "EXIT-14")]
+    public async Task Automatic_approval_skips_a_person_whose_employment_was_already_ended()
+    {
+        var org = await TestOrganization.CreateAsync(await host.ApiAsync(), Ct);
+        var secondAdmin = await org.AddPersonAsync(
+            Ct,
+            "Second Admin",
+            admin: true,
+            joiningDate: org.Today.AddDays(-30)
+        );
+        var staff = await org.AddPersonAsync(Ct, "Already Ended");
+        using var proposer = await AuthedClient.ForAsync(org.Admin, Ct);
+        var exit = await ExitsTestData.FileTerminationAsync(
+            proposer,
+            staff.Id,
+            org.Today.AddDays(10),
+            Ct
+        );
+
+        // "End employment" records the person's end date while the termination waits; then the
+        // only other Admin leaves, so no one may decide and the daily run looks at the request.
+        await org.WriteAsync(
+            async (_, db) =>
+            {
+                var people = await db.Set<Employee>()
+                    .Where(e => e.Id == staff.Id || e.Id == secondAdmin.Id)
+                    .ToDictionaryAsync(e => e.Id, Ct);
+                people[staff.Id].EndEmployment(org.Today.AddDays(3), EmploymentEndReason.Other);
+                people[secondAdmin.Id]
+                    .EndEmployment(org.Today.AddDays(-1), EmploymentEndReason.Resigned);
+            },
+            Ct
+        );
+
+        await RunDailyTaskAsync(org);
+
+        var after = await org.ReadAsync(async db => new
+        {
+            Employee = await db.Set<Employee>().SingleAsync(e => e.Id == staff.Id, Ct),
+            Status = await db.Set<ExitRequest>()
+                .Where(e => e.Id == exit.Id)
+                .Select(e => e.Status)
+                .SingleAsync(Ct),
+        });
+        Assert.Equal(ExitRequestStatus.Waiting, after.Status);
+        Assert.Equal(org.Today.AddDays(3), after.Employee.EndDate);
+        Assert.Equal(EmploymentEndReason.Other, after.Employee.EndReason);
     }
 
     [Fact]

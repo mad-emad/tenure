@@ -4,7 +4,6 @@ using Tenure.Api.Common.Activity;
 using Tenure.Api.Common.Auth;
 using Tenure.Api.Common.Contracts;
 using Tenure.Api.Common.Endpoints;
-using Tenure.Api.Common.Errors;
 using Tenure.Api.Common.Persistence;
 using Tenure.Api.Common.Time;
 using Tenure.Api.Features.Exits.Domain;
@@ -53,10 +52,7 @@ public static class FileResignation
     {
         await using var transaction = await db.Database.BeginTransactionAsync(ct);
         var employee = await db.RequireAsync<Employee>(user.EmployeeId, ct);
-        if (employee.EndDate is not null)
-        {
-            throw DomainException.StateChanged("endDateSet");
-        }
+        ExitApproval.EnsureNoEndDate(employee);
 
         ExitsRules.ValidateLastWorkingDate(
             request.LastWorkingDate,
@@ -67,7 +63,7 @@ public static class FileResignation
         // EXIT-15: last Admin and last compensation holder cannot resign.
         await directory.EnsureMayLeaveAsync(employee.Id, ct);
 
-        await ExitApproval.EnsureNoWaitingRequestAsync(db, employee.Id, ct);
+        await ExitApproval.EnsureNoWaitingRequestAsync(db, employee.Id, null, ct);
 
         var exit = new ExitRequest(
             employee.Id,

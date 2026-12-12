@@ -7,6 +7,7 @@ using Tenure.Api.Features.Compensation.Domain;
 using Tenure.Api.Features.Exits.Domain;
 using Tenure.Api.Features.Exits.Requests;
 using Tenure.Api.Features.People.Domain;
+using Tenure.Api.Features.People.Employees;
 using Tenure.Api.Tests.Support;
 
 namespace Tenure.Api.Tests.Features.Exits;
@@ -101,6 +102,61 @@ public sealed class ExitDecisionsEndpointsTests(TestHost host)
             )
         )!;
         Assert.Equal([pastExit.Id], page.Items.Select(i => i.Id));
+    }
+
+    [Fact]
+    [Trait("Req", "EXIT-04")]
+    [Trait("Req", "EXIT-14")]
+    [Trait("Req", "PPL-44")]
+    public async Task Approval_is_refused_once_end_employment_has_set_an_end_date()
+    {
+        var org = await TestOrganization.CreateAsync(await host.ApiAsync(), Ct);
+        var staff = await org.AddPersonAsync(Ct, "Ines Ended", joiningDate: org.Today.AddDays(-30));
+        using var employee = await AuthedClient.ForAsync(staff, Ct);
+        using var admin = await AuthedClient.ForAsync(org.Admin, Ct);
+        var exit = await ExitsTestData.FileResignationAsync(employee, org.Today.AddDays(10), Ct);
+
+        using var ended = await admin.PostAsJsonAsync(
+            $"/api/v1/employees/{staff.Id}/end-employment",
+            new EndEmployment.Request
+            {
+                EndDate = org.Today.AddDays(-1),
+                Reason = EmploymentEndReason.Other,
+            },
+            Ct
+        );
+        Assert.Equal(HttpStatusCode.NoContent, ended.StatusCode);
+
+        using var detailResp = await admin.GetAsync($"/api/v1/exits/{exit.Id}", Ct);
+        var detail = await detailResp.Content.ReadFromJsonAsync<ExitDetailResponse>(
+            ExitsTestData.Json,
+            Ct
+        );
+        Assert.False(detail!.Can.Approve);
+        Assert.True(detail.Can.Reject);
+
+        using var approve = await admin.PostAsJsonAsync(
+            $"/api/v1/exits/{exit.Id}/approve",
+            new ApproveExit.Request(),
+            Ct
+        );
+        var problem = await Problems.AssertAsync(
+            approve,
+            HttpStatusCode.Conflict,
+            "common.state_changed"
+        );
+        Assert.Equal("endDateSet", problem.GetProperty("currentStatus").GetString());
+        var after = await org.ReadAsync(async db => new
+        {
+            Employee = await db.Set<Employee>().SingleAsync(e => e.Id == staff.Id, Ct),
+            Status = await db.Set<ExitRequest>()
+                .Where(e => e.Id == exit.Id)
+                .Select(e => e.Status)
+                .SingleAsync(Ct),
+        });
+        Assert.Equal(org.Today.AddDays(-1), after.Employee.EndDate);
+        Assert.Equal(EmploymentEndReason.Other, after.Employee.EndReason);
+        Assert.Equal(ExitRequestStatus.Waiting, after.Status);
     }
 
     private static async Task AssertOpenItemsWithoutLoanAmountAsync(

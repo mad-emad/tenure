@@ -167,7 +167,7 @@ public static class ListExits
         return query;
     }
 
-    private static IQueryable<Row> ApplyTabFilter(
+    internal static IQueryable<Row> ApplyTabFilter(
         IQueryable<Row> query,
         ExitTab tab,
         DateOnly today

@@ -18,7 +18,7 @@ public static class ExitsRules
 {
     public const int MaxAttachments = 5;
     public const int MaxDaysAhead = 365;
-    public const string AutoApprovalNote = "Approved automatically (no other approver).";
+    public const string AutoApprovalNote = "Approved automatically: no other approver";
 
     /// <summary>Derives the Admin exit list tab from status and last working day (EXIT-32).</summary>
     public static ExitTab TabOf(

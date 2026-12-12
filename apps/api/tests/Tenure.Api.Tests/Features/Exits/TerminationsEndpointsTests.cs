@@ -37,7 +37,7 @@ public sealed class TerminationsEndpointsTests(TestHost host)
         Assert.Equal(ExitRequestStatus.Waiting, term.Status);
         Assert.False(term.DiscussedWithEmployee);
 
-        await AssertHiddenFromTargetAsync(target, term.Id);
+        await AssertHiddenFromTargetAsync(target, term.Id, org.Today.AddDays(5));
         await ApproveByOtherAdminAndVerifyNotificationsAsync(
             org,
             proposer,
@@ -66,13 +66,30 @@ public sealed class TerminationsEndpointsTests(TestHost host)
         await Problems.AssertAsync(selfTerm, HttpStatusCode.Forbidden, "people.self_change");
     }
 
-    private static async Task AssertHiddenFromTargetAsync(HttpClient target, Guid exitId)
+    private static async Task AssertHiddenFromTargetAsync(
+        HttpClient target,
+        Guid exitId,
+        DateOnly lastWorkingDate
+    )
     {
         using var myResp = await target.GetAsync("/api/v1/me/exit", Ct);
         var my = (await myResp.Content.ReadFromJsonAsync<MyExitResponse>(ExitsTestData.Json, Ct))!;
         Assert.Null(my.Current);
         Assert.Empty(my.History);
+        // EXIT-04 vs EXIT-30: the one-Waiting-request rule refuses the resignation, but names no
+        // field and so says nothing about the hidden termination; the form shows its own error.
         Assert.True(my.CanFileResignation);
+        using var resign = await target.PostAsJsonAsync(
+            "/api/v1/me/exit",
+            new FileResignation.Request { LastWorkingDate = lastWorkingDate, Reason = "Leaving." },
+            Ct
+        );
+        var refusal = await Problems.AssertAsync(
+            resign,
+            HttpStatusCode.Conflict,
+            "common.conflict"
+        );
+        Assert.False(refusal.TryGetProperty("field", out _));
 
         using var direct = await target.GetAsync($"/api/v1/exits/{exitId}", Ct);
         Assert.Equal(HttpStatusCode.Forbidden, direct.StatusCode);

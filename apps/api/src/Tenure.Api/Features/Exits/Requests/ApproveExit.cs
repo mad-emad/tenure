@@ -61,15 +61,19 @@ public static class ApproveExit
         exit.EnsureWaiting();
         await ExitApproval.EnsureNotDemoPersonAsync(db, exit.EmployeeId, ct);
 
+        // EXIT-15: re-check last Admin / last compensation holder at approval, also for terminations.
+        await directory.EnsureMayLeaveAsync(exit.EmployeeId, ct);
+
+        // Read after the organization lock, which "End employment" also takes (DM-151), so an end
+        // date recorded meanwhile is seen and never overwritten (EXIT-04, EXIT-14, PPL-44).
+        var employee = await db.RequireAsync<Employee>(exit.EmployeeId, ct);
+        ExitApproval.EnsureNoEndDate(employee);
+
         if (!ExitsRules.CanApproveOnDate(exit.LastWorkingDate, clock.Today))
         {
             throw new DomainException(ExitsErrors.LastDayPassed);
         }
 
-        // EXIT-15: re-check last Admin / last compensation holder at approval, also for terminations.
-        await directory.EnsureMayLeaveAsync(exit.EmployeeId, ct);
-
-        var employee = await db.RequireAsync<Employee>(exit.EmployeeId, ct);
         exit.Approve(user.EmployeeId, clock.Now, clock.Today, request.Note);
         await directory.EndEmploymentAsync(
             exit.EmployeeId,
