@@ -110,8 +110,23 @@ function Decision({ record, approve, close }: Detail & { approve: boolean; close
     </FormDialog>
   );
 }
-function Files({ record }: Detail) {
+// Runs a change to the request; on 409 `state_changed` (decided or withdrawn meanwhile) it reloads
+// the request so its status and actions are current, and rethrows for the dialog (X-43).
+function useExitChange(record: ExitDetailResponse) {
   const refresh = useInvalidateExits();
+  const reload = () => refresh(record.id, record.employee.id);
+  return async (change: () => Promise<unknown>) => {
+    try {
+      await change();
+    } catch (error) {
+      refreshOnStateChanged(error, reload);
+      throw error;
+    }
+    await reload();
+  };
+}
+function Files({ record }: Detail) {
+  const run = useExitChange(record);
   const add = useAddExitAttachment(),
     remove = useDeleteExitAttachment();
   const { id } = record;
@@ -125,21 +140,15 @@ function Files({ record }: Detail) {
         { key: "sample/contract.pdf", label: "Contract" },
         { key: "sample/certificate.pdf", label: "Certificate" },
       ]}
-      upload={async (data) => {
-        await add.mutateAsync({ id, data });
-        await refresh(id, record.employee.id);
-      }}
-      detach={async (attachmentId) => {
-        await remove.mutateAsync({ id, attachmentId });
-        await refresh(id, record.employee.id);
-      }}
+      upload={(data) => run(() => add.mutateAsync({ id, data }))}
+      detach={(attachmentId) => run(() => remove.mutateAsync({ id, attachmentId }))}
     />
   );
 }
 function Actions({ record, admin }: Detail & { admin: boolean }) {
   const [action, setAction] = useState<"edit" | "withdraw" | "approve" | "reject" | null>(null);
   const close = () => setAction(null);
-  const refresh = useInvalidateExits();
+  const run = useExitChange(record);
   const router = useRouter();
   const withdraw = useWithdrawExit();
   const { can } = record;
@@ -170,15 +179,16 @@ function Actions({ record, admin }: Detail & { admin: boolean }) {
           onOpenChange={(open) => {
             if (!open) close();
           }}
-          title="Withdraw exit request?"
+          title={`Withdraw the ${record.kind} of ${record.employee.name}?`}
           description="This removes the request and all its attachments."
           confirmLabel="Withdraw request"
           destructive
-          onConfirm={async () => {
-            await withdraw.mutateAsync({ id: record.id });
-            if (admin) router.replace(routes.admin.exits);
-            await refresh(record.id, record.employee.id);
-          }}
+          onConfirm={() =>
+            run(async () => {
+              await withdraw.mutateAsync({ id: record.id });
+              if (admin) router.replace(routes.admin.exits);
+            })
+          }
         />
       ) : null}
       {action === "approve" || action === "reject" ? (

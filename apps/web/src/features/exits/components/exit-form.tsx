@@ -15,8 +15,9 @@ import {
   useUpdateExit,
 } from "@/lib/api/generated/exits/exits";
 import type { ExitDetailResponse } from "@/lib/api/generated/model";
-import { applyProblemDetails, refreshOnStateChanged } from "@/lib/api/problem";
-import { exitSchema } from "../schemas";
+import { refreshOnStateChanged } from "@/lib/api/problem";
+import { applyExitProblem } from "../problems";
+import { exitSchema, toExitRequest } from "../schemas";
 import { useInvalidateExits } from "../hooks/use-invalidate-exits";
 
 type Values = z.infer<typeof exitSchema>;
@@ -62,6 +63,11 @@ function EmployeeField({ control }: { control: Control<Values> }) {
     />
   );
 }
+// The radio group's value for a recorded answer; a resignation has none.
+function answerOf(discussed: boolean | null | undefined): Values["discussedWithEmployee"] {
+  if (discussed === true) return "yes";
+  return discussed === false ? "no" : null;
+}
 function useExitForm({ record, termination, close, onSaved }: Props) {
   const form = useForm<Values>({
     resolver: zodResolver(exitSchema),
@@ -69,7 +75,7 @@ function useExitForm({ record, termination, close, onSaved }: Props) {
       employeeId: record?.employee.id ?? "",
       reason: record?.reason ?? "",
       lastWorkingDate: record?.lastWorkingDate ?? "",
-      discussedWithEmployee: record?.discussedWithEmployee ?? null,
+      discussedWithEmployee: termination ? answerOf(record?.discussedWithEmployee) : null,
     },
   });
   const resign = useFileResignation(),
@@ -86,11 +92,7 @@ function useExitForm({ record, termination, close, onSaved }: Props) {
       form.setError("discussedWithEmployee", { message: "Choose yes or no." });
       return;
     }
-    const data = {
-      lastWorkingDate,
-      reason,
-      discussedWithEmployee: termination ? discussedWithEmployee : null,
-    };
+    const data = toExitRequest(values, termination);
     try {
       const saved = record
         ? await update.mutateAsync({ id: record.id, data })
@@ -102,7 +104,7 @@ function useExitForm({ record, termination, close, onSaved }: Props) {
       onSaved?.(saved.id);
     } catch (error) {
       if (record) refreshOnStateChanged(error, () => refresh(record.id, record.employee.id));
-      applyProblemDetails(form, error);
+      applyExitProblem(form, error, !termination && !record);
     }
   }
   return { form, submit };
@@ -130,24 +132,13 @@ export function ExitForm(props: Props) {
         <Field
           control={form.control}
           name="discussedWithEmployee"
-          variant="custom"
+          variant="radio-group"
           label="Discussed with the employee?"
           required
-          render={(field, control) => (
-            <div {...control} className="flex gap-4">
-              {[true, false].map((value) => (
-                <label className="flex items-center gap-2" key={String(value)}>
-                  <input
-                    type="radio"
-                    name={field.name}
-                    checked={field.value === value}
-                    onChange={() => field.onChange(value)}
-                  />
-                  {value ? "Yes" : "No"}
-                </label>
-              ))}
-            </div>
-          )}
+          options={[
+            { value: "yes", label: "Yes" },
+            { value: "no", label: "No" },
+          ]}
         />
       ) : null}
     </FormDialog>
