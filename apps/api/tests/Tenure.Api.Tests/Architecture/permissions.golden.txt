@@ -92,6 +92,7 @@ GET /api/v1/companies/{id:guid} Admin
 PUT /api/v1/companies/{id:guid} Admin
 DELETE /api/v1/companies/{id:guid}/logo Admin
 PUT /api/v1/companies/{id:guid}/logo Admin
+GET /api/v1/dashboard Admin
 GET /api/v1/departments SignedIn
 POST /api/v1/departments Admin
 GET /api/v1/departments/options SignedIn
@@ -223,6 +224,7 @@ POST /api/v1/me/exit SignedIn
 GET /api/v1/me/expense-requests SignedIn
 POST /api/v1/me/expense-requests SignedIn
 GET /api/v1/me/feedback-requests SignedIn
+GET /api/v1/me/home SignedIn
 GET /api/v1/me/leave-balances SignedIn
 GET /api/v1/me/leave-requests SignedIn
 POST /api/v1/me/leave-requests SignedIn
@@ -292,5 +294,7 @@ GET /api/v1/team/attendance-days HasDirectReports
 GET /api/v1/team/expense-requests HasDirectReports
 GET /api/v1/team/leave-calendar HasDirectReports
 GET /api/v1/team/leave-requests HasDirectReports
+GET /api/v1/team/overview HasDirectReports
+GET /api/v1/team/waiting HasDirectReports
 * /health/live Anonymous
 * /health/ready Anonymous
