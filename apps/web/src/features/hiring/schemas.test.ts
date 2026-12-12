@@ -49,3 +49,8 @@ it("keeps compensation out of candidate and offer requests", () => {
     note: "No",
   });
 });
+it("asks for the candidate's response when none is chosen", () => {
+  const result = answerSchema.safeParse({ note: "" });
+  expect(result.success).toBe(false);
+  expect(result.error?.issues[0]?.message).toBe("Choose the candidate's response.");
+});

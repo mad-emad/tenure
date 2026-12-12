@@ -18,7 +18,7 @@ import { notify } from "@/components/shared/notify";
 import { Page } from "@/components/shared/page";
 import { PageHeader } from "@/components/shared/page-header";
 import { useCreateEmployee } from "@/lib/api/generated/people/people";
-import { applyProblemDetails } from "@/lib/api/problem";
+import { ApiError, applyProblemDetails } from "@/lib/api/problem";
 import { routes } from "@/lib/routes";
 import { useInvalidatePeople } from "../hooks/use-invalidate-people";
 import { type NewPersonValues, newPersonSchema, noneValue, type PersonOutput } from "../schemas";
@@ -70,6 +70,23 @@ function initialValues(candidate?: CandidateDetailResponse): NewPersonValues {
     timeType: offer.timeType,
   };
 }
+// Hired by another Admin meanwhile (HIRE-44): reload the candidate, which closes the hire form,
+// so a toast carries the refusal (X-43). Returns whether it handled the error.
+function useHiredMeanwhile(candidate: CandidateDetailResponse | undefined) {
+  const client = useQueryClient();
+  return async (error: unknown) => {
+    const changed =
+      error instanceof ApiError && error.status === 409 && error.code === "common.state_changed";
+    if (candidate === undefined || !changed) return false;
+    notify.problem(error);
+    await Promise.all(
+      [getGetCandidateQueryKey(candidate.id), getListCandidatesQueryKey()].map((queryKey) =>
+        client.invalidateQueries({ queryKey }),
+      ),
+    );
+    return true;
+  };
+}
 type PersonFormProps = {
   candidate?: CandidateDetailResponse;
   pay?: ReactNode;
@@ -78,6 +95,7 @@ type PersonFormProps = {
 export function PersonFormPage({ candidate, pay, onCancel }: PersonFormProps) {
   const client = useQueryClient();
   const hire = useHireCandidate();
+  const hiredMeanwhile = useHiredMeanwhile(candidate);
   const title = candidate ? "Hire candidate" : "Add person";
   const router = useRouter();
   const invalidate = useInvalidatePeople();
@@ -122,7 +140,7 @@ export function PersonFormPage({ candidate, pay, onCancel }: PersonFormProps) {
         setIssued({ id: created.id, link: { name: values.name, link, expiresAt } });
       }
     } catch (error) {
-      applyProblemDetails(form, error);
+      if (!(await hiredMeanwhile(error))) applyProblemDetails(form, error);
     }
   }
 

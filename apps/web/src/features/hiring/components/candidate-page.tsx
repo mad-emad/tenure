@@ -15,7 +15,9 @@ import {
   getListCandidatesQueryKey,
   getListMyFeedbackRequestsQueryKey,
 } from "@/lib/api/generated/hiring/hiring";
+import { refreshOnStateChanged } from "@/lib/api/problem";
 import { routes } from "@/lib/routes";
+import { useInvalidateHiring } from "../hooks/use-invalidate-hiring";
 import { label } from "../schemas";
 import { CandidateForm } from "./candidate-form";
 import { TaskCard, TaskDialog } from "./candidate-tasks";
@@ -84,6 +86,7 @@ function DeleteCandidate({
   const router = useRouter();
   const client = useQueryClient();
   const remove = useDeleteCandidate();
+  const refresh = useInvalidateHiring(id);
   return (
     <ConfirmDialog
       open
@@ -95,7 +98,13 @@ function DeleteCandidate({
       confirmLabel="Delete candidate"
       destructive
       onConfirm={async () => {
-        await remove.mutateAsync({ id });
+        try {
+          await remove.mutateAsync({ id });
+        } catch (error) {
+          // Hired meanwhile (HIRE-05): reload, so the page no longer offers Delete (X-43).
+          refreshOnStateChanged(error, refresh);
+          throw error;
+        }
         await Promise.all(
           [getListCandidatesQueryKey(), getListMyFeedbackRequestsQueryKey()].map((queryKey) =>
             client.invalidateQueries({ queryKey }),

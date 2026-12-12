@@ -1,8 +1,10 @@
 "use client";
-import { parseAsInteger, parseAsString, useQueryStates } from "nuqs";
+import { debounce, parseAsInteger, parseAsString, useQueryStates } from "nuqs";
 import { Page } from "@/components/shared/page";
 import { PageHeader } from "@/components/shared/page-header";
+import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
+import { FieldFrame } from "@/components/shared/field-frame";
 import { CardSkeleton } from "@/components/shared/skeletons";
 import { FeedPagination } from "@/components/shared/feed-pagination";
 import { SelectFilter } from "@/components/shared/data-table/select-filter";
@@ -30,13 +32,22 @@ export function FeedbackPage() {
     <Page>
       <PageHeader title="Feedback requests" />
       <div className="grid items-end gap-3 sm:grid-cols-2">
-        <Input
-          aria-label="Search feedback requests"
-          type="search"
-          placeholder="Search tasks, candidates or jobs"
-          value={state.q}
-          onChange={(event) => void setState({ q: event.target.value, page: null })}
-        />
+        <FieldFrame label="Search feedback requests">
+          {(control) => (
+            <Input
+              {...control}
+              type="search"
+              placeholder="Search tasks, candidates or jobs"
+              value={state.q}
+              onChange={(event) =>
+                void setState(
+                  { q: event.target.value || null, page: null },
+                  { history: "replace", limitUrlUpdates: debounce(300) },
+                )
+              }
+            />
+          )}
+        </FieldFrame>
         <SelectFilter
           label="Task status"
           value={status ?? null}
@@ -51,7 +62,17 @@ export function FeedbackPage() {
         <ErrorState error={query.error} onRetry={() => void query.refetch()} />
       ) : (
         <>
-          {query.data.total === 0 ? <p>No matching feedback requests.</p> : null}
+          {query.data.total === 0 ? (
+            state.q.trim() !== "" || status !== undefined ? (
+              <EmptyState
+                variant="no-results"
+                title="No feedback requests match these filters."
+                onClearFilters={() => void setState({ q: null, status: null, page: null })}
+              />
+            ) : (
+              <EmptyState title="No one has asked you for feedback yet." />
+            )
+          ) : null}
           {query.data.items.map((task) => (
             <TaskCard key={task.id} task={task} />
           ))}

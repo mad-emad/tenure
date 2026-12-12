@@ -55,7 +55,7 @@ export const paySchema = z.object({
   paymentMethod: z.enum(PaymentMethod),
 }) satisfies z.ZodType<UpdateJobOfferPayRequest>;
 export const answerSchema = z.object({
-  answer: z.enum(["accepted", "declined"]),
+  answer: z.enum(["accepted", "declined"], { error: "Choose the candidate's response." }),
   note: z.string().trim().max(500),
 });
 export function toAnswer({

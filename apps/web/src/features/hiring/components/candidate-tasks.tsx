@@ -181,7 +181,13 @@ export function TaskCard({ task }: { task: Task }) {
         confirmLabel="Delete task"
         destructive
         onConfirm={async () => {
-          await remove.mutateAsync({ id: task.candidateId, taskId: task.id });
+          try {
+            await remove.mutateAsync({ id: task.candidateId, taskId: task.id });
+          } catch (error) {
+            // Hired meanwhile (HIRE-05): reload, so the task no longer offers Delete (X-43).
+            refreshOnStateChanged(error, refresh);
+            throw error;
+          }
           await refresh();
         }}
       />
