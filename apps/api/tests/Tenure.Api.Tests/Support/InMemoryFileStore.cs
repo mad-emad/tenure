@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using Tenure.Api.Common.Contracts;
+using Tenure.Api.Common.Files;
 using Tenure.Api.Common.Tenancy;
 
 namespace Tenure.Api.Tests.Support;
@@ -25,10 +26,21 @@ public sealed class InMemoryFileStore(InMemoryFiles files, TenantContext tenant)
         return key;
     }
 
-    public Task<Stream> OpenReadAsync(string key, CancellationToken ct) =>
-        files.Content.TryGetValue(key, out var bytes)
-            ? Task.FromResult<Stream>(new MemoryStream(bytes, writable: false))
-            : throw new FileNotFoundException("No stored file has this key.", key);
+    public Task<Stream> OpenReadAsync(string key, CancellationToken ct)
+    {
+        ct.ThrowIfCancellationRequested();
+        if (files.Content.TryGetValue(key, out var bytes))
+        {
+            return Task.FromResult<Stream>(new MemoryStream(bytes, writable: false));
+        }
+
+        // Samples ship with the application and never go through SaveAsync.
+        var sample = SampleFiles.Find(key)
+            ?? throw new FileNotFoundException("No stored file has this key.", key);
+        return Task.FromResult<Stream>(
+            File.OpenRead(Path.Combine(DiskFileStore.SampleFolder, sample.Name))
+        );
+    }
 
     public Task DeleteAsync(string key, CancellationToken ct)
     {

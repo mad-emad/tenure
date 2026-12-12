@@ -29,4 +29,10 @@ public sealed class DocumentFolder : ITenantOwned, IAudited
     public Guid? CreatedBy { get; private set; }
     public DateTimeOffset UpdatedAt { get; private set; }
     public Guid? UpdatedBy { get; private set; }
+
+    public void Change(string name, string description)
+    {
+        Name = name;
+        Description = description;
+    }
 }

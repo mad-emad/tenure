@@ -1,3 +1,4 @@
+using Tenure.Api.Common.Errors;
 using Tenure.Api.Common.Persistence;
 using Tenure.Api.Common.Tenancy;
 
@@ -43,4 +44,32 @@ public sealed class DocumentType : ITenantOwned, IAudited
     public Guid? CreatedBy { get; private set; }
     public DateTimeOffset UpdatedAt { get; private set; }
     public Guid? UpdatedBy { get; private set; }
+
+    /// <summary>Updates folder, descriptive fields and flags; folder must be an Employee folder (DM-159).</summary>
+    public void Change(
+        DocumentFolder folder,
+        string name,
+        string description,
+        bool isMandatory,
+        bool requiresFile,
+        bool requiresVerification,
+        bool hasExpiry
+    )
+    {
+        if (folder.Kind != DocumentFolderKind.Employee)
+        {
+            throw new InvalidRequestException(
+                "documentFolderId",
+                "Choose an employee document folder."
+            );
+        }
+
+        DocumentFolderId = folder.Id;
+        Name = name;
+        Description = description;
+        IsMandatory = isMandatory;
+        RequiresFile = requiresFile;
+        RequiresVerification = requiresVerification;
+        HasExpiry = hasExpiry;
+    }
 }

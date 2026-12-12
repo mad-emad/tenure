@@ -1,3 +1,5 @@
+using Tenure.Api.Common.Auth;
+using Tenure.Api.Common.Errors;
 using Tenure.Api.Common.Persistence;
 using Tenure.Api.Common.Tenancy;
 
@@ -37,4 +39,52 @@ public sealed class EmployeeDocument : ITenantOwned, IAudited, IHasStatus
     public Guid? CreatedBy { get; private set; }
     public DateTimeOffset UpdatedAt { get; private set; }
     public Guid? UpdatedBy { get; private set; }
+
+    /// <summary>Marks a new document verified without a human decider (DOC-12, X-47).</summary>
+    public void VerifyAutomatically(DateTimeOffset verifiedAt)
+    {
+        EnsureWaiting();
+        Status = EmployeeDocumentStatus.Verified;
+        DecidedBy = null;
+        DecidedAt = verifiedAt;
+        RejectionReason = null;
+    }
+
+    /// <summary>Waiting -> Verified by an Admin other than the owner (DOC-20, DOC-21, AUTHZ-10).</summary>
+    public void Verify(Guid deciderId, DateTimeOffset decidedAt)
+    {
+        EnsureOtherDecider(deciderId);
+        EnsureWaiting();
+        Status = EmployeeDocumentStatus.Verified;
+        DecidedBy = deciderId;
+        DecidedAt = decidedAt;
+        RejectionReason = null;
+    }
+
+    /// <summary>Waiting -> Rejected by an Admin other than the owner (DOC-20, DOC-22, AUTHZ-10).</summary>
+    public void Reject(Guid deciderId, DateTimeOffset decidedAt, string reason)
+    {
+        EnsureOtherDecider(deciderId);
+        EnsureWaiting();
+        Status = EmployeeDocumentStatus.Rejected;
+        DecidedBy = deciderId;
+        DecidedAt = decidedAt;
+        RejectionReason = reason;
+    }
+
+    private void EnsureOtherDecider(Guid deciderId)
+    {
+        if (deciderId == EmployeeId)
+        {
+            throw new DomainException(AccessErrors.DocumentsOwnRequest);
+        }
+    }
+
+    private void EnsureWaiting()
+    {
+        if (Status != EmployeeDocumentStatus.Waiting)
+        {
+            throw DomainException.StateChanged(Status);
+        }
+    }
 }

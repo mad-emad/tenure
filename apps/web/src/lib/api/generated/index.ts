@@ -3,6 +3,7 @@ export * from './announcements/announcements';
 export * from './assets/assets';
 export * from './attendance/attendance';
 export * from './compensation/compensation';
+export * from './documents/documents';
 export * from './exits/exits';
 export * from './expenses/expenses';
 export * from './files/files';

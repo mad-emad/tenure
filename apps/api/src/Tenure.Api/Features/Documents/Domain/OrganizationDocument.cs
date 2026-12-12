@@ -1,3 +1,4 @@
+using Tenure.Api.Common.Errors;
 using Tenure.Api.Common.Persistence;
 using Tenure.Api.Common.Tenancy;
 
@@ -39,4 +40,21 @@ public sealed class OrganizationDocument : ITenantOwned, IAudited
     public Guid? CreatedBy { get; private set; }
     public DateTimeOffset UpdatedAt { get; private set; }
     public Guid? UpdatedBy { get; private set; }
+
+    /// <summary>Updates folder, descriptive fields and expiry; folder must be Organization kind (DM-159).</summary>
+    public void Change(DocumentFolder folder, string name, string description, DateOnly? expiresOn)
+    {
+        if (folder.Kind != DocumentFolderKind.Organization)
+        {
+            throw new InvalidRequestException(
+                "documentFolderId",
+                "Choose an organization document folder."
+            );
+        }
+
+        DocumentFolderId = folder.Id;
+        Name = name;
+        Description = description;
+        ExpiresOn = expiresOn;
+    }
 }

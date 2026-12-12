@@ -41,4 +41,12 @@ public sealed class DocumentTypeField : ITenantOwned, IAudited
     public Guid? CreatedBy { get; private set; }
     public DateTimeOffset UpdatedAt { get; private set; }
     public Guid? UpdatedBy { get; private set; }
+
+    public void Change(string name, CustomFieldType fieldType, bool isMandatory, int position)
+    {
+        Name = name;
+        FieldType = fieldType;
+        IsMandatory = isMandatory;
+        Position = position;
+    }
 }

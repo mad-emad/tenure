@@ -33,9 +33,16 @@
     </ItemGroup>
     <ItemGroup>
         <Content
-            Include="Samples/receipt-*"
+            Include="Samples/*.pdf;Samples/*.png;Samples/*.xlsx"
             CopyToOutputDirectory="PreserveNewest"
             CopyToPublishDirectory="PreserveNewest"
         />
     </ItemGroup>
+    <Target
+        Name="CompactOpenApi"
+        AfterTargets="GenerateOpenApiDocuments"
+        Condition="'$(OpenApiGenerateDocuments)' == 'true'"
+    >
+        <Exec Command="node &quot;$(MSBuildThisFileDirectory)../../../../scripts/compact-openapi.mjs&quot;" />
+    </Target>
 </Project>
