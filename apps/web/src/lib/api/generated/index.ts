@@ -4,6 +4,7 @@ export * from './assets/assets';
 export * from './attendance/attendance';
 export * from './compensation/compensation';
 export * from './dashboard/dashboard';
+export * from './demo/demo';
 export * from './documents/documents';
 export * from './exits/exits';
 export * from './expenses/expenses';

@@ -13,6 +13,8 @@ Features/Identity/Domain/AccountKind.cs
 Features/Identity/DummyAccount.cs
 # The session response returns Access's compensation flag to the web app.
 Features/Identity/Sessions/GetSession.cs
+# The demo ready screen and bar show each demo person's account kind (09-demo.md §2.4).
+Features/Demo/DemoStory.cs
 # Setup creates the first Admin (SEC-33).
 Features/Setup/OrganizationFactory.cs
 # People's account administration (04-security.md §4.5, 02-rules/people.md PPL-02, PPL-49, PPL-61,

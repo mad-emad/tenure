@@ -93,6 +93,11 @@ PUT /api/v1/companies/{id:guid} Admin
 DELETE /api/v1/companies/{id:guid}/logo Admin
 PUT /api/v1/companies/{id:guid}/logo Admin
 GET /api/v1/dashboard Admin
+GET /api/v1/demo Anonymous
+POST /api/v1/demo Anonymous
+GET /api/v1/demo/samples DemoOrganization
+POST /api/v1/demo/start-over Anonymous
+POST /api/v1/demo/switch DemoOrganization
 GET /api/v1/departments SignedIn
 POST /api/v1/departments Admin
 GET /api/v1/departments/options SignedIn

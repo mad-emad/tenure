@@ -11510,6 +11510,476 @@
 "x-tenure-policy": "HasDirectReports"
 }
 },
+"/api/v1/demo": {
+"get": {
+"tags": [
+"demo"
+],
+"operationId": "GetDemo",
+"responses": {
+"200": {
+"description": "OK",
+"content": {
+"application/json": {
+"schema": {
+"$ref": "#/components/schemas/GetDemoResponse"
+}
+}
+}
+},
+"404": {
+"description": "Not Found",
+"content": {
+"application/problem+json": {
+"schema": {
+"$ref": "#/components/schemas/ProblemDetails"
+}
+}
+}
+},
+"500": {
+"description": "Internal Server Error",
+"content": {
+"application/problem+json": {
+"schema": {
+"$ref": "#/components/schemas/ProblemDetails"
+}
+}
+}
+}
+},
+"x-tenure-policy": "anonymous"
+},
+"post": {
+"tags": [
+"demo"
+],
+"operationId": "StartDemo",
+"parameters": [
+{
+"name": "Idempotency-Key",
+"in": "header",
+"schema": {
+"maxLength": 64,
+"minLength": 0,
+"type": "string"
+}
+}
+],
+"requestBody": {
+"content": {
+"application/json": {
+"schema": {
+"$ref": "#/components/schemas/StartDemoRequest"
+}
+}
+},
+"required": true
+},
+"responses": {
+"200": {
+"description": "OK",
+"content": {
+"application/json": {
+"schema": {
+"$ref": "#/components/schemas/DemoStartResponse"
+}
+}
+}
+},
+"201": {
+"description": "Created",
+"content": {
+"application/json": {
+"schema": {
+"$ref": "#/components/schemas/DemoStartResponse"
+}
+}
+}
+},
+"400": {
+"description": "Bad Request",
+"content": {
+"application/problem+json": {
+"schema": {
+"$ref": "#/components/schemas/ProblemDetails"
+}
+}
+}
+},
+"401": {
+"description": "Unauthorized",
+"content": {
+"application/problem+json": {
+"schema": {
+"$ref": "#/components/schemas/ProblemDetails"
+}
+}
+}
+},
+"403": {
+"description": "Forbidden",
+"content": {
+"application/problem+json": {
+"schema": {
+"$ref": "#/components/schemas/ProblemDetails"
+}
+}
+}
+},
+"413": {
+"description": "Payload Too Large",
+"content": {
+"application/problem+json": {
+"schema": {
+"$ref": "#/components/schemas/ProblemDetails"
+}
+}
+}
+},
+"415": {
+"description": "Unsupported Media Type",
+"content": {
+"application/problem+json": {
+"schema": {
+"$ref": "#/components/schemas/ProblemDetails"
+}
+}
+}
+},
+"429": {
+"description": "Too Many Requests",
+"content": {
+"application/problem+json": {
+"schema": {
+"$ref": "#/components/schemas/ProblemDetails"
+}
+}
+}
+},
+"500": {
+"description": "Internal Server Error",
+"content": {
+"application/problem+json": {
+"schema": {
+"$ref": "#/components/schemas/ProblemDetails"
+}
+}
+}
+},
+"503": {
+"description": "Service Unavailable",
+"content": {
+"application/problem+json": {
+"schema": {
+"$ref": "#/components/schemas/ProblemDetails"
+}
+}
+}
+}
+},
+"x-tenure-policy": "anonymous"
+}
+},
+"/api/v1/demo/start-over": {
+"post": {
+"tags": [
+"demo"
+],
+"operationId": "StartOver",
+"parameters": [
+{
+"name": "Idempotency-Key",
+"in": "header",
+"schema": {
+"maxLength": 64,
+"minLength": 0,
+"type": "string"
+}
+}
+],
+"requestBody": {
+"content": {
+"application/json": {
+"schema": {
+"$ref": "#/components/schemas/StartDemoRequest"
+}
+}
+},
+"required": true
+},
+"responses": {
+"200": {
+"description": "OK",
+"content": {
+"application/json": {
+"schema": {
+"$ref": "#/components/schemas/DemoStartResponse"
+}
+}
+}
+},
+"201": {
+"description": "Created",
+"content": {
+"application/json": {
+"schema": {
+"$ref": "#/components/schemas/DemoStartResponse"
+}
+}
+}
+},
+"400": {
+"description": "Bad Request",
+"content": {
+"application/problem+json": {
+"schema": {
+"$ref": "#/components/schemas/ProblemDetails"
+}
+}
+}
+},
+"401": {
+"description": "Unauthorized",
+"content": {
+"application/problem+json": {
+"schema": {
+"$ref": "#/components/schemas/ProblemDetails"
+}
+}
+}
+},
+"403": {
+"description": "Forbidden",
+"content": {
+"application/problem+json": {
+"schema": {
+"$ref": "#/components/schemas/ProblemDetails"
+}
+}
+}
+},
+"413": {
+"description": "Payload Too Large",
+"content": {
+"application/problem+json": {
+"schema": {
+"$ref": "#/components/schemas/ProblemDetails"
+}
+}
+}
+},
+"415": {
+"description": "Unsupported Media Type",
+"content": {
+"application/problem+json": {
+"schema": {
+"$ref": "#/components/schemas/ProblemDetails"
+}
+}
+}
+},
+"429": {
+"description": "Too Many Requests",
+"content": {
+"application/problem+json": {
+"schema": {
+"$ref": "#/components/schemas/ProblemDetails"
+}
+}
+}
+},
+"500": {
+"description": "Internal Server Error",
+"content": {
+"application/problem+json": {
+"schema": {
+"$ref": "#/components/schemas/ProblemDetails"
+}
+}
+}
+},
+"503": {
+"description": "Service Unavailable",
+"content": {
+"application/problem+json": {
+"schema": {
+"$ref": "#/components/schemas/ProblemDetails"
+}
+}
+}
+}
+},
+"x-tenure-policy": "anonymous"
+}
+},
+"/api/v1/demo/switch": {
+"post": {
+"tags": [
+"demo"
+],
+"operationId": "SwitchDemoPerson",
+"requestBody": {
+"content": {
+"application/json": {
+"schema": {
+"$ref": "#/components/schemas/SwitchDemoPersonRequest"
+}
+}
+},
+"required": true
+},
+"responses": {
+"204": {
+"description": "No Content"
+},
+"400": {
+"description": "Bad Request",
+"content": {
+"application/problem+json": {
+"schema": {
+"$ref": "#/components/schemas/ProblemDetails"
+}
+}
+}
+},
+"401": {
+"description": "Unauthorized",
+"content": {
+"application/problem+json": {
+"schema": {
+"$ref": "#/components/schemas/ProblemDetails"
+}
+}
+}
+},
+"403": {
+"description": "Forbidden",
+"content": {
+"application/problem+json": {
+"schema": {
+"$ref": "#/components/schemas/ProblemDetails"
+}
+}
+}
+},
+"413": {
+"description": "Payload Too Large",
+"content": {
+"application/problem+json": {
+"schema": {
+"$ref": "#/components/schemas/ProblemDetails"
+}
+}
+}
+},
+"415": {
+"description": "Unsupported Media Type",
+"content": {
+"application/problem+json": {
+"schema": {
+"$ref": "#/components/schemas/ProblemDetails"
+}
+}
+}
+},
+"500": {
+"description": "Internal Server Error",
+"content": {
+"application/problem+json": {
+"schema": {
+"$ref": "#/components/schemas/ProblemDetails"
+}
+}
+}
+}
+},
+"x-tenure-policy": "DemoOrganization"
+}
+},
+"/api/v1/demo/samples": {
+"get": {
+"tags": [
+"demo"
+],
+"operationId": "ListDemoSamples",
+"parameters": [
+{
+"name": "purpose",
+"in": "query",
+"description": "The field a demo organization picks a sample file for (09-demo.md DEMO-43).",
+"required": true,
+"schema": {
+"enum": [
+"picture",
+"employeeDocument",
+"organizationDocument",
+"receipt",
+"offerDocument",
+"employeeImport"
+],
+"type": "string"
+}
+}
+],
+"responses": {
+"200": {
+"description": "OK",
+"content": {
+"application/json": {
+"schema": {
+"type": "array",
+"items": {
+"$ref": "#/components/schemas/ListDemoSamplesSample"
+}
+}
+}
+}
+},
+"400": {
+"description": "Bad Request",
+"content": {
+"application/problem+json": {
+"schema": {
+"$ref": "#/components/schemas/ProblemDetails"
+}
+}
+}
+},
+"401": {
+"description": "Unauthorized",
+"content": {
+"application/problem+json": {
+"schema": {
+"$ref": "#/components/schemas/ProblemDetails"
+}
+}
+}
+},
+"403": {
+"description": "Forbidden",
+"content": {
+"application/problem+json": {
+"schema": {
+"$ref": "#/components/schemas/ProblemDetails"
+}
+}
+}
+},
+"500": {
+"description": "Internal Server Error",
+"content": {
+"application/problem+json": {
+"schema": {
+"$ref": "#/components/schemas/ProblemDetails"
+}
+}
+}
+}
+},
+"x-tenure-policy": "DemoOrganization"
+}
+},
 "/api/v1/document-folders": {
 "post": {
 "tags": [
@@ -31848,6 +32318,97 @@
 "additionalProperties": false,
 "description": "One date of a person's attendance as the day calculator labels it (ATT-20 to ATT-27). The\r\nstatus is never supplied by a client."
 },
+"DemoCounts": {
+"required": [
+"people",
+"departments",
+"waitingForDecision",
+"attendanceDays"
+],
+"type": "object",
+"properties": {
+"people": {
+"type": "integer",
+"format": "int32"
+},
+"departments": {
+"type": "integer",
+"format": "int32"
+},
+"waitingForDecision": {
+"type": "integer",
+"format": "int32"
+},
+"attendanceDays": {
+"type": "integer",
+"format": "int32"
+}
+},
+"additionalProperties": false,
+"description": "The counts of the \"ready\" screen, read from the rows (DEMO-10)."
+},
+"DemoPersonCard": {
+"required": [
+"person",
+"name",
+"jobTitle",
+"accountKind",
+"summary"
+],
+"type": "object",
+"properties": {
+"person": {
+"$ref": "#/components/schemas/DemoPersonKey"
+},
+"name": {
+"type": "string"
+},
+"jobTitle": {
+"type": "string"
+},
+"accountKind": {
+"$ref": "#/components/schemas/AccountKind"
+},
+"summary": {
+"type": "string"
+}
+},
+"additionalProperties": false,
+"description": "One card of the \"ready\" screen (09-demo.md §2.4, DEMO-10, DEMO-15)."
+},
+"DemoPersonKey": {
+"enum": [
+"hrAdmin",
+"teamLead",
+"contributor"
+],
+"description": "Which of the three demo people (09-demo.md §3), by a fixed key, never by a user id (SEC-39)."
+},
+"DemoStartResponse": {
+"required": [
+"expiresAt",
+"people",
+"counts"
+],
+"type": "object",
+"properties": {
+"expiresAt": {
+"type": "string",
+"format": "date-time"
+},
+"people": {
+"type": "array",
+"items": {
+"$ref": "#/components/schemas/DemoPersonCard"
+}
+},
+"counts": {
+"$ref": "#/components/schemas/DemoCounts"
+}
+},
+"additionalProperties": false,
+"description": "The body of a demo start or start-over (DEMO-10)."
+},
 "DepartmentResponse": {
 "required": [
 "id",
@@ -33757,6 +34318,35 @@
 },
 "additionalProperties": false,
 "description": "DASH-11: organization-wide counts of the decisions waiting for an Admin."
+},
+"GetDemoResponse": {
+"required": [
+"currentPerson",
+"people",
+"expiresAt",
+"changesLeft"
+],
+"type": "object",
+"properties": {
+"currentPerson": {
+"$ref": "#/components/schemas/DemoPersonKey"
+},
+"people": {
+"type": "array",
+"items": {
+"$ref": "#/components/schemas/DemoPersonCard"
+}
+},
+"expiresAt": {
+"type": "string",
+"format": "date-time"
+},
+"changesLeft": {
+"type": "integer",
+"format": "int32"
+}
+},
+"additionalProperties": false
 },
 "GetEmployeeCapabilities": {
 "required": [
@@ -37049,6 +37639,26 @@
 },
 "additionalProperties": false
 },
+"ListDemoSamplesSample": {
+"required": [
+"key",
+"name",
+"contentType"
+],
+"type": "object",
+"properties": {
+"key": {
+"type": "string"
+},
+"name": {
+"type": "string"
+},
+"contentType": {
+"type": "string"
+}
+},
+"additionalProperties": false
+},
 "ListDepartmentOptionsItem": {
 "required": [
 "id",
@@ -39089,6 +39699,14 @@ null
 ]
 },
 "NullableOfDemoPerson": {
+"enum": [
+"hrAdmin",
+"teamLead",
+"contributor",
+null
+]
+},
+"NullableOfDemoPersonKey": {
 "enum": [
 "hrAdmin",
 "teamLead",
@@ -42358,6 +42976,40 @@ null
 },
 "additionalProperties": false
 },
+"StartDemoRequest": {
+"type": "object",
+"properties": {
+"timeZone": {
+"maxLength": 64,
+"minLength": 0,
+"type": [
+"null",
+"string"
+],
+"description": "The IANA zone the browser reports; an unknown one becomes UTC (DEMO-05)."
+}
+},
+"additionalProperties": false
+},
+"SwitchDemoPersonRequest": {
+"required": [
+"person"
+],
+"type": "object",
+"properties": {
+"person": {
+"oneOf": [
+{
+"type": "null"
+},
+{
+"$ref": "#/components/schemas/NullableOfDemoPersonKey"
+}
+]
+}
+},
+"additionalProperties": false
+},
 "TagColor": {
 "enum": [
 "red",
@@ -43355,6 +44007,9 @@ null
 },
 {
 "name": "dashboard"
+},
+{
+"name": "demo"
 },
 {
 "name": "documents"

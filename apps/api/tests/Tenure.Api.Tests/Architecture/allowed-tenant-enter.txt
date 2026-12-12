@@ -3,6 +3,8 @@
 Common/Auth/SessionValidation.cs
 Common/Email/EmailSender.cs
 Common/Jobs/DailyTaskHost.cs
+# The Demo module enters the demo organization it provisioned or switches inside (09-demo.md).
+Features/Demo/DemoScope.cs
 Features/Identity/PasswordResets/RequestPasswordReset.cs
 Features/Identity/ResetLinkCommand.cs
 Features/Identity/Sessions/SignIn.cs
