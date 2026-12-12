@@ -17,6 +17,9 @@ import {
   useListDepartmentOptions,
   useListCompanyOptions,
 } from "@/lib/api/generated/organization/organization";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useEmployeeSearch } from "@/lib/api/use-employee-search";
 import { applyProblemDetails } from "@/lib/api/problem";
 import { routes } from "@/lib/routes";
@@ -87,23 +90,28 @@ export function AnnouncementForm(options: FormProps) {
         control={form.control}
         label="Audience"
         render={(field, props) => (
-          <div {...props} className="flex flex-wrap gap-3">
+          // The field's label cannot name a group through `htmlFor`, so the group carries it.
+          <RadioGroup
+            {...props}
+            aria-label="Audience"
+            name={field.name}
+            value={field.value}
+            onValueChange={(value) => {
+              const next = scopes.find((option) => option.value === value);
+              if (next === undefined) return;
+              field.onChange(next.value);
+              form.setValue("audienceIds", [], { shouldValidate: false });
+              form.clearErrors("audienceIds");
+            }}
+            className="flex flex-wrap gap-x-6 gap-y-3"
+          >
             {scopes.map((option) => (
-              <label key={option.value} className="flex items-center gap-2 text-sm">
-                <input
-                  type="radio"
-                  name={field.name}
-                  checked={field.value === option.value}
-                  onChange={() => {
-                    field.onChange(option.value);
-                    form.setValue("audienceIds", [], { shouldValidate: false });
-                    form.clearErrors("audienceIds");
-                  }}
-                />
-                {option.label}
-              </label>
+              <div key={option.value} className="flex items-center gap-2">
+                <RadioGroupItem id={`${props.id}-${option.value}`} value={option.value} />
+                <Label htmlFor={`${props.id}-${option.value}`}>{option.label}</Label>
+              </div>
             ))}
-          </div>
+          </RadioGroup>
         )}
       />
       {scope !== AudienceScope.everyone ? (
@@ -181,24 +189,28 @@ function Recipients({
             />
           );
         return (
-          <div {...props} className="grid max-h-48 gap-2 overflow-y-auto">
+          <fieldset
+            {...props}
+            aria-label="Share with"
+            className="grid max-h-48 gap-3 overflow-y-auto"
+          >
             {groups.data?.map((group) => (
-              <label key={group.id} className="flex items-center gap-2 text-sm">
-                <input
-                  type="checkbox"
+              <div key={group.id} className="flex items-center gap-2">
+                <Checkbox
+                  id={`${props.id}-${group.id}`}
                   checked={field.value.includes(group.id)}
-                  onChange={(event) =>
+                  onCheckedChange={(checked) =>
                     field.onChange(
-                      event.target.checked
+                      checked === true
                         ? [...field.value, group.id]
                         : field.value.filter((id) => id !== group.id),
                     )
                   }
                 />
-                {group.name}
-              </label>
+                <Label htmlFor={`${props.id}-${group.id}`}>{group.name}</Label>
+              </div>
             ))}
-          </div>
+          </fieldset>
         );
       }}
     />

@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { parseAsInteger, parseAsString, useQueryStates } from "nuqs";
+import { debounce, parseAsInteger, parseAsString, useQueryStates } from "nuqs";
 import { useQueryClient } from "@tanstack/react-query";
 import { Page } from "@/components/shared/page";
 import { PageHeader } from "@/components/shared/page-header";
@@ -12,7 +12,7 @@ import { MentionText } from "@/components/shared/mention-input";
 import { ErrorState } from "@/components/shared/error-state";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
-import { CardSkeleton } from "@/components/shared/skeletons";
+import { CardSkeleton, PageSkeleton } from "@/components/shared/skeletons";
 import { notify } from "@/components/shared/notify";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -31,6 +31,7 @@ import {
 } from "@/lib/api/generated/announcements/announcements";
 import type { ListAnnouncementsItem, AnnouncementResponse } from "@/lib/api/generated/model";
 import { useInvalidateAnnouncements } from "../hooks/use-invalidate-announcements";
+import { goneMessage, isGone } from "../gone";
 import { mentionNames } from "../schemas";
 import { AnnouncementForm } from "./announcement-form";
 import { AnnouncementComments } from "./announcement-comments";
@@ -115,7 +116,12 @@ export function AnnouncementFeed() {
         aria-label="Search announcements"
         placeholder="Search announcements"
         value={state.q}
-        onChange={(event) => void setState({ q: event.target.value, page: null })}
+        onChange={(event) =>
+          void setState(
+            { q: event.target.value || null, page: null },
+            { history: "replace", limitUrlUpdates: debounce(300) },
+          )
+        }
       />
       {creating ? <AnnouncementForm close={() => setCreating(false)} /> : null}
       {query.isPending ? (
@@ -154,8 +160,9 @@ export function AnnouncementDetail({ id }: { id: string }) {
   const router = useRouter();
   const [editing, setEditing] = useState(false),
     [deleting, setDeleting] = useState(false);
-  if (query.isPending) return <CardSkeleton />;
-  if (query.isError) return <ErrorState error={query.error} onRetry={() => void query.refetch()} />;
+  if (query.isPending) return <PageSkeleton />;
+  if (query.isError)
+    return <DetailError error={query.error} onRetry={() => void query.refetch()} />;
   const item = query.data;
   async function discard() {
     await remove.mutateAsync({ id });
@@ -195,6 +202,29 @@ export function AnnouncementDetail({ id }: { id: string }) {
         destructive
         onConfirm={discard}
       />
+    </Page>
+  );
+}
+
+function DetailError({ error, onRetry }: { error: unknown; onRetry: () => void }) {
+  return (
+    <Page>
+      <PageHeader title="Announcement" />
+      {isGone(error) ? (
+        <Card>
+          <EmptyState
+            icon={MegaphoneIcon}
+            title={goneMessage}
+            action={
+              <Button variant="outline" asChild>
+                <Link href={routes.announcements}>Back to announcements</Link>
+              </Button>
+            }
+          />
+        </Card>
+      ) : (
+        <ErrorState variant="page" error={error} onRetry={onRetry} />
+      )}
     </Page>
   );
 }
