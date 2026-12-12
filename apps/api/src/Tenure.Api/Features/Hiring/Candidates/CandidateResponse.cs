@@ -303,7 +303,7 @@ public sealed record CandidateDetailResponse(
         var documents = await LoadOfferDocumentsAsync(db, offer.Id, ct);
 
         var isDraft = offer.Status == JobOfferStatus.Draft && !candidateIsHired;
-        var canSeePay = access.CanViewPayOf(Guid.Empty);
+        var canSeePay = access.CanViewAnyonesPay;
         return new JobOfferResponse(
             offer.Id,
             offer.CandidateId,
