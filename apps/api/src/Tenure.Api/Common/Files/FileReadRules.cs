@@ -11,17 +11,20 @@ namespace Tenure.Api.Common.Files;
 public sealed class FileReadRules(Access access, IEnumerable<IFileReadRule> rules)
 {
     public Task<bool> CanReadAsync(StoredFile file, CancellationToken ct) =>
-        file.OwnerKind switch
-        {
-            FileOwnerKind.OrganizationLogo
-            or FileOwnerKind.OrganizationHeroImage
-            or FileOwnerKind.MilestoneImage
-            or FileOwnerKind.BoardMemberPicture
-            or FileOwnerKind.CompanyLogo
-            or FileOwnerKind.EmployeePicture => Task.FromResult(true),
-            _ => rules
+        IsPublic(file.OwnerKind)
+            ? Task.FromResult(true)
+            : rules
                 .SingleOrDefault(rule => rule.OwnerKind == file.OwnerKind)
                 ?.CanReadAsync(file.OwnerId, ct)
-                ?? Task.FromResult(access.IsAdmin),
-        };
+                ?? Task.FromResult(access.IsAdmin);
+
+    /// <summary>Directory-level pictures and logos, which need no module read rule.</summary>
+    public static bool IsPublic(FileOwnerKind kind) =>
+        kind
+            is FileOwnerKind.OrganizationLogo
+                or FileOwnerKind.OrganizationHeroImage
+                or FileOwnerKind.MilestoneImage
+                or FileOwnerKind.BoardMemberPicture
+                or FileOwnerKind.CompanyLogo
+                or FileOwnerKind.EmployeePicture;
 }
