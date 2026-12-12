@@ -13,6 +13,7 @@ type Props = {
   files: Attachment[];
   editable: boolean;
   limit: number;
+  minimum?: number;
   pending: boolean;
   samples: { key: string; label: string }[];
   upload: (source: { file: File } | { sampleKey: string }) => Promise<void>;
@@ -22,6 +23,7 @@ export function RecordAttachments({
   files,
   editable,
   limit,
+  minimum = 0,
   pending,
   upload,
   detach,
@@ -42,7 +44,7 @@ export function RecordAttachments({
           >
             {file.fileName}
           </a>
-          {editable ? (
+          {editable && files.length > minimum ? (
             <Button
               size="sm"
               variant="ghost"

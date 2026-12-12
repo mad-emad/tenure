@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { PlaceholderPage } from "@/components/shared/placeholder-page";
+import { OrganizationDocumentsPage } from "@/features/documents/components/library";
 
 export const metadata: Metadata = { title: "Organization documents" };
 
-export default function AdminDocumentsOrganizationPage() {
-  return <PlaceholderPage title="Organization documents" />;
+export default function Page() {
+  return <OrganizationDocumentsPage />;
 }

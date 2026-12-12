@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { PlaceholderPage } from "@/components/shared/placeholder-page";
+import { DocumentTypesPage } from "@/features/documents/components/document-types-page";
 
 export const metadata: Metadata = { title: "Document types" };
 
-export default function AdminDocumentsTypesPage() {
-  return <PlaceholderPage title="Document types" />;
+export default function Page() {
+  return <DocumentTypesPage />;
 }
