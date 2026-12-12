@@ -183,8 +183,17 @@ public sealed class StartDemoTests(DemoApi demo) : IClassFixture<DemoApi>
 
         using var refused = await DemoApi.PostStartAsync(browser);
 
-        await Problems.AssertAsync(refused, HttpStatusCode.TooManyRequests, "demo.address_limit");
-        Assert.InRange(refused.Headers.RetryAfter!.Delta!.Value.TotalSeconds, 1, 3600);
+        var problem = await Problems.AssertAsync(
+            refused,
+            HttpStatusCode.TooManyRequests,
+            "demo.address_limit"
+        );
+        // The three starts were made at the same instant, so the first leaves in an hour.
+        Assert.Equal(TimeSpan.FromHours(1), refused.Headers.RetryAfter!.Delta);
+        Assert.Equal(
+            "You can start another in 60 minutes.",
+            problem.GetProperty("detail").GetString()
+        );
     }
 
     [Fact]

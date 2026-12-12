@@ -43,12 +43,12 @@ public static class DemoErrors
     public static readonly ErrorCode ChangeBudgetUsed = ErrorCode.Create(
         "demo.change_budget_used",
         StatusCodes.Status403Forbidden,
-        "This demo has used all its changes. Start a new demo to keep exploring."
+        "This demo has reached its limit of changes. Start over to keep exploring."
     );
 
     public static readonly ErrorCode PeopleLimit = ErrorCode.Rule(
         "demo.people_limit",
-        "The demo has reached its limit of people."
+        "A demo workspace can hold up to 100 people."
     );
 
     public static readonly ErrorCode AddressLimit = ErrorCode.Create(
@@ -60,7 +60,7 @@ public static class DemoErrors
     public static readonly ErrorCode RateLimited = ErrorCode.Create(
         "demo.rate_limited",
         StatusCodes.Status429TooManyRequests,
-        "Too many changes in a short time. Wait a moment and try again."
+        "Slow down a little — try again in a few seconds."
     );
 
     public static readonly ErrorCode Busy = ErrorCode.Create(

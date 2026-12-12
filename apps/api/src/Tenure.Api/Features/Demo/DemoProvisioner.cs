@@ -54,7 +54,11 @@ public sealed partial class DemoProvisioner(
         var start = limits.Reserve(addresses.Of(context));
         if (!start.Allowed)
         {
-            return new DemoRefusal(DemoErrors.AddressLimit, start.RetryAfter);
+            return new DemoRefusal(
+                DemoErrors.AddressLimit,
+                start.RetryAfter,
+                DemoRefusal.AddressWait(start.RetryAfter)
+            );
         }
 
         Provisioned outcome = default;
