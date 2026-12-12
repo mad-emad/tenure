@@ -110,7 +110,7 @@ public static class ListActivity
             throw new InvalidRequestException("to", "End date cannot be before start date.");
         }
 
-        var canSeeCompensation = access.CanViewPayOf(Guid.Empty);
+        var canSeeCompensation = access.CanViewAnyonesPay;
         var events = ApplyFilters(
             db.Set<AuditEvent>().AsNoTracking(),
             query,

@@ -26,7 +26,7 @@ public static class ListActivityFilters
         CancellationToken ct
     )
     {
-        var canSeeCompensation = access.CanViewPayOf(Guid.Empty);
+        var canSeeCompensation = access.CanViewAnyonesPay;
         var events = db.Set<AuditEvent>().AsNoTracking();
         if (!canSeeCompensation)
         {

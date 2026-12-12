@@ -30,6 +30,12 @@ public sealed class Access(CurrentUser user, AppDbContext db, OrgClock clock)
     /// </summary>
     public bool CanViewPayOf(Guid personId) => IsSelf(personId) || HasCompensationPermission;
 
+    /// <summary>
+    /// The caller may see pay data about anyone, such as compensation events in the audit trail or
+    /// pay on offers (COMP-20, SEC-84).
+    /// </summary>
+    public bool CanViewAnyonesPay => HasCompensationPermission;
+
     /// <summary>That person's direct reporting manager is the caller, today.</summary>
     public Task<bool> IsManagerOfAsync(Guid personId, CancellationToken ct) =>
         user.IsSignedIn
