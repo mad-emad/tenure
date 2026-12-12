@@ -5,12 +5,10 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/shared/field";
 import { FormDialog } from "@/components/shared/form-dialog";
-import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { ErrorState } from "@/components/shared/error-state";
 import {
   useListDocumentFolders,
   useUpdateDocumentFolder,
-  useDeleteDocumentFolder,
   useCreateDocumentFolder,
 } from "@/lib/api/generated/documents/documents";
 import type { DocumentFolderKind, ListDocumentFoldersItem } from "@/lib/api/generated/model";
@@ -18,6 +16,7 @@ import { applyProblemDetails } from "@/lib/api/problem";
 import { folderSchema } from "../schemas";
 import { useInvalidateDocuments } from "../hooks/use-invalidate-documents";
 import { FeedPagination } from "@/components/shared/feed-pagination";
+import { DeleteFolderDialog } from "./delete-document-dialogs";
 
 type FolderProps = { kind: DocumentFolderKind };
 function FolderForm({
@@ -66,8 +65,6 @@ export function DocumentFolders({ kind }: FolderProps) {
   const [editing, setEditing] = useState<ListDocumentFoldersItem | null | undefined>();
   const [deleting, setDeleting] = useState<ListDocumentFoldersItem | null>(null);
   const query = useListDocumentFolders({ kind, page, pageSize: 10 });
-  const refresh = useInvalidateDocuments();
-  const remove = useDeleteDocumentFolder();
   return (
     <section className="grid gap-3">
       <div className="flex items-center justify-between">
@@ -117,22 +114,7 @@ export function DocumentFolders({ kind }: FolderProps) {
       {editing !== undefined ? (
         <FolderForm kind={kind} item={editing} close={() => setEditing(undefined)} />
       ) : null}
-      {deleting ? (
-        <ConfirmDialog
-          open
-          onOpenChange={(open) => {
-            if (!open) setDeleting(null);
-          }}
-          title={"Delete " + deleting.name + "?"}
-          description="Only empty folders can be deleted."
-          confirmLabel="Delete folder"
-          destructive
-          onConfirm={async () => {
-            await remove.mutateAsync({ id: deleting.id });
-            await refresh();
-          }}
-        />
-      ) : null}
+      {deleting ? <DeleteFolderDialog record={deleting} onClose={() => setDeleting(null)} /> : null}
     </section>
   );
 }

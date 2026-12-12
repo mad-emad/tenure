@@ -64,8 +64,7 @@ public static class ListDocumentTypeOptions
                 r.Type.RequiresFile,
                 r.Type.RequiresVerification,
                 r.Type.HasExpiry,
-                [.. fieldsByType[r.Type.Id]],
-                0
+                [.. fieldsByType[r.Type.Id]]
             ))
             .ToList();
 

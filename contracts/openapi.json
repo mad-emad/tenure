@@ -11978,6 +11978,16 @@
 }
 }
 },
+"403": {
+"description": "Forbidden",
+"content": {
+"application/problem+json": {
+"schema": {
+"$ref": "#/components/schemas/ProblemDetails"
+}
+}
+}
+},
 "500": {
 "description": "Internal Server Error",
 "content": {
@@ -11989,7 +11999,7 @@
 }
 }
 },
-"x-tenure-policy": "SignedIn"
+"x-tenure-policy": "Admin"
 }
 },
 "/api/v1/document-types/{id}": {
@@ -31794,8 +31804,7 @@
 "requiresFile",
 "requiresVerification",
 "hasExpiry",
-"fields",
-"documentCount"
+"fields"
 ],
 "type": "object",
 "properties": {
@@ -31833,10 +31842,6 @@
 "items": {
 "$ref": "#/components/schemas/DocumentTypeFieldResponse"
 }
-},
-"documentCount": {
-"type": "integer",
-"format": "int32"
 }
 },
 "additionalProperties": false
@@ -33277,6 +33282,7 @@
 "required": [
 "id",
 "name",
+"fieldType",
 "value"
 ],
 "type": "object",
@@ -33288,11 +33294,15 @@
 "name": {
 "type": "string"
 },
+"fieldType": {
+"$ref": "#/components/schemas/CustomFieldType"
+},
 "value": {
 "type": "string"
 }
 },
-"additionalProperties": false
+"additionalProperties": false,
+"description": "A field value with its field's type, so a Date shows as a date (UI-46)."
 },
 "GetEmployeeDocumentFileInfo": {
 "required": [
@@ -36011,6 +36021,7 @@
 "id",
 "tag",
 "name",
+"description",
 "assetCategoryId",
 "categoryName",
 "assetTypeId",
@@ -36036,6 +36047,9 @@
 "type": "string"
 },
 "name": {
+"type": "string"
+},
+"description": {
 "type": "string"
 },
 "assetCategoryId": {
@@ -36100,7 +36114,8 @@
 "$ref": "#/components/schemas/AssetCapabilities"
 }
 },
-"additionalProperties": false
+"additionalProperties": false,
+"description": "One row of the register. It carries every field the edit dialog shows, the description\r\nincluded, so editing from the list never blanks one (AST-12)."
 },
 "ListAssetTypeOptionsItem": {
 "required": [

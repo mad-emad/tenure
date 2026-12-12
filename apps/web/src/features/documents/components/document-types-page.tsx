@@ -7,7 +7,6 @@ import type { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Field } from "@/components/shared/field";
 import { FormDialog } from "@/components/shared/form-dialog";
-import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { Page } from "@/components/shared/page";
 import { PageHeader } from "@/components/shared/page-header";
 import { RouteTabs } from "@/components/shared/route-tabs";
@@ -20,12 +19,12 @@ import {
   useListDocumentTypes,
   useCreateDocumentType,
   useUpdateDocumentType,
-  useDeleteDocumentType,
 } from "@/lib/api/generated/documents/documents";
 import type { ListDocumentTypesItem, DocumentTypeResponse } from "@/lib/api/generated/model";
 import { applyProblemDetails } from "@/lib/api/problem";
 import { typeSchema } from "../schemas";
 import { useInvalidateDocuments } from "../hooks/use-invalidate-documents";
+import { DeleteDocumentTypeDialog } from "./delete-document-dialogs";
 import { DocumentFolders } from "./document-folders";
 
 function CustomFields({ control }: { control: Control<z.infer<typeof typeSchema>> }) {
@@ -170,8 +169,6 @@ export function DocumentTypesPage() {
   const options = useListDocumentTypeOptions();
   const [editing, setEditing] = useState<DocumentTypeResponse | null | undefined>();
   const [deleting, setDeleting] = useState<ListDocumentTypesItem | null>(null);
-  const remove = useDeleteDocumentType();
-  const refresh = useInvalidateDocuments();
   return (
     <Page>
       <PageHeader
@@ -204,20 +201,7 @@ export function DocumentTypesPage() {
         <TypeForm item={editing} close={() => setEditing(undefined)} />
       ) : null}
       {deleting ? (
-        <ConfirmDialog
-          open
-          onOpenChange={(open) => {
-            if (!open) setDeleting(null);
-          }}
-          title={"Delete " + deleting.name + "?"}
-          description="Types with uploaded documents cannot be deleted."
-          destructive
-          confirmLabel="Delete type"
-          onConfirm={async () => {
-            await remove.mutateAsync({ id: deleting.id });
-            await refresh();
-          }}
-        />
+        <DeleteDocumentTypeDialog record={deleting} onClose={() => setDeleting(null)} />
       ) : null}
     </Page>
   );

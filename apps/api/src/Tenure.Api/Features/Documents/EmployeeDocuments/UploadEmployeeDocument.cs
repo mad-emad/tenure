@@ -135,7 +135,14 @@ public static class UploadEmployeeDocument
             inputs.OfType<DocumentsRules.FieldInput>().ToList()
         );
         if (problems.Count > 0)
-            throw new InvalidRequestException("fieldValues", problems[0].Message);
+        {
+            // Name the value's own input (X-71), as the form's fieldValues.{i}.{member} path.
+            var first = problems[0];
+            throw new InvalidRequestException(
+                first.Index < 0 ? "fieldValues" : $"fieldValues[{first.Index}].{first.Member}",
+                first.Message
+            );
+        }
         foreach (var (fieldId, value) in values)
             db.Add(new EmployeeDocumentFieldValue(doc.Id, fieldId, value));
     }

@@ -17,5 +17,4 @@ export interface DocumentTypeResponse {
   requiresVerification: boolean;
   hasExpiry: boolean;
   fields: DocumentTypeFieldResponse[];
-  documentCount: number;
 }

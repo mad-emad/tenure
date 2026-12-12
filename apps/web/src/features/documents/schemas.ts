@@ -43,28 +43,41 @@ export const librarySchema = z.object({
 export const rejectSchema = z.object({
   reason: z.string().trim().min(1, "Explain what needs to change.").max(500),
 }) satisfies z.ZodType<RejectEmployeeDocumentRequest>;
+// The upload form. `fieldValues` matches the API's member, so its errors
+// (`fieldValues[1].value`) land on their inputs (WEB-26). A Date field is a `DateField`, which
+// emits `null` when cleared (UI-46); an empty value is sent as "".
 export function uploadSchema(type: DocumentTypeResponse) {
   return z
     .object({
       expiresOn: z.iso.date().nullable(),
-      values: z.array(
-        z.object({ documentTypeFieldId: z.string(), value: z.string().trim().max(500) }),
+      fieldValues: z.array(
+        z.object({
+          documentTypeFieldId: z.string(),
+          value: z
+            .string()
+            .trim()
+            .max(500)
+            .nullable()
+            .transform((value) => value ?? ""),
+        }),
       ),
     })
     .superRefine((input, ctx) => {
       if (type.hasExpiry && !input.expiresOn)
         ctx.addIssue({ code: "custom", message: "Choose an expiry date.", path: ["expiresOn"] });
-      input.values.forEach(({ value }, index) => {
+      input.fieldValues.forEach(({ value }, index) => {
         const field = type.fields[index];
         if (field?.isMandatory && !value)
           ctx.addIssue({
             code: "custom",
             message: "Enter " + field.name + ".",
-            path: ["values", index, "value"],
+            path: ["fieldValues", index, "value"],
           });
       });
     });
 }
+export type UploadFormInput = z.input<ReturnType<typeof uploadSchema>>;
+export type UploadFormOutput = z.output<ReturnType<typeof uploadSchema>>;
 export const documentSamples = [
   { key: "sample/passport.png", label: "Passport" },
   { key: "sample/id-card.png", label: "ID card" },

@@ -16,7 +16,7 @@ public sealed class DocumentsAccessMatrix : IAccessMatrix
             new("DELETE", "/api/v1/document-types/{id:guid}", AccessWords.Admin),
             new("GET", "/api/v1/document-types/{id:guid}", AccessWords.Any),
             new("GET", "/api/v1/document-types/options", AccessWords.Any),
-            new("GET", "/api/v1/document-types", AccessWords.Any),
+            new("GET", "/api/v1/document-types", AccessWords.Admin),
             new("PUT", "/api/v1/document-types/{id:guid}", AccessWords.Admin),
             new(
                 "DELETE",

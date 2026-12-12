@@ -34,8 +34,12 @@ public static class DeleteEmployeeDocument
         await using var transaction = await db.Database.BeginTransactionAsync(ct);
         await locks.LockAsync<EmployeeDocument>(id, ct);
         var doc = await db.RequireAsync<EmployeeDocument>(id, ct);
-        if (!DocumentsRules.CanDelete(doc.Status, access.IsAdmin, access.IsSelf(doc.EmployeeId)))
+        var self = access.IsSelf(doc.EmployeeId);
+        if (!self && !access.IsAdmin)
             throw new DomainException(CommonErrors.Forbidden);
+        // The owner's document was decided meanwhile (X-43): a conflict, so the page reloads it.
+        if (!DocumentsRules.CanDelete(doc.Status, access.IsAdmin, self))
+            throw DomainException.StateChanged(doc.Status);
         await uploads.DeleteForOwnerAsync(FileOwnerKind.EmployeeDocumentFile, id, ct);
         db.RemoveRange(
             await db.Set<EmployeeDocumentFieldValue>()

@@ -43,11 +43,7 @@ internal sealed class DocumentVerification(
             );
     }
 
-    public async Task TryAutoVerifyAsync(
-        EmployeeDocument document,
-        string typeName,
-        CancellationToken ct
-    )
+    public async Task TryAutoVerifyAsync(EmployeeDocument document, CancellationToken ct)
     {
         var recipients = await access.EligibleDecidersAsync(
             DecisionKind.Document,
@@ -56,8 +52,8 @@ internal sealed class DocumentVerification(
         );
         if (recipients.Count != 0)
             return;
+        // NTF-08: a step taken automatically under X-47 notifies nobody, the owner included.
         AutoVerify(document);
-        NotifyDecision(document, typeName);
     }
 
     private void AutoVerify(EmployeeDocument document)

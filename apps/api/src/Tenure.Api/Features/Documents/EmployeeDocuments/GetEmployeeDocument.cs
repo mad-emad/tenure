@@ -6,13 +6,15 @@ using Tenure.Api.Common.Files;
 using Tenure.Api.Common.Persistence;
 using Tenure.Api.Common.Time;
 using Tenure.Api.Features.Documents.Domain;
+using Tenure.Api.Features.Organization.Domain;
 using Tenure.Api.Features.People.Domain;
 
 namespace Tenure.Api.Features.Documents.EmployeeDocuments;
 
 public static class GetEmployeeDocument
 {
-    public sealed record Field(Guid Id, string Name, string Value);
+    /// <summary>A field value with its field's type, so a Date shows as a date (UI-46).</summary>
+    public sealed record Field(Guid Id, string Name, CustomFieldType FieldType, string Value);
 
     public sealed record FileInfo(Guid Id, string Name, string Url);
 
@@ -66,7 +68,7 @@ public static class GetEmployeeDocument
             join f in db.Set<DocumentTypeField>() on v.DocumentTypeFieldId equals f.Id
             where v.EmployeeDocumentId == id
             orderby f.Position
-            select new Field(f.Id, f.Name, v.Value)
+            select new Field(f.Id, f.Name, f.FieldType, v.Value)
         ).ToListAsync(ct);
         var file = await db.Set<StoredFile>()
             .Where(f => f.OwnerKind == FileOwnerKind.EmployeeDocumentFile && f.OwnerId == id)

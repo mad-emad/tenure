@@ -105,7 +105,7 @@ GET /api/v1/document-folders/options SignedIn
 DELETE /api/v1/document-folders/{id:guid} Admin
 GET /api/v1/document-folders/{id:guid} SignedIn
 PUT /api/v1/document-folders/{id:guid} Admin
-GET /api/v1/document-types SignedIn
+GET /api/v1/document-types Admin
 POST /api/v1/document-types Admin
 GET /api/v1/document-types/options SignedIn
 DELETE /api/v1/document-types/{id:guid} Admin

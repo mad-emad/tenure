@@ -48,7 +48,9 @@ public static class ListDocumentTypes
             .MapGet("", Handle)
             .WithName(nameof(ListDocumentTypes))
             .WithDescription("`q` searches the document type name.")
-            .RequireAuthorization(Policies.SignedIn);
+            // The Admin's settings list: its document counts cover other people's documents
+            // (DOC-42); everyone else reads types through /options and /{id} (DOC-06).
+            .RequireAuthorization(Policies.Admin);
 
     internal static async Task<Ok<PagedResponse<Item>>> Handle(
         [AsParameters] PagedRequest paging,

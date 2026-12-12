@@ -1,8 +1,10 @@
 "use client";
+import { FileTextIcon } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
 import { CardSkeleton } from "@/components/shared/skeletons";
 import { Field } from "@/components/shared/field";
@@ -25,7 +27,12 @@ import type {
 } from "@/lib/api/generated/model";
 import { applyProblemDetails, refreshOnStateChanged } from "@/lib/api/problem";
 import { routes } from "@/lib/routes";
-import { documentSamples, uploadSchema } from "../schemas";
+import {
+  documentSamples,
+  type UploadFormInput,
+  type UploadFormOutput,
+  uploadSchema,
+} from "../schemas";
 import { useInvalidateDocuments } from "../hooks/use-invalidate-documents";
 import { FileChoice, useFileChoice } from "./file-choice";
 
@@ -35,11 +42,14 @@ export function UploadDialog({
   employeeId,
   close,
 }: Owner & { type: DocumentTypeResponse; close: () => void }) {
-  const form = useForm({
+  const form = useForm<UploadFormInput, unknown, UploadFormOutput>({
     resolver: zodResolver(uploadSchema(type)),
     defaultValues: {
       expiresOn: null,
-      values: type.fields.map((field) => ({ documentTypeFieldId: field.id, value: "" })),
+      fieldValues: type.fields.map((field) => ({
+        documentTypeFieldId: field.id,
+        value: field.fieldType === "date" ? null : "",
+      })),
     },
   });
   const choice = useFileChoice();
@@ -63,7 +73,7 @@ export function UploadDialog({
               documentTypeId: type.id,
               ...(employeeId ? { employeeId } : {}),
               ...(values.expiresOn ? { expiresOn: values.expiresOn } : {}),
-              fieldValues: JSON.stringify(values.values),
+              fieldValues: JSON.stringify(values.fieldValues),
               ...choice.data,
             },
           });
@@ -79,23 +89,29 @@ export function UploadDialog({
       {type.hasExpiry ? (
         <DateField label="Expiry date" name="expiresOn" control={form.control} required />
       ) : null}
-      {type.fields.map((field, index) => (
-        <Field
-          key={field.id}
-          variant="text"
-          name={`values.${index}.value`}
-          control={form.control}
-          label={field.name}
-          required={field.isMandatory}
-          hint={
-            field.fieldType === "date"
-              ? "Use YYYY-MM-DD."
-              : field.fieldType === "number"
-                ? "Enter a number."
-                : undefined
-          }
-        />
-      ))}
+      {type.fields.map((field, index) =>
+        field.fieldType === "date" ? (
+          <DateField
+            key={field.id}
+            name={`fieldValues.${index}.value`}
+            control={form.control}
+            label={field.name}
+            required={field.isMandatory}
+          />
+        ) : (
+          <Field
+            key={field.id}
+            variant="text"
+            name={`fieldValues.${index}.value`}
+            control={form.control}
+            label={field.name}
+            required={field.isMandatory}
+            hint={
+              field.fieldType === "number" ? "Use a period as the decimal separator." : undefined
+            }
+          />
+        ),
+      )}
       <FileChoice choice={choice} required={type.requiresFile} samples={documentSamples} />
     </FormDialog>
   );
@@ -138,8 +154,13 @@ function TypeCard({
       </div>
       {latest?.rejectionReason ? <p>{latest.rejectionReason}</p> : null}
       {item.history.map((entry) => (
-        <Link key={entry.id} href={routes.document(entry.id)} className="text-sm underline">
-          <DateText value={entry.createdAt} show="dateTime" /> · {entry.status}
+        <Link
+          key={entry.id}
+          href={routes.document(entry.id)}
+          className="flex flex-wrap items-center gap-2 text-sm underline"
+        >
+          <DateText value={entry.createdAt} show="dateTime" />
+          <StatusBadge status={entry.status} />
         </Link>
       ))}
       {open && type ? (
@@ -162,7 +183,8 @@ export function DocumentsProfileTab({ employeeId }: Owner) {
         }}
       />
     );
-  if (!query.data.length) return <p>No document types have been added yet.</p>;
+  if (!query.data.length)
+    return <EmptyState icon={FileTextIcon} title="No document types have been added yet." />;
   const byId = new Map(types.data.map((type) => [type.id, type]));
   return (
     <div className="grid gap-4 lg:grid-cols-2">

@@ -1,4 +1,5 @@
 using System.Globalization;
+using Tenure.Api.Common.Endpoints;
 using Tenure.Api.Features.Documents.Domain;
 using Tenure.Api.Features.Organization.Domain;
 
@@ -50,7 +51,26 @@ public static class DocumentsRules
         bool IsMandatory
     );
 
-    public sealed record FieldInput(Guid? DocumentTypeFieldId, string? Value);
+    /// <summary>
+    /// One value as sent. The value cleans itself (X-80), so one of only spaces is empty and a
+    /// mandatory field left that way is missing (X-71).
+    /// </summary>
+    public sealed record FieldInput
+    {
+        public FieldInput(Guid? documentTypeFieldId, string? value)
+        {
+            DocumentTypeFieldId = documentTypeFieldId;
+            Value = value;
+        }
+
+        public Guid? DocumentTypeFieldId { get; init; }
+
+        public string? Value
+        {
+            get;
+            init => field = TextInput.Clean(value);
+        }
+    }
 
     public sealed record FieldProblem(int Index, string Member, string Message);
 

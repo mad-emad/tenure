@@ -11,14 +11,12 @@ internal sealed class WaitingSteps(AppDbContext db, DocumentVerification verific
 {
     public async Task TakeOrphanedStepsAsync(CancellationToken ct)
     {
-        var rows = await (
-            from doc in db.Set<EmployeeDocument>()
-            join type in db.Set<DocumentType>() on doc.DocumentTypeId equals type.Id
-            where doc.Status == EmployeeDocumentStatus.Waiting
-            orderby doc.CreatedAt, doc.Id
-            select new { Document = doc, type.Name }
-        ).ToListAsync(ct);
-        foreach (var row in rows)
-            await verification.TryAutoVerifyAsync(row.Document, row.Name, ct);
+        var waiting = await db.Set<EmployeeDocument>()
+            .Where(doc => doc.Status == EmployeeDocumentStatus.Waiting)
+            .OrderBy(doc => doc.CreatedAt)
+            .ThenBy(doc => doc.Id)
+            .ToListAsync(ct);
+        foreach (var document in waiting)
+            await verification.TryAutoVerifyAsync(document, ct);
     }
 }

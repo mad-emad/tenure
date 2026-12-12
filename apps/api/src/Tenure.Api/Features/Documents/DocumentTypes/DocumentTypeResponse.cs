@@ -23,8 +23,7 @@ public sealed record DocumentTypeResponse(
     bool RequiresFile,
     bool RequiresVerification,
     bool HasExpiry,
-    IReadOnlyList<DocumentTypeFieldResponse> Fields,
-    int DocumentCount
+    IReadOnlyList<DocumentTypeFieldResponse> Fields
 )
 {
     public static async Task<DocumentTypeResponse?> LoadAsync(
@@ -38,12 +37,7 @@ public sealed record DocumentTypeResponse(
             join folder in db.Set<DocumentFolder>().AsNoTracking()
                 on type.DocumentFolderId equals folder.Id
             where type.Id == id
-            select new
-            {
-                Type = type,
-                FolderName = folder.Name,
-                DocumentCount = db.Set<EmployeeDocument>().Count(d => d.DocumentTypeId == type.Id),
-            }
+            select new { Type = type, FolderName = folder.Name }
         ).SingleOrDefaultAsync(ct);
 
         if (row is null)
@@ -75,8 +69,7 @@ public sealed record DocumentTypeResponse(
             row.Type.RequiresFile,
             row.Type.RequiresVerification,
             row.Type.HasExpiry,
-            fields,
-            row.DocumentCount
+            fields
         );
     }
 }

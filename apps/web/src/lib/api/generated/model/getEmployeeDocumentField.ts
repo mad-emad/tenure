@@ -4,9 +4,14 @@
  * Tenure.Api | v1
  * OpenAPI spec version: 1.0.0
  */
+import type { CustomFieldType } from './customFieldType';
 
+/**
+ * A field value with its field's type, so a Date shows as a date (UI-46).
+ */
 export interface GetEmployeeDocumentField {
   id: string;
   name: string;
+  fieldType: CustomFieldType;
   value: string;
 }

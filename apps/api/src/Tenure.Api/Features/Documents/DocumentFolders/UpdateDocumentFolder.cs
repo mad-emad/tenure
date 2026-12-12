@@ -67,9 +67,12 @@ public static class UpdateDocumentFolder
             changes.Add(new("description", folder.Description, description));
         }
 
-        folder.Change(request.Name, description);
-        activity.Record(ActivityAction.Updated, folder, new ActivityDetails(changes));
-        await db.SaveChangesAsync(ct);
+        if (changes.Count > 0)
+        {
+            folder.Change(request.Name, description);
+            activity.Record(ActivityAction.Updated, folder, new ActivityDetails(changes));
+            await db.SaveChangesAsync(ct);
+        }
 
         var count =
             folder.Kind == DocumentFolderKind.Employee

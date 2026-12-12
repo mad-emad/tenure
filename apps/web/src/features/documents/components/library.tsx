@@ -9,7 +9,6 @@ import { Field } from "@/components/shared/field";
 import { DateField } from "@/components/shared/date-fields";
 import { DateText } from "@/components/shared/format";
 import { FormDialog } from "@/components/shared/form-dialog";
-import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { RecordAttachments } from "@/components/shared/record-attachments";
 import { Page } from "@/components/shared/page";
 import { PageHeader } from "@/components/shared/page-header";
@@ -21,7 +20,6 @@ import {
   useListDocumentFolderOptions,
   useCreateOrganizationDocument,
   useUpdateOrganizationDocument,
-  useDeleteOrganizationDocument,
   useAddOrganizationDocumentFile,
   useDeleteOrganizationDocumentFile,
 } from "@/lib/api/generated/documents/documents";
@@ -29,6 +27,7 @@ import type { ListOrganizationDocumentsItem as Item } from "@/lib/api/generated/
 import { applyProblemDetails } from "@/lib/api/problem";
 import { useInvalidateDocuments } from "../hooks/use-invalidate-documents";
 import { librarySchema, librarySamples } from "../schemas";
+import { DeleteLibraryDocumentDialog } from "./delete-document-dialogs";
 import { DocumentFolders } from "./document-folders";
 import { DocumentsProfileTab, Expiry } from "./documents-profile-tab";
 import { FileChoice, useFileChoice } from "./file-choice";
@@ -120,8 +119,6 @@ function Library({ admin = false }: { admin?: boolean }) {
   const query = useListOrganizationDocuments({ ...table.params });
   const [editing, setEditing] = useState<Item | null | undefined>();
   const [deleting, setDeleting] = useState<Item | null>(null);
-  const remove = useDeleteOrganizationDocument();
-  const refresh = useInvalidateDocuments();
   return (
     <>
       {admin ? (
@@ -163,20 +160,7 @@ function Library({ admin = false }: { admin?: boolean }) {
         <LibraryForm item={editing} close={() => setEditing(undefined)} />
       ) : null}
       {deleting ? (
-        <ConfirmDialog
-          open
-          onOpenChange={(open) => {
-            if (!open) setDeleting(null);
-          }}
-          title={"Delete " + deleting.name + "?"}
-          description="All files will be permanently removed."
-          confirmLabel="Delete document"
-          destructive
-          onConfirm={async () => {
-            await remove.mutateAsync({ id: deleting.id });
-            await refresh();
-          }}
-        />
+        <DeleteLibraryDocumentDialog record={deleting} onClose={() => setDeleting(null)} />
       ) : null}
     </>
   );

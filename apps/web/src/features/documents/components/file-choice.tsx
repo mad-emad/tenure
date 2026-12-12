@@ -40,7 +40,11 @@ export function FileChoice({
         {choice.data && "sampleKey" in choice.data ? (
           <output className="text-sm">Chosen file · {choice.data.sampleKey.slice(7)}</output>
         ) : null}
-        {choice.error ? <p role="alert">{choice.error}</p> : null}
+        {choice.error ? (
+          <p role="alert" className="text-sm text-danger-foreground">
+            {choice.error}
+          </p>
+        ) : null}
       </div>
     );
   return (

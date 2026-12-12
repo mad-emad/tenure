@@ -11,18 +11,37 @@ it("requires mandatory field values and expiry dates", () => {
     requiresFile: true,
     requiresVerification: true,
     hasExpiry: true,
-    documentCount: 0,
     fields: [{ id: "f", name: "Number", position: 0, fieldType: "text", isMandatory: true }],
   });
-  const values = [{ documentTypeFieldId: "f", value: " 42 " }];
-  expect(schema.safeParse({ expiresOn: null, values }).success).toBe(false);
-  expect(schema.parse({ expiresOn: "2030-01-01", values }).values[0]?.value).toBe("42");
-  expect(
-    schema.safeParse({
+  const fieldValues = [{ documentTypeFieldId: "f", value: " 42 " }];
+  expect(schema.safeParse({ expiresOn: null, fieldValues }).success).toBe(false);
+  expect(schema.parse({ expiresOn: "2030-01-01", fieldValues }).fieldValues[0]?.value).toBe("42");
+  for (const value of [" ", null]) {
+    const result = schema.safeParse({
       expiresOn: "2030-01-01",
-      values: [{ documentTypeFieldId: "f", value: " " }],
-    }).success,
-  ).toBe(false);
+      fieldValues: [{ documentTypeFieldId: "f", value }],
+    });
+    expect(result.error?.issues.map((issue) => issue.path)).toEqual([["fieldValues", 0, "value"]]);
+  }
+});
+it("accepts a cleared optional date field as an empty value (UI-46)", () => {
+  const schema = uploadSchema({
+    id: "a",
+    documentFolderId: "folder",
+    name: "Visa",
+    description: "",
+    folderName: "Identity",
+    isMandatory: false,
+    requiresFile: false,
+    requiresVerification: false,
+    hasExpiry: false,
+    fields: [{ id: "d", name: "Issued on", position: 0, fieldType: "date", isMandatory: false }],
+  });
+  const parsed = schema.parse({
+    expiresOn: null,
+    fieldValues: [{ documentTypeFieldId: "d", value: null }],
+  });
+  expect(parsed.fieldValues).toEqual([{ documentTypeFieldId: "d", value: "" }]);
 });
 it("rejects blank names, missing folders and empty rejections", () => {
   expect(folderSchema.safeParse({ name: " ", kind: "employee", description: "" }).success).toBe(

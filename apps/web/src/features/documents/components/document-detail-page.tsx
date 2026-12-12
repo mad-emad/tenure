@@ -148,7 +148,13 @@ export function DocumentDetailPage({ id }: { id: string }) {
           {doc.fields.map((field) => (
             <div key={field.id}>
               <dt className="text-muted-foreground">{field.name}</dt>
-              <dd>{field.value}</dd>
+              <dd>
+                {field.fieldType === "date" && field.value ? (
+                  <DateText value={field.value} />
+                ) : (
+                  field.value
+                )}
+              </dd>
             </div>
           ))}
         </dl>

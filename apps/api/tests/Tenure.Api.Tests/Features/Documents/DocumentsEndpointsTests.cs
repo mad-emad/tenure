@@ -101,8 +101,12 @@ public sealed class DocumentsEndpointsTests(TestHost host)
         Assert.Equal("verified", verified.GetProperty("status").GetString());
         using var again = await admin.PostAsJsonAsync(url + "/reject", new { reason = "Late" }, Ct);
         Assert.Equal(HttpStatusCode.Conflict, again.StatusCode);
-        using var retained = await self.DeleteAsync(url, Ct);
-        Assert.Equal(HttpStatusCode.Forbidden, retained.StatusCode);
+        // The owner never deletes a verified document; it was decided, so it is a conflict (X-43).
+        await Problems.AssertAsync(
+            await self.DeleteAsync(url, Ct),
+            HttpStatusCode.Conflict,
+            "common.state_changed"
+        );
         using var deleted = await admin.DeleteAsync(url, Ct);
         Assert.Equal(HttpStatusCode.NoContent, deleted.StatusCode);
         using var gone = await self.GetAsync(file, Ct);

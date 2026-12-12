@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.Globalization;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Tenure.Api.Common.Activity;
 using Tenure.Api.Common.Auth;
@@ -54,9 +55,31 @@ public static class UpdateOrganizationDocument
             "documentFolderId",
             ct
         );
-        doc.Change(folder, request.Name, request.Description ?? "", request.ExpiresOn);
-        activity.Record(ActivityAction.Updated, doc);
-        await db.SaveChangesAsync(ct);
+        var description = request.Description ?? "";
+        // The audit event lists each changed field with its old and new value (X-45, ACT-01).
+        List<FieldChange> changes = [];
+        Compare(changes, "documentFolderId", doc.DocumentFolderId.ToString(), folder.Id.ToString());
+        Compare(changes, "name", doc.Name, request.Name);
+        Compare(changes, "description", doc.Description, description);
+        Compare(changes, "expiresOn", Format(doc.ExpiresOn), Format(request.ExpiresOn));
+        if (changes.Count > 0)
+        {
+            doc.Change(folder, request.Name, description, request.ExpiresOn);
+            activity.Record(ActivityAction.Updated, doc, new ActivityDetails(changes));
+            await db.SaveChangesAsync(ct);
+        }
+
         return TypedResults.Ok(new CreateOrganizationDocument.Response(doc.Id));
+    }
+
+    private static string? Format(DateOnly? date) =>
+        date?.ToString("O", CultureInfo.InvariantCulture);
+
+    private static void Compare(List<FieldChange> changes, string field, string? from, string? to)
+    {
+        if (!string.Equals(from, to, StringComparison.Ordinal))
+        {
+            changes.Add(new FieldChange(field, from, to));
+        }
     }
 }
