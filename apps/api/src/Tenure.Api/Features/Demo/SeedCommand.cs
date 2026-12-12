@@ -46,7 +46,8 @@ public sealed class SeedCommand : IConsoleCommand
 
         try
         {
-            await SeedAsync(host, timeZone, cancellationToken);
+            await using var scope = host.CreateAsyncScope();
+            await SeedAsync(scope.ServiceProvider, timeZone, cancellationToken);
             return 0;
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
