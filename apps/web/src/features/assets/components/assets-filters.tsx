@@ -3,6 +3,7 @@ import { EmployeeFilter } from "@/components/shared/data-table/employee-filter";
 
 import { SelectFilter } from "@/components/shared/data-table/select-filter";
 import type { TableState } from "@/components/shared/data-table/use-table-state";
+import { useEmployeeSearch } from "@/lib/api/use-employee-search";
 import {
   useListAssetCategoryOptions,
   useListAssetTypeOptions,
@@ -16,6 +17,7 @@ export function filterText(table: TableState, name: string): string {
 
 export function AssetsFilters({ table }: { table: TableState }) {
   const categoryId = filterText(table, "assetCategoryId");
+  const holders = useEmployeeSearch(filterText(table, "holderId") || null);
   const categories = useListAssetCategoryOptions();
   const types = useListAssetTypeOptions(categoryId ? { assetCategoryId: categoryId } : undefined);
 
@@ -59,7 +61,7 @@ export function AssetsFilters({ table }: { table: TableState }) {
         allLabel="All assets"
         options={[{ value: "true", label: "To recover (employment ended)" }]}
       />
-      <EmployeeFilter label="Holder" name="holderId" table={table} />
+      <EmployeeFilter label="Holder" name="holderId" table={table} search={holders} />
     </div>
   );
 }

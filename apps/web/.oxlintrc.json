@@ -329,7 +329,22 @@
             "allow": {
               "to": {
                 "element": {
-                  "types": ["ui", "shared", "lib"]
+                  "types": ["ui", "shared"]
+                }
+              }
+            }
+          },
+          {
+            "from": {
+              "element": {
+                "type": "shared"
+              }
+            },
+            "allow": {
+              "to": {
+                "element": {
+                  "type": "lib",
+                  "fileInternalPath": ["*.ts", "session/**", "api/problem.ts"]
                 }
               }
             }

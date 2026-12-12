@@ -8,6 +8,7 @@ import { SelectFilter } from "@/components/shared/data-table/select-filter";
 import { useTableState, type TableState } from "@/components/shared/data-table/use-table-state";
 import { useListActivity, useListActivityFilters } from "@/lib/api/generated/activity/activity";
 import type { ListActivityItem } from "@/lib/api/generated/model";
+import { useEmployeeSearch } from "@/lib/api/use-employee-search";
 import { ErrorState } from "@/components/shared/error-state";
 import { ActivityEntry } from "./activity-entry";
 import { describeEvent, readable } from "../format";
@@ -30,6 +31,7 @@ function options(values: string[] = []) {
 }
 function ActivityFilters({ table }: { table: TableState }) {
   const query = useListActivityFilters();
+  const actors = useEmployeeSearch(filterText(table, "actor") || null);
   if (query.isError)
     return <ErrorState variant="inline" error={query.error} onRetry={() => void query.refetch()} />;
   return (
@@ -48,7 +50,7 @@ function ActivityFilters({ table }: { table: TableState }) {
         value={filterText(table, "action")}
         onChange={(next) => table.setFilter("action", next)}
       />
-      <EmployeeFilter label="Actor" name="actor" table={table} />
+      <EmployeeFilter label="Actor" name="actor" table={table} search={actors} />
       <DatePicker
         label="From"
         value={filterText(table, "from") || null}
