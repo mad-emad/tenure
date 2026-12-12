@@ -35,8 +35,8 @@ Exact image tags and digests live in the version table of [06-tooling.md](06-too
 
 | Stage | Base | What it does |
 |---|---|---|
-| `build` | .NET SDK 11 on Alpine (`mcr.microsoft.com/dotnet/sdk:11.0.100-alpine3.24`), pinned by tag and digest | Copies `global.json`, `Directory.Build.props`, `Directory.Packages.props`, `nuget.config` (if present) and the API project file first, runs `dotnet restore`, then copies `apps/api/` and runs `dotnet publish -c Release -o /out --no-restore -p:UseAppHost=false`. The restore layer is cached on those files, so a code-only change does not download packages again. The solution is compiled once (publish only; no separate `dotnet build`). |
-| `runtime` | ASP.NET Core runtime 11, Alpine "extra" variant (`mcr.microsoft.com/dotnet/aspnet:11.0.0-alpine3.24-extra`), pinned by tag and digest | The `-extra` variant already carries ICU and time-zone data, so nothing is installed. Copies `/out` to `/app`; creates `/data/files` owned by the image's non-root user; runs as that user. |
+| `build` | .NET SDK 11 on Alpine (`mcr.microsoft.com/dotnet/sdk:11.0.101-alpine3.24`), pinned by tag and digest | Copies `global.json`, `Directory.Build.props`, `Directory.Packages.props`, `nuget.config` (if present) and the API project file first, runs `dotnet restore`, then copies `apps/api/` and runs `dotnet publish -c Release -o /out --no-restore -p:UseAppHost=false`. The restore layer is cached on those files, so a code-only change does not download packages again. The solution is compiled once (publish only; no separate `dotnet build`). |
+| `runtime` | ASP.NET Core runtime 11, Alpine "extra" variant (`mcr.microsoft.com/dotnet/aspnet:11.0.1-alpine3.24-extra`), pinned by tag and digest | The `-extra` variant already carries ICU and time-zone data, so nothing is installed. Copies `/out` to `/app`; creates `/data/files` owned by the image's non-root user; runs as that user. |
 
 | ID | Requirement |
 |---|---|

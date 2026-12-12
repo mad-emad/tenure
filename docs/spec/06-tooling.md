@@ -23,8 +23,8 @@ All rows verified on **2026-12-06** unless marked; sources are named once below 
 
 | Item | Pinned version | Where it is pinned | Source | Note |
 |---|---|---|---|---|
-| .NET SDK | **11.0.100** | `global.json` | .NET release index | C# 15. Channel 11.0 is standard-term support, end of support 2028-11-14 (the same day as .NET 10 LTS). .NET 10 (SDK 10.0.404) is the fallback only if the foundation hits a blocking defect (decision D26). |
-| ASP.NET Core runtime | **11.0.0** | Dockerfile, `Directory.Packages.props` (framework packages) | .NET release index | No servicing patch yet on 2026-12-06; take 11.0.x patches as they ship. |
+| .NET SDK | **11.0.101** | `global.json` | .NET release index | C# 15. Channel 11.0 is standard-term support, end of support 2028-11-14 (the same day as .NET 10 LTS). .NET 10 (SDK 10.0.404) is the fallback only if the foundation hits a blocking defect (decision D26). |
+| ASP.NET Core runtime | **11.0.1** | Dockerfile, `Directory.Packages.props` (framework packages) | .NET release index | First servicing patch, taken in Wave 3; take 11.0.x patches as they ship. |
 | Node.js | **26.14.0** | `.node-version`; `engines.node` is `>=26.14.0 <27` | nodejs.org `dist/index.json` | Active LTS ("Lithium"). Node 26 ships **no Corepack**: install pnpm with `npm install -g pnpm@12.26.0`. |
 | pnpm | **12.26.0** | root `package.json` `packageManager` field | npm | |
 | PostgreSQL | **18.7** | Compose files, test configuration | postgresql.org `versions.json` | Dated exception, see 1.6. |
@@ -32,8 +32,8 @@ All rows verified on **2026-12-06** unless marked; sources are named once below 
 | Next.js | **16.5.0** | `apps/web/package.json` | npm | Runs the project's own `tsc` during `next build`. |
 | React, React DOM | **19.3.1** | `apps/web/package.json` | npm | |
 | Tailwind CSS | **4.3.5** | `apps/web/package.json` | npm | Configuration in CSS (`@theme`); no `tailwind.config.*`. |
-| Image: API build | `mcr.microsoft.com/dotnet/sdk:11.0.100-alpine3.24`, pinned by tag and digest | `apps/api/Dockerfile` | MCR tag list | As in the image table of [`08-self-hosting.md`](08-self-hosting.md), which owns the Dockerfiles. |
-| Image: API runtime | `mcr.microsoft.com/dotnet/aspnet:11.0.0-alpine3.24-extra`, pinned by tag and digest | `apps/api/Dockerfile` | MCR tag list | As in the image table of [`08-self-hosting.md`](08-self-hosting.md). The `-extra` variant already carries ICU and time-zone data, which TOOL-23 requires; no package is installed on top. |
+| Image: API build | `mcr.microsoft.com/dotnet/sdk:11.0.101-alpine3.24`, pinned by tag and digest | `apps/api/Dockerfile` | MCR tag list | As in the image table of [`08-self-hosting.md`](08-self-hosting.md), which owns the Dockerfiles. |
+| Image: API runtime | `mcr.microsoft.com/dotnet/aspnet:11.0.1-alpine3.24-extra`, pinned by tag and digest | `apps/api/Dockerfile` | MCR tag list | As in the image table of [`08-self-hosting.md`](08-self-hosting.md). The `-extra` variant already carries ICU and time-zone data, which TOOL-23 requires; no package is installed on top. |
 | Image: web build and runtime | `node:26.14.0-alpine3.24` | `apps/web/Dockerfile` | Docker Hub | |
 | Image: PostgreSQL | `postgres:18.7-alpine3.24` | `compose.yaml`, `compose.dev.yaml`, test container | Docker Hub | Mount the volume at `/var/lib/postgresql` (PostgreSQL 18+ images keep a version-specific data directory below it). |
 | Image: mail catcher | `axllent/mailpit:v1.34.1` | `compose.dev.yaml` | Docker Hub | Development and end-to-end tests only. |
@@ -109,22 +109,22 @@ Verified against the NuGet flat-container index on 2026-12-06. All `Microsoft.*`
 
 | Package | Pinned | Purpose |
 |---|---|---|
-| `Microsoft.AspNetCore.OpenApi` | 11.0.0 | OpenAPI 3.1 document |
-| `Microsoft.Extensions.ApiDescription.Server` | 11.0.0 | writes the OpenAPI document to `contracts/openapi.json` at build time |
-| `Microsoft.EntityFrameworkCore` | 11.0.0 | data access (named query filters) |
-| `Microsoft.EntityFrameworkCore.Design` | 11.0.0 | migrations tooling; `PrivateAssets=all` |
+| `Microsoft.AspNetCore.OpenApi` | 11.0.1 | OpenAPI 3.1 document |
+| `Microsoft.Extensions.ApiDescription.Server` | 11.0.1 | writes the OpenAPI document to `contracts/openapi.json` at build time |
+| `Microsoft.EntityFrameworkCore` | 11.0.1 | data access (named query filters) |
+| `Microsoft.EntityFrameworkCore.Design` | 11.0.1 | migrations tooling; `PrivateAssets=all` |
 | `Npgsql.EntityFrameworkCore.PostgreSQL` | 11.0.0 | PostgreSQL provider |
 | `EFCore.NamingConventions` | 11.0.0 | snake_case table and column names |
-| `Microsoft.AspNetCore.Identity.EntityFrameworkCore` | 11.0.0 | accounts, password hashing, security stamp, cookie session |
-| `Microsoft.AspNetCore.DataProtection.EntityFrameworkCore` | 11.0.0 | keeps cookie-protection keys in the database across restarts |
-| `Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore` | 11.0.0 | readiness check |
+| `Microsoft.AspNetCore.Identity.EntityFrameworkCore` | 11.0.1 | accounts, password hashing, security stamp, cookie session |
+| `Microsoft.AspNetCore.DataProtection.EntityFrameworkCore` | 11.0.1 | keeps cookie-protection keys in the database across restarts |
+| `Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore` | 11.0.1 | readiness check |
 | `MailKit` | 5.0.0 | optional SMTP sending (decision D56); a new major, so its API is checked against its own documentation, not older examples |
 | `Scalar.AspNetCore` | 3.4.3 † | interactive API reference, mapped only when its flag is on (decision D54) |
 | `ClosedXML` | 0.105.1 | Excel export and the employee import template and parser (decisions D45, D68: import accepts `.xlsx` only) |
 | `Meziantou.Analyzer` | 3.0.344 | analyzer (global package reference) |
 | `Microsoft.CodeAnalysis.BannedApiAnalyzers` | 5.6.0 | banned-API list (global package reference) |
 | `xunit.v3` | 4.0.4 † | test framework on Microsoft Testing Platform |
-| `Microsoft.AspNetCore.Mvc.Testing` | 11.0.0 | `WebApplicationFactory` |
+| `Microsoft.AspNetCore.Mvc.Testing` | 11.0.1 | `WebApplicationFactory` |
 | `Testcontainers.PostgreSql` | 4.17.0 | starts PostgreSQL for tests when no server is given |
 | `Microsoft.Extensions.TimeProvider.Testing` | 11.0.1 | `FakeTimeProvider` |
 
@@ -133,7 +133,7 @@ Verified against the NuGet flat-container index on 2026-12-06. All `Microsoft.*`
 | Tool | Pinned | Purpose |
 |---|---|---|
 | `csharpier` | 1.4.2 | C# and project-file formatter |
-| `dotnet-ef` | 11.0.0 | migrations and the pending-model-changes check |
+| `dotnet-ef` | 11.0.1 | migrations and the pending-model-changes check |
 
 **TOOL-01.** The licence of a transitive dependency can change on a minor bump. `ClosedXML 0.105.1` accepts `SixLabors.Fonts` `[1.0.0, 3.0.0)` and NuGet resolves 1.0.0 (Apache-2.0); versions 2.0.0 and later carry a licence that requires acceptance and do not fit an MIT project. Never raise `SixLabors.Fonts` past 1.x. Never add `MediatR` 13 or later (reciprocal or commercial licence), `FluentAssertions` 8 or later (non-commercial licence), `AutoMapper` (licence requires acceptance) or `ua-parser-js` 2 (AGPL). Before adding any new dependency, read the licence field of the exact version.
 
@@ -381,7 +381,7 @@ The .NET solution files sit at the repository root so that `dotnet` and `pnpm` c
 
 ```json
 {
-  "sdk": { "version": "11.0.100", "rollForward": "latestFeature" },
+  "sdk": { "version": "11.0.101", "rollForward": "latestFeature" },
   "test": { "runner": "Microsoft.Testing.Platform" }
 }
 ```
