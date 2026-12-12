@@ -18,7 +18,7 @@ namespace Tenure.Api.Features.Expenses;
 public sealed class ExpensesDemoSeed(AppDbContext db, OrgClock clock) : IDemoSeed
 {
     /// <summary>After Compensation (600) and every person (API-41).</summary>
-    public int Order => 700;
+    public int Order => Demo.DemoSeedOrder.Expenses;
 
     private static readonly TimeOnly SubmissionTime = new(9, 0);
     private static readonly TimeOnly DecisionTime = new(11, 0);

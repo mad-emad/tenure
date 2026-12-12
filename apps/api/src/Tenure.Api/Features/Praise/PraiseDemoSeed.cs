@@ -12,7 +12,7 @@ namespace Tenure.Api.Features.Praise;
 public sealed class PraiseDemoSeed(AppDbContext db, OrgClock clock) : IDemoSeed
 {
     /// <summary>After announcements, before notifications (API-41).</summary>
-    public int Order => 1150;
+    public int Order => Demo.DemoSeedOrder.Praise;
 
     private const int RosterSize = 56;
 

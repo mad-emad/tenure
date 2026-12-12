@@ -16,7 +16,7 @@ public sealed class AttendanceRecordsDemoSeed(AppDbContext db, OrgClock clock) :
     /// After every person and their leave (API-41). The Demo module records this value in
     /// <c>DemoSeedOrder.cs</c>.
     /// </summary>
-    public int Order => 500;
+    public int Order => Demo.DemoSeedOrder.AttendanceRecords;
 
     private const int HistoryDays = 60;
 

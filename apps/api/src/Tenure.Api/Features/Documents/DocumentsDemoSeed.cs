@@ -12,7 +12,7 @@ namespace Tenure.Api.Features.Documents;
 /// <summary>The roster's contracts, identity records and qualifications (SEED-50, SEED-51).</summary>
 public sealed class DocumentsDemoSeed(AppDbContext db, OrgClock clock) : IDemoSeed
 {
-    public int Order => 1000;
+    public int Order => Demo.DemoSeedOrder.Documents;
 
     private sealed record Types(
         DocumentType Contract,

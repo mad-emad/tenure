@@ -17,7 +17,7 @@ public sealed class CompensationDemoSeed(AppDbContext db, OrgClock clock) : IDem
     /// After every person and their pay structure (API-41). The Demo module records this value in
     /// <c>DemoSeedOrder.cs</c>.
     /// </summary>
-    public int Order => 600;
+    public int Order => Demo.DemoSeedOrder.Compensation;
 
     private static readonly TimeOnly RequestTime = new(9, 0);
     private static readonly TimeOnly DecisionTime = new(10, 0);

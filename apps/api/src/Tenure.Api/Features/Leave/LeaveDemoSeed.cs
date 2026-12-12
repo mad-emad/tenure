@@ -11,7 +11,7 @@ namespace Tenure.Api.Features.Leave;
 /// <summary>The three policies and 40 requests in 09-demo.md §5.4, before attendance records.</summary>
 public sealed class LeaveDemoSeed(AppDbContext db, OrgClock clock) : IDemoSeed
 {
-    public int Order => 400;
+    public int Order => Demo.DemoSeedOrder.Leave;
 
     private static readonly TimeOnly SubmissionTime = new(9, 0);
     private static readonly TimeOnly DecisionTime = new(10, 0);

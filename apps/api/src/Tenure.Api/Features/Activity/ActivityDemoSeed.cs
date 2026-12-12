@@ -24,7 +24,7 @@ namespace Tenure.Api.Features.Activity;
 public sealed class ActivityDemoSeed(AppDbContext db, OrgClock clock) : IDemoSeed
 {
     /// <summary>Runs last among demo seeds so every seeded decision record is present (API-41).</summary>
-    public int Order => 1300;
+    public int Order => Demo.DemoSeedOrder.Activity;
 
     public async Task SeedAsync(DemoSeedContext context, CancellationToken ct)
     {

@@ -18,7 +18,7 @@ public sealed class AttendanceDemoSeed(AppDbContext db, OrgClock clock) : IDemoS
     /// After the people (the roster), before their records (API-41). The Demo module records this
     /// value in <c>DemoSeedOrder.cs</c>.
     /// </summary>
-    public int Order => 300;
+    public int Order => Demo.DemoSeedOrder.Attendance;
 
     /// <summary>Roster numbers on the Late shift: Customer Support below its head.</summary>
     private const int FirstLateShift = 50;

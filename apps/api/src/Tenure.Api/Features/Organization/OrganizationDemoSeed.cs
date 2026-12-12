@@ -21,7 +21,7 @@ public sealed class OrganizationDemoSeed(AppDbContext db) : IDemoSeed
     /// Structure comes before people (API-41). The Demo module records this value in
     /// <c>DemoSeedOrder.cs</c>.
     /// </summary>
-    public int Order => 100;
+    public int Order => Demo.DemoSeedOrder.Organization;
 
     /// <summary>The key, name and description of each department, in the order of 09-demo.md.</summary>
     private static readonly (string Key, string Name, string Description)[] Departments =

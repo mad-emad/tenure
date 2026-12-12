@@ -25,7 +25,7 @@ public sealed class PeopleDemoSeed(AppDbContext db, TimeProvider clock) : IDemoS
     /// People come after the structure and before their records (API-41). The Demo module records
     /// this value in <c>DemoSeedOrder.cs</c>.
     /// </summary>
-    public int Order => 200;
+    public int Order => Demo.DemoSeedOrder.People;
 
     public async Task SeedAsync(DemoSeedContext context, CancellationToken ct)
     {

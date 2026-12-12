@@ -19,7 +19,7 @@ namespace Tenure.Api.Features.Hiring;
 public sealed class HiringDemoSeed(AppDbContext db, OrgClock clock) : IDemoSeed
 {
     /// <summary>After Organization (100) and People (200) (API-41).</summary>
-    public int Order => 900;
+    public int Order => Demo.DemoSeedOrder.Hiring;
 
     private static readonly TimeOnly Morning = new(9, 30);
     private static readonly TimeOnly ReleaseTime = new(11, 0);

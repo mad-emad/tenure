@@ -15,7 +15,7 @@ namespace Tenure.Api.Features.Announcements;
 public sealed class AnnouncementsDemoSeed(AppDbContext db, OrgClock clock) : IDemoSeed
 {
     /// <summary>After people, structure and operational records; before notifications (API-41).</summary>
-    public int Order => 1100;
+    public int Order => Demo.DemoSeedOrder.Announcements;
 
     private static readonly int[] EveryoneLikers =
     [

@@ -28,7 +28,7 @@ namespace Tenure.Api.Features.Notifications;
 public sealed class NotificationsDemoSeed(AppDbContext db, OrgClock clock) : IDemoSeed
 {
     /// <summary>After announcements and praise, before activity (API-41).</summary>
-    public int Order => 1200;
+    public int Order => Demo.DemoSeedOrder.Notifications;
 
     /// <summary>
     /// A loan's payout has a date only; the audit trail records it at 15:00 local

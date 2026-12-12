@@ -17,7 +17,7 @@ namespace Tenure.Api.Features.Assets;
 public sealed class AssetsDemoSeed(AppDbContext db, OrgClock clock) : IDemoSeed
 {
     /// <summary>After Expenses (700) and People (200) (API-41).</summary>
-    public int Order => 800;
+    public int Order => Demo.DemoSeedOrder.Assets;
 
     private static readonly TimeOnly EventTime = new(10, 0);
 

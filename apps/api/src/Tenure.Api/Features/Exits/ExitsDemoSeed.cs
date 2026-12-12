@@ -16,7 +16,7 @@ namespace Tenure.Api.Features.Exits;
 public sealed class ExitsDemoSeed(AppDbContext db, OrgClock clock) : IDemoSeed
 {
     /// <summary>After Hiring (900) and every person (API-41).</summary>
-    public int Order => 950;
+    public int Order => Demo.DemoSeedOrder.Exits;
 
     private static readonly TimeOnly SubmissionTime = new(9, 30);
     private static readonly TimeOnly DecisionTime = new(14, 0);
