@@ -52,7 +52,12 @@ public static class DeleteAnnouncementComment
 
         await uploads.DeleteForOwnersAsync(FileOwnerKind.AnnouncementCommentAttachment, allIds, ct);
         db.Remove(comment);
-        activity.Record(ActivityAction.Deleted, comment, announcement.Title);
+        activity.Record(
+            ActivityAction.Deleted,
+            comment,
+            announcement.Title,
+            AnnouncementsRules.CommentActivityLabel(announcement.Title)
+        );
         await uploads.SaveAsync(ct);
 
         return TypedResults.NoContent();

@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Tenure.Api.Common.Files;
 using Tenure.Api.Common.Notifications;
 using Tenure.Api.Common.Persistence;
+using Tenure.Api.Features.Activity;
 using Tenure.Api.Features.Announcements;
 using Tenure.Api.Features.Announcements.Comments;
 using Tenure.Api.Features.Announcements.Domain;
@@ -210,6 +211,43 @@ public sealed class AnnouncementCommentsTests(TestHost host)
             in1.Id,
             in2.Id
         );
+    }
+
+    [Fact]
+    [Trait("Req", "ACT-07")]
+    public async Task The_audit_trail_finds_comment_events_by_their_announcement()
+    {
+        var org = await TestOrganization.CreateAsync(await host.ApiAsync(), Ct);
+        var post = await org.AddAnnouncementAsync(
+            org.Admin.Id,
+            "Quarterly kickoff",
+            "Body",
+            ct: Ct
+        );
+        using var client = await AuthedClient.ForAsync(org.Admin, Ct);
+
+        using var created = await client.PostAsJsonAsync(
+            $"/api/v1/announcements/{post}/comments",
+            new { body = "See you there" },
+            Ct
+        );
+        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+        var comment = await created.BodyAsync<AnnouncementCommentResponse>();
+        using var deleted = await client.DeleteAsync(
+            $"/api/v1/announcements/{post}/comments/{comment.Id}",
+            Ct
+        );
+        Assert.Equal(HttpStatusCode.NoContent, deleted.StatusCode);
+
+        var found = await client.GetJsonAsync<PagedResponse<ListActivity.Item>>(
+            "/api/v1/activity?q=comment%20on%20quarterly&sort=action"
+        );
+        Assert.Equal(
+            ["announcement-comment.created", "announcement-comment.deleted"],
+            found.Items.Select(e => e.Action),
+            StringComparer.Ordinal
+        );
+        Assert.All(found.Items, e => Assert.Equal("Comment on Quarterly kickoff", e.EntityLabel));
     }
 
     private static async Task AssertMentionNotificationsOnCreateAndEditAsync(

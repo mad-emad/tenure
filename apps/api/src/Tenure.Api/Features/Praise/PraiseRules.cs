@@ -1,3 +1,5 @@
+using Tenure.Api.Features.Praise.Domain;
+
 namespace Tenure.Api.Features.Praise;
 
 /// <summary>
@@ -13,4 +15,27 @@ public static class PraiseRules
     /// <summary>Only the giver or an Admin can remove a praise (PRS-04).</summary>
     public static bool CanDelete(Guid giverId, Guid callerId, bool callerIsAdmin) =>
         callerIsAdmin || giverId == callerId;
+
+    /// <summary>The badge's label as the rules chapter names it (PRS-02).</summary>
+    public static string BadgeLabel(PraiseBadge badge) =>
+        badge switch
+        {
+            PraiseBadge.TopPerformer => "Top Performer",
+            PraiseBadge.LeadershipImpact => "Leadership Impact",
+            PraiseBadge.CustomerHero => "Customer Hero",
+            PraiseBadge.AboveAndBeyond => "Above & Beyond",
+            PraiseBadge.HighFive => "High Five",
+            PraiseBadge.LeavingALegacy => "Leaving a Legacy",
+            PraiseBadge.TeamPlayer => "Team Player",
+            PraiseBadge.RockstarRookie => "Rockstar Rookie",
+            PraiseBadge.RisingStar => "Rising Star",
+            _ => throw new ArgumentOutOfRangeException(nameof(badge), badge, null),
+        };
+
+    /// <summary>
+    /// What the audit trail shows and searches for a praise, which has no name of its own
+    /// (ACT-07): "Team Player for Lina Haddad".
+    /// </summary>
+    public static string ActivityLabel(PraiseBadge badge, string recipientName) =>
+        $"{BadgeLabel(badge)} for {recipientName}";
 }

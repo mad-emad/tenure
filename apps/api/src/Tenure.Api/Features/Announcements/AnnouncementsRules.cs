@@ -65,4 +65,14 @@ public static class AnnouncementsRules
         Guid parentAnnouncementId,
         Guid? parentOfParentId
     ) => parentAnnouncementId == announcementId && parentOfParentId is null;
+
+    /// <summary>
+    /// What the audit trail shows and searches for a comment, which has no title of its own
+    /// (ACT-07): "Comment on All-hands recap".
+    /// </summary>
+    public static string CommentActivityLabel(string announcementTitle) =>
+        $"Comment on {announcementTitle}";
+
+    /// <summary>The 1-based page that holds the item at a 0-based position in a list.</summary>
+    public static int PageOf(int position, int pageSize) => (position / pageSize) + 1;
 }

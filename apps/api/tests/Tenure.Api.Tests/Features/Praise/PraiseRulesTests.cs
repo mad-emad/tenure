@@ -29,4 +29,26 @@ public sealed class PraiseRulesTests
         Assert.True(PraiseRules.CanDelete(giver, recipient, callerIsAdmin: true));
         Assert.False(PraiseRules.CanDelete(giver, recipient, callerIsAdmin: false));
     }
+
+    [Theory]
+    [Trait("Req", "PRS-02")]
+    [InlineData(PraiseBadge.TopPerformer, "Top Performer")]
+    [InlineData(PraiseBadge.LeadershipImpact, "Leadership Impact")]
+    [InlineData(PraiseBadge.CustomerHero, "Customer Hero")]
+    [InlineData(PraiseBadge.AboveAndBeyond, "Above & Beyond")]
+    [InlineData(PraiseBadge.HighFive, "High Five")]
+    [InlineData(PraiseBadge.LeavingALegacy, "Leaving a Legacy")]
+    [InlineData(PraiseBadge.TeamPlayer, "Team Player")]
+    [InlineData(PraiseBadge.RockstarRookie, "Rockstar Rookie")]
+    [InlineData(PraiseBadge.RisingStar, "Rising Star")]
+    public void Each_badge_has_its_chapter_label(PraiseBadge badge, string label) =>
+        Assert.Equal(label, PraiseRules.BadgeLabel(badge));
+
+    [Fact]
+    [Trait("Req", "ACT-07")]
+    public void The_activity_label_names_the_badge_and_the_recipient() =>
+        Assert.Equal(
+            "Above & Beyond for Lina Haddad",
+            PraiseRules.ActivityLabel(PraiseBadge.AboveAndBeyond, "Lina Haddad")
+        );
 }

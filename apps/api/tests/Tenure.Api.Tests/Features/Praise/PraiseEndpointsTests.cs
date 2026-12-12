@@ -4,6 +4,7 @@ using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 using Tenure.Api.Common.Notifications;
 using Tenure.Api.Common.Persistence;
+using Tenure.Api.Features.Activity;
 using Tenure.Api.Features.People.Domain;
 using Tenure.Api.Features.Praise;
 using Tenure.Api.Features.Praise.Domain;
@@ -214,5 +215,37 @@ public sealed class PraiseEndpointsTests(TestHost host)
         );
         Assert.Equal(10, page!.PageSize);
         Assert.Equal(r1.Id, Assert.Single(page.Items).RecipientId);
+    }
+
+    [Fact]
+    [Trait("Req", "ACT-07")]
+    public async Task The_audit_trail_finds_praise_by_badge_and_recipient_after_it_is_removed()
+    {
+        var org = await TestOrganization.CreateAsync(await host.ApiAsync(), Ct);
+        var giver = await org.AddPersonAsync(Ct, "Gina Giver");
+        var receiver = await org.AddPersonAsync(Ct, "Rami Receiver");
+        using var giverClient = await AuthedClient.ForAsync(giver, Ct);
+        using var adminClient = await AuthedClient.ForAsync(org.Admin, Ct);
+
+        using var given = await PostPraiseAsync(
+            giverClient,
+            receiver.Id,
+            "teamPlayer",
+            "Saved the deploy."
+        );
+        var praise = (await given.Content.ReadFromJsonAsync<PraiseItem>(JsonOptions, Ct))!;
+        using var removed = await giverClient.DeleteAsync($"/api/v1/praise/{praise.Id}", Ct);
+        Assert.Equal(HttpStatusCode.NoContent, removed.StatusCode);
+
+        var found = await adminClient.GetFromJsonAsync<PagedResponse<ListActivity.Item>>(
+            "/api/v1/activity?q=team%20player%20for%20rami&sort=action",
+            Ct
+        );
+        Assert.Equal(
+            ["praise.created", "praise.deleted"],
+            found!.Items.Select(e => e.Action),
+            StringComparer.Ordinal
+        );
+        Assert.All(found.Items, e => Assert.Equal("Team Player for Rami Receiver", e.EntityLabel));
     }
 }

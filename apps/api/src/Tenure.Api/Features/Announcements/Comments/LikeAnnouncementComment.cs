@@ -48,7 +48,12 @@ public static class LikeAnnouncementComment
         if (!exists)
         {
             db.Add(new AnnouncementCommentLike(commentId, me, clock.Now));
-            activity.Record(ActivityAction.Liked, comment, announcement.Title);
+            activity.Record(
+                ActivityAction.Liked,
+                comment,
+                announcement.Title,
+                AnnouncementsRules.CommentActivityLabel(announcement.Title)
+            );
             try
             {
                 await db.SaveChangesAsync(ct);

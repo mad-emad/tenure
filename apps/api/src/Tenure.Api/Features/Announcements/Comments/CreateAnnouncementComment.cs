@@ -93,7 +93,12 @@ public static class CreateAnnouncementComment
             comment,
             ct
         );
-        activity.Record(ActivityAction.Created, comment, announcement.Title);
+        activity.Record(
+            ActivityAction.Created,
+            comment,
+            announcement.Title,
+            AnnouncementsRules.CommentActivityLabel(announcement.Title)
+        );
         await db.SaveChangesAsync(ct);
 
         return TypedResults.Created(

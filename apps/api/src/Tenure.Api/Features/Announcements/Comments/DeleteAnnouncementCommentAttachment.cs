@@ -33,12 +33,16 @@ public static class DeleteAnnouncementCommentAttachment
         Guid attachmentId,
         AppDbContext db,
         Access access,
+        CurrentUser user,
         FileUploads uploads,
         IActivityLog activity,
         CancellationToken ct
     )
     {
         var announcement = await db.RequireAsync<Announcement>(id, ct);
+        // Someone who left the audience no longer edits, attaches to or mentions on the post
+        // (AUTHZ-18, ANN-04).
+        await AnnouncementAccess.EnsureCanSeeAsync(db, access, user, announcement, ct);
         var comment = await db.Set<AnnouncementComment>()
             .SingleOrDefaultAsync(c => c.Id == commentId && c.AnnouncementId == id, ct)
             ?? throw new DomainException(CommonErrors.NotFound);
@@ -64,7 +68,8 @@ public static class DeleteAnnouncementCommentAttachment
             new ActivityDetails(
                 [new FieldChange("attachmentRemoved", stored.FileName, null)],
                 announcement.Title
-            )
+            ),
+            AnnouncementsRules.CommentActivityLabel(announcement.Title)
         );
         await uploads.SaveAsync(ct);
 

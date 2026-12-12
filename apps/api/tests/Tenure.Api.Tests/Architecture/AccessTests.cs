@@ -124,6 +124,40 @@ public sealed class AccessTests(TestHost host)
     }
 
     [Fact]
+    [Trait("Req", "AUTHZ-07")]
+    public async Task Active_admins_leave_out_invited_suspended_ended_and_non_admin_people()
+    {
+        var org = await TestOrganization.CreateAsync(await host.ApiAsync(), Ct);
+        var second = await org.AddPersonAsync(Ct, "Ada Admin", admin: true);
+        await org.AddPersonAsync(Ct, "Sam Staff");
+        await org.AddPersonAsync(Ct, "Ivy Invited", admin: true, activated: false);
+        var suspended = await org.AddPersonAsync(Ct, "Sol Suspended", admin: true);
+        var ended = await org.AddPersonAsync(
+            Ct,
+            "Eve Ended",
+            admin: true,
+            joiningDate: org.Today.AddYears(-1)
+        );
+        await org.WriteAsync(
+            async (_, db) =>
+            {
+                (await db.Set<Account>().SingleAsync(a => a.Id == suspended.Id, Ct)).SuspendAccess(
+                    org.Api.Clock.GetUtcNow()
+                );
+                var leaver = await db.Set<Employee>().SingleAsync(e => e.Id == ended.Id, Ct);
+                leaver.EndEmployment(org.Today.AddDays(-1), EmploymentEndReason.Resigned);
+            },
+            Ct
+        );
+        await using var scope = await SignedInScope.EnterAsync(org.Admin, admin: true);
+        var access = scope.Services.GetRequiredService<Access>();
+
+        var admins = await access.ActiveAdminIds().ToListAsync(Ct);
+
+        Assert.Equal(new HashSet<Guid>([org.Admin.Id, second.Id]), admins.ToHashSet());
+    }
+
+    [Fact]
     [Trait("Req", "AUTHZ-14")]
     public async Task The_sole_admin_may_record_their_own_loan_paid_out_and_nothing_else()
     {

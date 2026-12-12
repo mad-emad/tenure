@@ -47,7 +47,12 @@ public static class UnlikeAnnouncementComment
         if (like is not null)
         {
             db.Remove(like);
-            activity.Record(ActivityAction.Unliked, comment, announcement.Title);
+            activity.Record(
+                ActivityAction.Unliked,
+                comment,
+                announcement.Title,
+                AnnouncementsRules.CommentActivityLabel(announcement.Title)
+            );
             try
             {
                 await db.SaveChangesAsync(ct);

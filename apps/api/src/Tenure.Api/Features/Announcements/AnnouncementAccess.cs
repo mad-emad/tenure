@@ -178,14 +178,13 @@ public static class AnnouncementAccess
     /// Employed people who can see an announcement with the given audience and author (ANN-04,
     /// ANN-20): the audience, the author, and every active Admin.
     /// </summary>
-    public static async Task<IQueryable<Employee>> MentionableQueryAsync(
+    public static IQueryable<Employee> MentionableQuery(
         AppDbContext db,
         Access access,
         OrgClock clock,
         AudienceScope scope,
         Guid[] audienceIds,
-        Guid authorId,
-        CancellationToken ct
+        Guid authorId
     )
     {
         var today = clock.Today;
@@ -197,8 +196,8 @@ public static class AnnouncementAccess
             return employed;
         }
 
-        // EligibleDecidersAsync(Loan, Guid.Empty) returns every active, non-ended Admin via Access (AUTHZ-07).
-        var adminIds = await access.EligibleDecidersAsync(DecisionKind.Loan, Guid.Empty, ct);
+        // Every active Admin sees every announcement (ANN-04), so each one is mentionable.
+        var adminIds = access.ActiveAdminIds();
         return scope switch
         {
             AudienceScope.Company => employed.Where(e =>
@@ -398,15 +397,7 @@ public static class AnnouncementAccess
             return [];
         }
 
-        var mentionable = await MentionableQueryAsync(
-            db,
-            access,
-            clock,
-            scope,
-            audienceIds,
-            authorId,
-            ct
-        );
+        var mentionable = MentionableQuery(db, access, clock, scope, audienceIds, authorId);
         var allowed = await mentionable
             .Where(e => mentioned.Contains(e.Id))
             .Select(e => e.Id)

@@ -51,14 +51,13 @@ public static class ListMentionablePeople
     )
     {
         var ids = (query.AudienceIds ?? []).Distinct().ToArray();
-        var mentionable = await AnnouncementAccess.MentionableQueryAsync(
+        var mentionable = AnnouncementAccess.MentionableQuery(
             db,
             access,
             clock,
             query.Scope,
             ids,
-            user.EmployeeId,
-            ct
+            user.EmployeeId
         );
         var limit = query.Limit ?? 15;
         var rows = await mentionable

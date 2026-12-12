@@ -1,9 +1,11 @@
 using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.EntityFrameworkCore;
 using Tenure.Api.Common.Activity;
 using Tenure.Api.Common.Auth;
 using Tenure.Api.Common.Contracts;
 using Tenure.Api.Common.Errors;
 using Tenure.Api.Common.Persistence;
+using Tenure.Api.Features.People.Domain;
 
 namespace Tenure.Api.Features.Praise;
 
@@ -36,8 +38,16 @@ public static class DeletePraise
             throw new DomainException(CommonErrors.Forbidden);
         }
 
+        var recipientName = await db.Set<Employee>()
+            .Where(e => e.Id == praise.RecipientId)
+            .Select(e => e.Name)
+            .SingleAsync(ct);
         db.Remove(praise);
-        activity.Record(ActivityAction.Deleted, praise);
+        activity.Record(
+            ActivityAction.Deleted,
+            praise,
+            label: PraiseRules.ActivityLabel(praise.Badge, recipientName)
+        );
         await db.SaveChangesAsync(ct);
         return TypedResults.NoContent();
     }

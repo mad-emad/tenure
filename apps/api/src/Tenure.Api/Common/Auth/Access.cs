@@ -130,6 +130,23 @@ public sealed class Access(CurrentUser user, AppDbContext db, OrgClock clock)
     }
 
     /// <summary>
+    /// The organization's active Admins as a query: activated, not suspended and not ended today
+    /// (AUTHZ-07). Compose it into another query (<c>ids.Contains(e.Id)</c>) or list it.
+    /// </summary>
+    public IQueryable<Guid> ActiveAdminIds()
+    {
+        var today = clock.Today;
+        return from account in db.Set<Account>()
+            join employee in db.Set<Employee>() on account.Id equals employee.Id
+            where
+                account.Kind == AccountKind.Admin
+                && account.ActivatedAt != null
+                && account.AccessSuspendedAt == null
+                && (employee.EndDate == null || employee.EndDate >= today)
+            select account.Id;
+    }
+
+    /// <summary>
     /// The predicate of a list endpoint's scope (AUTHZ-09), applied in the query.
     /// <paramref name="person"/> selects the person each row belongs to.
     /// </summary>

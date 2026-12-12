@@ -37,19 +37,20 @@ public sealed class ActivityLog(AppDbContext db, CurrentUser user, TimeProvider 
             .Where(entry => entry.Name is not null)
             .ToFrozenDictionary(entry => entry.Action, entry => entry.Name!);
 
-    public void Record(ActivityAction action, object entity, object? details = null)
+    public void Record(
+        ActivityAction action,
+        object entity,
+        object? details = null,
+        string? label = null
+    )
     {
         var type = entity.GetType();
         var id =
             type.GetProperty("Id")?.GetValue(entity) as Guid?
             ?? throw new ArgumentException($"{type.Name} has no Guid Id.", nameof(entity));
-        var label = LabelProperties
-            .Select(name =>
-                type.GetProperty(name, BindingFlags.Public | BindingFlags.Instance)
-                    ?.GetValue(entity)
-            )
-            .OfType<string>()
-            .FirstOrDefault(value => value.Length > 0);
+        // An entity without a name, title or number (praise, a comment) passes its own label,
+        // so the trail can show and search it (ACT-07).
+        var shown = string.IsNullOrEmpty(label) ? LabelOf(entity, type) : label;
 
         var info = details switch
         {
@@ -70,12 +71,21 @@ public sealed class ActivityLog(AppDbContext db, CurrentUser user, TimeProvider 
                 ActionCode(type.Name, action),
                 type.Name,
                 id,
-                label ?? "",
+                shown ?? "",
                 info.Changes is { Count: > 0 } changes ? Serialize(changes) : null,
                 info.Note ?? ""
             )
         );
     }
+
+    private static string? LabelOf(object entity, Type type) =>
+        LabelProperties
+            .Select(name =>
+                type.GetProperty(name, BindingFlags.Public | BindingFlags.Instance)
+                    ?.GetValue(entity)
+            )
+            .OfType<string>()
+            .FirstOrDefault(value => value.Length > 0);
 
     /// <summary>
     /// The member's explicit name, or <c>&lt;entity&gt;.&lt;verb&gt;</c> in lower-case kebab

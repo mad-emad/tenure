@@ -92,7 +92,12 @@ public static class GivePraise
                 }
             )
         );
-        activity.Record(ActivityAction.Created, praise, $"{praise.Badge}: {recipient.Name}");
+        activity.Record(
+            ActivityAction.Created,
+            praise,
+            $"{praise.Badge}: {recipient.Name}",
+            PraiseRules.ActivityLabel(praise.Badge, recipient.Name)
+        );
         await db.SaveChangesAsync(ct);
 
         var response = await PraiseItem.LoadOneAsync(db, access, user, praise, ct);

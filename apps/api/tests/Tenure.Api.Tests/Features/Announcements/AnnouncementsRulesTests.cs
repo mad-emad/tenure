@@ -116,4 +116,21 @@ public sealed class AnnouncementsRulesTests
         Assert.False(AnnouncementsRules.IsValidReplyParent(postA, postA, topLevel));
         Assert.False(AnnouncementsRules.IsValidReplyParent(postA, postB, null));
     }
+
+    [Theory]
+    [Trait("Req", "ANN-14")]
+    [InlineData(0, 20, 1)]
+    [InlineData(19, 20, 1)]
+    [InlineData(20, 20, 2)]
+    [InlineData(45, 20, 3)]
+    public void A_position_falls_on_its_page(int position, int pageSize, int page) =>
+        Assert.Equal(page, AnnouncementsRules.PageOf(position, pageSize));
+
+    [Fact]
+    [Trait("Req", "ACT-07")]
+    public void A_comment_is_labelled_with_its_announcement() =>
+        Assert.Equal(
+            "Comment on All-hands recap",
+            AnnouncementsRules.CommentActivityLabel("All-hands recap")
+        );
 }

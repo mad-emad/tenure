@@ -51,14 +51,13 @@ public static class ListAnnouncementMentionable
         var announcement = await db.RequireAsync<Announcement>(id, ct);
         await AnnouncementAccess.EnsureCanSeeAsync(db, access, user, announcement, ct);
 
-        var mentionable = await AnnouncementAccess.MentionableQueryAsync(
+        var mentionable = AnnouncementAccess.MentionableQuery(
             db,
             access,
             clock,
             announcement.AudienceScope,
             announcement.AudienceIds,
-            announcement.AuthorId,
-            ct
+            announcement.AuthorId
         );
         var limit = query.Limit ?? 15;
         var rows = await mentionable
