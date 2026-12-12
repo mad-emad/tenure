@@ -11,3 +11,9 @@ it("defines exact PRS-02 labels for all nine badges", () => {
   expect(praiseBadges[PraiseBadge.leavingALegacy].label).toBe("Leaving a Legacy");
   expect(praiseBadges[PraiseBadge.teamPlayer].label).toBe("Team Player");
 });
+
+it("has a label for every generated badge value", () => {
+  for (const value of Object.values(PraiseBadge)) {
+    expect(praiseBadges[value].label).not.toBe(value);
+  }
+});

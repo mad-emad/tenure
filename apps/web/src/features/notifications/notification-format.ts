@@ -1,6 +1,7 @@
 import type { Route } from "next";
 import { type NotificationItem, NotificationKind } from "@/lib/api/generated/model";
 import { type NotificationKind as RouteNotificationKind, notificationHref } from "@/lib/routes";
+import { praiseBadgeLabel } from "@/lib/praise-badges";
 
 // Exhaustive map from the generated camelCase API enum to the interim PascalCase enum in
 // `lib/routes.ts` (NTF-03, WP-02 gap G-02). A new API kind fails the type check here.
@@ -27,18 +28,6 @@ const toRouteKind: Record<NotificationKind, RouteNotificationKind> = {
   [NotificationKind.mentionedInAnnouncement]: "MentionedInAnnouncement",
   [NotificationKind.mentionedInComment]: "MentionedInComment",
   [NotificationKind.praiseReceived]: "PraiseReceived",
-};
-
-const badgeLabels: Record<string, string> = {
-  TopPerformer: "Top Performer",
-  LeadershipImpact: "Leadership Impact",
-  CustomerHero: "Customer Hero",
-  AboveAndBeyond: "Above & Beyond",
-  HighFive: "High Five",
-  LeavingALegacy: "Leaving a Legacy",
-  TeamPlayer: "Team Player",
-  RockstarRookie: "Rockstar Rookie",
-  RisingStar: "Rising Star",
 };
 
 // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Next typed routes cannot see a runtime #comment fragment
@@ -169,7 +158,7 @@ const messages: Record<
     return `${actor} mentioned you in a comment.`;
   },
   [NotificationKind.praiseReceived]: (actor, v) => {
-    const badge = v["badge"] ? (badgeLabels[v["badge"]] ?? v["badge"]) : null;
+    const badge = v["badge"] ? praiseBadgeLabel(v["badge"]) : null;
     return badge ? `${actor} praised you with ${badge}.` : `${actor} gave you praise.`;
   },
 };
