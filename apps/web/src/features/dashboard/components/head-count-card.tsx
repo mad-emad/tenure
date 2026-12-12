@@ -6,7 +6,7 @@ import { routes } from "@/lib/routes";
 import { SectionCard } from "./section-card";
 
 /** A label and its count on one line, the count aligned at the end edge (UI-11). */
-export function CountRow({ label, count }: { label: string; count: number }) {
+function CountRow({ label, count }: { label: string; count: number }) {
   return (
     <div className="flex items-baseline justify-between gap-4 py-2 text-sm">
       <dt className="min-w-0 truncate">{label}</dt>

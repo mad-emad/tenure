@@ -110,7 +110,7 @@ export function upcomingHolidays(
     .slice(0, count);
 }
 
-export type AwayPerson = { id: string; name: string; portion: string };
+type AwayPerson = { id: string; name: string; portion: string };
 export type AwayDay = { date: string; people: AwayPerson[] };
 
 function portionOf(entry: LeaveCalendarEntry): string {
