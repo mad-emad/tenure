@@ -7,22 +7,34 @@ using Tenure.Api.Common.Persistence;
 using Tenure.Api.Common.Time;
 using Tenure.Api.Features.Announcements.Domain;
 using Tenure.Api.Features.Attendance.Domain;
+using Tenure.Api.Features.Compensation.Domain;
 using Tenure.Api.Features.Documents.Domain;
 using Tenure.Api.Features.Exits.Domain;
+using Tenure.Api.Features.Expenses.Domain;
 using Tenure.Api.Features.Hiring.Domain;
 using Tenure.Api.Features.Leave.Domain;
-using Tenure.Api.Features.Praise.Domain;
+using Tenure.Api.Features.People.Domain;
+using PraiseRow = Tenure.Api.Features.Praise.Domain.Praise;
 
 namespace Tenure.Api.Features.Notifications;
 
 /// <summary>
 /// The Notifications module's part of the demo story (09-demo.md SEED-60): six unread notifications
 /// plus four read notifications older than WD-5 for each of the three demo people (Amara, Mateo, Lina).
+/// Each one is read from the seeded record it names: its time is the time of the event that
+/// created it (02-rules/notifications.md), its actor the person who caused it, and its display
+/// values the ones the event's emitter writes. A missing record fails the seed.
 /// </summary>
 public sealed class NotificationsDemoSeed(AppDbContext db, OrgClock clock) : IDemoSeed
 {
     /// <summary>After announcements and praise, before activity (API-41).</summary>
     public int Order => 1200;
+
+    /// <summary>
+    /// A loan's payout has a date only; the audit trail records it at 15:00 local
+    /// (<c>ActivityDemoSeed</c>), and its notification goes out with it.
+    /// </summary>
+    public static readonly TimeOnly PaidOutTime = new(15, 0);
 
     public async Task SeedAsync(DemoSeedContext context, CancellationToken ct)
     {
@@ -35,341 +47,287 @@ public sealed class NotificationsDemoSeed(AppDbContext db, OrgClock clock) : IDe
 
     private sealed class Run(AppDbContext db, OrgClock clock, DemoSeedContext context)
     {
-        private readonly DemoCalendar _calendar = new(context.Today);
         private readonly DateTimeOffset _now = clock.Now;
 
         public async Task SeedAmaraAsync(CancellationToken ct)
         {
             var amara = Person(2);
-            var exitId = await FindExitAsync(Person(43), ct);
-            var docId = await FindDocumentAsync(Person(14), EmployeeDocumentStatus.Waiting, ct);
 
             // 6 unread (SEED-60): E4 waiting, praise from #1, A2, X1 waiting, Mateo's ID card, LN1 waiting.
+            ExpenseSubmitted(amara, await ExpenseAsync("e4", ct));
+            PraiseReceived(amara, await PraiseAsync("amara-from-1", ct));
+            AnnouncementPosted(amara, await AnnouncementAsync("a2", ct));
+            await ExitSubmittedAsync(amara, "x1", ct);
+            await DocumentSubmittedAsync(amara, Person(14), "National ID card", ct);
+            var ln1 = await LoanAsync("LN1", ct);
             Add(
                 amara,
-                NotificationKind.ExpenseSubmitted,
-                "ExpenseRequest",
-                Id("expense-request:e4"),
-                7,
-                At(1, 14, 30),
-                ("title", "Replacement laptop charger")
+                NotificationKind.LoanSubmitted,
+                nameof(Loan),
+                ln1.Id,
+                ln1.EmployeeId,
+                ln1.CreatedAt
             );
-            Add(
-                amara,
-                NotificationKind.PraiseReceived,
-                nameof(Praise.Domain.Praise),
-                Id("praise:amara-from-1"),
-                1,
-                At(1, 11, 15),
-                ("badge", nameof(PraiseBadge.LeavingALegacy))
-            );
-            Add(
-                amara,
-                NotificationKind.AnnouncementPosted,
-                nameof(Announcement),
-                Id("announcement:a2"),
-                1,
-                At(1, 10, 0),
-                ("title", "Welcome Oliver Bennett to the Web team")
-            );
-            Add(
-                amara,
-                NotificationKind.ExitSubmitted,
-                nameof(ExitRequest),
-                exitId,
-                43,
-                At(2, 11, 0)
-            );
-            Add(
-                amara,
-                NotificationKind.DocumentSubmitted,
-                nameof(EmployeeDocument),
-                docId,
-                14,
-                At(1, 15, 20),
-                ("documentType", "National ID card")
-            );
-            Add(amara, NotificationKind.LoanSubmitted, "Loan", Id("loan:LN1"), 48, At(3, 13, 10));
 
-            SeedAmaraRead(amara);
-        }
-
-        private void SeedAmaraRead(Guid amara)
-        {
-            AddRead(
-                amara,
-                NotificationKind.AnnouncementPosted,
-                nameof(Announcement),
-                Id("announcement:a4"),
-                1,
-                At(6, 16, 0),
-                45,
-                ("title", "All-hands recap")
-            );
-            AddRead(
-                amara,
-                NotificationKind.ExpensePaid,
-                "ExpenseRequest",
-                Id("expense-request:e12"),
-                1,
-                At(18, 11, 0),
-                30,
-                ("title", "Train and taxi")
-            );
-            AddRead(
-                amara,
-                NotificationKind.ExpenseDecided,
-                "ExpenseRequest",
-                Id("expense-request:e12"),
-                1,
-                At(21, 10, 30),
-                25,
-                ("title", "Train and taxi"),
-                ("decision", "Approved")
-            );
-            AddRead(
-                amara,
-                NotificationKind.LoanPaidOut,
-                "Loan",
-                Id("loan:LN4"),
-                1,
-                At(25, 14, 0),
-                60
-            );
+            // 4 read, older than WD-5.
+            AnnouncementPosted(amara, await AnnouncementAsync("a4", ct), readAfter: 45);
+            var e12 = await ExpenseAsync("e12", ct);
+            ExpensePaid(amara, e12, readAfter: 30);
+            ExpenseDecided(amara, e12, readAfter: 25);
+            LoanPaidOut(amara, await LoanAsync("LN4", ct), readAfter: 60);
         }
 
         public async Task SeedMateoAsync(CancellationToken ct)
         {
             var mateo = Person(14);
-            var l1 = await db.Set<LeaveRequest>()
-                .AsNoTracking()
-                .SingleAsync(r => r.Id == Id("leave-request:l1"), ct);
-            var l10 = await db.Set<LeaveRequest>()
-                .AsNoTracking()
-                .SingleAsync(r => r.Id == Id("leave-request:l10"), ct);
-            var c1 = await db.Set<AttendanceCorrection>()
-                .AsNoTracking()
-                .SingleAsync(c => c.Id == Id("attendance-correction:c1"), ct);
-            var taskId = await FindCandidateTaskAsync(mateo, ct);
 
             // 6 unread (SEED-60): L1 waiting, C1 waiting, E2 waiting, praise from #2, CA1 task, L10 approved.
+            var l1 = await LeaveAsync("l1", ct);
             Add(
                 mateo,
                 NotificationKind.LeaveSubmitted,
                 nameof(LeaveRequest),
                 l1.Id,
-                15,
-                At(2, 9, 30),
-                ("startDate", Iso(l1.StartDate)),
-                ("endDate", Iso(l1.EndDate))
+                l1.EmployeeId,
+                l1.CreatedAt,
+                values: LeaveValues(l1)
             );
+            var c1 = await CorrectionAsync("c1", ct);
             Add(
                 mateo,
                 NotificationKind.CorrectionSubmitted,
                 nameof(AttendanceCorrection),
                 c1.Id,
-                15,
-                At(2, 9, 20),
-                ("date", Iso(c1.Date))
+                c1.EmployeeId,
+                c1.CreatedAt,
+                values: [("date", Iso(c1.Date))]
             );
-            Add(
-                mateo,
-                NotificationKind.ExpenseSubmitted,
-                "ExpenseRequest",
-                Id("expense-request:e2"),
-                16,
-                At(1, 13, 45),
-                ("title", "Mechanical keyboard")
-            );
-            SeedMateoUnreadTail(mateo, taskId, l10);
-            SeedMateoRead(mateo);
-        }
-
-        private void SeedMateoUnreadTail(Guid mateo, Guid taskId, LeaveRequest l10)
-        {
-            Add(
-                mateo,
-                NotificationKind.PraiseReceived,
-                nameof(Praise.Domain.Praise),
-                Id("praise:mateo-from-2"),
-                2,
-                At(2, 15, 0),
-                ("badge", nameof(PraiseBadge.LeadershipImpact))
-            );
-            Add(
-                mateo,
-                NotificationKind.CandidateTaskAssigned,
-                nameof(CandidateTask),
-                taskId,
-                2,
-                At(3, 10, 0),
-                ("taskName", "Team interview"),
-                ("candidateName", "Sebastián Herrera")
-            );
+            ExpenseSubmitted(mateo, await ExpenseAsync("e2", ct));
+            PraiseReceived(mateo, await PraiseAsync("mateo-from-2", ct));
+            await CandidateTaskAssignedAsync(mateo, ct);
+            var l10 = await LeaveAsync("l10", ct);
             Add(
                 mateo,
                 NotificationKind.LeaveDecided,
                 nameof(LeaveRequest),
                 l10.Id,
-                13,
-                At(3, 14, 0),
-                ("startDate", Iso(l10.StartDate)),
-                ("endDate", Iso(l10.EndDate)),
-                ("decision", "Approved")
+                l10.DecidedBy,
+                Required(l10.DecidedAt, "leave-request:l10 decided"),
+                values: [.. LeaveValues(l10), ("decision", "approved")]
             );
-        }
 
-        private void SeedMateoRead(Guid mateo)
-        {
-            AddRead(
-                mateo,
-                NotificationKind.AnnouncementPosted,
-                nameof(Announcement),
-                Id("announcement:a4"),
-                1,
-                At(6, 16, 0),
-                20,
-                ("title", "All-hands recap")
-            );
-            AddRead(
-                mateo,
-                NotificationKind.AnnouncementPosted,
-                nameof(Announcement),
-                Id("announcement:a5"),
-                2,
-                At(10, 9, 15),
-                40,
-                ("title", "Leave policy update: carry forward up to 5 days")
-            );
-            AddRead(
-                mateo,
-                NotificationKind.ExpensePaid,
-                "ExpenseRequest",
-                Id("expense-request:e8"),
-                2,
-                At(30, 15, 0),
-                35,
-                ("title", "Train tickets")
-            );
-            AddRead(
-                mateo,
-                NotificationKind.LoanPaidOut,
-                "Loan",
-                Id("loan:LN5"),
-                2,
-                At(35, 11, 0),
-                50
-            );
+            // 4 read, older than WD-5.
+            AnnouncementPosted(mateo, await AnnouncementAsync("a4", ct), readAfter: 20);
+            AnnouncementPosted(mateo, await AnnouncementAsync("a5", ct), readAfter: 40);
+            ExpensePaid(mateo, await ExpenseAsync("e8", ct), readAfter: 35);
+            LoanPaidOut(mateo, await LoanAsync("LN5", ct), readAfter: 50);
         }
 
         public async Task SeedLinaAsync(CancellationToken ct)
         {
             var lina = Person(15);
-            var a1 = await db.Set<Announcement>()
-                .AsNoTracking()
-                .SingleAsync(a => a.Id == Id("announcement:a1"), ct);
-            var degreeDocId = await FindDocumentAsync(lina, EmployeeDocumentStatus.Rejected, ct);
 
             // 6 unread (SEED-60): praise from #14, mention in A4, E5 approved, Degree rejected, LN3 paid out, A1.
-            Add(
-                lina,
-                NotificationKind.PraiseReceived,
-                nameof(Praise.Domain.Praise),
-                Id("praise:lina-from-14"),
-                14,
-                At(4, 14, 0),
-                ("badge", nameof(PraiseBadge.TeamPlayer))
-            );
-            Add(
-                lina,
-                NotificationKind.MentionedInAnnouncement,
-                nameof(Announcement),
-                Id("announcement:a4"),
-                14,
-                At(6, 16, 20),
-                ("title", "All-hands recap"),
-                ("commentId", Id("announcement-comment:a4-lina-mention").ToString())
-            );
-            Add(
-                lina,
-                NotificationKind.ExpenseDecided,
-                "ExpenseRequest",
-                Id("expense-request:e5"),
-                14,
-                At(4, 11, 0),
-                ("title", "USB-C dock"),
-                ("decision", "Approved")
-            );
-            Add(
-                lina,
-                NotificationKind.DocumentDecided,
-                nameof(EmployeeDocument),
-                degreeDocId,
-                2,
-                At(6, 10, 0),
-                ("documentType", "Degree certificate"),
-                ("decision", "Rejected")
-            );
-            Add(lina, NotificationKind.LoanPaidOut, "Loan", Id("loan:LN3"), 2, At(12, 14, 30));
-            Add(
-                lina,
-                NotificationKind.AnnouncementPosted,
-                nameof(Announcement),
-                a1.Id,
-                2,
-                _now.AddHours(-2),
-                ("title", a1.Title)
-            );
+            PraiseReceived(lina, await PraiseAsync("lina-from-14", ct));
+            await MentionedInCommentAsync(lina, "a4", "a4-lina-mention", ct);
+            ExpenseDecided(lina, await ExpenseAsync("e5", ct));
+            await DocumentDecidedAsync(lina, "Degree certificate", ct);
+            LoanPaidOut(lina, await LoanAsync("LN3", ct));
+            AnnouncementPosted(lina, await AnnouncementAsync("a1", ct));
 
-            await SeedLinaReadAsync(lina, ct);
-        }
-
-        private async Task SeedLinaReadAsync(Guid lina, CancellationToken ct)
-        {
-            var c2 = await db.Set<AttendanceCorrection>()
-                .AsNoTracking()
-                .SingleAsync(c => c.Id == Id("attendance-correction:c2"), ct);
-
-            AddRead(
-                lina,
-                NotificationKind.AnnouncementPosted,
-                nameof(Announcement),
-                Id("announcement:a5"),
-                2,
-                At(10, 9, 15),
-                30,
-                ("title", "Leave policy update: carry forward up to 5 days")
-            );
-            AddRead(
+            // 4 read, older than WD-5.
+            AnnouncementPosted(lina, await AnnouncementAsync("a5", ct), readAfter: 30);
+            var c2 = await CorrectionAsync("c2", ct);
+            Add(
                 lina,
                 NotificationKind.CorrectionDecided,
                 nameof(AttendanceCorrection),
                 c2.Id,
-                14,
-                At(14, 11, 30),
-                45,
-                ("date", Iso(c2.Date)),
-                ("decision", "Rejected")
+                c2.DecidedBy,
+                Required(c2.DecidedAt, "attendance-correction:c2 decided"),
+                readAfter: 45,
+                values: [("date", Iso(c2.Date))]
             );
-            AddRead(
-                lina,
+            ExpensePaid(lina, await ExpenseAsync("e7", ct), readAfter: 20);
+            AnnouncementPosted(lina, await AnnouncementAsync("a7", ct), readAfter: 60);
+        }
+
+        private void ExpenseSubmitted(Guid recipient, ExpenseRequest expense) =>
+            Add(
+                recipient,
+                NotificationKind.ExpenseSubmitted,
+                nameof(ExpenseRequest),
+                expense.Id,
+                expense.EmployeeId,
+                expense.CreatedAt,
+                values: [("title", expense.Title)]
+            );
+
+        private void ExpenseDecided(
+            Guid recipient,
+            ExpenseRequest expense,
+            int? readAfter = null
+        ) =>
+            Add(
+                recipient,
+                NotificationKind.ExpenseDecided,
+                nameof(ExpenseRequest),
+                expense.Id,
+                expense.DecidedBy,
+                Required(expense.DecidedAt, $"expense {expense.Title} decided"),
+                readAfter,
+                ("title", expense.Title),
+                (
+                    "decision",
+                    expense.Status == ExpenseRequestStatus.Rejected ? "rejected" : "approved"
+                )
+            );
+
+        private void ExpensePaid(Guid recipient, ExpenseRequest expense, int? readAfter = null) =>
+            Add(
+                recipient,
                 NotificationKind.ExpensePaid,
-                "ExpenseRequest",
-                Id("expense-request:e7"),
-                2,
-                At(20, 16, 0),
-                20,
-                ("title", "Team lunch after the release")
+                nameof(ExpenseRequest),
+                expense.Id,
+                expense.PaidBy,
+                Required(expense.PaidAt, $"expense {expense.Title} paid"),
+                readAfter,
+                ("title", expense.Title)
             );
-            AddRead(
-                lina,
+
+        private void LoanPaidOut(Guid recipient, Loan loan, int? readAfter = null) =>
+            Add(
+                recipient,
+                NotificationKind.LoanPaidOut,
+                nameof(Loan),
+                loan.Id,
+                loan.DecidedBy,
+                clock.ToInstant(Required(loan.PaidOutOn, "loan paid out"), PaidOutTime),
+                readAfter
+            );
+
+        private void PraiseReceived(Guid recipient, PraiseRow praise) =>
+            Add(
+                recipient,
+                NotificationKind.PraiseReceived,
+                nameof(PraiseRow),
+                praise.Id,
+                praise.GiverId,
+                praise.CreatedAt,
+                values: [("badge", praise.Badge.ToString())]
+            );
+
+        private void AnnouncementPosted(
+            Guid recipient,
+            Announcement announcement,
+            int? readAfter = null
+        ) =>
+            Add(
+                recipient,
                 NotificationKind.AnnouncementPosted,
                 nameof(Announcement),
-                Id("announcement:a7"),
-                2,
-                At(23, 9, 30),
-                60,
-                ("title", "Thank you to the support team who worked on Founders' Day")
+                announcement.Id,
+                announcement.AuthorId,
+                announcement.CreatedAt,
+                readAfter,
+                ("title", announcement.Title)
+            );
+
+        private async Task MentionedInCommentAsync(
+            Guid recipient,
+            string announcementKey,
+            string commentKey,
+            CancellationToken ct
+        )
+        {
+            var announcement = await AnnouncementAsync(announcementKey, ct);
+            var comment = await db.Set<AnnouncementComment>()
+                .AsNoTracking()
+                .SingleAsync(c => c.Id == Id($"announcement-comment:{commentKey}"), ct);
+            Add(
+                recipient,
+                NotificationKind.MentionedInAnnouncement,
+                nameof(Announcement),
+                announcement.Id,
+                comment.AuthorId,
+                comment.CreatedAt,
+                values: [("title", announcement.Title), ("commentId", comment.Id.ToString())]
+            );
+        }
+
+        private async Task ExitSubmittedAsync(Guid recipient, string key, CancellationToken ct)
+        {
+            var exit = await db.Set<ExitRequest>()
+                .AsNoTracking()
+                .SingleAsync(x => x.Id == Id($"exit-request:{key}"), ct);
+            var name = await NameAsync(exit.EmployeeId, ct);
+            Add(
+                recipient,
+                NotificationKind.ExitSubmitted,
+                nameof(ExitRequest),
+                exit.Id,
+                exit.FiledById,
+                exit.CreatedAt,
+                values:
+                [
+                    ("employeeName", name),
+                    ("kind", exit.Kind == ExitKind.Resignation ? "resignation" : "termination"),
+                ]
+            );
+        }
+
+        private async Task DocumentSubmittedAsync(
+            Guid recipient,
+            Guid owner,
+            string typeName,
+            CancellationToken ct
+        )
+        {
+            var document = await DocumentAsync(owner, typeName, ct);
+            Add(
+                recipient,
+                NotificationKind.DocumentSubmitted,
+                nameof(EmployeeDocument),
+                document.Id,
+                document.EmployeeId,
+                document.CreatedAt,
+                values: [("documentType", typeName)]
+            );
+        }
+
+        private async Task DocumentDecidedAsync(Guid owner, string typeName, CancellationToken ct)
+        {
+            var document = await DocumentAsync(owner, typeName, ct);
+            Add(
+                owner,
+                NotificationKind.DocumentDecided,
+                nameof(EmployeeDocument),
+                document.Id,
+                document.DecidedBy,
+                Required(document.DecidedAt, $"{typeName} decided"),
+                values: [("documentType", typeName), ("decision", document.Status.ToString())]
+            );
+        }
+
+        private async Task CandidateTaskAssignedAsync(Guid recipient, CancellationToken ct)
+        {
+            var task = await db.Set<CandidateTask>()
+                .AsNoTracking()
+                .SingleAsync(t => t.Id == Id("candidate-task:ca1-team-interview"), ct);
+            var candidate = await db.Set<Candidate>()
+                .AsNoTracking()
+                .Where(c => c.Id == task.CandidateId)
+                .Select(c => c.Name)
+                .SingleAsync(ct);
+            // Amara, the HR Admin, runs hiring in the demo story (09-demo.md §5.12).
+            Add(
+                recipient,
+                NotificationKind.CandidateTaskAssigned,
+                nameof(CandidateTask),
+                task.Id,
+                Person(2),
+                task.CreatedAt,
+                values: [("taskName", task.Name), ("candidateName", candidate)]
             );
         }
 
@@ -378,110 +336,90 @@ public sealed class NotificationsDemoSeed(AppDbContext db, OrgClock clock) : IDe
             NotificationKind type,
             string entityType,
             Guid entityId,
-            int actor,
+            Guid? actorId,
             DateTimeOffset createdAt,
+            int? readAfter = null,
             params (string Key, string Value)[] values
-        ) => Insert(recipientId, type, entityType, entityId, actor, createdAt, null, values);
-
-        private void AddRead(
-            Guid recipientId,
-            NotificationKind type,
-            string entityType,
-            Guid entityId,
-            int actor,
-            DateTimeOffset createdAt,
-            int readAfterMinutes,
-            params (string Key, string Value)[] values
-        ) =>
-            Insert(
-                recipientId,
-                type,
-                entityType,
-                entityId,
-                actor,
-                createdAt,
-                readAfterMinutes,
-                values
-            );
-
-        private void Insert(
-            Guid recipientId,
-            NotificationKind type,
-            string entityType,
-            Guid entityId,
-            int actor,
-            DateTimeOffset createdAt,
-            int? readAfterMinutes,
-            (string Key, string Value)[] values
         )
         {
-            var clamped = createdAt <= _now ? createdAt : _now.AddMinutes(-2);
-            var json = values.Length == 0 ? "{}" : Values(values);
+            var at = createdAt <= _now ? createdAt : _now;
             var notification = new Notification(
                 recipientId,
                 type,
                 entityType,
                 entityId,
-                Person(actor),
-                json,
-                clamped
+                actorId,
+                values.Length == 0 ? "{}" : Values(values),
+                at
             );
-            if (readAfterMinutes is { } mins)
+            if (readAfter is { } minutes)
             {
-                var readAt = clamped.AddMinutes(mins);
+                var readAt = at.AddMinutes(minutes);
                 notification.MarkRead(readAt <= _now ? readAt : _now);
             }
 
             db.Add(notification);
         }
 
-        private async Task<Guid> FindExitAsync(Guid employeeId, CancellationToken ct) =>
-            await db.Set<ExitRequest>()
+        private Task<ExpenseRequest> ExpenseAsync(string key, CancellationToken ct) =>
+            db.Set<ExpenseRequest>()
                 .AsNoTracking()
-                .Where(x => x.EmployeeId == employeeId && x.Status == ExitRequestStatus.Waiting)
-                .Select(x => (Guid?)x.Id)
-                .FirstOrDefaultAsync(ct)
-            ?? Guid.CreateVersion7();
+                .SingleAsync(r => r.Id == Id($"expense-request:{key}"), ct);
 
-        private async Task<Guid> FindDocumentAsync(
-            Guid employeeId,
-            EmployeeDocumentStatus status,
+        private Task<Loan> LoanAsync(string key, CancellationToken ct) =>
+            db.Set<Loan>().AsNoTracking().SingleAsync(l => l.Id == Id($"loan:{key}"), ct);
+
+        private Task<LeaveRequest> LeaveAsync(string key, CancellationToken ct) =>
+            db.Set<LeaveRequest>()
+                .AsNoTracking()
+                .SingleAsync(r => r.Id == Id($"leave-request:{key}"), ct);
+
+        private Task<AttendanceCorrection> CorrectionAsync(string key, CancellationToken ct) =>
+            db.Set<AttendanceCorrection>()
+                .AsNoTracking()
+                .SingleAsync(c => c.Id == Id($"attendance-correction:{key}"), ct);
+
+        private Task<PraiseRow> PraiseAsync(string key, CancellationToken ct) =>
+            db.Set<PraiseRow>().AsNoTracking().SingleAsync(p => p.Id == Id($"praise:{key}"), ct);
+
+        private Task<Announcement> AnnouncementAsync(string key, CancellationToken ct) =>
+            db.Set<Announcement>()
+                .AsNoTracking()
+                .SingleAsync(a => a.Id == Id($"announcement:{key}"), ct);
+
+        // Documents are not registered by key; each demo person has one of each type.
+        private Task<EmployeeDocument> DocumentAsync(
+            Guid owner,
+            string typeName,
             CancellationToken ct
         ) =>
-            await db.Set<EmployeeDocument>()
-                .AsNoTracking()
-                .Where(d => d.EmployeeId == employeeId && d.Status == status)
-                .Select(d => (Guid?)d.Id)
-                .FirstOrDefaultAsync(ct)
-            ?? Guid.CreateVersion7();
+            (
+                from document in db.Set<EmployeeDocument>().AsNoTracking()
+                join type in db.Set<DocumentType>() on document.DocumentTypeId equals type.Id
+                where document.EmployeeId == owner && type.Name == typeName
+                select document
+            ).SingleAsync(ct);
 
-        private async Task<Guid> FindCandidateTaskAsync(Guid providerId, CancellationToken ct) =>
-            await db.Set<CandidateTask>()
-                .AsNoTracking()
-                .Where(t => t.FeedbackProviderId == providerId)
-                .Select(t => (Guid?)t.Id)
-                .FirstOrDefaultAsync(ct)
-            ?? Guid.CreateVersion7();
+        private Task<string> NameAsync(Guid employeeId, CancellationToken ct) =>
+            db.Set<Employee>().Where(e => e.Id == employeeId).Select(e => e.Name).SingleAsync(ct);
+
+        private static T Required<T>(T? value, string what)
+            where T : struct =>
+            value ?? throw new InvalidOperationException($"The demo story has no {what}.");
+
+        private static (string, string)[] LeaveValues(LeaveRequest request) =>
+            [("startDate", Iso(request.StartDate)), ("endDate", Iso(request.EndDate))];
 
         private Guid Person(int number) => context.Get($"employee:{number}");
 
         private Guid Id(string key) => context.Get(key);
 
-        private DateTimeOffset At(int workingDaysAgo, int hour, int minute) =>
-            clock.ToInstant(_calendar.Before(workingDaysAgo), new TimeOnly(hour, minute));
-
         private static string Iso(DateOnly date) =>
             date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 
-        private static string Values((string Key, string Value)[] pairs)
-        {
-            var dict = new Dictionary<string, string>(StringComparer.Ordinal);
-            foreach (var (key, value) in pairs)
-            {
-                dict[key] = value;
-            }
-
-            return JsonSerializer.Serialize(dict);
-        }
+        private static string Values((string Key, string Value)[] pairs) =>
+            JsonSerializer.Serialize(
+                pairs.ToDictionary(pair => pair.Key, pair => pair.Value, StringComparer.Ordinal)
+            );
     }
 }
