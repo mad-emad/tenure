@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Comments, type CommentItem } from "@/components/shared/comments";
 import { FeedPagination } from "@/components/shared/feed-pagination";
 import { ErrorState } from "@/components/shared/error-state";
@@ -19,6 +19,7 @@ import type {
   AnnouncementCommentResponse,
   AnnouncementCommentReply,
 } from "@/lib/api/generated/model";
+import { useCommentTarget } from "../hooks/use-comment-target";
 import { useInvalidateAnnouncements } from "../hooks/use-invalidate-announcements";
 import { mentionNames } from "../schemas";
 import { AnnouncementFiles } from "./announcement-files";
@@ -87,11 +88,40 @@ function useThreadActions(id: string) {
     },
   };
 }
+const pageSize = 20;
+
+// Scrolls once to the comment a mention points at, as soon as its page has rendered.
+function useScrollToComment(target: string | null, loaded: unknown) {
+  const done = useRef<string | null>(null);
+  useEffect(() => {
+    if (target === null || done.current === target || loaded === undefined) return;
+    const element = document.getElementById(`comment-${target}`);
+    if (element === null) return;
+    done.current = target;
+    element.scrollIntoView({ block: "start" });
+  }, [target, loaded]);
+}
+
+// A mention link (`#comment-<id>`) first loads the page that holds the comment; after that the
+// pager moves freely until the link changes.
+function useCommentsPage(id: string) {
+  const target = useCommentTarget();
+  const [chosen, setChosen] = useState<{ target: string | null; page: number } | null>(null);
+  const page = chosen?.target === target ? chosen.page : null;
+  const query = useListAnnouncementComments(
+    id,
+    page === null && target !== null
+      ? { commentId: target, pageSize }
+      : { page: page ?? 1, pageSize },
+  );
+  useScrollToComment(target, query.data);
+  return { query, setPage: (next: number) => setChosen({ target, page: next }) };
+}
+
 export function AnnouncementComments({ id }: { id: string }) {
-  const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
   const suggestions = useListAnnouncementMentionable(id, { q: search });
-  const query = useListAnnouncementComments(id, { page, pageSize: 20 });
+  const { query, setPage } = useCommentsPage(id);
   const { toggle, ...actions } = useThreadActions(id);
   if (query.isPending) return <CardSkeleton />;
   if (query.isError) return <ErrorState error={query.error} onRetry={() => void query.refetch()} />;
@@ -117,7 +147,12 @@ export function AnnouncementComments({ id }: { id: string }) {
           void toggle(commentId, Boolean(entries.find((item) => item.id === commentId)?.likedByMe))
         }
       />
-      <FeedPagination page={page} pageSize={20} total={query.data.total} onPageChange={setPage} />
+      <FeedPagination
+        page={query.data.page}
+        pageSize={pageSize}
+        total={query.data.total}
+        onPageChange={setPage}
+      />
     </section>
   );
 }

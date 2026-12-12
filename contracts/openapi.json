@@ -1442,6 +1442,7 @@
 "tags": [
 "announcements"
 ],
+"description": "`commentId` returns the page holding that comment or reply instead of `page`; a comment that no longer exists is ignored.",
 "operationId": "ListAnnouncementComments",
 "parameters": [
 {
@@ -1471,6 +1472,14 @@
 "minimum": 1,
 "type": "integer",
 "format": "int32"
+}
+},
+{
+"name": "commentId",
+"in": "query",
+"schema": {
+"type": "string",
+"format": "uuid"
 }
 }
 ],

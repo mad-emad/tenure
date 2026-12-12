@@ -1124,6 +1124,9 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return stringifiedParams.length > 0 ? `/api/v1/announcements/${id}/comments?${stringifiedParams}` : `/api/v1/announcements/${id}/comments`
 }
 
+/**
+ * `commentId` returns the page holding that comment or reply instead of `page`; a comment that no longer exists is ignored.
+ */
 export const listAnnouncementComments = async (id: string,
     params?: ListAnnouncementCommentsParams, options?: Parameters<typeof apiFetch>[1]): Promise<PagedResponseOfAnnouncementCommentResponse> => {
 
@@ -1171,6 +1174,7 @@ export type ListAnnouncementCommentsQueryResult = NonNullable<Awaited<ReturnType
 export type ListAnnouncementCommentsQueryError = ErrorType<ProblemDetails>
 
 
+/** `commentId` returns the page holding that comment or reply instead of `page`; a comment that no longer exists is ignored. */
 export function useListAnnouncementComments<TData = Awaited<ReturnType<typeof listAnnouncementComments>>, TError = ErrorType<ProblemDetails>>(
  id: string,
     params: undefined |  ListAnnouncementCommentsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAnnouncementComments>>, TError, TData>> & Pick<
@@ -1182,6 +1186,7 @@ export function useListAnnouncementComments<TData = Awaited<ReturnType<typeof li
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** `commentId` returns the page holding that comment or reply instead of `page`; a comment that no longer exists is ignored. */
 export function useListAnnouncementComments<TData = Awaited<ReturnType<typeof listAnnouncementComments>>, TError = ErrorType<ProblemDetails>>(
  id: string,
     params?: ListAnnouncementCommentsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAnnouncementComments>>, TError, TData>> & Pick<
@@ -1193,11 +1198,13 @@ export function useListAnnouncementComments<TData = Awaited<ReturnType<typeof li
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** `commentId` returns the page holding that comment or reply instead of `page`; a comment that no longer exists is ignored. */
 export function useListAnnouncementComments<TData = Awaited<ReturnType<typeof listAnnouncementComments>>, TError = ErrorType<ProblemDetails>>(
  id: string,
     params?: ListAnnouncementCommentsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAnnouncementComments>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** `commentId` returns the page holding that comment or reply instead of `page`; a comment that no longer exists is ignored. */
 export function useListAnnouncementComments<TData = Awaited<ReturnType<typeof listAnnouncementComments>>, TError = ErrorType<ProblemDetails>>(
  id: string,
     params?: ListAnnouncementCommentsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAnnouncementComments>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}

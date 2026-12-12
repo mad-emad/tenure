@@ -16,4 +16,5 @@ export type ListAnnouncementCommentsParams = {
    * @maximum 100
    */
   pageSize?: number;
+  commentId?: string;
 };

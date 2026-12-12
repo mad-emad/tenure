@@ -97,6 +97,31 @@ internal static class AnnouncementBuilders
         return post.Id;
     }
 
+    /// <summary>Adds comments by one author, top-level or as replies to <paramref name="parentId"/>.</summary>
+    public static async Task<IReadOnlyList<Guid>> AddCommentsAsync(
+        this TestOrganization org,
+        Guid announcementId,
+        Guid authorId,
+        int count,
+        Guid? parentId = null,
+        CancellationToken ct = default
+    )
+    {
+        var comments = Enumerable
+            .Range(1, count)
+            .Select(i => new AnnouncementComment(announcementId, parentId, authorId, $"Note {i}"))
+            .ToList();
+        await org.WriteAsync(
+            (_, db) =>
+            {
+                db.AddRange(comments);
+                return Task.CompletedTask;
+            },
+            ct
+        );
+        return [.. comments.Select(c => c.Id)];
+    }
+
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
     {
         Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase) },
