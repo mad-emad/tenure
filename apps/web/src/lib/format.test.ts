@@ -11,6 +11,8 @@ import {
   formatHours,
   formatMoney,
   formatMonth,
+  formatDayMonth,
+  formatShortDate,
   formatRelative,
   formatTime,
 } from "./format";
@@ -91,4 +93,10 @@ describe("numbers", () => {
 it("formats a year and month without time-zone shifts", () => {
   expect(formatMonth("2027-01")).toBe("Jan 2027");
   expect(formatMonth("2027-12")).toBe("Dec 2027");
+});
+
+it("formats a date without its year and a day and month with none", () => {
+  expect(formatShortDate("2027-12-12", "UTC")).toBe("Dec 12");
+  expect(formatDayMonth(1, 3)).toBe("Jan 3");
+  expect(formatDayMonth(2, 29)).toBe("Feb 29");
 });

@@ -20,6 +20,24 @@ export function formatDate(value: string, timeZone: string): string {
   }).format(toDate(value));
 }
 
+/** Dec 12: a date without its year, for chart axes and short lists. */
+export function formatShortDate(value: string, timeZone: string): string {
+  return new Intl.DateTimeFormat(locale, {
+    month: "short",
+    day: "numeric",
+    timeZone: zoneFor(value, timeZone),
+  }).format(toDate(value));
+}
+
+/** Jan 3: a day and month with no year at all, such as a birthday (DASH-26). */
+export function formatDayMonth(month: number, day: number): string {
+  return new Intl.DateTimeFormat(locale, {
+    month: "short",
+    day: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(Date.UTC(2000, month - 1, day)));
+}
+
 /** Jun 2027 from a machine-readable year and month (YYYY-MM). */
 export function formatMonth(value: string): string {
   return new Intl.DateTimeFormat(locale, {

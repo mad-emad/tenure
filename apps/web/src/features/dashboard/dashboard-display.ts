@@ -8,6 +8,7 @@ import type {
   TeamDayStatus,
 } from "@/lib/api/generated/model";
 import { routes } from "@/lib/routes";
+import { formatDayMonth } from "@/lib/format";
 
 // What the dashboard, the employee home and My team show, as pure functions so each rule of
 // 02-rules/dashboard-and-activity.md that the page applies has a unit test.
@@ -90,12 +91,10 @@ export function requestListHref(kind: RequestKind): Route {
   }
 }
 
-const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-
-/** "Birthday · 3 Jan": the occasion's day and month only, never a year (DASH-26). */
+/** "Birthday · Jan 3": the occasion's day and month only, never a year (DASH-26). */
 export function celebrationText(kind: CelebrationKind, month: number, day: number): string {
   const occasion = kind === "birthday" ? "Birthday" : "Work anniversary";
-  return `${occasion} · ${day} ${months[month - 1] ?? ""}`;
+  return `${occasion} · ${formatDayMonth(month, day)}`;
 }
 
 /** The next `count` holidays from `today` on (DASH-24). */

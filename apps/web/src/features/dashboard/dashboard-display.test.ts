@@ -43,8 +43,8 @@ describe("teamDayText (DASH-31)", () => {
 
 describe("celebrationText (DASH-26)", () => {
   it("shows the day and month only", () => {
-    expect(celebrationText("birthday", 1, 3)).toBe("Birthday · 3 Jan");
-    expect(celebrationText("workAnniversary", 1, 2)).toBe("Work anniversary · 2 Jan");
+    expect(celebrationText("birthday", 1, 3)).toBe("Birthday · Jan 3");
+    expect(celebrationText("workAnniversary", 1, 2)).toBe("Work anniversary · Jan 2");
   });
 });
 

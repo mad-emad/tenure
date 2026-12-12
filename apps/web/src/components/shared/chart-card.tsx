@@ -1,7 +1,10 @@
 "use client";
 
+import { ArrowRightIcon } from "lucide-react";
+import type { Route } from "next";
 import dynamic from "next/dynamic";
-import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import Link from "next/link";
+import { Card, CardDescription, CardHeader } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { ChartSpec } from "./chart-types";
 
@@ -19,15 +22,20 @@ export type ChartCardProps = {
    */
   summary: string;
   chart: ChartSpec;
+  /** The full screen the chart summarizes, with the link's text (UI-54). */
+  link?: { href: Route; label: string };
 };
 
 // A chart on a dashboard or summary (10-interface.md section 5): title, a text summary, and the
-// lazily loaded chart in a responsive container at least 240 px high.
-export function ChartCard({ title, summary, chart }: ChartCardProps) {
+// lazily loaded chart in a responsive container at least 240 px high. The title is an `h2`,
+// because these cards sit directly under the page heading (UI-54).
+export function ChartCard({ title, summary, chart, link }: ChartCardProps) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{title}</CardTitle>
+        <h2 data-slot="card-title" className="text-base leading-none font-semibold tracking-tight">
+          {title}
+        </h2>
         <CardDescription>{summary}</CardDescription>
       </CardHeader>
       <div aria-hidden className="px-4 pb-4 md:px-6 md:pb-6">
@@ -36,6 +44,17 @@ export function ChartCard({ title, summary, chart }: ChartCardProps) {
           <ChartView spec={chart} />
         </div>
       </div>
+      {link === undefined ? null : (
+        <div className="px-4 pb-4 md:px-6 md:pb-6">
+          <Link
+            href={link.href}
+            className="inline-flex items-center gap-1 rounded-sm text-sm font-medium text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            {link.label}
+            <ArrowRightIcon aria-hidden className="size-4 rtl:rotate-180" />
+          </Link>
+        </div>
+      )}
     </Card>
   );
 }

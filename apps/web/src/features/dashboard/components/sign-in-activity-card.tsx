@@ -4,7 +4,8 @@ import { ChartCard } from "@/components/shared/chart-card";
 import { ErrorState } from "@/components/shared/error-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useGetSignInActivity } from "@/lib/api/generated/activity/activity";
-import { formatCount, formatDate } from "@/lib/format";
+import { formatCount, formatDate, formatShortDate } from "@/lib/format";
+import { routes } from "@/lib/routes";
 import { useSession } from "@/lib/session/session-provider";
 import { SectionCard } from "./section-card";
 
@@ -41,11 +42,12 @@ export function SignInActivityCard() {
     <ChartCard
       title="Sign-in activity"
       summary={summary}
+      link={{ href: routes.admin.activity, label: "Open the audit trail" }}
       chart={{
         kind: "bar",
         categoryKey: "day",
         data: days.map((day) => ({
-          day: formatDate(day.date, organization.timeZone).replace(/, \d{4}$/, ""),
+          day: formatShortDate(day.date, organization.timeZone),
           count: day.count,
         })),
         series: [{ key: "count", label: "Sign-ins", color: "chart-1" }],

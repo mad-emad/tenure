@@ -15,11 +15,11 @@ export type StatCardProps = {
 };
 
 // A single figure on a dashboard (10-interface.md section 5): caption, value, optional trend
-// line and link.
+// line and link. The caption is the card's `h2` title (UI-54).
 export function StatCard({ caption, value, trend, link }: StatCardProps) {
   return (
     <Card className="gap-2 p-4 md:p-6">
-      <p className="text-sm text-muted-foreground">{caption}</p>
+      <h2 className="text-sm font-normal text-muted-foreground">{caption}</h2>
       <p className="text-2xl font-semibold tracking-tight tabular-nums">{value}</p>
       {trend === undefined ? null : <p className="text-xs text-muted-foreground">{trend}</p>}
       {link === undefined ? null : (
