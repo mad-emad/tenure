@@ -1,7 +1,7 @@
 "use client";
 
 import { BellIcon, CheckIcon } from "lucide-react";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { Avatar } from "@/components/shared/avatar";
 import { DateText } from "@/components/shared/format";
 import { Button } from "@/components/ui/button";
@@ -24,21 +24,16 @@ export function NotificationRow({
   showMarkAction = false,
   compact = false,
 }: NotificationRowProps) {
-  const router = useRouter();
   const { user } = useSession();
   const unread = item.readAt === null;
   const href = notificationTargetHref(item, user.employeeId);
 
-  async function open() {
+  // A link, so it opens in a new tab and reads as navigation; opening it marks it read (NTF-06).
+  // Client navigation keeps the page alive, so the request finishes after the route changes; a
+  // failed mark-read leaves it unread and never blocks the target.
+  function open() {
     onOpen?.();
-    if (unread) {
-      try {
-        await onMarkRead(item.id);
-      } catch {
-        // Still navigate to the target even if mark-read fails transiently (NTF-06).
-      }
-    }
-    router.push(href);
+    if (unread) void onMarkRead(item.id).catch(() => undefined);
   }
 
   return (
@@ -49,9 +44,9 @@ export function NotificationRow({
         unread ? "bg-accent/40" : "hover:bg-accent/20",
       )}
     >
-      <button
-        type="button"
-        onClick={() => void open()}
+      <Link
+        href={href}
+        onClick={open}
         className="flex min-w-0 flex-1 items-start gap-3 text-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
       >
         <div className="relative mt-0.5 shrink-0">
@@ -78,7 +73,7 @@ export function NotificationRow({
             <DateText value={item.createdAt} show="relative" />
           </span>
         </div>
-      </button>
+      </Link>
       {showMarkAction && unread ? (
         <Button
           type="button"
