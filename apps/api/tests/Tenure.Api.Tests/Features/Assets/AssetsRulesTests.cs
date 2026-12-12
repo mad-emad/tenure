@@ -16,23 +16,27 @@ public sealed class AssetsRulesTests
     public void Worked_example_summary_excludes_disposed_and_groups_unavailable()
     {
         // AST-42 worked example: 40 assets -> 22 Assigned, 10 Available, 3 UnderMaintenance,
-        // 2 Lost, 3 Disposed => Total=37, Available=10, Assigned=22, Unavailable=5.
-        var assets = Enumerable
-            .Repeat((AssetStatus.Assigned, AssetCondition.Good), 22)
-            .Concat(Enumerable.Repeat((AssetStatus.Available, AssetCondition.New), 10))
-            .Concat(Enumerable.Repeat((AssetStatus.UnderMaintenance, AssetCondition.Fair), 3))
-            .Concat(Enumerable.Repeat((AssetStatus.Lost, AssetCondition.Poor), 2))
-            .Concat(Enumerable.Repeat((AssetStatus.Disposed, AssetCondition.Broken), 3));
+        // 2 Lost, 3 Disposed => Total=37, Available=10, Assigned=22, Unavailable=5. The database
+        // sends counts per status and condition; a status in two conditions is two groups.
+        (AssetStatus, AssetCondition, int)[] groups =
+        [
+            (AssetStatus.Assigned, AssetCondition.Good, 20),
+            (AssetStatus.Assigned, AssetCondition.Fair, 2),
+            (AssetStatus.Available, AssetCondition.New, 10),
+            (AssetStatus.UnderMaintenance, AssetCondition.Fair, 3),
+            (AssetStatus.Lost, AssetCondition.Poor, 2),
+            (AssetStatus.Disposed, AssetCondition.Broken, 3),
+        ];
 
-        var summary = AssetsRules.Summarize(assets);
+        var summary = AssetsRules.Summarize(groups);
 
         Assert.Equal(37, summary.Total);
         Assert.Equal(10, summary.Available);
         Assert.Equal(22, summary.Assigned);
         Assert.Equal(5, summary.Unavailable);
         Assert.Equal(10, summary.ByCondition.Single(c => c.Condition == AssetCondition.New).Count);
-        Assert.Equal(22, summary.ByCondition.Single(c => c.Condition == AssetCondition.Good).Count);
-        Assert.Equal(3, summary.ByCondition.Single(c => c.Condition == AssetCondition.Fair).Count);
+        Assert.Equal(20, summary.ByCondition.Single(c => c.Condition == AssetCondition.Good).Count);
+        Assert.Equal(5, summary.ByCondition.Single(c => c.Condition == AssetCondition.Fair).Count);
         Assert.Equal(2, summary.ByCondition.Single(c => c.Condition == AssetCondition.Poor).Count);
         Assert.Equal(
             0,

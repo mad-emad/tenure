@@ -10,10 +10,15 @@ import type { AssetHolderResponse } from './assetHolderResponse';
 import type { AssetStatus } from './assetStatus';
 import type { TagColor } from './tagColor';
 
+/**
+ * One row of the register. It carries every field the edit dialog shows, the description
+ * included, so editing from the list never blanks one (AST-12).
+ */
 export interface ListAssetsItem {
   id: string;
   tag: string;
   name: string;
+  description: string;
   assetCategoryId: string;
   categoryName: string;
   assetTypeId: string;

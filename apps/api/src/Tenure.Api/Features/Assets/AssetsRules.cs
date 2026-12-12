@@ -84,10 +84,12 @@ public static class AssetsRules
 
     /// <summary>
     /// Server-side asset summary (AST-42): Total = non-Disposed; Available; Assigned;
-    /// Unavailable = UnderMaintenance + Lost; condition counts over non-Disposed assets.
+    /// Unavailable = UnderMaintenance + Lost; condition counts over non-Disposed assets. Takes the
+    /// number of assets per status and condition, so the database counts and only those groups
+    /// are read.
     /// </summary>
     public static Summary Summarize(
-        IEnumerable<(AssetStatus Status, AssetCondition Condition)> assets
+        IEnumerable<(AssetStatus Status, AssetCondition Condition, int Count)> groups
     )
     {
         var nonDisposed = 0;
@@ -96,26 +98,26 @@ public static class AssetsRules
         var unavailable = 0;
         var byCondition = Enum.GetValues<AssetCondition>().ToDictionary(c => c, _ => 0);
 
-        foreach (var (status, condition) in assets)
+        foreach (var (status, condition, count) in groups)
         {
             if (status == AssetStatus.Disposed)
             {
                 continue;
             }
 
-            nonDisposed++;
-            byCondition[condition]++;
+            nonDisposed += count;
+            byCondition[condition] += count;
             switch (status)
             {
                 case AssetStatus.Available:
-                    available++;
+                    available += count;
                     break;
                 case AssetStatus.Assigned:
-                    assigned++;
+                    assigned += count;
                     break;
                 case AssetStatus.UnderMaintenance:
                 case AssetStatus.Lost:
-                    unavailable++;
+                    unavailable += count;
                     break;
             }
         }

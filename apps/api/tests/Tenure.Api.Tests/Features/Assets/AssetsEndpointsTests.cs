@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Net;
 using Microsoft.EntityFrameworkCore;
 using Tenure.Api.Common.Files;
+using Tenure.Api.Common.Persistence;
 using Tenure.Api.Features.Assets.Domain;
 using Tenure.Api.Features.Assets.Register;
 using Tenure.Api.Tests.Support;
@@ -124,6 +125,13 @@ public sealed class AssetsEndpointsTests(TestHost host)
             && string.Equals(h.OldValue, "New", StringComparison.Ordinal)
             && string.Equals(h.NewValue, "Poor", StringComparison.Ordinal)
         );
+        // The register's row carries the description, so an edit from the list keeps it.
+        var list = await admin.GetFromJsonAsync<PagedResponse<ListAssets.Item>>(
+            "/api/v1/assets?q=LT-10",
+            AssetBuilders.Json,
+            Ct
+        );
+        Assert.Equal("Updated description", Assert.Single(list!.Items).Description);
     }
 
     [Fact]

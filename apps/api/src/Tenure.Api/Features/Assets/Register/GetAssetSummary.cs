@@ -22,11 +22,19 @@ public static class GetAssetSummary
         CancellationToken ct
     )
     {
-        var rows = await db.Set<Asset>()
-            .AsNoTracking()
-            .Select(a => new { a.Status, a.Condition })
+        // At most one row per status and condition, however large the register (AST-42).
+        var groups = await db.Set<Asset>()
+            .GroupBy(a => new { a.Status, a.Condition })
+            .Select(g => new
+            {
+                g.Key.Status,
+                g.Key.Condition,
+                Count = g.Count(),
+            })
             .ToListAsync(ct);
 
-        return TypedResults.Ok(AssetsRules.Summarize(rows.Select(r => (r.Status, r.Condition))));
+        return TypedResults.Ok(
+            AssetsRules.Summarize(groups.Select(g => (g.Status, g.Condition, g.Count)))
+        );
     }
 }

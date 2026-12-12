@@ -25,13 +25,15 @@ import { useInvalidateAssets } from "../hooks/use-invalidate-assets";
 import { assetConditionOptions } from "../labels";
 import { type AssetFormInput, type AssetFormOutput, assetSchema } from "../schemas";
 
+// Every field the form edits is required, so a caller holding less (a list row without the
+// description) cannot open it and save a blank over the stored value (AST-12).
 export type EditableAsset = {
   id: string;
   assetCategoryId: string;
   assetTypeId: string;
   tag: string;
   name: string;
-  description?: string;
+  description: string;
   purchasedOn: string;
   warrantyExpiresOn: string | null;
   condition: AssetCondition;
@@ -55,7 +57,7 @@ function defaultValuesFor(asset: EditableAsset | null): AssetFormInput {
     assetTypeId: asset.assetTypeId,
     tag: asset.tag,
     name: asset.name,
-    description: asset.description ?? "",
+    description: asset.description,
     purchasedOn: asset.purchasedOn,
     warrantyExpiresOn: asset.warrantyExpiresOn,
     condition: asset.condition,

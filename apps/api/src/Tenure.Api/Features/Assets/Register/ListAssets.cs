@@ -17,10 +17,15 @@ namespace Tenure.Api.Features.Assets.Register;
 /// </summary>
 public static class ListAssets
 {
+    /// <summary>
+    /// One row of the register. It carries every field the edit dialog shows, the description
+    /// included, so editing from the list never blanks one (AST-12).
+    /// </summary>
     public sealed record Item(
         Guid Id,
         string Tag,
         string Name,
+        string Description,
         Guid AssetCategoryId,
         string CategoryName,
         Guid AssetTypeId,
@@ -51,6 +56,7 @@ public static class ListAssets
         public Guid Id { get; init; }
         public string Tag { get; init; } = "";
         public string Name { get; init; } = "";
+        public string Description { get; init; } = "";
         public Guid AssetCategoryId { get; init; }
         public string CategoryName { get; init; } = "";
         public Guid AssetTypeId { get; init; }
@@ -118,6 +124,7 @@ public static class ListAssets
                 Id = asset.Id,
                 Tag = asset.Tag,
                 Name = asset.Name,
+                Description = asset.Description,
                 AssetCategoryId = type.AssetCategoryId,
                 CategoryName = category.Name,
                 AssetTypeId = type.Id,
@@ -230,6 +237,7 @@ public static class ListAssets
             r.Id,
             r.Tag,
             r.Name,
+            r.Description,
             r.AssetCategoryId,
             r.CategoryName,
             r.AssetTypeId,
