@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { PlaceholderPage } from "@/components/shared/placeholder-page";
+import { HomeView } from "./home-view";
 
 export const metadata: Metadata = { title: "Home" };
 
 export default function HomePage() {
-  return <PlaceholderPage title="Home" />;
+  return <HomeView />;
 }

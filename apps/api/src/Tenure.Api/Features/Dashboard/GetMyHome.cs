@@ -40,8 +40,11 @@ public static class GetMyHome
     /// <summary>
     /// <see cref="WaitingForYou"/> is null for a person with no direct reports;
     /// <see cref="FeedbackRequests"/> counts the candidate tasks waiting for the caller's feedback.
+    /// <see cref="Today"/> is the organization's date, so the page's other cards (holidays, who
+    /// is away) count from the same day as the API.
     /// </summary>
     public sealed record Response(
+        DateOnly Today,
         IReadOnlyList<RequestSummary> MyRequests,
         int MyRequestsTotal,
         IReadOnlyList<RequestCount> MyRequestCounts,
@@ -98,6 +101,7 @@ public static class GetMyHome
 
         return TypedResults.Ok(
             new Response(
+                today,
                 latest,
                 mine.Count,
                 counts,

@@ -11,8 +11,11 @@ import type { RequestSummary } from './requestSummary';
 /**
  * int? Response.WaitingForYou is null for a person with no direct reports;
  * int Response.FeedbackRequests counts the candidate tasks waiting for the caller's feedback.
+ * DateOnly Response.Today is the organization's date, so the page's other cards (holidays, who
+ * is away) count from the same day as the API.
  */
 export interface GetMyHomeResponse {
+  today: string;
   myRequests: RequestSummary[];
   myRequestsTotal: number;
   myRequestCounts: GetMyHomeRequestCount[];

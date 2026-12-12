@@ -58,6 +58,7 @@ public sealed class MyHomeEndpointsTests(TestHost host)
             home.MyRequestCounts
         );
         Assert.Null(home.WaitingForYou);
+        Assert.Equal(org.Today, home.Today);
     }
 
     [Fact]

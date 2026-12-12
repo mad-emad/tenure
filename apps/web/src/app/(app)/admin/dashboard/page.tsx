@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { PlaceholderPage } from "@/components/shared/placeholder-page";
+import { AdminDashboardPage } from "@/features/dashboard/components/admin-dashboard-page";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
-export default function AdminDashboardPage() {
-  return <PlaceholderPage title="Dashboard" />;
+export default function AdminDashboardRoute() {
+  return <AdminDashboardPage />;
 }

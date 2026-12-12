@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { PlaceholderPage } from "@/components/shared/placeholder-page";
+import { TeamApprovalsPage } from "@/features/dashboard/components/team-approvals-page";
 
 export const metadata: Metadata = { title: "Approvals" };
 
-export default function TeamApprovalsPage() {
-  return <PlaceholderPage title="Approvals" />;
+export default function TeamApprovalsRoute() {
+  return <TeamApprovalsPage />;
 }

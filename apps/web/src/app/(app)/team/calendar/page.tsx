@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { PlaceholderPage } from "@/components/shared/placeholder-page";
+import { TeamCalendarPage } from "@/features/dashboard/components/team-calendar-page";
 
 export const metadata: Metadata = { title: "Team calendar" };
 
-export default function TeamCalendarPage() {
-  return <PlaceholderPage title="Team calendar" />;
+export default function TeamCalendarRoute() {
+  return <TeamCalendarPage />;
 }

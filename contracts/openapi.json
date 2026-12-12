@@ -34581,6 +34581,7 @@
 },
 "GetMyHomeResponse": {
 "required": [
+"today",
 "myRequests",
 "myRequestsTotal",
 "myRequestCounts",
@@ -34590,6 +34591,10 @@
 ],
 "type": "object",
 "properties": {
+"today": {
+"type": "string",
+"format": "date"
+},
 "myRequests": {
 "type": "array",
 "items": {
@@ -34625,7 +34630,7 @@
 }
 },
 "additionalProperties": false,
-"description": "int? Response.WaitingForYou is null for a person with no direct reports;\r\nint Response.FeedbackRequests counts the candidate tasks waiting for the caller's feedback."
+"description": "int? Response.WaitingForYou is null for a person with no direct reports;\r\nint Response.FeedbackRequests counts the candidate tasks waiting for the caller's feedback.\r\nDateOnly Response.Today is the organization's date, so the page's other cards (holidays, who\r\nis away) count from the same day as the API."
 },
 "GetMyLeaveBalancesResponse": {
 "required": [
