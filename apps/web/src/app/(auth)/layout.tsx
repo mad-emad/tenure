@@ -1,16 +1,24 @@
 import type { ReactNode } from "react";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
+import { Wordmark } from "@/components/shared/wordmark";
 
-// The auth screens' layout (10-interface.md UI-31): the faded grid, the compact theme toggle
-// above the card at its end edge, the card centred.
+// The landscape is decorative. Keeping it in the route layout leaves the form in charge
+// of page height, including first-run setup, validation and password-manager autofill.
 export default function AuthLayout({ children }: { children: ReactNode }) {
   return (
-    <main className="relative flex min-h-dvh flex-col items-center justify-center px-4 py-12">
-      <div aria-hidden className="pointer-events-none absolute inset-0 auth-grid" />
-      <div className="relative flex w-full max-w-sm flex-col items-end gap-4">
-        <ThemeToggle variant="compact" />
-        {children}
+    <main className="daybreak-auth">
+      <div className="daybreak-scene">
+        <div className="daybreak-sky" aria-hidden="true">
+          <div className="daybreak-sun" />
+          <div className="daybreak-moon" />
+          <div className="daybreak-ridge" />
+        </div>
+        <header className="daybreak-header">
+          <Wordmark signature />
+          <ThemeToggle variant="auth" />
+        </header>
       </div>
+      <div className="daybreak-panel">{children}</div>
     </main>
   );
 }

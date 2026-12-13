@@ -8,13 +8,10 @@ const dot = "absolute size-2 rounded-full bg-frame-dot/20";
 export function TitleFrame({
   children,
   as: Heading = "h1",
-  size = "page",
   className,
 }: {
   children: ReactNode;
   as?: "h1" | "h2";
-  /** `auth`: the auth card heading, `text-2xl` at every width (UI-32). */
-  size?: "page" | "auth";
   className?: string;
 }) {
   return (
@@ -23,12 +20,7 @@ export function TitleFrame({
       <span aria-hidden className={cn(dot, "-end-0.5 -top-0.5")} />
       <span aria-hidden className={cn(dot, "-start-0.5 -bottom-0.5")} />
       <span aria-hidden className={cn(dot, "-end-0.5 -bottom-0.5")} />
-      <Heading
-        className={cn(
-          "text-2xl leading-none font-semibold break-words text-foreground",
-          size === "page" && "md:text-3xl",
-        )}
-      >
+      <Heading className="text-2xl leading-none font-semibold break-words text-foreground md:text-3xl">
         {children}
       </Heading>
     </div>

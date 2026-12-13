@@ -2,7 +2,7 @@
 
 This chapter fixes how Tenure looks and behaves on screen: the visual identity as exact tokens, the components that are built once and reused, the rules every page follows, responsive behaviour, right-to-left readiness, the accessibility baseline and the frontend performance rules. Everyone who writes code under `apps/web` reads it, and the author of the shared component package reads all of it before writing a line.
 
-The identity is **kept, not redesigned** (goal G8, decision D47). Every value below is the value the product already uses, unless a line says it changed and why; the only changes are the ones the owner approved (two contrast fixes, status and tag colours drawn from the families already on screen, and the consolidations named in section 5). The reference screenshots kept outside the repository show the identity in practice; where this chapter and a screenshot disagree, this chapter wins.
+Daybreak A (D80) governs the shared authentication layout. Other surfaces keep the D47 defaults until their own rollout. This chapter records the implemented scope.
 
 Requirement IDs use the prefixes `UI` (identity, components, pages, responsive, right-to-left), `A11Y` (accessibility) and `PERF` (frontend performance). Lint rules that enforce these requirements are configured in `06-tooling.md`; this chapter states the rule, that chapter makes it fail the build.
 
@@ -125,12 +125,10 @@ Where a person chooses a colour (a shift, a leave policy, an expense category, a
 
 | Token | Light | Light hex | Dark | Dark hex | Used for |
 |---|---|---|---|---|---|
-| `auth-card` | `0 0% 96.1%` | `#f5f5f5` | `0 0% 14.9%` | `#262626` | The borderless card on sign-in, reset, activation and setup screens |
 | `frame` | `0 0% 96.1%` | `#f5f5f5` | `0 0% 9%` | `#171717` | The framed page title's box |
 | `frame-dot` | `0 0% 32.2%` | `#525252` | `0 0% 100%` | `#ffffff` | The four corner dots of the title frame, always drawn at 20% opacity |
 | `glass` | `0 0% 100%` | `#ffffff` | `0 0% 14.9%` | `#262626` | Toast panel, drawn at 85% opacity with a 10 px backdrop blur |
 | `overlay` | `0 0% 0%` | `#000000` | `0 0% 0%` | `#000000` | Dialog and sheet backdrop, drawn at 80% opacity with a 4 px backdrop blur |
-| `grid-line` | `0 0% 0%` | `#000000` | `0 0% 100%` | `#ffffff` | The fine grid behind auth screens, drawn at 20% opacity |
 
 ## 3. Type, shape, space and motion
 
@@ -143,6 +141,8 @@ Where a person chooses a colour (a shift, a leave policy, an expense category, a
 | Role | Classes | Size / line height |
 |---|---|---|
 | Page title (`h1`, inside the title frame) | `text-2xl md:text-3xl font-semibold leading-none` | 24 px, 30 px from `md` |
+| Auth heading | `text-3xl md:text-4xl font-semibold leading-tight tracking-tight` | 30 px, 36 px from `md` |
+| Auth text inputs | 1 rem, minimum height 2.75 rem | 16 px, 44 px control |
 | Page description | `text-sm text-muted-foreground text-balance` | 14 / 20 px |
 | Section title (`h2`) | `text-lg font-semibold` | 18 / 28 px |
 | Card title (`h3`) | `text-base font-semibold leading-none tracking-tight` | 16 px |
@@ -162,7 +162,7 @@ Where a person chooses a colour (a shift, a leave policy, an expense category, a
 |---|---|---|
 | `rounded-sm` | 8 px (`radius − 4px`) | Title frame, tab triggers, small controls inside other controls, checkboxes |
 | `rounded-md` | 10 px (`radius − 2px`) | Buttons, inputs, selects, menus, menu items, tab strips, skeletons |
-| `rounded-lg` | 12 px (`radius`) | Cards, the auth card, dialogs, sheets' inner edge, popovers, toasts |
+| `rounded-lg` | 12 px (`radius`) | Cards, dialogs, sheets' inner edge, popovers, toasts |
 | `rounded-full` | pill | Avatars, dots, pill badges, the theme toggle's dot |
 
 The theme block resets Tailwind's radius scale (`--radius-*: initial`) and defines only `--radius-sm`, `--radius-md`, `--radius-lg` and `--radius-full`, so `rounded-xl`, bare `rounded`, `rounded-xs` and arbitrary radius values do not exist. This matters because in Tailwind 4 `rounded-xl` would be 16 px and quietly grow every element still using it. The status label (UI-24) is square on purpose and uses no radius.
@@ -173,7 +173,7 @@ The theme block resets Tailwind's radius scale (`--radius-*: initial`) and defin
 
 | Utility | Value | Used for |
 |---|---|---|
-| `shadow-card` | `0 1px 2px 0 rgb(0 0 0 / 0.05)` | Cards (always together with a `border` outline), the auth card, active tab triggers, the sticky app header once the page has scrolled |
+| `shadow-card` | `0 1px 2px 0 rgb(0 0 0 / 0.05)` | Cards (always together with a `border` outline), active tab triggers, the sticky app header once the page has scrolled |
 | `shadow-overlay` | `0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)` | Dialogs, sheets, popovers, menus, the command search |
 
 Everything else is flat. (Tailwind 4 renamed its shadow scale, so the old class names would map to different shadows; named tokens avoid that trap.)
@@ -204,11 +204,11 @@ Everything else is flat. (Tailwind 4 renamed its shadow scale, so the old class 
 
 ### 3.7 Motion
 
-**UI-18.** Transitions last 150 ms (hover, focus, colour) or 200 ms (open and close of menus, dialogs, sheets, accordions), with `ease-out`, and every transition and animation is written under `motion-safe:` or switched off by a global `prefers-reduced-motion: reduce` rule. The one exception to the durations is the theme toggle's sun-and-moon dot (UI-33), which keeps its 500 ms change. No animation library is used; open and close animations come from `tw-animate-css` as the component library expects, and theme changes disable transitions for the switch itself (`next-themes` `disableTransitionOnChange`).
+**UI-18.** Transitions last 150 ms (hover, focus, colour) or 200 ms (open and close of menus, dialogs, sheets, accordions), with `ease-out`, and every transition and animation is written under `motion-safe:` or switched off by a global `prefers-reduced-motion: reduce` rule. The Daybreak scene may animate for 1.3 seconds on entry and theme changes with motion allowed (UI-31). The other exception to the durations is the theme toggle's sun-and-moon dot (UI-33), which keeps its 500 ms change. No animation library is used; open and close animations come from `tw-animate-css` as the component library expects, and theme changes disable transitions for the switch itself (`next-themes` `disableTransitionOnChange`).
 
 ### 3.8 Wordmark, tab icon and manifest
 
-**UI-19.** The product has no logo (G9). The wordmark is the word **Tenure** set in Inter, `font-semibold tracking-tight`, in `foreground`. It appears in the sidebar header (second line, `text-xs text-muted-foreground`, under the Organization's name), at the top of every auth card (`text-2xl`, above the screen's `h1`), and on the landing page. It is live text, never an image.
+**UI-19.** Auth uses the original Daybreak signature, including the off-centre sun and outlined Plus Jakarta Sans lettering, as a single accessible image named Tenure. Use `Wordmark` with `signature` in the auth header. Elsewhere the existing Inter text variant remains until that surface migrates (D80). The mark is never mirrored.
 
 **UI-20.** The browser-tab icon is a tile with the letter "T" (D47): an SVG `icon.svg` with a 32 × 32 view box, a square with corner radius 8 filled `#18181b` and a centred "T" in `#fafafa`, drawn as an outlined path from Inter Semibold so it renders without the font. Inside the SVG a `prefers-color-scheme: dark` rule swaps the two colours so the tile stays visible on dark browser chrome. The same design is exported as `apple-icon.png` (180 × 180, square, no transparency) and as manifest icons of 192 and 512 px, plus a 512 px maskable icon with the letter inside the central 80%. All of them, and the manifest (`manifest.ts`), are Next.js metadata files in `apps/web/src/app/`, so nothing goes in `public/`.
 
@@ -231,8 +231,8 @@ Build each of these once in the shared `ui` area, and use nothing else for the s
 | `TagDot` | eight tag colours | The colour mark of a shift, policy, category or asset type | 8 px circle, or a 3 px bar at the start edge in rows and calendar cells, next to the name. |
 | `TagColorField` | — | Choosing one of the eight tag colours in a form | A radio group of eight 24 px swatches with the colour's name as each option's label, the selected one ringed. |
 | `Card` | `default`; `interactive` (whole card is a link) | Grouping content inside the app | `rounded-lg border bg-card shadow-card`; header `p-4 md:p-6` with `CardTitle` (h3) and `CardDescription`. |
-| `AuthCard` | — | The one card on sign-in, forgot and reset password, activation and setup | 5.4. |
-| `TitleFrame` | — | Wrapping every page title | 5.2. Used by `PageHeader` and by `AuthCard` for its heading. |
+| `AuthCard` | — | The shared form column on sign-in, recovery, activation and setup | 5.4. |
+| `TitleFrame` | — | Wrapping signed-in page titles | 5.2. Used by `PageHeader`. |
 | `Page` | `default` (`max-w-6xl`), `wide` | The frame of every signed-in page | Gutter and width of UI-15. |
 | `PageHeader` | with or without description, actions, tabs | The top of every signed-in page | 6.1. |
 | `RouteTabs` | — | Tabs that are sibling pages of the route table (for example `/admin/leave`, `/admin/leave/policies`, `/admin/leave/balances`), each read from `lib/routes.ts` | Tab strip `rounded-md bg-muted p-1`, triggers `rounded-sm`, active trigger `bg-background shadow-card`; a count is a `Badge` inside the trigger. |
@@ -311,18 +311,19 @@ There is never a password prompt. The confirm button uses the `destructive` vari
 
 ### 5.4 Auth screens and the auth card
 
-**UI-31.** Sign-in, forgot password, reset password, activation and first-run setup share one layout: the page background `background` with a fine grid of 8 px squares drawn in `grid-line` at 20% opacity, faded towards the edges by a radial mask (transparent at the centre to 20%, opaque at the edges); a centred `AuthCard`; and the `compact` theme toggle above the card at its end edge.
+**UI-31.** The five auth routes share Daybreak A. Overlay the original white signature and theme switch at the top of the artwork, with accessible controls outside the decorative layer. From `md` give the form and scene equal columns. On smaller screens put the scene above the form, at 25% of the small viewport height clamped to 9.5–13 rem. Below or at 29 rem viewport height, in forced colours and in print, hide the art and keep the header in the normal flow. Use the monochrome landscape, grain, insets and local art tokens in `daybreak.css`. Light mode shows sunrise. Dark mode shows a crescent above the same ridge with a restrained star field. Only animate when motion is allowed. On initial entry show the chosen theme alone. On explicit theme switch the outgoing disc sets as the incoming disc rises, with a total duration of 1.3 seconds. The form remains usable during the animation. Long forms scroll normally.
 
-**UI-32.** The `AuthCard` is the soft grey borderless card (D47): `rounded-lg`, background `auth-card`, a transparent 1 px border, `shadow-card`, width `w-full max-w-sm`, padding 24 px, contents centred at the top: the wordmark (UI-19), then the screen's single `h1` (`text-2xl font-semibold`) wrapped in `TitleFrame`, then the form built from `Field`. This card appears on these screens only; cards inside the app are always the white outlined `Card`.
+**UI-32.** `AuthCard` provides a plain form column, at most 21.375 rem wide, one start-aligned heading and an optional description. Keep the shared field, validation and pending button behavior. Text inputs and submit buttons are at least 44 px high here. Do not add a second card, title frame or grid.
 
 ### 5.5 The theme toggle
 
-**UI-33.** One `ThemeToggle` component, two-way, with the sun-and-moon look everywhere (D47). Its mark is a 16 px dot: a warm gradient (`from` rose to amber, the light state) or a cool gradient (indigo to sky, the dark state), with a small circle in the surrounding surface colour biting into its top end corner in the dark state so the dot reads as a crescent moon. The change between states animates over 500 ms under `motion-safe` only.
+**UI-33.** One `ThemeToggle` component, two-way, with a monochrome sun or moon in the auth header (D80). Elsewhere its mark is a 16 px dot: a warm gradient (`from` rose to amber, the light state) or a cool gradient (indigo to sky, the dark state), with a small circle in the surrounding surface colour biting into its top end corner in the dark state so the dot reads as a crescent moon. The change between states animates over 500 ms under `motion-safe` only.
 
 | Variant | Where | Look | Accessible name |
 |---|---|---|---|
 | `sidebar` | Sidebar footer | A sidebar menu button with the dot and the label "Light mode" or "Dark mode" (the current theme); collapsed to the dot in the icon rail, with the label as tooltip | "Switch to dark mode" or "Switch to light mode" |
-| `compact` | Above the auth card; on the landing page | A 40 px `IconButton` holding the dot | Same |
+| `auth` | Auth header | A 40 px `IconButton` with a 16 px sun in light mode or moon in dark mode | Same |
+| `compact` | On the landing page | A 40 px `IconButton` holding the dot | Same |
 
 The toggle is a `button` with `aria-pressed` set to whether dark mode is on. Before the stored theme is known on the client it renders a skeleton of the same size, so the layout does not move.
 

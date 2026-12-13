@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+@import "./daybreak.css";
 
 /* Design tokens of 10-interface.md section 2. Values are HSL triplets, exposed to Tailwind as
    hsl(var(--name)) (UI-03). The contrast test reads the two blocks below (UI-05). */
@@ -72,12 +73,10 @@
   --chart-7: 191.6 91.4% 36.5%;
   --chart-8: 240 3.8% 46.1%;
 
-  --auth-card: 0 0% 96.1%;
   --frame: 0 0% 96.1%;
   --frame-dot: 0 0% 32.2%;
   --glass: 0 0% 100%;
   --overlay: 0 0% 0%;
-  --grid-line: 0 0% 0%;
 }
 
 .dark {
@@ -144,12 +143,10 @@
   --chart-7: 82.7 77.8% 55.5%;
   --chart-8: 240 5% 64.9%;
 
-  --auth-card: 0 0% 14.9%;
   --frame: 0 0% 9%;
   --frame-dot: 0 0% 100%;
   --glass: 0 0% 14.9%;
   --overlay: 0 0% 0%;
-  --grid-line: 0 0% 100%;
 }
 
 /* Tailwind's own palette, radius and shadow scales are removed, so only tokens compile
@@ -230,12 +227,10 @@
   --color-chart-7: hsl(var(--chart-7));
   --color-chart-8: hsl(var(--chart-8));
 
-  --color-auth-card: hsl(var(--auth-card));
   --color-frame: hsl(var(--frame));
   --color-frame-dot: hsl(var(--frame-dot));
   --color-glass: hsl(var(--glass));
   --color-overlay: hsl(var(--overlay));
-  --color-grid-line: hsl(var(--grid-line));
 }
 
 @layer base {
@@ -270,16 +265,6 @@
     currentColor 0 3.3px,
     transparent 3.3px 4.3px
   );
-}
-
-/* The auth screens' grid (UI-31): 8 px squares in grid-line at 20%, hidden at the centre and
-   opaque at the edges by a radial mask. */
-@utility auth-grid {
-  background-image:
-    linear-gradient(to right, hsl(var(--grid-line) / 0.2) 1px, transparent 1px),
-    linear-gradient(to bottom, hsl(var(--grid-line) / 0.2) 1px, transparent 1px);
-  background-size: 0.5rem 0.5rem;
-  mask-image: radial-gradient(ellipse at center, transparent 20%, black 100%);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,7 +1,8 @@
 "use client";
 
+import { MoonIcon, SunIcon } from "lucide-react";
 import { useTheme } from "next-themes";
-import { useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { IconButton } from "@/components/ui/icon-button";
 import { SidebarMenuButton } from "@/components/ui/sidebar";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -40,11 +41,14 @@ function ThemeDot({ dark, surface }: { dark: boolean; surface: string }) {
   );
 }
 
-export function ThemeToggle({ variant }: { variant: "sidebar" | "compact" }) {
+export function ThemeToggle({ variant }: { variant: "sidebar" | "compact" | "auth" }) {
   const { resolvedTheme, setTheme } = useTheme();
   const hydrated = useHydrated();
+  // Only an explicit auth switch has an outgoing scene. Never flash the other
+  // theme while hydrating a saved preference.
+  const [previous, setPrevious] = useState<"light" | "dark">();
   if (!hydrated) {
-    return variant === "compact" ? (
+    return variant !== "sidebar" ? (
       <Skeleton className="size-10" />
     ) : (
       <Skeleton className="h-8 w-full" />
@@ -53,6 +57,22 @@ export function ThemeToggle({ variant }: { variant: "sidebar" | "compact" }) {
   const dark = resolvedTheme === "dark";
   const label = dark ? "Switch to light mode" : "Switch to dark mode";
   const toggle = () => setTheme(dark ? "light" : "dark");
+  if (variant === "auth") {
+    return (
+      <IconButton
+        label={label}
+        aria-pressed={dark}
+        className="daybreak-switch"
+        data-previous-theme={previous}
+        onClick={() => {
+          setPrevious(dark ? "dark" : "light");
+          toggle();
+        }}
+      >
+        {dark ? <MoonIcon aria-hidden /> : <SunIcon aria-hidden />}
+      </IconButton>
+    );
+  }
   if (variant === "compact") {
     return (
       <IconButton label={label} aria-pressed={dark} onClick={toggle}>
