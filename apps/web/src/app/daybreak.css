@@ -1,68 +1,59 @@
-/* UI-31/32. The two skies share the same horizon and optical centre. */
+/* Daybreak A / Mist. Artwork values are confined to this layout (UI-31–33). */
 .daybreak-auth {
-  --daybreak-sky: linear-gradient(161deg, #0b0b0c 5%, #27272a 38%, #77777b 59%, #ededed 73%);
-  --daybreak-sun: radial-gradient(
-    ellipse at 46% 74%,
-    #fff 0%,
-    #f7f7f8 26%,
-    #d2d2d4 52%,
-    #969699 81%,
-    #aaa
+  --mist-page: #fff;
+  --mist-field: #f7f7f9;
+  --mist-border: #dedee3;
+  --mist-hint: #696970;
+  --mist-button: #151518;
+  --mist-on-art: #fff;
+  --mist-sky: linear-gradient(164deg, #08080b 1%, #29292d 26%, #87878e 44%, #dfdfe3 60%, #fff 79%);
+  --mist-night: radial-gradient(ellipse at 61% 51%, #41414a, #1a1a23 34%, #0d0d14 62%, #07070b 94%);
+  --mist-sun: radial-gradient(
+    ellipse at 42% 76%,
+    white 15%,
+    #fffffff0 34%,
+    #f6f6fae6 49%,
+    #d5d5dce0 60%,
+    #a6a6afa8 79%,
+    #81818c80
   );
-  --daybreak-ridge: linear-gradient(177deg, #969699 -3%, #28282b 10%, #0c0c0e 33%, #38383a 70%);
-  --daybreak-night: radial-gradient(
-    ellipse at 61% 60%,
-    #37373e 0%,
-    #1b1b21 30%,
-    #0c0c10 64%,
-    #040405 100%
+  --mist-moon: radial-gradient(
+    circle at 69% 36%,
+    #121218 18%,
+    #26262f 40%,
+    #7e7e8b 45%,
+    #e6e6eb 47%,
+    #fff 51%,
+    #fafaff 72%,
+    #b0b0b9
   );
-  --daybreak-moon: radial-gradient(
-    circle at 69% 37%,
-    #15151b 22%,
-    #26262d 42%,
-    #9e9ea7 46%,
-    #f8f8ff 49%,
-    #fff 64%,
-    #bdbdc5 80%
-  );
-  --daybreak-over-art: #fff;
-  --daybreak-radius: 1rem;
-  --daybreak-inset: 0.5rem;
-  --daybreak-column: 21.375rem;
+  --mist-gutter: clamp(1.375rem, 6.6vw, 2rem);
+  --mist-height: clamp(14.5rem, 38svh, 23rem);
+  --mist-radius: 0.875rem;
+  --mist-target: 3.125rem;
+  --mist-column: 22.75rem;
+  --mist-inset: 1rem;
   display: grid;
   min-block-size: 100svh;
-  padding: var(--daybreak-inset);
-  grid-template-rows: clamp(9.5rem, 25svh, 13rem) 1fr;
+  grid-template-rows: var(--mist-height) 1fr;
   grid-template-columns: minmax(0, 1fr);
+  background: var(--mist-page);
+  letter-spacing: -0.017em;
 }
 
-.daybreak-panel {
-  display: flex;
-  flex-direction: column;
-  padding: 1.75rem 1rem 2rem;
-  min-inline-size: 0;
-}
-
-.daybreak-form {
-  inline-size: 100%;
-  max-inline-size: var(--daybreak-column);
-  margin-inline: auto;
-}
-
-/* A comfortable target for touch and a readable text size for mobile autofill. */
-.daybreak-form [data-slot="input"],
-.daybreak-form button[type="submit"] {
-  min-block-size: 2.75rem;
-}
-
-.daybreak-form [data-slot="input"] {
-  font-size: 1rem;
+.dark .daybreak-auth {
+  --mist-page: #0c0c0f;
+  --mist-field: #17171b;
+  --mist-border: #37373e;
+  --mist-hint: #a1a1ab;
+  --mist-button: #f6f6f7;
 }
 
 .daybreak-scene {
   position: relative;
+  isolation: isolate;
   min-inline-size: 0;
+  overflow: hidden;
 }
 
 .daybreak-header {
@@ -71,22 +62,19 @@
   justify-content: space-between;
   align-items: center;
   gap: 1rem;
-  padding: 0.75rem 1rem;
-  color: var(--daybreak-over-art);
-  background: linear-gradient(#060609bf, transparent);
-  border-start-start-radius: var(--radius);
-  border-start-end-radius: var(--radius);
+  padding: max(1rem, env(safe-area-inset-top)) var(--mist-gutter) 2.5rem;
+  background: linear-gradient(#07070a99, #0a0a0c4a 44%, transparent 93%);
+  color: var(--mist-on-art);
 }
 
-.daybreak-switch {
-  background: #10101673;
+/* Keep the hit target larger than the visible glyph, including on touch screens. */
+.daybreak-header .daybreak-switch {
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
   color: inherit;
-  border: 1px solid #ffffff38;
-}
-
-.daybreak-switch:hover {
-  background: #101016b3;
-  color: inherit;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
 }
 
 .daybreak-switch:focus-visible {
@@ -94,246 +82,469 @@
   outline-offset: 2px;
 }
 
+.daybreak-switch svg {
+  filter: drop-shadow(0 1px 3px #0005);
+}
+
+.daybreak-rays {
+  transform-origin: center;
+}
+
+.dark .daybreak-rays {
+  opacity: 0;
+  transform: rotate(45deg) scale(0.48);
+}
+
+/* The header sits outside the mask so its controls always remain sharp. */
 .daybreak-sky {
   position: absolute;
   inset: 0;
+  container-type: size;
   overflow: hidden;
   isolation: isolate;
-  border-radius: var(--radius);
-  background: var(--daybreak-sky);
   pointer-events: none;
   direction: ltr;
+  background:
+    radial-gradient(ellipse at 73% 60%, #fffc, #fff3 20%, transparent 53%), var(--mist-sky);
+  mask-image: linear-gradient(
+    177deg,
+    #000 55%,
+    #000000f5 61%,
+    #000c 69%,
+    #0007 77%,
+    #00000029 84%,
+    #00000008 90%,
+    transparent 96%
+  );
 }
 
+.daybreak-mist,
+.daybreak-mist::before,
+.daybreak-mist::after {
+  position: absolute;
+  inset-inline: -1.75rem;
+  inset-block-end: -1.75rem;
+  pointer-events: none;
+}
+
+.daybreak-mist {
+  height: 53%;
+  mask-image: linear-gradient(transparent, #000 65%);
+  backdrop-filter: blur(3px);
+}
+
+.daybreak-mist::before,
+.daybreak-mist::after {
+  content: "";
+  height: 90%;
+  mask-image: linear-gradient(transparent, #000 58%);
+  backdrop-filter: blur(9px);
+}
+
+.daybreak-mist::after {
+  height: 80%;
+  backdrop-filter: none;
+  background: var(--mist-page);
+  mask-image: linear-gradient(transparent, #000 73%);
+}
+
+.daybreak-sky::before,
 .daybreak-sky::after {
   content: "";
   position: absolute;
   inset: 0;
+}
+
+.daybreak-sky::before {
+  opacity: 0;
+  background:
+    url("./daybreak-stars.svg") 0 0 / 31rem auto,
+    var(--mist-night);
+}
+
+.daybreak-sky::after {
   background-image: url("./daybreak-grain.svg");
   mix-blend-mode: overlay;
-  opacity: 0.48;
+  opacity: 0.45;
+}
+
+.dark .daybreak-sky::before,
+.dark .daybreak-ridge::after {
+  opacity: 1;
 }
 
 .daybreak-sun,
 .daybreak-moon {
   position: absolute;
-  inset: 60% auto auto 61%;
-  inline-size: 56%;
+  inset: 51% auto auto 61%;
+  inline-size: min(56%, 25svh);
   aspect-ratio: 1;
   transform: translate(-50%, -50%);
   border-radius: 50%;
 }
 
 .daybreak-sun {
-  background: var(--daybreak-sun);
+  background: var(--mist-sun);
   box-shadow:
-    inset 0 1px 4px #ffffffc4,
-    0 8px 56px #fff4,
-    0 16px 150px #fffe;
+    inset 0 1px 3px #fff9,
+    0 0 12px #ffffff25,
+    0 14px 75px #fff7,
+    0 30px 130px #fffd;
 }
 
 .daybreak-moon {
   display: none;
-  inline-size: 41%;
-  inset-block-start: 55%;
-  background: var(--daybreak-moon);
+  inline-size: min(40%, 19svh);
+  inset-block-start: 48%;
+  background: var(--mist-moon);
   box-shadow:
-    inset 0 0 2px #ffffffa0,
-    0 4px 25px #dedfff37,
-    0 18px 92px #d9d9ff38;
+    inset 0 0 2px #fff9,
+    0 2px 28px #dedef841,
+    0 4px 88px #d7d7f44a;
 }
 
 .dark .daybreak-sun {
   display: none;
 }
-
 .dark .daybreak-moon {
   display: block;
 }
 
-/* The stars share the sky layer. They never move or compete with the form. */
-.daybreak-sky::before {
+.daybreak-ridge {
+  position: absolute;
+  inset: 53% auto auto -75%;
+  inline-size: 231%;
+  block-size: 89%;
+  border-radius: 50%;
+  transform: rotate(-10deg);
+  background: linear-gradient(
+    179deg,
+    #aaaab4 -2%,
+    #35353a 8%,
+    #131316 20%,
+    #37373e 42%,
+    #73737c 68%
+  );
+  box-shadow:
+    inset 0 1px 2px #fffc,
+    0 -2px 13px #fffe,
+    0 -10px 40px #fff7;
+}
+
+.daybreak-ridge::after {
   content: "";
   position: absolute;
   inset: 0;
   opacity: 0;
-  background:
-    radial-gradient(1px 1px at 18% 32%, #fffd, transparent),
-    radial-gradient(1px 1px at 84% 72%, #fff9, transparent),
-    radial-gradient(1.5px 1.5px at 38% 58%, #fff9, transparent),
-    radial-gradient(1px 1px at 70% 17%, #fffb, transparent),
-    radial-gradient(1px 1px at 50% 12%, #fff7, transparent),
-    radial-gradient(1.5px 1.5px at 24% 39%, #fffc, transparent),
-    radial-gradient(1px 1px at 87% 30%, #fff9, transparent), var(--daybreak-night);
-  background-size:
-    17rem 11rem,
-    11rem 17rem,
-    23rem 19rem,
-    19rem 23rem,
-    13rem 20rem,
-    30rem 32rem,
-    21rem 16rem,
-    100% 100%;
-}
-
-.dark .daybreak-sky::before {
-  opacity: 1;
-}
-
-.daybreak-ridge {
-  position: absolute;
-  inset: 61% auto auto -75%;
-  inline-size: 231%;
-  block-size: 89%;
-  border-radius: 50%;
-  transform: rotate(-11deg);
-  background: var(--daybreak-ridge);
+  border-radius: inherit;
+  background: linear-gradient(180deg, #56565d -1%, #19191e 7%, #08080b 22%, #0a0a0d 51%);
   box-shadow:
-    inset 0 2px 1px #fff9,
-    0 -3px 30px #fffb;
+    inset 0 1px 1px #fffb,
+    0 -1px 7px #ffffff7d,
+    0 -8px 50px #d1d1f340;
 }
 
 .dark .daybreak-ridge {
-  background: linear-gradient(177deg, #484850 -2%, #141419 11%, #030305 39%, #212126 74%);
-  box-shadow:
-    inset 0 1px 1px #fffb,
-    0 -4px 42px #d5d5ff59;
-}
-
-.dark .daybreak-ridge::before {
-  opacity: 0.22;
+  box-shadow: none;
 }
 
 .daybreak-ridge::before {
   content: "";
   position: absolute;
+  z-index: 1;
   inset: -2% auto auto 40%;
   inline-size: 35%;
   block-size: 45%;
   background: radial-gradient(closest-side, #fff8, #fff0);
   filter: blur(14px);
   transform: translate(-30%, -50%);
-  opacity: 0.5;
+  opacity: 0.42;
+}
+
+.dark .daybreak-ridge::before {
+  opacity: 0.15;
+}
+
+.daybreak-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 0 var(--mist-gutter) max(2rem, env(safe-area-inset-bottom));
+  min-inline-size: 0;
+  margin-block-start: -0.375rem;
+}
+
+.daybreak-form {
+  inline-size: 100%;
+  max-inline-size: var(--mist-column);
+  margin-inline: auto;
+  gap: 1.8rem;
+}
+
+.daybreak-form h1 {
+  font-size: 2rem;
+  font-weight: 590;
+  letter-spacing: -0.055em;
+  line-height: 1.16;
+}
+
+.daybreak-form form {
+  gap: 1.375rem;
+}
+.daybreak-form [data-slot="field"] {
+  gap: 0.5625rem;
+}
+.daybreak-form label {
+  font-weight: 545;
+  line-height: 1.1875rem;
+}
+
+.daybreak-form [data-slot="input"],
+.daybreak-form [aria-haspopup="listbox"],
+.daybreak-form button[type="submit"] {
+  min-block-size: var(--mist-target);
+  border-radius: var(--mist-radius);
+}
+
+.daybreak-form [data-slot="input"],
+.daybreak-form [aria-haspopup="listbox"] {
+  font-size: 1rem;
+  background: var(--mist-field);
+  box-shadow: inset 0 1px 2px #00000006;
+}
+.daybreak-form [data-slot="input"]:not([aria-invalid="true"]),
+.daybreak-form [aria-haspopup="listbox"]:not([aria-invalid="true"]) {
+  border-color: var(--mist-border);
+}
+.daybreak-form input::placeholder {
+  color: var(--mist-hint);
+  font-size: 0.9375rem;
+}
+.daybreak-form [data-slot="input"]:focus,
+.daybreak-form [aria-haspopup="listbox"]:focus-visible {
+  background: var(--mist-page);
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+.daybreak-form button[type="submit"] {
+  margin-block-start: 0.25rem;
+  background: var(--mist-button);
+  color: var(--mist-page);
+  font-weight: 565;
+  font-size: 0.9375rem;
+  letter-spacing: -0.023em;
+}
+.daybreak-form button[type="submit"]:hover {
+  background: color-mix(in srgb, var(--mist-button), var(--mist-page) 10%);
+}
+.daybreak-form a {
+  min-block-size: 2.75rem;
+  color: hsl(var(--muted-foreground));
+}
+
+.daybreak-form form > a:last-child {
+  margin-block-start: -0.75rem;
 }
 
 @media (width >= 48rem) {
   .daybreak-auth {
-    --daybreak-inset: 0.875rem;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    --mist-gutter: clamp(1.5rem, 3.4vw, 4rem);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.06fr);
     grid-template-rows: auto;
   }
-
   .daybreak-panel {
     grid-row: 1;
     grid-column: 1;
-    padding: 3rem clamp(1rem, 2.1vw, 2rem);
+    margin: 0;
+    padding-block: 4rem;
   }
-
   .daybreak-form {
     margin-block: auto;
   }
-
+  .daybreak-form h1 {
+    font-size: 2.5rem;
+  }
+  .daybreak-form form {
+    gap: 1.5rem;
+  }
   .daybreak-header {
-    padding: 1.5rem;
-    border-start-start-radius: var(--daybreak-radius);
-    border-start-end-radius: var(--daybreak-radius);
+    padding: 2rem 2.25rem 3rem;
   }
-
+  .daybreak-header > svg {
+    width: 8.45rem;
+  }
+  .daybreak-mist {
+    display: none;
+  }
   .daybreak-sky {
-    border-radius: var(--daybreak-radius);
+    mask-image: none;
   }
-
   .daybreak-scene {
     grid-row: 1;
     grid-column: 2;
     position: sticky;
-    inset-block-start: var(--daybreak-inset);
-    block-size: calc(100svh - 2 * var(--daybreak-inset));
+    inset-block-start: var(--mist-inset);
+    block-size: calc(100svh - 2 * var(--mist-inset));
+    margin-block: var(--mist-inset);
+    margin-inline-end: var(--mist-inset);
+    border-radius: 1.5rem;
   }
-}
-
-/* The form never waits for the sunrise. */
-@media (prefers-reduced-motion: no-preference) {
-  .daybreak-sun,
+  .daybreak-sun {
+    inline-size: min(59%, 64svh);
+    inset-block-start: 56%;
+  }
   .daybreak-moon {
-    animation: daybreak-rise 1.3s cubic-bezier(0.2, 0.75, 0.4, 1) both;
+    inline-size: min(44%, 51svh);
+    inset-block-start: 53%;
   }
-
-  .dark .daybreak-scene:has([data-previous-theme="light"]) .daybreak-sun,
-  :root:not(.dark) .daybreak-scene:has([data-previous-theme="dark"]) .daybreak-moon {
-    display: block;
-    animation: daybreak-set 360ms ease-in both;
-  }
-
-  .daybreak-scene:has([data-previous-theme]) .daybreak-sky::before {
-    animation: daybreak-dawn 700ms ease-out;
-  }
-
-  .dark .daybreak-scene:has([data-previous-theme]) .daybreak-sky::before {
-    animation-name: daybreak-dusk;
-  }
-
-  .dark .daybreak-scene:has([data-previous-theme]) .daybreak-moon,
-  :root:not(.dark) .daybreak-scene:has([data-previous-theme]) .daybreak-sun {
-    animation-delay: 300ms;
-    animation-duration: 1s;
+  .daybreak-ridge {
+    inset-block-start: 59%;
   }
 }
 
-@keyframes daybreak-set {
-  to {
-    transform: translate(-50%, 18%);
-    opacity: 0;
-    visibility: hidden;
+@media (width < 48rem) and (height < 45rem) {
+  .daybreak-auth {
+    --mist-height: clamp(11rem, 34svh, 15rem);
   }
-}
-
-@keyframes daybreak-dusk {
-  from {
-    opacity: 0;
+  .daybreak-header {
+    padding-block-start: max(0.75rem, env(safe-area-inset-top));
   }
-}
-
-@keyframes daybreak-dawn {
-  from {
-    opacity: 1;
+  .daybreak-header > svg {
+    width: 6rem;
   }
-}
-
-@keyframes daybreak-rise {
-  from {
-    transform: translate(-50%, 18%);
-    opacity: 0;
+  .daybreak-sun {
+    inline-size: min(51%, 20svh);
+    inset: 57% auto auto 59%;
+  }
+  .daybreak-form {
+    gap: 1.3rem;
+  }
+  .daybreak-form h1 {
+    font-size: 1.875rem;
+  }
+  .daybreak-form form {
+    gap: 1.05rem;
   }
 }
 
 @media (max-height: 29rem) or (forced-colors: active), print {
   .daybreak-auth {
+    --mist-target: 2.75rem;
     grid-template-columns: 1fr;
     grid-template-rows: auto 1fr;
   }
-
   .daybreak-scene,
   .daybreak-panel {
     grid-column: 1;
     grid-row: auto;
     position: static;
     block-size: auto;
+    margin: 0;
   }
-
   .daybreak-header {
     color: inherit;
+    padding: 0.375rem var(--mist-gutter);
     background: none;
-    padding: 0 1rem;
   }
-
-  .daybreak-header .daybreak-switch {
-    color: inherit;
-    background: transparent;
-    border: 0;
+  .daybreak-panel {
+    padding-block: 0 0.75rem;
   }
-
-  .daybreak-sky {
+  .daybreak-form {
+    margin-block: 0;
+    gap: 0.625rem;
+  }
+  .daybreak-form form {
+    gap: 0.625rem;
+  }
+  .daybreak-form h1 {
+    font-size: 1.5rem;
+  }
+  .daybreak-sky,
+  .daybreak-mist {
     display: none;
+  }
+  .daybreak-switch svg {
+    filter: none;
+  }
+}
+
+/* Different horizontal and vertical easing draws an arc behind the fixed ridge.
+   Both cycles enter on the left and exit right, independent of text direction. */
+@media (prefers-reduced-motion: no-preference) {
+  .daybreak-sun,
+  .daybreak-moon {
+    animation:
+      daybreak-rise 1.7s cubic-bezier(0.22, 0.64, 0.32, 1) both,
+      daybreak-climb 1.7s cubic-bezier(0.17, 0.84, 0.3, 1.13) both;
+  }
+  .dark .daybreak-scene:has([data-previous-theme="light"]) .daybreak-sun,
+  :root:not(.dark) .daybreak-scene:has([data-previous-theme="dark"]) .daybreak-moon {
+    display: block;
+    animation:
+      daybreak-set 1.1s cubic-bezier(0.42, 0, 0.75, 0.5) both,
+      daybreak-descend 1.1s cubic-bezier(0.55, -0.08, 0.82, 0.29) both;
+  }
+  .dark .daybreak-scene:has([data-previous-theme]) .daybreak-moon,
+  :root:not(.dark) .daybreak-scene:has([data-previous-theme]) .daybreak-sun {
+    animation-delay: 0.62s;
+  }
+  .daybreak-scene:has([data-previous-theme]) .daybreak-sky::before,
+  .daybreak-scene:has([data-previous-theme]) .daybreak-ridge::after {
+    animation: daybreak-dawn 1.35s ease-in-out;
+  }
+  .dark .daybreak-scene:has([data-previous-theme]) .daybreak-sky::before,
+  .dark .daybreak-scene:has([data-previous-theme]) .daybreak-ridge::after {
+    animation-name: daybreak-dusk;
+  }
+  .dark .daybreak-switch[data-previous-theme] .daybreak-rays {
+    animation: daybreak-fold 0.34s ease-in both;
+  }
+  :root:not(.dark) .daybreak-switch[data-previous-theme] .daybreak-rays {
+    animation: daybreak-unfold 0.46s 0.16s ease-out both;
+  }
+}
+@keyframes daybreak-fold {
+  from {
+    opacity: 1;
+    transform: rotate(0) scale(1);
+  }
+}
+@keyframes daybreak-unfold {
+  from {
+    opacity: 0;
+    transform: rotate(45deg) scale(0.48);
+  }
+}
+@keyframes daybreak-dusk {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes daybreak-dawn {
+  from {
+    opacity: 1;
+  }
+}
+@keyframes daybreak-rise {
+  from {
+    translate: -61cqw 0;
+  }
+}
+@keyframes daybreak-climb {
+  from {
+    transform: translate(-50%, 10%) translateY(37cqh);
+    opacity: 0;
+  }
+}
+@keyframes daybreak-set {
+  to {
+    translate: 55cqw 0;
+    visibility: hidden;
+  }
+}
+@keyframes daybreak-descend {
+  to {
+    transform: translate(-50%, 10%) translateY(37cqh);
+    opacity: 0;
   }
 }

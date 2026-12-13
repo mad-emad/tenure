@@ -43,15 +43,16 @@ export function SignInForm({ next }: { next: string | null }) {
         onSubmit={(event) => void form.handleSubmit(onSubmit)(event)}
       >
         <Field
-          variant="text"
+          variant="credential"
           type="email"
+          placeholder="you@example.com"
           autoComplete="username"
           control={form.control}
           name="email"
           label="Email"
         />
         <Field
-          variant="text"
+          variant="credential"
           type="password"
           autoComplete="current-password"
           control={form.control}

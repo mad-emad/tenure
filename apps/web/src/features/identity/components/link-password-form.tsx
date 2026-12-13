@@ -65,7 +65,7 @@ export function LinkPasswordForm({
       onSubmit={(event) => void form.handleSubmit(onSubmit)(event)}
     >
       <Field
-        variant="text"
+        variant="credential"
         type="password"
         autoComplete="new-password"
         control={form.control}
@@ -75,7 +75,7 @@ export function LinkPasswordForm({
         hint="At least 10 characters."
       />
       <Field
-        variant="text"
+        variant="credential"
         type="password"
         autoComplete="new-password"
         control={form.control}

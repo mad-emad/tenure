@@ -1,6 +1,7 @@
 "use client";
 
-import { CheckIcon, ChevronsUpDownIcon } from "lucide-react";
+import { CaretUpDownIcon } from "@phosphor-icons/react/dist/ssr/CaretUpDown";
+import { CheckIcon } from "@phosphor-icons/react/dist/ssr/Check";
 import { type ReactNode, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -115,7 +116,7 @@ export function Combobox({
           <span className={cn("truncate", current === undefined && "text-muted-foreground")}>
             {current?.label ?? placeholder}
           </span>
-          <ChevronsUpDownIcon aria-hidden className="size-4 shrink-0 opacity-60" />
+          <CaretUpDownIcon aria-hidden className="size-4 shrink-0 opacity-60" />
         </button>
       </PopoverTrigger>
       <PopoverContent className="w-(--radix-popover-trigger-width) min-w-64 p-0">
@@ -166,7 +167,7 @@ export function MultiSelect({
               </Badge>
             ))}
           </span>
-          <ChevronsUpDownIcon aria-hidden className="size-4 shrink-0 opacity-60" />
+          <CaretUpDownIcon aria-hidden className="size-4 shrink-0 opacity-60" />
         </button>
       </PopoverTrigger>
       <PopoverContent className="w-(--radix-popover-trigger-width) min-w-64 p-0">

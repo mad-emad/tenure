@@ -1,7 +1,7 @@
 "use client";
 
 import { Command as CommandPrimitive } from "cmdk";
-import { SearchIcon } from "lucide-react";
+import { MagnifyingGlassIcon } from "@phosphor-icons/react/dist/ssr/MagnifyingGlass";
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
@@ -25,7 +25,7 @@ export function CommandInput({
 }: ComponentProps<typeof CommandPrimitive.Input>) {
   return (
     <div className="flex h-12 items-center gap-2 border-b px-3">
-      <SearchIcon aria-hidden className="size-4 shrink-0 opacity-60" />
+      <MagnifyingGlassIcon aria-hidden className="size-4 shrink-0 opacity-60" />
       <CommandPrimitive.Input
         className={cn(
           "flex h-10 w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground disabled:opacity-50",

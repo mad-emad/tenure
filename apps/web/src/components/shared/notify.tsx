@@ -1,22 +1,20 @@
 "use client";
 
-import {
-  AlertTriangleIcon,
-  CircleAlertIcon,
-  CircleCheckIcon,
-  InfoIcon,
-  type LucideIcon,
-} from "lucide-react";
+import { CheckCircleIcon } from "@phosphor-icons/react/dist/ssr/CheckCircle";
+import { InfoIcon } from "@phosphor-icons/react/dist/ssr/Info";
+import { WarningIcon } from "@phosphor-icons/react/dist/ssr/Warning";
+import { WarningCircleIcon } from "@phosphor-icons/react/dist/ssr/WarningCircle";
+import { XIcon } from "@phosphor-icons/react/dist/ssr/X";
 import { toast, Toaster as Sonner } from "sonner";
 import { ApiError } from "@/lib/api/problem";
 
 type Tone = "success" | "error" | "info" | "warning";
 
-const toneIcons: Record<Tone, { icon: LucideIcon; className: string }> = {
-  success: { icon: CircleCheckIcon, className: "text-success-foreground" },
-  error: { icon: CircleAlertIcon, className: "text-danger-foreground" },
+const toneIcons: Record<Tone, { icon: typeof InfoIcon; className: string }> = {
+  success: { icon: CheckCircleIcon, className: "text-success-foreground" },
+  error: { icon: WarningCircleIcon, className: "text-danger-foreground" },
   info: { icon: InfoIcon, className: "text-info-foreground" },
-  warning: { icon: AlertTriangleIcon, className: "text-warning-foreground" },
+  warning: { icon: WarningIcon, className: "text-warning-foreground" },
 };
 
 // Success and info close after 4 seconds, warning and error after 8 (UI-35).
@@ -69,6 +67,7 @@ export function Toaster({ position }: { position: "top-center" | "bottom-center"
       position={position}
       visibleToasts={2}
       closeButton
+      icons={{ close: <XIcon aria-hidden className="size-4" /> }}
       gap={8}
       toastOptions={{
         unstyled: true,

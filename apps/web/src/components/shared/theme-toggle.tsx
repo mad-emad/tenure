@@ -1,12 +1,12 @@
 "use client";
 
-import { MoonIcon, SunIcon } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useState, useSyncExternalStore } from "react";
 import { IconButton } from "@/components/ui/icon-button";
 import { SidebarMenuButton } from "@/components/ui/sidebar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
+import { ThemeGlyph } from "./theme-glyph";
 
 const noop = () => () => undefined;
 
@@ -69,7 +69,7 @@ export function ThemeToggle({ variant }: { variant: "sidebar" | "compact" | "aut
           toggle();
         }}
       >
-        {dark ? <MoonIcon aria-hidden /> : <SunIcon aria-hidden />}
+        <ThemeGlyph dark={dark} animate={previous !== undefined} />
       </IconButton>
     );
   }

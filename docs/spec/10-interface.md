@@ -8,7 +8,7 @@ Requirement IDs use the prefixes `UI` (identity, components, pages, responsive, 
 
 ## 1. Foundations
 
-**UI-01.** The web app is styled with Tailwind CSS 4, configured in CSS (an `@theme` block in the one global stylesheet). There is no JavaScript Tailwind config. Component primitives are generated with the shadcn CLI on the unified Radix package and then re-themed with the tokens of this chapter; icons come from `lucide-react`; toasts from `sonner`; theme switching from `next-themes`; charts from Recharts through the shadcn chart wrapper; the org chart from `react-d3-tree`. Exact versions are in `06-tooling.md`.
+**UI-01.** The web app is styled with Tailwind CSS 4, configured in CSS (an `@theme` block in the one global stylesheet). There is no JavaScript Tailwind config. Component primitives are generated with the shadcn CLI on the unified Radix package and then re-themed with the tokens of this chapter; icons follow UI-17; toasts from `sonner`; theme switching from `next-themes`; charts from Recharts through the shadcn chart wrapper; the org chart from `react-d3-tree`. Exact versions are in `06-tooling.md`.
 
 **UI-02.** Every colour, radius, shadow and font used by a component comes from a token in this chapter. Raw palette classes (`text-red-500`, `bg-neutral-100`, `text-gray-400`), hex or `rgb()` literals and arbitrary colour values are not allowed outside the token stylesheet, the chart configuration and the favicon source. Tailwind's default colour palette is removed from the theme (`--color-*: initial`) so that a raw palette class does not even compile to a colour.
 
@@ -141,8 +141,8 @@ Where a person chooses a colour (a shift, a leave policy, an expense category, a
 | Role | Classes | Size / line height |
 |---|---|---|
 | Page title (`h1`, inside the title frame) | `text-2xl md:text-3xl font-semibold leading-none` | 24 px, 30 px from `md` |
-| Auth heading | `text-3xl md:text-4xl font-semibold leading-tight tracking-tight` | 30 px, 36 px from `md` |
-| Auth text inputs | 1 rem, minimum height 2.75 rem | 16 px, 44 px control |
+| Auth heading | Mist responsive heading, weight 590, 1.16 line height | 32 px, 40 px from `md`, 30 px on short phones and 24 px when the art is hidden |
+| Auth text inputs | 1 rem text, 3.125 rem minimum height, 2.75 rem when the scene is hidden | 16 px text, 50 or 44 px control |
 | Page description | `text-sm text-muted-foreground text-balance` | 14 / 20 px |
 | Section title (`h2`) | `text-lg font-semibold` | 18 / 28 px |
 | Card title (`h3`) | `text-base font-semibold leading-none tracking-tight` | 16 px |
@@ -200,11 +200,11 @@ Everything else is flat. (Tailwind 4 renamed its shadow scale, so the old class 
 
 ### 3.6 Icons
 
-**UI-17.** Icons come from `lucide-react` only. Default size 16 px (`size-4`); 20 px (`size-5`) in toasts and the theme toggle; 32 px (`size-8`) in empty and error states. Icons are decorative (`aria-hidden`) unless they are the only content of a control, in which case the control carries the name (A11Y-03). There are no brand icons and no second icon set. Icons are imported from the package, never copied as files, so nothing icon-related goes in `public/`.
+**UI-17.** Phosphor Icons (`@phosphor-icons/react`) is the icon library for new work (D81). Auth, its pickers, loading and notifications use Phosphor. Import individual modules. Older screens retain their Lucide icons until migrated. Default size 16 px, 20 px for credential fields and toast icons, 24 px for the auth theme glyph, 32 px for empty and error states. Decorative icons are hidden from accessibility APIs. Name the containing control (A11Y-03). The theme glyph adapts the Phosphor filled paths for interpolation and retains the licence in `apps/web/PHOSPHOR-LICENSE.txt`.
 
 ### 3.7 Motion
 
-**UI-18.** Transitions last 150 ms (hover, focus, colour) or 200 ms (open and close of menus, dialogs, sheets, accordions), with `ease-out`, and every transition and animation is written under `motion-safe:` or switched off by a global `prefers-reduced-motion: reduce` rule. The Daybreak scene may animate for 1.3 seconds on entry and theme changes with motion allowed (UI-31). The other exception to the durations is the theme toggle's sun-and-moon dot (UI-33), which keeps its 500 ms change. No animation library is used; open and close animations come from `tw-animate-css` as the component library expects, and theme changes disable transitions for the switch itself (`next-themes` `disableTransitionOnChange`).
+**UI-18.** Transitions last 150 ms (hover, focus, colour) or 200 ms (open and close of menus, dialogs, sheets, accordions), with `ease-out`, and every transition and animation is written under `motion-safe:` or switched off by a global `prefers-reduced-motion: reduce` rule. With motion allowed, the auth landscape takes 1.7 seconds on entry and 2.32 seconds on a theme change. Its SVG morph takes 620 ms (UI-31, UI-33). The other exception to the durations is the theme toggle's sun-and-moon dot (UI-33), which keeps its 500 ms change. No animation library is used; open and close animations come from `tw-animate-css` as the component library expects, and theme changes disable transitions for the switch itself (`next-themes` `disableTransitionOnChange`).
 
 ### 3.8 Wordmark, tab icon and manifest
 
@@ -311,18 +311,18 @@ There is never a password prompt. The confirm button uses the `destructive` vari
 
 ### 5.4 Auth screens and the auth card
 
-**UI-31.** The five auth routes share Daybreak A. Overlay the original white signature and theme switch at the top of the artwork, with accessible controls outside the decorative layer. From `md` give the form and scene equal columns. On smaller screens put the scene above the form, at 25% of the small viewport height clamped to 9.5–13 rem. Below or at 29 rem viewport height, in forced colours and in print, hide the art and keep the header in the normal flow. Use the monochrome landscape, grain, insets and local art tokens in `daybreak.css`. Light mode shows sunrise. Dark mode shows a crescent above the same ridge with a restrained star field. Only animate when motion is allowed. On initial entry show the chosen theme alone. On explicit theme switch the outgoing disc sets as the incoming disc rises, with a total duration of 1.3 seconds. The form remains usable during the animation. Long forms scroll normally.
+**UI-31.** The five auth routes use Daybreak A with Mist (D81). The signature and theme control remain sharp over the sky. Below `md`, the art touches the top and both sides and fades into the form with a gradient mask and progressive blur. Height is 38svh clamped to 14.5–23 rem with a shorter treatment below 45 rem. From `md`, the artwork occupies the end column with a 1 rem inset and 1.5 rem scene radius. Hide the landscape at 29 rem of viewport height and below, in forced colours and print. Keep the controls available. The sun and crescent rise from the left, slow at the crest and set to the right, independent of reading direction. On a switch the previous disc sets in 1.1 s, the incoming disc starts after 620 ms and the sky fades over 1.35 s. The animation never gates form entry. With reduced motion, show the final still immediately. Art and auth-specific tokens live in `daybreak.css`.
 
-**UI-32.** `AuthCard` provides a plain form column, at most 21.375 rem wide, one start-aligned heading and an optional description. Keep the shared field, validation and pending button behavior. Text inputs and submit buttons are at least 44 px high here. Do not add a second card, title frame or grid.
+**UI-32.** `AuthCard` holds one heading and optional description above the form. The column is at most 22.75 rem. Use 14 px corners on auth fields and primary actions. `Field` with the credential variant uses the shared input with an envelope or lock. A password has a separate 44 px reveal button with a changing accessible name. Preserve the input node, label, validation, autocomplete and paste. The sign-in action is text only when idle. Keep the pending indicator and duplicate-submit prevention.
 
 ### 5.5 The theme toggle
 
-**UI-33.** One `ThemeToggle` component, two-way, with a monochrome sun or moon in the auth header (D80). Elsewhere its mark is a 16 px dot: a warm gradient (`from` rose to amber, the light state) or a cool gradient (indigo to sky, the dark state), with a small circle in the surrounding surface colour biting into its top end corner in the dark state so the dot reads as a crescent moon. The change between states animates over 500 ms under `motion-safe` only.
+**UI-33.** One `ThemeToggle` component, two-way, with one borderless, transparent auth button. Its filled Phosphor sun morphs into the filled moon in the same SVG and back. Keep the keyboard focus outline (D81). Elsewhere its mark is a 16 px dot: a warm gradient (`from` rose to amber, the light state) or a cool gradient (indigo to sky, the dark state), with a small circle in the surrounding surface colour biting into its top end corner in the dark state so the dot reads as a crescent moon. The change between states animates over 500 ms under `motion-safe` only.
 
 | Variant | Where | Look | Accessible name |
 |---|---|---|---|
 | `sidebar` | Sidebar footer | A sidebar menu button with the dot and the label "Light mode" or "Dark mode" (the current theme); collapsed to the dot in the icon rail, with the label as tooltip | "Switch to dark mode" or "Switch to light mode" |
-| `auth` | Auth header | A 40 px `IconButton` with a 16 px sun in light mode or moon in dark mode | Same |
+| `auth` | Auth header | A 44 px ghost `IconButton` with one 24 px filled glyph | Same |
 | `compact` | On the landing page | A 40 px `IconButton` holding the dot | Same |
 
 The toggle is a `button` with `aria-pressed` set to whether dark mode is on. Before the stored theme is known on the client it renders a skeleton of the same size, so the layout does not move.

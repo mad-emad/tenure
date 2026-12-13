@@ -21,6 +21,7 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
+import { CredentialInput } from "./credential-input";
 import { type FieldControlProps, FieldFrame } from "./field-frame";
 
 /** @public */
@@ -41,6 +42,12 @@ type Variant<T extends FieldValues, N extends FieldPath<T>> =
       variant: "text";
       type?: "text" | "email" | "password" | "tel" | "url" | "search";
       autoComplete?: string;
+      placeholder?: string;
+    }
+  | {
+      variant: "credential";
+      type: "email" | "password";
+      autoComplete: string;
       placeholder?: string;
     }
   | { variant: "textarea"; placeholder?: string }
@@ -136,6 +143,18 @@ function renderControl<T extends FieldValues, N extends FieldPath<T>>(
   switch (props.variant) {
     case "custom":
       return props.render(field, control);
+    case "credential":
+      return (
+        <CredentialInput
+          {...shared}
+          label={props.label}
+          type={props.type}
+          autoComplete={props.autoComplete}
+          placeholder={props.placeholder}
+          value={asText(field.value)}
+          onChange={field.onChange}
+        />
+      );
     case "textarea":
       return (
         <Textarea

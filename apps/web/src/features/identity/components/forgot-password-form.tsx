@@ -48,8 +48,9 @@ export function ForgotPasswordForm() {
           onSubmit={(event) => void form.handleSubmit(onSubmit)(event)}
         >
           <Field
-            variant="text"
+            variant="credential"
             type="email"
+            placeholder="you@example.com"
             autoComplete="email"
             control={form.control}
             name="email"

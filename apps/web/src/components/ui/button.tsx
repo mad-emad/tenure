@@ -1,5 +1,5 @@
 import { cva, type VariantProps } from "class-variance-authority";
-import { Loader2Icon } from "lucide-react";
+import { SpinnerGapIcon } from "@phosphor-icons/react/dist/ssr/SpinnerGap";
 import { Slot } from "radix-ui";
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
@@ -71,7 +71,7 @@ export function Button({
       aria-busy={pending || undefined}
       {...props}
     >
-      {pending ? <Loader2Icon aria-hidden className="motion-safe:animate-spin" /> : null}
+      {pending ? <SpinnerGapIcon aria-hidden className="motion-safe:animate-spin" /> : null}
       {children}
     </button>
   );

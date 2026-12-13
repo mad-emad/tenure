@@ -60,7 +60,8 @@ Verified with `npm view` on 2026-12-06. Rows marked † changed between the chec
 | `clsx` | 2.1.1 | class joining (inside `cn`) |
 | `tailwind-merge` | 3.7.3 | class conflict resolution (inside `cn`) |
 | `tw-animate-css` | 1.4.0 | the enter and exit animations the UI kit's components expect |
-| `lucide-react` | 1.88.0 † | icons (version 1: no brand icons; icons are `aria-hidden` by default) |
+| `@phosphor-icons/react` | 2.1.10 | Default for new work, auth and adopted shared primitives (D81, UI-17) |
+| `lucide-react` | 1.87.0 | Existing icons pending migration |
 | `sonner` | 2.0.8 | toasts (the one notify helper) |
 | `next-themes` | 0.4.6 | light and dark theme with the two-way toggle |
 | `cmdk` | 1.1.1 | command search |

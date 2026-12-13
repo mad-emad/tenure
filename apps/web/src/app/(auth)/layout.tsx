@@ -13,6 +13,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
           <div className="daybreak-moon" />
           <div className="daybreak-ridge" />
         </div>
+        <div className="daybreak-mist" aria-hidden="true" />
         <header className="daybreak-header">
           <Wordmark signature />
           <ThemeToggle variant="auth" />

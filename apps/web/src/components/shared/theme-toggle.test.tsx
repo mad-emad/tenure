@@ -20,7 +20,7 @@ describe("auth theme control", () => {
   ] as const)("switches from %s to %s with the keyboard", async (current, next, pressed) => {
     const user = userEvent.setup();
     theme.resolvedTheme = current;
-    render(
+    const { rerender } = render(
       <TooltipProvider>
         <ThemeToggle variant="auth" />
       </TooltipProvider>,
@@ -28,10 +28,25 @@ describe("auth theme control", () => {
     const toggle = screen.getByRole("button", { name: `Switch to ${next} mode` });
     expect(toggle.getAttribute("aria-pressed")).toBe(pressed);
     expect(toggle.hasAttribute("data-previous-theme")).toBe(false);
+    const glyph = toggle.querySelector("svg");
+    expect(toggle.querySelectorAll("svg")).toHaveLength(1);
+    expect(toggle.querySelector("animate")).toBeNull();
+    const from = glyph?.querySelector("path")?.getAttribute("d");
     await user.tab();
     expect(document.activeElement).toBe(toggle);
     await user.keyboard("{Enter}");
     expect(theme.setTheme).toHaveBeenCalledWith(next);
     expect(toggle.getAttribute("data-previous-theme")).toBe(current);
+    theme.resolvedTheme = next;
+    rerender(
+      <TooltipProvider>
+        <ThemeToggle variant="auth" />
+      </TooltipProvider>,
+    );
+    expect(toggle.querySelector("svg")).toBe(glyph);
+    const to = glyph?.querySelector("path")?.getAttribute("d");
+    expect(to).not.toBe(from);
+    expect(toggle.querySelector("animate")?.getAttribute("from")).toBe(from);
+    expect(toggle.querySelector("animate")?.getAttribute("to")).toBe(to);
   });
 });

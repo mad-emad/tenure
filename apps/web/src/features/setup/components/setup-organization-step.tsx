@@ -70,8 +70,9 @@ function FirstAdminFields({ control }: { control: Control<SetupValues> }) {
         required
       />
       <Field
-        variant="text"
+        variant="credential"
         type="email"
+        placeholder="you@example.com"
         autoComplete="email"
         control={control}
         name="adminEmail"
@@ -79,7 +80,7 @@ function FirstAdminFields({ control }: { control: Control<SetupValues> }) {
         required
       />
       <Field
-        variant="text"
+        variant="credential"
         type="password"
         autoComplete="new-password"
         control={control}
@@ -89,7 +90,7 @@ function FirstAdminFields({ control }: { control: Control<SetupValues> }) {
         hint="At least 10 characters."
       />
       <Field
-        variant="text"
+        variant="credential"
         type="password"
         autoComplete="new-password"
         control={control}
