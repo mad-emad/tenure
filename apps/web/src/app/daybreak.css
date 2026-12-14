@@ -7,9 +7,9 @@
   --mist-button: #151518;
   --mist-on-art: #fff;
   --mist-sky: linear-gradient(164deg, #08080b 1%, #29292d 26%, #87878e 44%, #dfdfe3 60%, #fff 79%);
-  --mist-night: radial-gradient(ellipse at 61% 51%, #41414a, #1a1a23 34%, #0d0d14 62%, #07070b 94%);
+  --mist-night: radial-gradient(ellipse at 61% 54%, #52525e, #21212a 34%, #0d0d14 62%, #07070b 94%);
   --mist-sun: radial-gradient(
-    ellipse at 42% 76%,
+    ellipse at 42% 74%,
     white 15%,
     #fffffff0 34%,
     #f6f6fae6 49%,
@@ -17,18 +17,9 @@
     #a6a6afa8 79%,
     #81818c80
   );
-  --mist-moon: radial-gradient(
-    circle at 69% 36%,
-    #121218 18%,
-    #26262f 40%,
-    #7e7e8b 45%,
-    #e6e6eb 47%,
-    #fff 51%,
-    #fafaff 72%,
-    #b0b0b9
-  );
+  --mist-moon: url("./daybreak-moon.svg") center / contain no-repeat;
   --mist-gutter: clamp(1.375rem, 6.6vw, 2rem);
-  --mist-height: clamp(14.5rem, 38svh, 23rem);
+  --mist-height: clamp(11rem, min(max(38svh, 58vw), 100svh - 22.5rem), 26rem);
   --mist-radius: 0.875rem;
   --mist-target: 3.125rem;
   --mist-column: 22.75rem;
@@ -176,10 +167,14 @@
 .daybreak-sun,
 .daybreak-moon {
   position: absolute;
+  /* Match the scene's proportions even in a short embedded preview. */
+  --orbit: max(48cqw, 42cqh);
+  --centre: translate(-50%, -50%) translateY(var(--orbit));
+  --arm: translateY(calc(-1 * var(--orbit)));
   inset: 51% auto auto 61%;
-  inline-size: min(56%, 25svh);
+  inline-size: min(56cqw, 76cqh);
   aspect-ratio: 1;
-  transform: translate(-50%, -50%);
+  transform: var(--centre) rotate(0deg) var(--arm) rotate(0deg);
   border-radius: 50%;
 }
 
@@ -187,20 +182,30 @@
   background: var(--mist-sun);
   box-shadow:
     inset 0 1px 3px #fff9,
-    0 0 12px #ffffff25,
-    0 14px 75px #fff7,
-    0 30px 130px #fffd;
+    0 0 14px #ffffff2e,
+    0 0 60px #fff7;
 }
 
+/* Frosted-glass moon (owner's temporary pick): the sun's hairline rim, turned down. */
 .daybreak-moon {
   display: none;
-  inline-size: min(40%, 19svh);
+  inline-size: min(41cqw, 56cqh);
   inset-block-start: 48%;
   background: var(--mist-moon);
-  box-shadow:
-    inset 0 0 2px #fff9,
-    0 2px 28px #dedef841,
-    0 4px 88px #d7d7f44a;
+  box-shadow: inset 0 1px 2px #ffffff59;
+}
+
+/* Atmospheric light belongs to the horizon. The limb itself emits no light. */
+.daybreak-haze {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 38% 14% at 58% 53%, #fff9, transparent),
+    radial-gradient(ellipse 59% 31% at 61% 56%, #fff6, transparent);
+}
+
+.dark .daybreak-haze {
+  opacity: 0.14;
 }
 
 .dark .daybreak-sun {
@@ -226,9 +231,8 @@
     #73737c 68%
   );
   box-shadow:
-    inset 0 1px 2px #fffc,
-    0 -2px 13px #fffe,
-    0 -10px 40px #fff7;
+    inset 0 1px 1px #fffc,
+    0 -2px 14px #ffffff75;
 }
 
 .daybreak-ridge::after {
@@ -242,10 +246,6 @@
     inset 0 1px 1px #fffb,
     0 -1px 7px #ffffff7d,
     0 -8px 50px #d1d1f340;
-}
-
-.dark .daybreak-ridge {
-  box-shadow: none;
 }
 
 .daybreak-ridge::before {
@@ -390,11 +390,11 @@
     border-radius: 1.5rem;
   }
   .daybreak-sun {
-    inline-size: min(59%, 64svh);
+    inline-size: min(60cqw, 69cqh);
     inset-block-start: 56%;
   }
   .daybreak-moon {
-    inline-size: min(44%, 51svh);
+    inline-size: min(44cqw, 51cqh);
     inset-block-start: 53%;
   }
   .daybreak-ridge {
@@ -403,9 +403,6 @@
 }
 
 @media (width < 48rem) and (height < 45rem) {
-  .daybreak-auth {
-    --mist-height: clamp(11rem, 34svh, 15rem);
-  }
   .daybreak-header {
     padding-block-start: max(0.75rem, env(safe-area-inset-top));
   }
@@ -413,8 +410,13 @@
     width: 6rem;
   }
   .daybreak-sun {
-    inline-size: min(51%, 20svh);
-    inset: 57% auto auto 59%;
+    inset-block-start: 54%;
+  }
+  .daybreak-moon {
+    inset-block-start: 50%;
+  }
+  .daybreak-ridge {
+    inset-block-start: 56%;
   }
   .daybreak-form {
     gap: 1.3rem;
@@ -468,34 +470,49 @@
   }
 }
 
-/* Different horizontal and vertical easing draws an arc behind the fixed ridge.
-   Both cycles enter on the left and exit right, independent of text direction. */
+/* One rotating arm traces a circle. Counter-rotation keeps the light direction
+   fixed. Both bodies enter from the right and exit left, including in RTL. */
 @media (prefers-reduced-motion: no-preference) {
   .daybreak-sun,
   .daybreak-moon {
-    animation:
-      daybreak-rise 1.7s cubic-bezier(0.22, 0.64, 0.32, 1) both,
-      daybreak-climb 1.7s cubic-bezier(0.17, 0.84, 0.3, 1.13) both;
+    animation: daybreak-rise 2.05s cubic-bezier(0.22, 0.5, 0.26, 1) both;
   }
+
   .dark .daybreak-scene:has([data-previous-theme="light"]) .daybreak-sun,
   :root:not(.dark) .daybreak-scene:has([data-previous-theme="dark"]) .daybreak-moon {
     display: block;
-    animation:
-      daybreak-set 1.1s cubic-bezier(0.42, 0, 0.75, 0.5) both,
-      daybreak-descend 1.1s cubic-bezier(0.55, -0.08, 0.82, 0.29) both;
+    animation: daybreak-set 1.1s cubic-bezier(0.5, 0, 0.75, 0.55) both;
   }
+
   .dark .daybreak-scene:has([data-previous-theme]) .daybreak-moon,
   :root:not(.dark) .daybreak-scene:has([data-previous-theme]) .daybreak-sun {
-    animation-delay: 0.62s;
+    animation-duration: 1.6s;
+    animation-delay: 0.6s;
   }
+
   .daybreak-scene:has([data-previous-theme]) .daybreak-sky::before,
   .daybreak-scene:has([data-previous-theme]) .daybreak-ridge::after {
-    animation: daybreak-dawn 1.35s ease-in-out;
+    animation: daybreak-dawn 1.3s ease-in-out;
   }
   .dark .daybreak-scene:has([data-previous-theme]) .daybreak-sky::before,
   .dark .daybreak-scene:has([data-previous-theme]) .daybreak-ridge::after {
     animation-name: daybreak-dusk;
   }
+
+  .daybreak-scene:has([data-previous-theme]) .daybreak-haze {
+    animation: daybreak-light 1.3s ease-in-out;
+  }
+  .dark .daybreak-scene:has([data-previous-theme]) .daybreak-haze {
+    animation-name: daybreak-twilight;
+  }
+
+  .dark .daybreak-scene:has([data-previous-theme]) .daybreak-ridge::before {
+    animation: daybreak-dim 1.3s ease-in-out;
+  }
+  :root:not(.dark) .daybreak-scene:has([data-previous-theme]) .daybreak-ridge::before {
+    animation: daybreak-brighten 1.3s ease-in-out;
+  }
+
   .dark .daybreak-switch[data-previous-theme] .daybreak-rays {
     animation: daybreak-fold 0.34s ease-in both;
   }
@@ -525,26 +542,34 @@
     opacity: 1;
   }
 }
-@keyframes daybreak-rise {
+@keyframes daybreak-dim {
   from {
-    translate: -61cqw 0;
+    opacity: 0.42;
   }
 }
-@keyframes daybreak-climb {
+@keyframes daybreak-brighten {
   from {
-    transform: translate(-50%, 10%) translateY(37cqh);
-    opacity: 0;
+    opacity: 0.15;
+  }
+}
+@keyframes daybreak-light {
+  from {
+    opacity: 0.14;
+  }
+}
+@keyframes daybreak-twilight {
+  from {
+    opacity: 1;
+  }
+}
+@keyframes daybreak-rise {
+  from {
+    transform: var(--centre) rotate(82deg) var(--arm) rotate(-82deg);
   }
 }
 @keyframes daybreak-set {
   to {
-    translate: 55cqw 0;
+    transform: var(--centre) rotate(-82deg) var(--arm) rotate(82deg);
     visibility: hidden;
-  }
-}
-@keyframes daybreak-descend {
-  to {
-    transform: translate(-50%, 10%) translateY(37cqh);
-    opacity: 0;
   }
 }

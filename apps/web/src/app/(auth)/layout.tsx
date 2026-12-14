@@ -9,6 +9,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
     <main className="daybreak-auth">
       <div className="daybreak-scene">
         <div className="daybreak-sky" aria-hidden="true">
+          <div className="daybreak-haze" />
           <div className="daybreak-sun" />
           <div className="daybreak-moon" />
           <div className="daybreak-ridge" />
