@@ -82,8 +82,7 @@ public sealed class PeopleDemoSeed(AppDbContext db, TimeProvider clock) : IDemoS
     private static StoredFile Picture(DemoPerson person, Guid id)
     {
         var name = DemoRoster.PictureFile(person);
-        var sample =
-            SampleFiles.Find(DiskFileStore.SamplePrefix + name)
+        var sample = SampleFiles.Find(DiskFileStore.SamplePrefix + name)
             ?? throw new InvalidOperationException($"Missing sample {name}.");
         return StoredFile.Sample(FileOwnerKind.EmployeePicture, id, sample);
     }
