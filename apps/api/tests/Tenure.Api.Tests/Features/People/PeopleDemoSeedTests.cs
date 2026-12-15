@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Tenure.Api.Common.Contracts;
+using Tenure.Api.Common.Files;
 using Tenure.Api.Common.Persistence;
 using Tenure.Api.Common.Tenancy;
 using Tenure.Api.Common.Time;
@@ -81,6 +82,49 @@ public sealed class PeopleDemoSeedTests(TestHost host)
         );
         Assert.All(people, p => Assert.StartsWith("+", p.Phone, StringComparison.Ordinal));
         AssertOneTreeWithoutLoops(people);
+    }
+
+    [Fact]
+    [Trait("Req", "SEED-13")]
+    public async Task Every_person_of_the_roster_has_their_own_sample_picture()
+    {
+        var api = await host.ApiAsync();
+        await using var scope = api.Services.CreateAsyncScope();
+        var services = scope.ServiceProvider;
+        var created = await services
+            .GetRequiredService<IOrganizationFactory>()
+            .CreateAsync(
+                OrganizationProfile.Demo,
+                new NewOrganization
+                {
+                    Name = "Northstar Labs",
+                    TimeZone = TestOrganization.TimeZone,
+                    Currency = "USD",
+                    DemoEndsAt = api.Clock.GetUtcNow().AddHours(4),
+                },
+                Ct
+            );
+        using var entered = services
+            .GetRequiredService<TenantContext>()
+            .Enter(created.OrganizationId);
+        var db = services.GetRequiredService<AppDbContext>();
+
+        var numbers = await db.Set<Employee>()
+            .AsNoTracking()
+            .ToDictionaryAsync(p => p.Id, p => p.EmployeeNumber, Ct);
+        var pictures = await db.Set<StoredFile>()
+            .AsNoTracking()
+            .Where(f => f.OwnerKind == FileOwnerKind.EmployeePicture)
+            .ToListAsync(Ct);
+
+        Assert.Equal(56, pictures.Count);
+        Assert.All(pictures, f =>
+        {
+            Assert.True(f.IsSample);
+            Assert.Equal(FileContent.Jpeg, f.ContentType);
+            // NSL-1007 has sample/person-07.jpg.
+            Assert.Equal($"sample/person-{numbers[f.OwnerId][^2..]}.jpg", f.StorageKey);
+        });
     }
 
     // 09-demo.md §5.12: two comments on #47 by #2, and one on the company INTL by #1.

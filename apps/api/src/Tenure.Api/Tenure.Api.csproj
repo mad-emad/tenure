@@ -33,7 +33,7 @@
     </ItemGroup>
     <ItemGroup>
         <Content
-            Include="Samples/*.pdf;Samples/*.png;Samples/*.xlsx"
+            Include="Samples/*.pdf;Samples/*.png;Samples/*.jpg;Samples/*.xlsx"
             CopyToOutputDirectory="PreserveNewest"
             CopyToPublishDirectory="PreserveNewest"
         />

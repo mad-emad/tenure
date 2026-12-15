@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text;
 using Microsoft.EntityFrameworkCore;
 using Tenure.Api.Common.Contracts;
+using Tenure.Api.Common.Files;
 using Tenure.Api.Common.Persistence;
 using Tenure.Api.Features.Compensation.Domain;
 using Tenure.Api.Features.Identity.Domain;
@@ -13,9 +14,10 @@ namespace Tenure.Api.Features.People;
 /// <summary>
 /// The People module's part of the demo story (09-demo.md §5.2, SEED-04, SEED-05, SEED-11): the
 /// 56 people of Northstar Labs with their accounts, numbers <c>NSL-1001</c> to <c>NSL-1056</c>,
-/// reporting tree and pay structure with the roster's basic salary, in the Organization seed's two
-/// companies. Each person is registered as <c>employee:&lt;roster number&gt;</c> for the later
-/// seeds; their shifts come from the Attendance seed, which runs after this one.
+/// reporting tree, picture (SEED-13) and pay structure with the roster's basic salary, in the
+/// Organization seed's two companies. Each person is registered as
+/// <c>employee:&lt;roster number&gt;</c> for the later seeds; their shifts come from the Attendance
+/// seed, which runs after this one.
 /// </summary>
 public sealed class PeopleDemoSeed(AppDbContext db, TimeProvider clock) : IDemoSeed
 {
@@ -66,7 +68,7 @@ public sealed class PeopleDemoSeed(AppDbContext db, TimeProvider clock) : IDemoS
 
             var pay = new PayStructure(id);
             pay.SetBasicSalary(person.BasicSalary);
-            db.AddRange(employee, account, pay);
+            db.AddRange(employee, account, pay, Picture(person, id));
             context.Register($"employee:{person.Number}", id);
         }
 
@@ -74,6 +76,16 @@ public sealed class PeopleDemoSeed(AppDbContext db, TimeProvider clock) : IDemoS
             .SingleAsync(o => o.Id == context.OrganizationId, ct);
         organization.UseDemoNumbering(Prefix, 1000 + DemoRoster.People.Count + 1);
         SeedComments(context, ids);
+    }
+
+    // SEED-13: each person's picture is the built-in sample `person-NN.jpg`, NN the roster number.
+    private static StoredFile Picture(DemoPerson person, Guid id)
+    {
+        var name = DemoRoster.PictureFile(person);
+        var sample =
+            SampleFiles.Find(DiskFileStore.SamplePrefix + name)
+            ?? throw new InvalidOperationException($"Missing sample {name}.");
+        return StoredFile.Sample(FileOwnerKind.EmployeePicture, id, sample);
     }
 
     // The three comments of 09-demo.md §5.12: two on #47's profile by #2, one on INTL by #1.
@@ -370,6 +382,10 @@ public static class DemoRoster
         var local = person.EmailName ?? $"{Fold(parts[0])}.{Fold(parts[^1])}";
         return $"{local}@northstarlabs.example";
     }
+
+    /// <summary>SEED-13: <c>person-NN.jpg</c>, NN the roster number padded to two digits.</summary>
+    public static string PictureFile(DemoPerson person) =>
+        $"person-{person.Number.ToString("00", CultureInfo.InvariantCulture)}.jpg";
 
     /// <summary>SEED-05: reserved fictional ranges, by company.</summary>
     public static string Phone(DemoPerson person) =>
