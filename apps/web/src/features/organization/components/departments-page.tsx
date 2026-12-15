@@ -1,5 +1,6 @@
 "use client";
 
+import { AddCircleIcon } from "@solar-icons/react/linear/add-circle";
 import { Buildings2Icon } from "@solar-icons/react/linear/buildings-2";
 import { useState } from "react";
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table/data-table";
@@ -29,7 +30,12 @@ export function DepartmentsPage() {
   const [deleting, setDeleting] = useState<ListDepartmentsItem | null>(null);
   const [assigning, setAssigning] = useState<ListDepartmentsItem | null>(null);
 
-  const addButton = <Button onClick={() => setEditing("new")}>Add department</Button>;
+  const addButton = (
+    <Button onClick={() => setEditing("new")}>
+      <AddCircleIcon aria-hidden />
+      Add department
+    </Button>
+  );
 
   return (
     <Page>

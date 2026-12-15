@@ -1,5 +1,7 @@
 "use client";
 
+import { LetterIcon } from "@solar-icons/react/linear/letter";
+import { ArrowLeftIcon } from "@solar-icons/react/linear/arrow-left";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { useState } from "react";
@@ -58,12 +60,16 @@ export function ForgotPasswordForm() {
           />
           <FormError message={errors.root?.["server"]?.message} />
           <Button type="submit" pending={isSubmitting}>
+            <LetterIcon aria-hidden />
             Send reset link
           </Button>
         </form>
       )}
       <Button asChild variant="link" className="self-center">
-        <Link href={routes.signIn}>Back to sign in</Link>
+        <Link href={routes.signIn}>
+          <ArrowLeftIcon aria-hidden className="rtl:rotate-180" />
+          Back to sign in
+        </Link>
       </Button>
     </AuthCard>
   );

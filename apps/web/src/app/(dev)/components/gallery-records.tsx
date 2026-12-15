@@ -1,5 +1,6 @@
 "use client";
 
+import { UndoLeftIcon } from "@solar-icons/react/linear/undo-left";
 import { useState } from "react";
 import { ChartCard } from "@/components/shared/chart-card";
 import { Comments } from "@/components/shared/comments";
@@ -140,7 +141,12 @@ function Threads() {
             { id: "h1", label: "Uploaded", at: "2026-11-02T10:00:00Z", by: "Ana Lee" },
             { id: "h2", label: "Verified", at: "2026-11-03T09:00:00Z", by: "Mira Holt" },
           ]}
-          actions={<Button variant="outline">Withdraw</Button>}
+          actions={
+            <Button variant="outline">
+              <UndoLeftIcon aria-hidden />
+              Withdraw
+            </Button>
+          }
         />
       )}
     </Tabs>

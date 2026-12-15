@@ -1,5 +1,10 @@
 "use client";
 
+import { UndoLeftIcon } from "@solar-icons/react/linear/undo-left";
+import { PenIcon } from "@solar-icons/react/linear/pen";
+import { CloseCircleIcon } from "@solar-icons/react/linear/close-circle";
+import { CheckCircleIcon } from "@solar-icons/react/linear/check-circle";
+import { Banknote2Icon } from "@solar-icons/react/linear/banknote-2";
 import { useRouter } from "next/navigation";
 import { type ReactNode, useState } from "react";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
@@ -122,21 +127,34 @@ function RequestActions({
     <>
       {request.can.edit && (
         <Button variant="outline" onClick={() => onAction("edit")}>
+          <PenIcon aria-hidden />
           Edit
         </Button>
       )}
       {request.can.withdraw && (
         <Button variant="outline" onClick={() => onAction("withdraw")}>
+          <UndoLeftIcon aria-hidden />
           Withdraw
         </Button>
       )}
       {request.can.reject && (
         <Button variant="outline" onClick={() => onAction("reject")}>
+          <CloseCircleIcon aria-hidden />
           Reject
         </Button>
       )}
-      {request.can.approve && <Button onClick={() => onAction("approve")}>Approve</Button>}
-      {request.can.markPaid && <Button onClick={() => onAction("pay")}>Mark paid</Button>}
+      {request.can.approve && (
+        <Button onClick={() => onAction("approve")}>
+          <CheckCircleIcon aria-hidden />
+          Approve
+        </Button>
+      )}
+      {request.can.markPaid && (
+        <Button onClick={() => onAction("pay")}>
+          <Banknote2Icon aria-hidden />
+          Mark paid
+        </Button>
+      )}
     </>
   );
 }

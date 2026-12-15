@@ -1,4 +1,8 @@
 "use client";
+import { TrashBinTrashIcon } from "@solar-icons/react/linear/trash-bin-trash";
+import { PenIcon } from "@solar-icons/react/linear/pen";
+import { ArrowLeftIcon } from "@solar-icons/react/linear/arrow-left";
+import { AddCircleIcon } from "@solar-icons/react/linear/add-circle";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -108,7 +112,10 @@ export function AnnouncementFeed() {
         title="Announcements"
         actions={
           capabilities.isAdmin ? (
-            <Button onClick={() => setCreating(true)}>New announcement</Button>
+            <Button onClick={() => setCreating(true)}>
+              <AddCircleIcon aria-hidden />
+              New announcement
+            </Button>
           ) : undefined
         }
       />
@@ -178,11 +185,13 @@ export function AnnouncementDetail({ id }: { id: string }) {
           <>
             {item.can.edit ? (
               <Button variant="outline" onClick={() => setEditing(true)}>
+                <PenIcon aria-hidden />
                 Edit
               </Button>
             ) : null}
             {item.can.delete ? (
               <Button variant="destructive" onClick={() => setDeleting(true)}>
+                <TrashBinTrashIcon aria-hidden />
                 Delete
               </Button>
             ) : null}
@@ -218,7 +227,10 @@ function DetailError({ error, onRetry }: { error: unknown; onRetry: () => void }
             title={goneMessage}
             action={
               <Button variant="outline" asChild>
-                <Link href={routes.announcements}>Back to announcements</Link>
+                <Link href={routes.announcements}>
+                  <ArrowLeftIcon aria-hidden className="rtl:rotate-180" />
+                  Back to announcements
+                </Link>
               </Button>
             }
           />

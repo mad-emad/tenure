@@ -1,4 +1,6 @@
 "use client";
+import { UserCrossRoundedIcon } from "@solar-icons/react/linear/user-cross-rounded";
+import { ExitIcon } from "@solar-icons/react/linear/exit";
 import { Logout2Icon } from "@solar-icons/react/linear/logout-2";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -41,7 +43,10 @@ export function MyResignation() {
         title="My resignation"
         actions={
           canFileResignation ? (
-            <Button onClick={() => setCreating(true)}>Submit resignation</Button>
+            <Button onClick={() => setCreating(true)}>
+              <ExitIcon aria-hidden />
+              Submit resignation
+            </Button>
           ) : undefined
         }
       />
@@ -181,7 +186,12 @@ export function AdminExits() {
     <Page>
       <PageHeader
         title="Exits"
-        actions={<Button onClick={() => setCreating(true)}>File termination</Button>}
+        actions={
+          <Button onClick={() => setCreating(true)}>
+            <UserCrossRoundedIcon aria-hidden />
+            File termination
+          </Button>
+        }
       />
       <Tabs
         label="Exit status"

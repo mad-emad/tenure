@@ -1,5 +1,10 @@
 "use client";
 
+import { StarIcon } from "@solar-icons/react/linear/star";
+import { DisketteIcon } from "@solar-icons/react/linear/diskette";
+import { DangerTriangleIcon } from "@solar-icons/react/linear/danger-triangle";
+import { CheckCircleIcon } from "@solar-icons/react/linear/check-circle";
+import { AddCircleIcon } from "@solar-icons/react/linear/add-circle";
 import { AddIcon } from "@solar-icons/react/linear/add";
 import { TrashBinMinimalisticIcon } from "@solar-icons/react/linear/trash-bin-minimalistic";
 import { Avatar } from "@/components/shared/avatar";
@@ -29,10 +34,14 @@ function ButtonsAndBadges() {
       <div className="flex flex-wrap gap-2">
         {buttonVariants.map((variant) => (
           <Button key={variant} variant={variant}>
+            <StarIcon aria-hidden />
             {variant}
           </Button>
         ))}
-        <Button pending>Saving</Button>
+        <Button pending>
+          <DisketteIcon aria-hidden />
+          Saving
+        </Button>
         <IconButton label="Add">
           <AddIcon aria-hidden />
         </IconButton>
@@ -45,12 +54,14 @@ function ButtonsAndBadges() {
         <Badge variant="secondary">Annual leave</Badge>
         <Badge variant="outline">Outline</Badge>
         <Button variant="outline" onClick={() => notify.success("Department saved.")}>
+          <CheckCircleIcon aria-hidden />
           Success toast
         </Button>
         <Button
           variant="outline"
           onClick={() => notify.error("The department could not be saved.")}
         >
+          <DangerTriangleIcon aria-hidden />
           Error toast
         </Button>
       </div>
@@ -100,7 +111,15 @@ function CardsAndStates() {
         </CardLink>
       </div>
       <Card>
-        <EmptyState title="No departments yet." action={<Button>Add department</Button>} />
+        <EmptyState
+          title="No departments yet."
+          action={
+            <Button>
+              <AddCircleIcon aria-hidden />
+              Add department
+            </Button>
+          }
+        />
       </Card>
       <Card>
         <EmptyState

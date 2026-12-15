@@ -1,5 +1,8 @@
 "use client";
 
+import { PenIcon } from "@solar-icons/react/linear/pen";
+import { GalleryEditIcon } from "@solar-icons/react/linear/gallery-edit";
+import { AddCircleIcon } from "@solar-icons/react/linear/add-circle";
 import { NotebookIcon } from "@solar-icons/react/linear/notebook";
 import { FlagIcon } from "@solar-icons/react/linear/flag";
 import { UsersGroupRoundedIcon } from "@solar-icons/react/linear/users-group-rounded";
@@ -104,6 +107,7 @@ function AboutContent({ about, canEdit }: { about: AboutResponse; canEdit: boole
   const add = (label: string, next: Editing) =>
     canEdit ? (
       <Button variant="outline" onClick={() => setEditing(next)}>
+        <AddCircleIcon aria-hidden />
         {label}
       </Button>
     ) : undefined;
@@ -140,9 +144,11 @@ function AboutContent({ about, canEdit }: { about: AboutResponse; canEdit: boole
       {canEdit ? (
         <div className="flex flex-wrap gap-2" data-print="hide">
           <Button variant="outline" onClick={() => setEditing({ kind: "texts" })}>
+            <PenIcon aria-hidden />
             Edit texts
           </Button>
           <Button variant="outline" onClick={() => setEditing({ kind: "hero" })}>
+            <GalleryEditIcon aria-hidden />
             Change hero image
           </Button>
         </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { CalendarIcon } from "@solar-icons/react/linear/calendar";
 import { CalendarXIcon } from "@solar-icons/react/linear/calendar-x";
 import { ClockCircleIcon } from "@solar-icons/react/linear/clock-circle";
 import { type ReactNode, useState } from "react";
@@ -40,7 +41,7 @@ function useShift() {
 export function ShiftCard({ current }: { current: CurrentShiftResponse | null }) {
   const body = useShift();
   return (
-    <SectionCard title="My shift">
+    <SectionCard title="My shift" icon={ClockCircleIcon}>
       {current === null ? (
         <EmptyState icon={ClockCircleIcon} title="No shift is in force." />
       ) : (
@@ -99,7 +100,7 @@ export function HolidaysCard({ today }: { today: string }) {
   const body = useShift();
   const [all, setAll] = useState(false);
   return (
-    <SectionCard title="Holidays">
+    <SectionCard title="Holidays" icon={CalendarIcon}>
       {body(({ holidays }) => {
         if (holidays.length === 0) {
           return <EmptyState icon={CalendarXIcon} title="No holidays this year or next." />;

@@ -1,4 +1,6 @@
 "use client";
+import { ArrowRightIcon } from "@solar-icons/react/linear/arrow-right";
+import { ArrowLeftIcon } from "@solar-icons/react/linear/arrow-left";
 import { useState } from "react";
 import { CardSkeleton } from "@/components/shared/skeletons";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -31,6 +33,7 @@ function RecordHistory({ entityId, entityType }: { entityId: string; entityType:
       {total > pageSize || page > 1 ? (
         <div className="flex items-center gap-3">
           <Button variant="outline" disabled={page === 1} onClick={() => setPage(page - 1)}>
+            <ArrowLeftIcon aria-hidden className="rtl:rotate-180" />
             Previous
           </Button>
           <span>Page {page}</span>
@@ -39,6 +42,7 @@ function RecordHistory({ entityId, entityType }: { entityId: string; entityType:
             disabled={page * pageSize >= total}
             onClick={() => setPage(page + 1)}
           >
+            <ArrowRightIcon aria-hidden className="rtl:rotate-180" />
             Next
           </Button>
         </div>

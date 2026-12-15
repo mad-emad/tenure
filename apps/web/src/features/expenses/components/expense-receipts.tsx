@@ -1,5 +1,6 @@
 "use client";
 
+import { TrashBinTrashIcon } from "@solar-icons/react/linear/trash-bin-trash";
 import { useState } from "react";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { FileUpload } from "@/components/shared/file-upload";
@@ -47,6 +48,7 @@ function ReceiptLinks({
               onClick={() => onRemove(receipt)}
               aria-label={`Remove receipt ${receipt.fileName}`}
             >
+              <TrashBinTrashIcon aria-hidden />
               Remove
             </Button>
           )}

@@ -15,6 +15,8 @@ export const buttonVariants = cva(
     // A press sinks the button to 97% for feedback; the colours ease, the scale springs back.
     "transition-[color,background-color,border-color,scale] duration-150 ease-out active:not-disabled:scale-97 disabled:pointer-events-none disabled:opacity-50",
     "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+    // While a request runs the spinner stands in for the button's own leading icon.
+    "aria-busy:[&_svg~svg]:hidden",
     focusRing,
   ],
   {

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { DemoFrame } from "@/features/demo/components/demo-frame";
+import { DemoStage } from "@/features/demo/components/demo-stage";
 import { DemoPage } from "@/features/demo/components/demo-page";
 import { getInstance } from "@/lib/session/get-instance";
 
@@ -13,8 +13,8 @@ export default async function DemoRoute() {
     notFound();
   }
   return (
-    <DemoFrame>
+    <DemoStage>
       <DemoPage lifetimeHours={instance.demoLifetimeHours} />
-    </DemoFrame>
+    </DemoStage>
   );
 }

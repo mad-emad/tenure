@@ -1,5 +1,6 @@
 "use client";
 
+import { AddCircleIcon } from "@solar-icons/react/linear/add-circle";
 import { ClockCircleIcon } from "@solar-icons/react/linear/clock-circle";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -66,7 +67,10 @@ export function ShiftsPage() {
   const [deleting, setDeleting] = useState<ListShiftsItem | null>(null);
   const addButton = (
     <Button asChild>
-      <Link href={routes.admin.shiftNew}>Add shift</Link>
+      <Link href={routes.admin.shiftNew}>
+        <AddCircleIcon aria-hidden />
+        Add shift
+      </Link>
     </Button>
   );
 

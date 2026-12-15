@@ -1,5 +1,6 @@
 "use client";
 
+import { CalendarSearchIcon } from "@solar-icons/react/linear/calendar-search";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
@@ -129,6 +130,7 @@ function RequestFields({
       </div>
       <Field variant="textarea" control={form.control} name="reason" label="Reason" />
       <Button type="button" variant="outline" pending={pending} onClick={onPreview}>
+        <CalendarSearchIcon aria-hidden />
         Preview dates
       </Button>
     </>

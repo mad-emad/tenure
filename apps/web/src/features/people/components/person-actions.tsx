@@ -1,5 +1,7 @@
 "use client";
 
+import { PenIcon } from "@solar-icons/react/linear/pen";
+import { GalleryEditIcon } from "@solar-icons/react/linear/gallery-edit";
 import { MenuDotsIcon } from "@solar-icons/react/linear/menu-dots";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -275,9 +277,11 @@ export function PersonActions({
       {profile.can.editOwnContact && (
         <>
           <Button variant="outline" onClick={() => setOpen("picture")}>
+            <GalleryEditIcon aria-hidden />
             Change picture
           </Button>
           <Button variant="outline" onClick={() => setOpen("contact")}>
+            <PenIcon aria-hidden />
             Edit contact details
           </Button>
         </>

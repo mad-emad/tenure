@@ -1,5 +1,6 @@
 "use client";
 
+import { TransferHorizontalIcon } from "@solar-icons/react/linear/transfer-horizontal";
 import { useState } from "react";
 import { Page } from "@/components/shared/page";
 import { PageHeader } from "@/components/shared/page-header";
@@ -19,6 +20,7 @@ export function ComponentGallery() {
     <>
       <ThemeToggle variant="compact" />
       <Button variant="outline" onClick={() => setDirection(direction === "ltr" ? "rtl" : "ltr")}>
+        <TransferHorizontalIcon aria-hidden />
         {direction === "ltr" ? "Right to left" : "Left to right"}
       </Button>
     </>

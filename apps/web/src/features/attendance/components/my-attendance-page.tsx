@@ -118,6 +118,7 @@ function Rail({ today, shift }: { today: string; shift: CurrentShiftResponse | n
       <div className="lg:col-span-2 xl:col-span-1">
         <SectionCard
           title="My corrections"
+          icon={PenNewSquareIcon}
           action={
             total === 0 ? undefined : (
               <CardNote>{formatCount(total, "request", "requests")}</CardNote>

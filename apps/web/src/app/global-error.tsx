@@ -1,5 +1,6 @@
 "use client";
 
+import { RestartIcon } from "@solar-icons/react/linear/restart";
 import { Button } from "@/components/ui/button";
 import "./globals.css";
 
@@ -22,6 +23,7 @@ export default function GlobalError({
             The page could not be shown. Try again in a moment.
           </p>
           <Button variant="outline" onClick={reset}>
+            <RestartIcon aria-hidden />
             Try again
           </Button>
         </main>

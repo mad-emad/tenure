@@ -1,3 +1,4 @@
+import { LikeIcon } from "@solar-icons/react/linear/like";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ErrorState } from "@/components/shared/error-state";
@@ -21,6 +22,7 @@ export function Likes({ id, commentId, count }: { id: string; commentId?: string
   return (
     <div>
       <Button variant="link" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <LikeIcon aria-hidden />
         {open ? "Hide likes" : "View likes (" + String(count) + ")"}
       </Button>
       {open ? (

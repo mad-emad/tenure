@@ -1,5 +1,8 @@
 "use client";
 
+import { CakeIcon } from "@solar-icons/react/linear/cake";
+import { MedalRibbonIcon } from "@solar-icons/react/linear/medal-ribbon";
+import { CalendarIcon } from "@solar-icons/react/linear/calendar";
 import { CalendarXIcon } from "@solar-icons/react/linear/calendar-x";
 import { ConfettiIcon } from "@solar-icons/react/linear/confetti";
 import { InboxIcon } from "@solar-icons/react/linear/inbox";
@@ -39,6 +42,7 @@ export function BalancesCard() {
   return (
     <QuerySection
       title="Leave balances"
+      icon={SuitcaseIcon}
       link={{ href: routes.leave, label: "Request leave" }}
       query={balances}
       skeleton={<RowsSkeleton rows={2} shape="pair" />}
@@ -74,7 +78,7 @@ export function MyRequestsCard({ home }: { home: GetMyHomeResponse | undefined }
   const arrived = useArrived(home === undefined);
   if (home === undefined) {
     return (
-      <SectionCard title="My requests" action={<LineSkeleton className="w-16" />}>
+      <SectionCard title="My requests" icon={InboxIcon} action={<LineSkeleton className="w-16" />}>
         <RowsSkeleton rows={3} shape="stacked" />
       </SectionCard>
     );
@@ -82,6 +86,7 @@ export function MyRequestsCard({ home }: { home: GetMyHomeResponse | undefined }
   return (
     <SectionCard
       title="My requests"
+      icon={InboxIcon}
       arrived={arrived}
       action={
         <span className="text-sm text-muted-foreground tabular-nums">
@@ -130,6 +135,7 @@ export function AnnouncementsCard() {
   return (
     <QuerySection
       title="Announcements"
+      icon={MegaphoneIcon}
       link={{ href: routes.announcements, label: "All announcements" }}
       query={announcements}
       skeleton={<RowsSkeleton rows={3} shape="stacked" />}
@@ -163,6 +169,7 @@ export function HolidaysCard({ today }: { today: string | undefined }) {
   return (
     <QuerySection
       title="Upcoming holidays"
+      icon={CalendarIcon}
       link={{ href: routes.attendance, label: "My attendance" }}
       query={today === undefined ? { ...shift, isPending: true } : shift}
       skeleton={<RowsSkeleton rows={3} shape="pair" />}
@@ -204,6 +211,7 @@ export function CelebrationsCard({
   return (
     <SectionCard
       title="Celebrations"
+      icon={ConfettiIcon}
       link={{ href: routes.people, label: "People" }}
       arrived={arrived}
     >
@@ -216,7 +224,10 @@ export function CelebrationsCard({
         // sits between rows only, as in every card list (UI-74).
         <ul className="-my-2 grid grid-cols-1 gap-x-6 sm:grid-cols-2">
           {celebrations.map((entry) => (
-            <li key={`${entry.employeeId}-${entry.kind}`} className={celebrationRow}>
+            <li
+              key={`${entry.employeeId}-${entry.kind}`}
+              className={cn(celebrationRow, "flex items-center justify-between gap-3")}
+            >
               <UserCell
                 person={{
                   displayName: entry.name,
@@ -225,6 +236,12 @@ export function CelebrationsCard({
                 }}
                 href={routes.person(entry.employeeId)}
               />
+              {/* The occasion at a glance; the text beside the name already says it. */}
+              {entry.kind === "birthday" ? (
+                <CakeIcon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+              ) : (
+                <MedalRibbonIcon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+              )}
             </li>
           ))}
         </ul>

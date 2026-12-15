@@ -1,5 +1,6 @@
 "use client";
 
+import { TrashBinTrashIcon } from "@solar-icons/react/linear/trash-bin-trash";
 import { useState } from "react";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { FileUpload } from "@/components/shared/file-upload";
@@ -50,6 +51,7 @@ export function ImageControl({ label, url, onUpload, onRemove }: ImageControlPro
           />
           {url === null ? null : (
             <Button variant="ghost" onClick={() => setConfirming(true)}>
+              <TrashBinTrashIcon aria-hidden />
               Remove
             </Button>
           )}

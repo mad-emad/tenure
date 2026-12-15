@@ -39,7 +39,11 @@ export function TeamOverviewPage() {
     <Page>
       <PageHeader title="Team" description="Your direct reports today." />
       <CardGrid>
-        <SectionCard title="Today" className="md:col-span-2 xl:col-span-2">
+        <SectionCard
+          title="Today"
+          icon={UsersGroupRoundedIcon}
+          className="md:col-span-2 xl:col-span-2"
+        >
           <TeamToday members={members} />
         </SectionCard>
         <div className="flex flex-col gap-4">
@@ -105,6 +109,7 @@ function WhoIsAway({ today }: { today: string }) {
   return (
     <QuerySection
       title="Who is away"
+      icon={AirplaneIcon}
       link={{ href: routes.team.calendar, label: "Team calendar" }}
       query={calendar}
     >

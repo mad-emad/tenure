@@ -1,5 +1,6 @@
 "use client";
 
+import { RoundTransferHorizontalIcon } from "@solar-icons/react/linear/round-transfer-horizontal";
 import { ClockCircleIcon } from "@solar-icons/react/linear/clock-circle";
 import { TrashBinMinimalisticIcon } from "@solar-icons/react/linear/trash-bin-minimalistic";
 import { useState } from "react";
@@ -124,6 +125,7 @@ export function ShiftHistory({ today }: { today: string }) {
           />
         </div>
         <Button variant="outline" onClick={() => setChanging(true)}>
+          <RoundTransferHorizontalIcon aria-hidden />
           Change shift
         </Button>
       </div>

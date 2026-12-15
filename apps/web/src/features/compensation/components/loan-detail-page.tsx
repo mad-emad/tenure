@@ -1,5 +1,10 @@
 "use client";
 
+import { UndoLeftIcon } from "@solar-icons/react/linear/undo-left";
+import { PenIcon } from "@solar-icons/react/linear/pen";
+import { CloseCircleIcon } from "@solar-icons/react/linear/close-circle";
+import { CheckCircleIcon } from "@solar-icons/react/linear/check-circle";
+import { Banknote2Icon } from "@solar-icons/react/linear/banknote-2";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
@@ -106,23 +111,39 @@ function LoanActions({
     <>
       {can.edit ? (
         <Button variant="outline" onClick={() => onSelect("edit")}>
+          <PenIcon aria-hidden />
           Edit
         </Button>
       ) : null}
       {can.withdraw ? (
         <Button variant="outline" onClick={() => onSelect("withdraw")}>
+          <UndoLeftIcon aria-hidden />
           Withdraw
         </Button>
       ) : null}
       {can.reject ? (
         <Button variant="outline" onClick={() => onSelect("reject")}>
+          <CloseCircleIcon aria-hidden />
           Reject
         </Button>
       ) : null}
-      {can.approve ? <Button onClick={() => onSelect("approve")}>Approve</Button> : null}
-      {can.markPaidOut ? <Button onClick={() => onSelect("paidOut")}>Mark paid out</Button> : null}
+      {can.approve ? (
+        <Button onClick={() => onSelect("approve")}>
+          <CheckCircleIcon aria-hidden />
+          Approve
+        </Button>
+      ) : null}
+      {can.markPaidOut ? (
+        <Button onClick={() => onSelect("paidOut")}>
+          <Banknote2Icon aria-hidden />
+          Mark paid out
+        </Button>
+      ) : null}
       {can.markCompleted ? (
-        <Button onClick={() => onSelect("completed")}>Mark completed</Button>
+        <Button onClick={() => onSelect("completed")}>
+          <CheckCircleIcon aria-hidden />
+          Mark completed
+        </Button>
       ) : null}
     </>
   );

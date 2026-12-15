@@ -1,4 +1,5 @@
 "use client";
+import { AddCircleIcon } from "@solar-icons/react/linear/add-circle";
 import { FolderOpenIcon } from "@solar-icons/react/linear/folder-open";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -124,7 +125,10 @@ function Library({ admin = false }: { admin?: boolean }) {
     <>
       {admin ? (
         <div className="flex justify-end">
-          <Button onClick={() => setEditing(null)}>Add document</Button>
+          <Button onClick={() => setEditing(null)}>
+            <AddCircleIcon aria-hidden />
+            Add document
+          </Button>
         </div>
       ) : null}
       <DataTable

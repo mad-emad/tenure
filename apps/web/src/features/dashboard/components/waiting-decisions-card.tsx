@@ -1,3 +1,4 @@
+import { HourglassIcon } from "@solar-icons/react/linear/hourglass";
 import { ArrowRightIcon } from "@solar-icons/react/linear/arrow-right";
 import type { Route } from "next";
 import Link from "next/link";
@@ -38,6 +39,7 @@ export function WaitingDecisionsCard({ waiting }: { waiting: GetDashboardWaiting
   return (
     <SectionCard
       title="Waiting decisions"
+      icon={HourglassIcon}
       action={<span className="text-sm text-muted-foreground tabular-nums">{total} in all</span>}
     >
       <RowList>

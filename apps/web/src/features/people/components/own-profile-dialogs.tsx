@@ -1,5 +1,7 @@
 "use client";
 
+import { GalleryRemoveIcon } from "@solar-icons/react/linear/gallery-remove";
+import { CheckCircleIcon } from "@solar-icons/react/linear/check-circle";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -149,10 +151,12 @@ export function PictureDialog({
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           {profile.pictureUrl === null ? null : (
             <Button variant="outline" onClick={() => setRemoving(true)}>
+              <GalleryRemoveIcon aria-hidden />
               Remove picture
             </Button>
           )}
           <Button variant="outline" onClick={onClose}>
+            <CheckCircleIcon aria-hidden />
             Done
           </Button>
         </div>

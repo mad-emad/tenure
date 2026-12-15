@@ -1,4 +1,5 @@
 "use client";
+import { HandStarsIcon } from "@solar-icons/react/linear/hand-stars";
 import { FeedPagination } from "@/components/shared/feed-pagination";
 
 import { ArrowRightIcon } from "@solar-icons/react/linear/arrow-right";
@@ -195,6 +196,7 @@ function EmptyPraise({
         action={
           !narrowed && onGivePraise ? (
             <Button type="button" onClick={onGivePraise}>
+              <HandStarsIcon aria-hidden />
               Give praise
             </Button>
           ) : undefined

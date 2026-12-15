@@ -1,5 +1,8 @@
 "use client";
 
+import { StructureIcon } from "@solar-icons/react/linear/structure";
+import { BuildingsIcon } from "@solar-icons/react/linear/buildings";
+import { MedalRibbonIcon } from "@solar-icons/react/linear/medal-ribbon";
 import { CakeIcon } from "@solar-icons/react/linear/cake";
 import { ConfettiIcon } from "@solar-icons/react/linear/confetti";
 import { Logout2Icon } from "@solar-icons/react/linear/logout-2";
@@ -51,11 +54,13 @@ export function AdminDashboardPage() {
         <PeopleCards data={dashboard.data} />
         <OrgUnitCard
           title="People by company"
+          icon={BuildingsIcon}
           groups={dashboard.data.headCount.byCompany}
           link={{ href: routes.admin.companies, label: "Companies" }}
         />
         <OrgUnitCard
           title="People by department"
+          icon={StructureIcon}
           groups={dashboard.data.headCount.byDepartment}
           link={{ href: routes.admin.departments, label: "Departments" }}
         />
@@ -68,7 +73,7 @@ function PeopleCards({ data }: { data: GetDashboardResponse }) {
   const directory = { href: routes.admin.employees, label: "All employees" } as const;
   return (
     <>
-      <SectionCard title="New hires" link={directory}>
+      <SectionCard title="New hires" icon={UserPlusRoundedIcon} link={directory}>
         <PersonList
           icon={UserPlusRoundedIcon}
           empty="No one joins within 14 days of today."
@@ -79,7 +84,11 @@ function PeopleCards({ data }: { data: GetDashboardResponse }) {
           }))}
         />
       </SectionCard>
-      <SectionCard title="Leaving" link={{ href: routes.admin.exits, label: "Exits" }}>
+      <SectionCard
+        title="Leaving"
+        icon={Logout2Icon}
+        link={{ href: routes.admin.exits, label: "Exits" }}
+      >
         <PersonList
           icon={Logout2Icon}
           empty="No one leaves within 14 days of today."
@@ -97,7 +106,7 @@ function PeopleCards({ data }: { data: GetDashboardResponse }) {
           }))}
         />
       </SectionCard>
-      <SectionCard title="Birthdays" link={directory}>
+      <SectionCard title="Birthdays" icon={CakeIcon} link={directory}>
         <PersonList
           icon={CakeIcon}
           empty="No birthdays within 7 days of today."
@@ -108,7 +117,7 @@ function PeopleCards({ data }: { data: GetDashboardResponse }) {
           }))}
         />
       </SectionCard>
-      <SectionCard title="Work anniversaries" link={directory}>
+      <SectionCard title="Work anniversaries" icon={MedalRibbonIcon} link={directory}>
         <PersonList
           icon={ConfettiIcon}
           empty="No work anniversaries within 7 days of today."

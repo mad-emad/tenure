@@ -1,5 +1,6 @@
 "use client";
 
+import { AddCircleIcon } from "@solar-icons/react/linear/add-circle";
 import { CalendarMarkIcon } from "@solar-icons/react/linear/calendar-mark";
 import { useState } from "react";
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table/data-table";
@@ -44,7 +45,12 @@ export function HolidaysPage() {
   // `id: null` adds a set; an id edits that one.
   const [editing, setEditing] = useState<{ id: string | null } | null>(null);
   const [deleting, setDeleting] = useState<ListHolidaySetsItem | null>(null);
-  const addButton = <Button onClick={() => setEditing({ id: null })}>Add holiday set</Button>;
+  const addButton = (
+    <Button onClick={() => setEditing({ id: null })}>
+      <AddCircleIcon aria-hidden />
+      Add holiday set
+    </Button>
+  );
 
   return (
     <Page>

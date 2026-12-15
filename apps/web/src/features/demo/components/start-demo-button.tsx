@@ -1,5 +1,6 @@
 "use client";
 
+import { PlayIcon } from "@solar-icons/react/linear/play";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { routes } from "@/lib/routes";
@@ -17,6 +18,7 @@ export function StartDemoButton({ children }: { children: string }) {
         router.push(routes.demo);
       }}
     >
+      <PlayIcon aria-hidden />
       {children}
     </Button>
   );

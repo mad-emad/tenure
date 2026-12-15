@@ -1,5 +1,6 @@
 "use client";
 
+import { Login2Icon } from "@solar-icons/react/linear/login-2";
 import { ChartCard } from "@/components/shared/chart-card";
 import { ErrorState } from "@/components/shared/error-state";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -17,14 +18,14 @@ export function SignInActivityCard() {
 
   if (activity.isPending) {
     return (
-      <SectionCard title="Sign-in activity">
+      <SectionCard title="Sign-in activity" icon={Login2Icon}>
         <Skeleton className="h-60 w-full" />
       </SectionCard>
     );
   }
   if (activity.isError) {
     return (
-      <SectionCard title="Sign-in activity">
+      <SectionCard title="Sign-in activity" icon={Login2Icon}>
         <ErrorState error={activity.error} onRetry={() => void activity.refetch()} />
       </SectionCard>
     );
@@ -41,6 +42,7 @@ export function SignInActivityCard() {
   return (
     <ChartCard
       title="Sign-in activity"
+      icon={Login2Icon}
       summary={summary}
       link={{ href: routes.admin.activity, label: "Open the audit trail" }}
       chart={{

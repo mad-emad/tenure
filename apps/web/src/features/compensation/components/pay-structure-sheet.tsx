@@ -1,5 +1,6 @@
 "use client";
 
+import { UserRoundedIcon } from "@solar-icons/react/linear/user-rounded";
 import Link from "next/link";
 import { useState } from "react";
 import { ErrorState } from "@/components/shared/error-state";
@@ -51,7 +52,10 @@ export function PayStructureSheet({ employeeId, onClose }: PayStructureSheetProp
               </SheetDescription>
             </div>
             <Button variant="outline" asChild>
-              <Link href={routes.person(employeeId)}>Open profile</Link>
+              <Link href={routes.person(employeeId)}>
+                <UserRoundedIcon aria-hidden />
+                Open profile
+              </Link>
             </Button>
           </div>
         </SheetHeader>

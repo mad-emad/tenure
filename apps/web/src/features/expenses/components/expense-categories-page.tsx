@@ -1,5 +1,6 @@
 "use client";
 
+import { AddCircleIcon } from "@solar-icons/react/linear/add-circle";
 import { TagIcon } from "@solar-icons/react/linear/tag";
 import { useState } from "react";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
@@ -65,7 +66,12 @@ export function ExpenseCategoriesPage() {
       <PageHeader
         title="Expense categories"
         tabs={<RouteTabs of={routes.admin.expenses} />}
-        actions={<Button onClick={() => setEditing("new")}>Add category</Button>}
+        actions={
+          <Button onClick={() => setEditing("new")}>
+            <AddCircleIcon aria-hidden />
+            Add category
+          </Button>
+        }
       />
       <DataTable
         columns={columns}

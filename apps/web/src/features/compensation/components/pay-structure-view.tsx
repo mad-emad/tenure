@@ -1,5 +1,6 @@
 "use client";
 
+import { AddCircleIcon } from "@solar-icons/react/linear/add-circle";
 import { WalletMoneyIcon } from "@solar-icons/react/linear/wallet-money";
 import { AddIcon } from "@solar-icons/react/linear/add";
 import { PenIcon } from "@solar-icons/react/linear/pen";
@@ -181,6 +182,7 @@ export function PayStructureView({ structure }: { structure: PayStructureRespons
         action={
           canEdit ? (
             <Button variant="outline" onClick={() => setDialog({ kind: "editBase" })}>
+              <PenIcon aria-hidden />
               Edit base pay
             </Button>
           ) : null
@@ -208,6 +210,7 @@ export function PayStructureView({ structure }: { structure: PayStructureRespons
             action={
               canEdit ? (
                 <Button variant="outline" onClick={() => setDialog({ kind: "add" })}>
+                  <AddCircleIcon aria-hidden />
                   Add component
                 </Button>
               ) : undefined

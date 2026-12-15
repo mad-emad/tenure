@@ -1,5 +1,9 @@
 "use client";
 
+import { TrashBinTrashIcon } from "@solar-icons/react/linear/trash-bin-trash";
+import { ArrowUpIcon } from "@solar-icons/react/linear/arrow-up";
+import { ArrowDownIcon } from "@solar-icons/react/linear/arrow-down";
+import { AddCircleIcon } from "@solar-icons/react/linear/add-circle";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { type Control, useFieldArray, useForm } from "react-hook-form";
 import { ErrorState } from "@/components/shared/error-state";
@@ -63,6 +67,7 @@ function CategoryCustomFields({ control }: { control: Control<CategoryFormValues
               disabled={index === 0}
               onClick={() => fields.move(index, index - 1)}
             >
+              <ArrowUpIcon aria-hidden />
               Move up
             </Button>
             <Button
@@ -71,9 +76,11 @@ function CategoryCustomFields({ control }: { control: Control<CategoryFormValues
               disabled={index === fields.fields.length - 1}
               onClick={() => fields.move(index, index + 1)}
             >
+              <ArrowDownIcon aria-hidden />
               Move down
             </Button>
             <Button type="button" variant="outline" onClick={() => fields.remove(index)}>
+              <TrashBinTrashIcon aria-hidden />
               Remove field
             </Button>
           </div>
@@ -87,6 +94,7 @@ function CategoryCustomFields({ control }: { control: Control<CategoryFormValues
           fields.append({ name: "", fieldType: CustomFieldType.text, isMandatory: false })
         }
       >
+        <AddCircleIcon aria-hidden />
         Add custom field
       </Button>
     </>

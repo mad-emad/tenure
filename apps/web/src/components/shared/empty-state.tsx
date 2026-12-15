@@ -1,3 +1,4 @@
+import { CloseCircleIcon } from "@solar-icons/react/linear/close-circle";
 import { InboxIcon } from "@solar-icons/react/linear/inbox";
 import { MagnifierXIcon } from "@solar-icons/react/linear/magnifier-x";
 import type { Icon as SolarIcon } from "@solar-icons/react/lib/types";
@@ -31,6 +32,7 @@ export function EmptyState({
       <p className="text-sm text-muted-foreground">{title}</p>
       {variant === "no-results" && onClearFilters !== undefined ? (
         <Button variant="outline" onClick={onClearFilters}>
+          <CloseCircleIcon aria-hidden />
           Clear filters
         </Button>
       ) : (

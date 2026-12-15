@@ -1,5 +1,7 @@
 "use client";
 
+import { KeyIcon } from "@solar-icons/react/linear/key";
+import { ArrowLeftIcon } from "@solar-icons/react/linear/arrow-left";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { Route } from "next";
 import Link from "next/link";
@@ -85,6 +87,7 @@ export function LinkPasswordForm({
       />
       <FormError message={errors.root?.["server"]?.message} />
       <Button type="submit" pending={isSubmitting}>
+        <KeyIcon aria-hidden />
         {submitLabel}
       </Button>
     </form>
@@ -97,7 +100,10 @@ export function LinkInvalid() {
     <div className="flex flex-col gap-4 text-center">
       <p className="text-sm text-muted-foreground">{linkInvalidText}</p>
       <Button asChild variant="outline">
-        <Link href={routes.signIn}>Back to sign in</Link>
+        <Link href={routes.signIn}>
+          <ArrowLeftIcon aria-hidden className="rtl:rotate-180" />
+          Back to sign in
+        </Link>
       </Button>
     </div>
   );

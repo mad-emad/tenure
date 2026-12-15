@@ -1,5 +1,6 @@
 "use client";
 
+import { RestartIcon } from "@solar-icons/react/linear/restart";
 import { DangerCircleIcon } from "@solar-icons/react/linear/danger-circle";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
@@ -57,6 +58,7 @@ export function ErrorState({ variant = "inline", error, onRetry, children }: Err
       <div className="flex flex-wrap justify-center gap-2">
         {onRetry === undefined ? null : (
           <Button variant="outline" onClick={onRetry}>
+            <RestartIcon aria-hidden />
             Try again
           </Button>
         )}

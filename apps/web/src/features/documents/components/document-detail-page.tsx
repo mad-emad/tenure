@@ -1,4 +1,7 @@
 "use client";
+import { TrashBinTrashIcon } from "@solar-icons/react/linear/trash-bin-trash";
+import { ShieldCheckIcon } from "@solar-icons/react/linear/shield-check";
+import { CloseCircleIcon } from "@solar-icons/react/linear/close-circle";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
@@ -70,14 +73,19 @@ function Actions({ doc }: { doc: GetEmployeeDocumentResponse }) {
     <div className="flex flex-wrap gap-3">
       {doc.canDecide ? (
         <>
-          <Button onClick={() => setDialog("verify")}>Verify</Button>
+          <Button onClick={() => setDialog("verify")}>
+            <ShieldCheckIcon aria-hidden />
+            Verify
+          </Button>
           <Button variant="outline" onClick={() => setDialog("reject")}>
+            <CloseCircleIcon aria-hidden />
             Reject
           </Button>
         </>
       ) : null}
       {doc.canDelete ? (
         <Button variant="destructive" onClick={() => setDialog("delete")}>
+          <TrashBinTrashIcon aria-hidden />
           Delete document
         </Button>
       ) : null}

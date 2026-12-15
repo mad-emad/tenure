@@ -1,5 +1,7 @@
 "use client";
 
+import { SquareTopDownIcon } from "@solar-icons/react/linear/square-top-down";
+import { ChecklistMinimalisticIcon } from "@solar-icons/react/linear/checklist-minimalistic";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -96,6 +98,7 @@ function Fields() {
       <TimeField control={control} name="at" label="Time" />
       <DateTimeField control={control} name="meetsAt" label="Meets at" />
       <Button type="submit" className="self-start">
+        <ChecklistMinimalisticIcon aria-hidden />
         Check the form
       </Button>
     </form>
@@ -148,12 +151,15 @@ function Dialogs() {
   return (
     <div className="flex flex-wrap gap-2">
       <Button variant="outline" onClick={() => setOpen("form")}>
+        <SquareTopDownIcon aria-hidden />
         Form dialog
       </Button>
       <Button variant="outline" onClick={() => setOpen("typed")}>
+        <SquareTopDownIcon aria-hidden />
         Typed confirmation
       </Button>
       <Button variant="outline" onClick={() => setOpen("plain")}>
+        <SquareTopDownIcon aria-hidden />
         Plain confirmation
       </Button>
       <FormDialog

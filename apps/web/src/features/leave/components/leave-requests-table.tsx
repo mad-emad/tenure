@@ -73,7 +73,6 @@ const columns: DataTableColumn<RequestListItem>[] = [
     id: "submitted",
     header: "Submitted",
     sortKey: "createdAt",
-    hideable: true,
     cell: (row) => <DateText value={row.createdAt} />,
   },
 ];

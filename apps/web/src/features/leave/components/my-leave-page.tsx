@@ -1,9 +1,11 @@
 "use client";
 
+import { CalendarAddIcon } from "@solar-icons/react/linear/calendar-add";
 import { useState } from "react";
 import { ErrorState } from "@/components/shared/error-state";
 import { Page } from "@/components/shared/page";
 import { PageHeader } from "@/components/shared/page-header";
+import { PageSection } from "@/components/shared/section-card";
 import { CardSkeleton } from "@/components/shared/skeletons";
 import { Button } from "@/components/ui/button";
 import { useGetMyLeaveBalances } from "@/lib/api/generated/leave/leave";
@@ -19,16 +21,17 @@ export function MyLeavePage() {
     <Page>
       <PageHeader
         title="My leave"
+        description="Your balances and your leave requests."
         actions={
           data && data.policies.length > 0 ? (
-            <Button onClick={() => setRequesting(true)}>Request leave</Button>
+            <Button onClick={() => setRequesting(true)}>
+              <CalendarAddIcon aria-hidden />
+              Request leave
+            </Button>
           ) : undefined
         }
       />
-      <section aria-labelledby="my-leave-balances" className="flex min-w-0 flex-col gap-3">
-        <h2 id="my-leave-balances" className="text-lg font-semibold">
-          Balances
-        </h2>
+      <PageSection title="Balances" description="What you can book now under each policy.">
         {balances.isPending ? (
           <CardSkeleton />
         ) : balances.isError ? (
@@ -36,13 +39,10 @@ export function MyLeavePage() {
         ) : (
           <LeaveBalances policies={balances.data.policies} />
         )}
-      </section>
-      <section aria-labelledby="my-leave-requests" className="flex min-w-0 flex-col gap-3">
-        <h2 id="my-leave-requests" className="text-lg font-semibold">
-          My requests
-        </h2>
+      </PageSection>
+      <PageSection title="My requests" description="Every request you sent, newest first.">
         <LeaveRequestsTable />
-      </section>
+      </PageSection>
       {requesting && data && (
         <LeaveRequestDialog
           today={data.today}

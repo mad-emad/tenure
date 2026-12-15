@@ -1,4 +1,8 @@
 "use client";
+import { UndoLeftIcon } from "@solar-icons/react/linear/undo-left";
+import { PenIcon } from "@solar-icons/react/linear/pen";
+import { CloseCircleIcon } from "@solar-icons/react/linear/close-circle";
+import { CheckCircleIcon } from "@solar-icons/react/linear/check-circle";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -156,17 +160,25 @@ function Actions({ record, admin }: Detail & { admin: boolean }) {
     <div className="flex flex-wrap gap-2">
       {can.edit ? (
         <Button variant="outline" onClick={() => setAction("edit")}>
+          <PenIcon aria-hidden />
           Edit
         </Button>
       ) : null}
       {can.withdraw ? (
         <Button variant="outline" onClick={() => setAction("withdraw")}>
+          <UndoLeftIcon aria-hidden />
           Withdraw
         </Button>
       ) : null}
-      {can.approve ? <Button onClick={() => setAction("approve")}>Approve</Button> : null}
+      {can.approve ? (
+        <Button onClick={() => setAction("approve")}>
+          <CheckCircleIcon aria-hidden />
+          Approve
+        </Button>
+      ) : null}
       {can.reject ? (
         <Button variant="destructive" onClick={() => setAction("reject")}>
+          <CloseCircleIcon aria-hidden />
           Reject
         </Button>
       ) : null}

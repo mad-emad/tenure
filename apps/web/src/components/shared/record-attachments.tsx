@@ -1,4 +1,5 @@
 "use client";
+import { TrashBinTrashIcon } from "@solar-icons/react/linear/trash-bin-trash";
 import { useState } from "react";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { FileUpload } from "@/components/shared/file-upload";
@@ -50,6 +51,7 @@ export function RecordAttachments({
               aria-label={"Remove " + file.fileName}
               onClick={() => setSelected(file)}
             >
+              <TrashBinTrashIcon aria-hidden />
               Remove
             </Button>
           ) : null}

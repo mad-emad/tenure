@@ -1,5 +1,11 @@
 "use client";
 
+import { SendSquareIcon } from "@solar-icons/react/linear/send-square";
+import { TrashBinTrashIcon } from "@solar-icons/react/linear/trash-bin-trash";
+import { ReplyIcon } from "@solar-icons/react/linear/reply";
+import { PenIcon } from "@solar-icons/react/linear/pen";
+import { CloseCircleIcon } from "@solar-icons/react/linear/close-circle";
+import { ChatRoundLineIcon } from "@solar-icons/react/linear/chat-round-line";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { HeartIcon } from "@solar-icons/react/linear/heart";
 import type { Route } from "next";
@@ -112,10 +118,12 @@ function Composer({
       <div className="flex justify-end gap-2">
         {onCancel === undefined ? null : (
           <Button variant="ghost" onClick={onCancel}>
+            <CloseCircleIcon aria-hidden />
             Cancel
           </Button>
         )}
         <Button type="submit" pending={form.formState.isSubmitting}>
+          <SendSquareIcon aria-hidden />
           {submitLabel}
         </Button>
       </div>
@@ -167,16 +175,19 @@ function CommentView({
             variant="ghost"
             onClick={() => setMode({ kind: "reply", id: replyParentOf(comment) })}
           >
+            <ReplyIcon aria-hidden />
             Reply
           </Button>
         ) : null}
         {comment.can.edit ? (
           <Button variant="ghost" onClick={() => setMode({ kind: "edit", id: comment.id })}>
+            <PenIcon aria-hidden />
             Edit
           </Button>
         ) : null}
         {comment.can.delete ? (
           <Button variant="ghost" onClick={() => onDelete(comment)}>
+            <TrashBinTrashIcon aria-hidden />
             Delete
           </Button>
         ) : null}
@@ -260,6 +271,7 @@ export function Comments(props: CommentsProps) {
           pending={props.more.loading}
           onClick={props.more.onLoad}
         >
+          <ChatRoundLineIcon aria-hidden />
           Show more comments
         </Button>
       )}

@@ -1,4 +1,7 @@
 "use client";
+import { TrashBinTrashIcon } from "@solar-icons/react/linear/trash-bin-trash";
+import { ArrowUpIcon } from "@solar-icons/react/linear/arrow-up";
+import { AddCircleIcon } from "@solar-icons/react/linear/add-circle";
 import { FolderIcon } from "@solar-icons/react/linear/folder";
 import { ErrorState } from "@/components/shared/error-state";
 import { CardSkeleton } from "@/components/shared/skeletons";
@@ -56,9 +59,11 @@ function CustomFields({ control }: { control: Control<z.infer<typeof typeSchema>
           />
           <div>
             <Button type="button" variant="ghost" disabled={i === 0} onClick={() => move(i, i - 1)}>
+              <ArrowUpIcon aria-hidden />
               Move up
             </Button>
             <Button type="button" variant="ghost" onClick={() => remove(i)}>
+              <TrashBinTrashIcon aria-hidden />
               Remove
             </Button>
           </div>
@@ -72,6 +77,7 @@ function CustomFields({ control }: { control: Control<z.infer<typeof typeSchema>
           append({ name: "", fieldType: "text", isMandatory: false, documentTypeFieldId: null })
         }
       >
+        <AddCircleIcon aria-hidden />
         Add field
       </Button>
     </section>
@@ -175,7 +181,12 @@ export function DocumentTypesPage() {
       <PageHeader
         title="Document types"
         tabs={<RouteTabs />}
-        actions={<Button onClick={() => setEditing(null)}>Add type</Button>}
+        actions={
+          <Button onClick={() => setEditing(null)}>
+            <AddCircleIcon aria-hidden />
+            Add type
+          </Button>
+        }
       />
       <DocumentFolders kind="employee" />
       {options.isError ? (

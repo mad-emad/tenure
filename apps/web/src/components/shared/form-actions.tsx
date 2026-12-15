@@ -1,5 +1,7 @@
 "use client";
 
+import { CloseCircleIcon } from "@solar-icons/react/linear/close-circle";
+import { ActionIcon } from "./action-icon";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -18,10 +20,12 @@ export function FormActions({ submitLabel, pending, onCancel, className }: FormA
     <div className={cn("flex flex-col-reverse gap-2 sm:flex-row sm:justify-end", className)}>
       {onCancel === undefined ? null : (
         <Button type="button" variant="outline" onClick={onCancel} disabled={pending}>
+          <CloseCircleIcon aria-hidden />
           Cancel
         </Button>
       )}
       <Button type="submit" pending={pending}>
+        <ActionIcon label={submitLabel} />
         {submitLabel}
       </Button>
     </div>

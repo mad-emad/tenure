@@ -118,6 +118,7 @@ function buildColumns(
           <span className="text-muted-foreground">—</span>
         ) : (
           <Button type="button" variant="ghost" onClick={() => onViewPhotos(row)}>
+            <GalleryIcon aria-hidden />
             View ({row.photos.length})
           </Button>
         ),

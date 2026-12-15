@@ -1,5 +1,6 @@
 "use client";
 
+import { Login2Icon } from "@solar-icons/react/linear/login-2";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { useQueryClient } from "@tanstack/react-query";
@@ -61,6 +62,7 @@ export function SignInForm({ next }: { next: string | null }) {
         />
         <FormError message={errors.root?.["server"]?.message} />
         <Button type="submit" pending={isSubmitting}>
+          <Login2Icon aria-hidden />
           Sign in
         </Button>
         <Button asChild variant="link" className="self-center">

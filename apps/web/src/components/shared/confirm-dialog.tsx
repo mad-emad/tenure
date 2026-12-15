@@ -1,5 +1,6 @@
 "use client";
 
+import { CloseCircleIcon } from "@solar-icons/react/linear/close-circle";
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -11,6 +12,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { problemMessage } from "@/lib/api/problem";
+import { ActionIcon } from "./action-icon";
 import { FieldFrame } from "./field-frame";
 
 type Base = {
@@ -128,6 +130,7 @@ export function ConfirmDialog(props: ConfirmDialogProps) {
             disabled={pending}
             onClick={() => change(false)}
           >
+            <CloseCircleIcon aria-hidden />
             Cancel
           </Button>
           <Button
@@ -136,6 +139,7 @@ export function ConfirmDialog(props: ConfirmDialogProps) {
             disabled={!confirmable}
             onClick={() => void confirm()}
           >
+            <ActionIcon label={props.confirmLabel} />
             {props.confirmLabel}
           </Button>
         </div>

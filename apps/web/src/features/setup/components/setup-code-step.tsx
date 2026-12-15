@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowRightIcon } from "@solar-icons/react/linear/arrow-right";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { Field, FormError } from "@/components/shared/field";
@@ -46,6 +47,7 @@ export function SetupCodeStep({ onAccepted }: { onAccepted: (code: string) => vo
       />
       <FormError message={errors.root?.["server"]?.message} />
       <Button type="submit" pending={isSubmitting}>
+        <ArrowRightIcon aria-hidden className="rtl:rotate-180" />
         Continue
       </Button>
     </form>

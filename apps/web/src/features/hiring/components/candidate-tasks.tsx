@@ -1,4 +1,7 @@
 "use client";
+import { TrashBinTrashIcon } from "@solar-icons/react/linear/trash-bin-trash";
+import { PenIcon } from "@solar-icons/react/linear/pen";
+import { ChatRoundLineIcon } from "@solar-icons/react/linear/chat-round-line";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -153,16 +156,19 @@ export function TaskCard({ task }: { task: Task }) {
       <div className="flex flex-wrap gap-2">
         {task.canRecordFeedback ? (
           <Button variant="outline" onClick={() => setDialog("feedback")}>
+            <ChatRoundLineIcon aria-hidden />
             Record feedback
           </Button>
         ) : null}
         {"canEdit" in task && task.canEdit ? (
           <Button variant="ghost" onClick={() => setDialog("edit")}>
+            <PenIcon aria-hidden />
             Edit task
           </Button>
         ) : null}
         {"canDelete" in task && task.canDelete ? (
           <Button variant="ghost" onClick={() => setDialog("delete")}>
+            <TrashBinTrashIcon aria-hidden />
             Delete task
           </Button>
         ) : null}

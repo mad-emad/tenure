@@ -1,5 +1,13 @@
 "use client";
 
+import { UserPlusRoundedIcon } from "@solar-icons/react/linear/user-plus-rounded";
+import { UndoLeftRoundIcon } from "@solar-icons/react/linear/undo-left-round";
+import { TrashBinTrashIcon } from "@solar-icons/react/linear/trash-bin-trash";
+import { SettingsMinimalisticIcon } from "@solar-icons/react/linear/settings-minimalistic";
+import { QuestionCircleIcon } from "@solar-icons/react/linear/question-circle";
+import { PenIcon } from "@solar-icons/react/linear/pen";
+import { CheckCircleIcon } from "@solar-icons/react/linear/check-circle";
+import { BoxIcon } from "@solar-icons/react/linear/box";
 import { ArrowLeftIcon } from "@solar-icons/react/linear/arrow-left";
 import { HistoryIcon } from "@solar-icons/react/linear/history";
 import Link from "next/link";
@@ -35,31 +43,49 @@ function AssetHeaderActions({
 }) {
   return (
     <>
-      {asset.can.assign && <Button onClick={() => onAction("assign")}>Assign</Button>}
-      {asset.can.returnAsset && <Button onClick={() => onAction("return")}>Return</Button>}
+      {asset.can.assign && (
+        <Button onClick={() => onAction("assign")}>
+          <UserPlusRoundedIcon aria-hidden />
+          Assign
+        </Button>
+      )}
+      {asset.can.returnAsset && (
+        <Button onClick={() => onAction("return")}>
+          <UndoLeftRoundIcon aria-hidden />
+          Return
+        </Button>
+      )}
       {asset.can.backFromMaintenance && (
-        <Button onClick={() => onAction("backFromMaintenance")}>Back from maintenance</Button>
+        <Button onClick={() => onAction("backFromMaintenance")}>
+          <CheckCircleIcon aria-hidden />
+          Back from maintenance
+        </Button>
       )}
       <Button variant="outline" onClick={onEdit}>
+        <PenIcon aria-hidden />
         Edit
       </Button>
       {asset.can.sendToMaintenance && (
         <Button variant="outline" onClick={() => onAction("maintenance")}>
+          <SettingsMinimalisticIcon aria-hidden />
           Send to maintenance
         </Button>
       )}
       {asset.can.markLost && (
         <Button variant="outline" onClick={() => onAction("markLost")}>
+          <QuestionCircleIcon aria-hidden />
           Mark lost
         </Button>
       )}
       {asset.can.dispose && (
         <Button variant="outline" onClick={() => onAction("dispose")}>
+          <BoxIcon aria-hidden />
           Dispose
         </Button>
       )}
       {asset.can.delete && (
         <Button variant="destructive" onClick={() => onAction("delete")}>
+          <TrashBinTrashIcon aria-hidden />
           Delete
         </Button>
       )}

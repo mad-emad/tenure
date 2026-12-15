@@ -1,5 +1,6 @@
 "use client";
 
+import { CalendarSearchIcon } from "@solar-icons/react/linear/calendar-search";
 import { WalletIcon } from "@solar-icons/react/linear/wallet";
 import { useState } from "react";
 import { DatePicker } from "@/components/shared/date-fields";
@@ -107,6 +108,7 @@ export function ExpenseSummaryPage() {
         <DatePicker label="From" value={from} onChange={setFrom} />
         <DatePicker label="Through" value={to} onChange={setTo} />
         <Button type="submit" variant="outline">
+          <CalendarSearchIcon aria-hidden />
           Apply dates
         </Button>
       </form>

@@ -1,5 +1,6 @@
 "use client";
 
+import { CalendarMarkIcon } from "@solar-icons/react/linear/calendar-mark";
 import { CalendarIcon } from "@solar-icons/react/linear/calendar";
 import { parseAsString, useQueryState } from "nuqs";
 import { useState } from "react";
@@ -79,7 +80,12 @@ export function AdminAttendancePage() {
       <PageHeader
         title="Attendance"
         tabs={<RouteTabs />}
-        actions={<Button onClick={() => setMarking(true)}>Mark full day</Button>}
+        actions={
+          <Button onClick={() => setMarking(true)}>
+            <CalendarMarkIcon aria-hidden />
+            Mark full day
+          </Button>
+        }
       />
       <DataTable
         columns={columns}

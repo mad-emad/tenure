@@ -1,5 +1,8 @@
 "use client";
 
+import { UndoLeftIcon } from "@solar-icons/react/linear/undo-left";
+import { CloseCircleIcon } from "@solar-icons/react/linear/close-circle";
+import { CheckCircleIcon } from "@solar-icons/react/linear/check-circle";
 import { useRouter } from "next/navigation";
 import { type ReactNode, useState } from "react";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
@@ -98,6 +101,38 @@ function Details({ correction }: { correction: CorrectionResponse }) {
 
 type Dialog = "approve" | "reject" | "withdraw" | null;
 
+// The header's actions, each only when the API allows it (API-25).
+function CorrectionActions({
+  can,
+  onSelect,
+}: {
+  can: { withdraw: boolean; reject: boolean; approve: boolean };
+  onSelect: (dialog: Dialog) => void;
+}) {
+  return (
+    <>
+      {can.withdraw ? (
+        <Button variant="outline" onClick={() => onSelect("withdraw")}>
+          <UndoLeftIcon aria-hidden />
+          Withdraw
+        </Button>
+      ) : null}
+      {can.reject ? (
+        <Button variant="outline" onClick={() => onSelect("reject")}>
+          <CloseCircleIcon aria-hidden />
+          Reject
+        </Button>
+      ) : null}
+      {can.approve ? (
+        <Button onClick={() => onSelect("approve")}>
+          <CheckCircleIcon aria-hidden />
+          Approve
+        </Button>
+      ) : null}
+    </>
+  );
+}
+
 // One attendance correction (ATT-50 to ATT-55), for the person, their manager and Admins. The
 // actions are the API's `can` flags: nobody decides their own request (AUTHZ-10).
 export function CorrectionDetailPage({ id }: { id: string }) {
@@ -127,21 +162,7 @@ export function CorrectionDetailPage({ id }: { id: string }) {
   }
 
   const c = correction.data;
-  const actions = (
-    <>
-      {c.can.withdraw ? (
-        <Button variant="outline" onClick={() => setDialog("withdraw")}>
-          Withdraw
-        </Button>
-      ) : null}
-      {c.can.reject ? (
-        <Button variant="outline" onClick={() => setDialog("reject")}>
-          Reject
-        </Button>
-      ) : null}
-      {c.can.approve ? <Button onClick={() => setDialog("approve")}>Approve</Button> : null}
-    </>
-  );
+  const actions = <CorrectionActions can={c.can} onSelect={setDialog} />;
   const date = formatDate(c.date, "UTC");
 
   return (

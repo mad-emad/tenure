@@ -1,4 +1,9 @@
 "use client";
+import { TrashBinTrashIcon } from "@solar-icons/react/linear/trash-bin-trash";
+import { SendSquareIcon } from "@solar-icons/react/linear/send-square";
+import { PenIcon } from "@solar-icons/react/linear/pen";
+import { DocumentAddIcon } from "@solar-icons/react/linear/document-add";
+import { ClipboardCheckIcon } from "@solar-icons/react/linear/clipboard-check";
 import { useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -65,6 +70,7 @@ export function OfferPay({ offer }: { offer: JobOfferResponse }) {
       </span>
       {pay.canEdit ? (
         <Button variant="outline" onClick={() => setEditing(true)}>
+          <PenIcon aria-hidden />
           Edit pay
         </Button>
       ) : null}
@@ -152,10 +158,16 @@ function Actions({
     <div className="flex flex-wrap gap-2">
       {can.edit ? (
         <Button variant="outline" onClick={edit}>
+          <PenIcon aria-hidden />
           Edit offer
         </Button>
       ) : null}
-      {can.release ? <Button onClick={() => setDialog("release")}>Release offer</Button> : null}
+      {can.release ? (
+        <Button onClick={() => setDialog("release")}>
+          <SendSquareIcon aria-hidden />
+          Release offer
+        </Button>
+      ) : null}
       {offer.status === "draft" && can.edit && !can.release ? (
         <p className="basis-full text-sm text-muted-foreground">
           To release this offer, its validity date must be today or later and the joining date on or
@@ -163,10 +175,14 @@ function Actions({
         </p>
       ) : null}
       {can.recordAnswer ? (
-        <Button onClick={() => setDialog("answer")}>Record response</Button>
+        <Button onClick={() => setDialog("answer")}>
+          <ClipboardCheckIcon aria-hidden />
+          Record response
+        </Button>
       ) : null}
       {can.delete ? (
         <Button variant="ghost" onClick={() => setDialog("delete")}>
+          <TrashBinTrashIcon aria-hidden />
           Delete offer
         </Button>
       ) : null}
@@ -213,6 +229,7 @@ export function Offer({ candidate }: { candidate: CandidateDetailResponse }) {
       ) : null}
       {candidate.can.createOffer ? (
         <Button className="w-fit" onClick={() => setEditing(true)}>
+          <DocumentAddIcon aria-hidden />
           Create offer
         </Button>
       ) : null}

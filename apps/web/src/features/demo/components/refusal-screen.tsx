@@ -1,7 +1,11 @@
 "use client";
 
+import { HourglassIcon } from "@solar-icons/react/linear/hourglass";
+import { RestartIcon } from "@solar-icons/react/linear/restart";
+import { PlayIcon } from "@solar-icons/react/linear/play";
 import { Button } from "@/components/ui/button";
 import { addressLimitText } from "../demo-text";
+import { Eyebrow } from "./stage-parts";
 import type { Refusal } from "../hooks/use-demo-start";
 
 const titles: Record<Refusal, string> = {
@@ -27,35 +31,42 @@ export function RefusalScreen({
   onRetry: () => void;
 }) {
   return (
-    <section className="flex w-full max-w-md flex-col items-center gap-4 text-center" role="alert">
-      <h1 className="text-xl font-semibold">{titles[refusal]}</h1>
+    <section className="flex flex-col gap-4" role="alert">
+      <Eyebrow icon={HourglassIcon}>Please wait</Eyebrow>
+      <h1>{titles[refusal]}</h1>
       {refusal === "demo.address_limit" ? (
-        <p className="text-sm text-muted-foreground">{addressLimitText(detail)}</p>
+        <p className="text-base text-pretty text-muted-foreground">{addressLimitText(detail)}</p>
       ) : null}
       {refusal === "demo.busy" ? (
-        <p className="text-sm text-muted-foreground">
+        <p className="text-base text-pretty text-muted-foreground">
           Lots of people are starting demos right now. Try again in a few seconds.
         </p>
       ) : null}
       {refusal === "demo.capacity_reached" ? (
         <>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-base text-pretty text-muted-foreground">
             Every demo workspace is in use right now. New ones open up as older ones are deleted.
             Try again in a few minutes.
           </p>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-base text-pretty text-muted-foreground">
             You can also run your own copy of Tenure: the self-hosting guide is in the repository,
             in docs/self-hosting.md.
           </p>
         </>
       ) : null}
-      <div className="flex flex-wrap justify-center gap-2">
-        {refusal === "demo.address_limit" ? null : <Button onClick={onRetry}>Try again</Button>}
+      <div className="flex flex-wrap gap-2 pt-2">
+        {refusal === "demo.address_limit" ? null : (
+          <Button onClick={onRetry}>
+            <RestartIcon aria-hidden />
+            Try again
+          </Button>
+        )}
         {canResume ? (
           <Button
             variant={refusal === "demo.address_limit" ? "default" : "outline"}
             onClick={onResume}
           >
+            <PlayIcon aria-hidden />
             Resume your demo
           </Button>
         ) : null}

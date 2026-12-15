@@ -1,5 +1,8 @@
 "use client";
 
+import { LetterIcon } from "@solar-icons/react/linear/letter";
+import { ImportIcon } from "@solar-icons/react/linear/import";
+import { AddCircleIcon } from "@solar-icons/react/linear/add-circle";
 import { UsersGroupTwoRoundedIcon } from "@solar-icons/react/linear/users-group-two-rounded";
 import { DownloadMinimalisticIcon } from "@solar-icons/react/linear/download-minimalistic";
 import Link from "next/link";
@@ -137,11 +140,12 @@ export function PeoplePage() {
     <>
       <ExportMenu params={exportParams} />
       <Button variant="outline" asChild>
-        <Link href={routes.admin.employeeImport}>Import</Link>
+        <Link href={routes.admin.employeeImport}>
+          <ImportIcon aria-hidden />
+          Import
+        </Link>
       </Button>
-      <Button asChild>
-        <Link href={routes.admin.employeeNew}>Add person</Link>
-      </Button>
+      <AddPersonButton />
     </>
   );
 
@@ -166,11 +170,7 @@ export function PeoplePage() {
         emptyState={{
           icon: UsersGroupTwoRoundedIcon,
           title: "No people yet",
-          action: (
-            <Button asChild>
-              <Link href={routes.admin.employeeNew}>Add person</Link>
-            </Button>
-          ),
+          action: <AddPersonButton />,
         }}
         rowHref={(p) => routes.person(p.id)}
         selection={{
@@ -178,6 +178,7 @@ export function PeoplePage() {
           onChange: invite.setSelected,
           bulkActions: (
             <Button pending={invite.pending} onClick={() => void invite.run()}>
+              <LetterIcon aria-hidden />
               Invite selected
             </Button>
           ),
@@ -191,6 +192,17 @@ export function PeoplePage() {
         />
       )}
     </Page>
+  );
+}
+
+function AddPersonButton() {
+  return (
+    <Button asChild>
+      <Link href={routes.admin.employeeNew}>
+        <AddCircleIcon aria-hidden />
+        Add person
+      </Link>
+    </Button>
   );
 }
 

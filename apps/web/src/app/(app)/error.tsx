@@ -1,5 +1,6 @@
 "use client";
 
+import { Home2Icon } from "@solar-icons/react/linear/home-2";
 import Link from "next/link";
 import { ErrorState } from "@/components/shared/error-state";
 import { Page } from "@/components/shared/page";
@@ -21,7 +22,10 @@ export default function SignedInError({
     <Page>
       <ErrorState variant="page" error={error} onRetry={reset}>
         <Button asChild variant="ghost">
-          <Link href={homeFor(session)}>Go home</Link>
+          <Link href={homeFor(session)}>
+            <Home2Icon aria-hidden />
+            Go home
+          </Link>
         </Button>
       </ErrorState>
     </Page>

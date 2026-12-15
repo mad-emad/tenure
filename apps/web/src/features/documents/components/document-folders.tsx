@@ -1,4 +1,7 @@
 "use client";
+import { TrashBinTrashIcon } from "@solar-icons/react/linear/trash-bin-trash";
+import { PenIcon } from "@solar-icons/react/linear/pen";
+import { AddCircleIcon } from "@solar-icons/react/linear/add-circle";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -70,6 +73,7 @@ export function DocumentFolders({ kind }: FolderProps) {
       <div className="flex items-center justify-between">
         <h2 className="font-semibold">Folders</h2>
         <Button variant="outline" onClick={() => setEditing(null)}>
+          <AddCircleIcon aria-hidden />
           Add folder
         </Button>
       </div>
@@ -91,6 +95,7 @@ export function DocumentFolders({ kind }: FolderProps) {
               aria-label={"Edit " + folder.name}
               onClick={() => setEditing(folder)}
             >
+              <PenIcon aria-hidden />
               Edit
             </Button>
             <Button
@@ -98,6 +103,7 @@ export function DocumentFolders({ kind }: FolderProps) {
               aria-label={"Delete " + folder.name}
               onClick={() => setDeleting(folder)}
             >
+              <TrashBinTrashIcon aria-hidden />
               Delete
             </Button>
           </div>

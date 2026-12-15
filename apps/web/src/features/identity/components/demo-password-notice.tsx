@@ -1,3 +1,4 @@
+import { ArrowLeftIcon } from "@solar-icons/react/linear/arrow-left";
 import Link from "next/link";
 import type { Route } from "next";
 import { Button } from "@/components/ui/button";
@@ -11,7 +12,10 @@ export function DemoPasswordNotice({ backHref }: { backHref: Route }) {
         password.
       </p>
       <Button asChild>
-        <Link href={backHref}>Back to the demo</Link>
+        <Link href={backHref}>
+          <ArrowLeftIcon aria-hidden className="rtl:rotate-180" />
+          Back to the demo
+        </Link>
       </Button>
     </div>
   );

@@ -1,5 +1,6 @@
 "use client";
 
+import { BuildingsIcon } from "@solar-icons/react/linear/buildings";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { type Control, useForm } from "react-hook-form";
 import { Combobox } from "@/components/shared/combobox";
@@ -172,6 +173,7 @@ export function SetupOrganizationStep({ code }: { code: string }) {
       <FirstAdminFields control={form.control} />
       <FormError message={errors.root?.["server"]?.message} />
       <Button type="submit" pending={isSubmitting}>
+        <BuildingsIcon aria-hidden />
         Create organization
       </Button>
     </form>

@@ -1,5 +1,7 @@
 "use client";
 
+import { ListIcon } from "@solar-icons/react/linear/list";
+import { StructureIcon } from "@solar-icons/react/linear/structure";
 import dynamic from "next/dynamic";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -64,6 +66,7 @@ export function OrgChart({
             aria-pressed={view === option}
             onClick={() => setChosen(option)}
           >
+            {option === "tree" ? <StructureIcon aria-hidden /> : <ListIcon aria-hidden />}
             {option === "tree" ? "Tree" : "List"}
           </Button>
         ))}

@@ -1,5 +1,6 @@
 "use client";
 
+import { RoundArrowLeftIcon } from "@solar-icons/react/linear/round-arrow-left";
 import { DocumentIcon } from "@solar-icons/react/linear/document";
 import {
   type ColumnDef,
@@ -142,6 +143,7 @@ function Body<T extends RowData>({
         title="This page is past the end of the list."
         action={
           <Button variant="outline" onClick={() => state.setPage(1)}>
+            <RoundArrowLeftIcon aria-hidden className="rtl:rotate-180" />
             Go to the first page
           </Button>
         }

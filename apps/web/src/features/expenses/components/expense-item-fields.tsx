@@ -1,5 +1,6 @@
 "use client";
 
+import { TrashBinTrashIcon } from "@solar-icons/react/linear/trash-bin-trash";
 import { type UseFormReturn, useWatch } from "react-hook-form";
 import { DateField } from "@/components/shared/date-fields";
 import { Field, FormError } from "@/components/shared/field";
@@ -133,6 +134,7 @@ export function ExpenseItemFields({
           onClick={onRemove}
           aria-label={`Remove item ${index + 1}`}
         >
+          <TrashBinTrashIcon aria-hidden />
           Remove item
         </Button>
       )}

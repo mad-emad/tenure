@@ -1,3 +1,5 @@
+import type { Icon as SolarIcon } from "@solar-icons/react/lib/types";
+import { UsersGroupRoundedIcon } from "@solar-icons/react/linear/users-group-rounded";
 import type { Route } from "next";
 import { Buildings2Icon } from "@solar-icons/react/linear/buildings-2";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -18,7 +20,11 @@ function CountRow({ label, count }: { label: string; count: number }) {
 // Head count (DASH-10): the total and its three registration buckets, which add up to it.
 export function HeadCountCard({ headCount }: { headCount: GetDashboardHeadCount }) {
   return (
-    <SectionCard title="Head count" link={{ href: routes.admin.employees, label: "All employees" }}>
+    <SectionCard
+      title="Head count"
+      icon={UsersGroupRoundedIcon}
+      link={{ href: routes.admin.employees, label: "All employees" }}
+    >
       <div className="flex flex-col gap-1">
         <p className="text-2xl font-semibold tabular-nums">{headCount.total}</p>
         <p className="text-sm text-muted-foreground">Employees whose employment has not ended</p>
@@ -35,15 +41,17 @@ export function HeadCountCard({ headCount }: { headCount: GetDashboardHeadCount 
 // Head count by company or by department (the demo story's dashboard, 09-demo.md).
 export function OrgUnitCard({
   title,
+  icon,
   groups,
   link,
 }: {
   title: string;
+  icon: SolarIcon;
   groups: GetDashboardGroupCount[];
   link: { href: Route; label: string };
 }) {
   return (
-    <SectionCard title={title} link={link}>
+    <SectionCard title={title} icon={icon} link={link}>
       {groups.length === 0 ? (
         <EmptyState icon={Buildings2Icon} title="No employees yet." />
       ) : (

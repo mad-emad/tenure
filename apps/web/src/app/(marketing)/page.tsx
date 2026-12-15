@@ -1,9 +1,12 @@
+import { StarsMinimalisticIcon } from "@solar-icons/react/linear/stars-minimalistic";
+import { ArrowRightIcon } from "@solar-icons/react/linear/arrow-right";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ThemeToggle } from "@/components/shared/theme-toggle";
-import { Wordmark } from "@/components/shared/wordmark";
 import { Button } from "@/components/ui/button";
+import { demoFacts } from "@/features/demo/demo-facts";
+import { DemoStage } from "@/features/demo/components/demo-stage";
+import { Arrive, Eyebrow, StageFacts } from "@/features/demo/components/stage-parts";
 import { StartDemoButton } from "@/features/demo/components/start-demo-button";
 import { homeFor, routes } from "@/lib/routes";
 import { getInstance } from "@/lib/session/get-instance";
@@ -12,8 +15,9 @@ import { getSession } from "@/lib/session/get-session";
 export const metadata: Metadata = { title: { absolute: "Tenure · Open-source HR" } };
 
 // `/` (05-architecture.md WEB-10, 09-demo.md §9): the landing page while the demo is enabled,
-// otherwise a redirect to setup, home or sign-in. Its design comes later; until then it is the
-// wordmark, an honest sentence (DEMO-72) and "Try demo", which starts a demo only by its click.
+// otherwise a redirect to setup, home or sign-in. It stands on the demo's stage: the logo on the
+// landscape, an honest sentence (DEMO-72), "Try demo", which starts a demo only by its click
+// (DEMO-01), and what a demo is in three lines.
 export default async function LandingPage() {
   const [instance, session] = await Promise.all([getInstance(), getSession()]);
   if (!instance.demoEnabled) {
@@ -23,27 +27,32 @@ export default async function LandingPage() {
     redirect(session === null ? routes.signIn : homeFor(session));
   }
   return (
-    <main className="relative flex min-h-dvh flex-col items-center justify-center gap-6 px-4 text-center">
-      <div className="absolute end-4 top-4">
-        <ThemeToggle variant="compact" />
-      </div>
-      <Wordmark className="text-3xl" />
-      <h1 className="max-w-xl text-2xl font-semibold text-balance">
-        An open-source HR system for one organization.
-      </h1>
-      <p className="max-w-xl text-sm text-balance text-muted-foreground">
-        People, attendance, leave, expense and loan requests, assets, documents, hiring and exits,
-        with approvals. Try it in a private workspace of a made-up company; it is deleted after{" "}
-        {instance.demoLifetimeHours} hours.
-      </p>
-      <div className="flex flex-wrap justify-center gap-2">
+    <DemoStage>
+      <Arrive order={0}>
+        <Eyebrow icon={StarsMinimalisticIcon}>Open-source HR</Eyebrow>
+      </Arrive>
+      <Arrive order={1} className="flex flex-col gap-4">
+        <h1>An open-source HR system for one organization.</h1>
+        <p className="text-base text-pretty text-muted-foreground">
+          People, attendance, leave, expense and loan requests, assets, documents, hiring and exits,
+          with approvals. Try it in a private workspace of a made-up company; it is deleted after{" "}
+          {instance.demoLifetimeHours} hours.
+        </p>
+      </Arrive>
+      <Arrive order={2} className="flex flex-wrap gap-2">
         <StartDemoButton>Try demo</StartDemoButton>
         {session === null ? null : (
           <Button asChild variant="outline">
-            <Link href={homeFor(session)}>Continue</Link>
+            <Link href={homeFor(session)}>
+              <ArrowRightIcon aria-hidden className="rtl:rotate-180" />
+              Continue
+            </Link>
           </Button>
         )}
-      </div>
-    </main>
+      </Arrive>
+      <Arrive order={3}>
+        <StageFacts facts={demoFacts(instance.demoLifetimeHours)} />
+      </Arrive>
+    </DemoStage>
   );
 }

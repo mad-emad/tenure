@@ -1,4 +1,5 @@
 "use client";
+import { AddCircleIcon } from "@solar-icons/react/linear/add-circle";
 import { CaseRoundIcon } from "@solar-icons/react/linear/case-round";
 import { useState } from "react";
 import { Page } from "@/components/shared/page";
@@ -42,7 +43,12 @@ export function HiringPage() {
     <Page>
       <PageHeader
         title="Hiring"
-        actions={<Button onClick={() => setCreating(true)}>Add candidate</Button>}
+        actions={
+          <Button onClick={() => setCreating(true)}>
+            <AddCircleIcon aria-hidden />
+            Add candidate
+          </Button>
+        }
       />
       <DataTable
         table={table}
@@ -53,7 +59,12 @@ export function HiringPage() {
         emptyState={{
           icon: CaseRoundIcon,
           title: "No candidates yet.",
-          action: <Button onClick={() => setCreating(true)}>Add candidate</Button>,
+          action: (
+            <Button onClick={() => setCreating(true)}>
+              <AddCircleIcon aria-hidden />
+              Add candidate
+            </Button>
+          ),
         }}
         filters={
           <div className="grid gap-3 sm:grid-cols-2">

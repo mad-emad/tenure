@@ -1,5 +1,7 @@
 "use client";
 
+import { TrashBinTrashIcon } from "@solar-icons/react/linear/trash-bin-trash";
+import { PenIcon } from "@solar-icons/react/linear/pen";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type ReactNode, useState } from "react";
@@ -114,10 +116,14 @@ export function CompanyDetailPage({ id }: { id: string }) {
           company.data === undefined ? undefined : (
             <>
               <Button variant="outline" onClick={() => setDeleting(true)}>
+                <TrashBinTrashIcon aria-hidden />
                 Delete
               </Button>
               <Button asChild>
-                <Link href={routes.admin.companyEdit(id)}>Edit</Link>
+                <Link href={routes.admin.companyEdit(id)}>
+                  <PenIcon aria-hidden />
+                  Edit
+                </Link>
               </Button>
             </>
           )

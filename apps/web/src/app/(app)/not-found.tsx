@@ -1,3 +1,4 @@
+import { Home2Icon } from "@solar-icons/react/linear/home-2";
 import Link from "next/link";
 import { Wordmark } from "@/components/shared/wordmark";
 import { Button } from "@/components/ui/button";
@@ -14,7 +15,10 @@ export default async function SignedInNotFound() {
       <h1 className="text-2xl font-semibold">Page not found</h1>
       <p className="text-sm text-muted-foreground">The page you are looking for does not exist.</p>
       <Button asChild variant="outline">
-        <Link href={session === null ? routes.signIn : homeFor(session)}>Go home</Link>
+        <Link href={session === null ? routes.signIn : homeFor(session)}>
+          <Home2Icon aria-hidden />
+          Go home
+        </Link>
       </Button>
     </div>
   );

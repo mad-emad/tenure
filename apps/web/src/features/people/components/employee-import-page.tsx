@@ -1,5 +1,7 @@
 "use client";
 
+import { ImportIcon } from "@solar-icons/react/linear/import";
+import { CloseCircleIcon } from "@solar-icons/react/linear/close-circle";
 import { FileIcon } from "@solar-icons/react/linear/file";
 import { DownloadMinimalisticIcon } from "@solar-icons/react/linear/download-minimalistic";
 import { useRouter } from "next/navigation";
@@ -195,6 +197,7 @@ export function EmployeeImportPage() {
           <PreviewTable preview={result} />
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             <Button variant="outline" onClick={() => router.push(routes.admin.employees)}>
+              <CloseCircleIcon aria-hidden />
               Cancel
             </Button>
             <Button
@@ -202,6 +205,7 @@ export function EmployeeImportPage() {
               disabled={result.withErrors > 0 || result.rows.length === 0}
               onClick={() => void confirm()}
             >
+              <ImportIcon aria-hidden />
               Import
             </Button>
           </div>

@@ -1,4 +1,5 @@
 "use client";
+import { UploadIcon } from "@solar-icons/react/linear/upload";
 import { DocumentTextIcon } from "@solar-icons/react/linear/document-text";
 import Link from "next/link";
 import { useState } from "react";
@@ -134,6 +135,7 @@ function TypeCard({
         <h3 className="font-semibold">{item.typeName}</h3>
         {item.canUpload && type ? (
           <Button variant="outline" onClick={() => setOpen(true)}>
+            <UploadIcon aria-hidden />
             {latest ? "Replace" : "Upload"}
           </Button>
         ) : null}

@@ -1,4 +1,8 @@
 "use client";
+import { UserCheckRoundedIcon } from "@solar-icons/react/linear/user-check-rounded";
+import { TrashBinTrashIcon } from "@solar-icons/react/linear/trash-bin-trash";
+import { PenIcon } from "@solar-icons/react/linear/pen";
+import { ClipboardAddIcon } from "@solar-icons/react/linear/clipboard-add";
 import { useState, type ComponentType, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -63,6 +67,7 @@ export function CandidatePage({
         <h2 className="font-semibold">Tasks ({tasks.length})</h2>
         {can.addTask ? (
           <Button variant="outline" onClick={() => setDialog("task")}>
+            <ClipboardAddIcon aria-hidden />
             {tasks.length ? "Add task" : "Start preboarding"}
           </Button>
         ) : null}
@@ -130,14 +135,21 @@ function CandidateHeader({
       description={candidate.jobTitle + " · " + label(candidate.stage)}
       actions={
         <>
-          {can.hire ? <Button onClick={() => setDialog("hire")}>Hire</Button> : null}
+          {can.hire ? (
+            <Button onClick={() => setDialog("hire")}>
+              <UserCheckRoundedIcon aria-hidden />
+              Hire
+            </Button>
+          ) : null}
           {can.edit ? (
             <Button variant="outline" onClick={() => setDialog("edit")}>
+              <PenIcon aria-hidden />
               Edit
             </Button>
           ) : null}
           {can.delete ? (
             <Button variant="ghost" onClick={() => setDialog("delete")}>
+              <TrashBinTrashIcon aria-hidden />
               Delete
             </Button>
           ) : null}

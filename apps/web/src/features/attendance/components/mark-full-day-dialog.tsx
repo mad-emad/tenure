@@ -1,5 +1,6 @@
 "use client";
 
+import { CheckCircleIcon } from "@solar-icons/react/linear/check-circle";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -50,6 +51,7 @@ function Results({ result, onClose }: { result: MarkFullDayResponse; onClose: ()
           </ul>
         )}
         <Button className="self-end" onClick={onClose}>
+          <CheckCircleIcon aria-hidden />
           Done
         </Button>
       </DialogContent>
