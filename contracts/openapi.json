@@ -532,7 +532,7 @@
 {
 "name": "scope",
 "in": "query",
-"description": "Who a leave policy or an announcement applies to, evaluated live (03-data-model.md DM-80,\r\nDM-130). The named ids are companies, departments or employees.",
+"description": "Who a leave policy or an announcement applies to, evaluated live (03-data-model.md DM-80,\nDM-130). The named ids are companies, departments or employees.",
 "required": true,
 "schema": {
 "enum": [
@@ -29342,7 +29342,7 @@
 }
 },
 "additionalProperties": false,
-"description": "The whole About page, in the order it is shown (ORG-40): the hero image and text, the mission,\r\nthe values, the milestones by year then title (ORG-42) and the board members by role order\r\nthen name (ORG-43). There is no limit on milestones, so the page shows them all."
+"description": "The whole About page, in the order it is shown (ORG-40): the hero image and text, the mission,\nthe values, the milestones by year then title (ORG-42) and the board members by role order\nthen name (ORG-43). There is no limit on milestones, so the page shows them all."
 },
 "AcceptInvitationRequest": {
 "required": [
@@ -30458,7 +30458,7 @@
 "department",
 "employees"
 ],
-"description": "Who a leave policy or an announcement applies to, evaluated live (03-data-model.md DM-80,\r\nDM-130). The named ids are companies, departments or employees."
+"description": "Who a leave policy or an announcement applies to, evaluated live (03-data-model.md DM-80,\nDM-130). The named ids are companies, departments or employees."
 },
 "AuditChangeItem": {
 "required": [
@@ -31166,7 +31166,7 @@
 }
 },
 "additionalProperties": false,
-"description": "The fields of a company that adding and editing send (02-rules/organization.md ORG-10). One\r\nrecord for both, because the full form page that sends them is one form (UI-45)."
+"description": "The fields of a company that adding and editing send (02-rules/organization.md ORG-10). One\nrecord for both, because the full form page that sends them is one form (UI-45)."
 },
 "CompanyResponse": {
 "required": [
@@ -31255,7 +31255,7 @@
 }
 },
 "additionalProperties": false,
-"description": "The full company record, which only Admins read (ORG-14): every field of ORG-10, the logo and\r\nthe number of people whose employment has not ended (ORG-16)."
+"description": "The full company record, which only Admins read (ORG-14): every field of ORG-10, the logo and\nthe number of people whose employment has not ended (ORG-16)."
 },
 "CompletePasswordResetRequest": {
 "required": [
@@ -31622,7 +31622,7 @@
 }
 },
 "additionalProperties": false,
-"description": "One attendance correction with the day's current punches beside the proposed ones, who may\r\ndecide it while it waits, and the actions the caller may take (02-rules/attendance.md ATT-53,\r\nATT-57; 05-architecture.md API-25)."
+"description": "One attendance correction with the day's current punches beside the proposed ones, who may\ndecide it while it waits, and the actions the caller may take (02-rules/attendance.md ATT-53,\nATT-57; 05-architecture.md API-25)."
 },
 "CorrectionResponseActions": {
 "required": [
@@ -32316,7 +32316,7 @@
 }
 },
 "additionalProperties": false,
-"description": "One date of a person's attendance as the day calculator labels it (ATT-20 to ATT-27). The\r\nstatus is never supplied by a client."
+"description": "One date of a person's attendance as the day calculator labels it (ATT-20 to ATT-27). The\nstatus is never supplied by a client."
 },
 "DemoCounts": {
 "required": [
@@ -32579,7 +32579,7 @@
 }
 },
 "additionalProperties": false,
-"description": "Document type payload for creating and editing, including its ordered custom field list\r\n(02-rules/documents.md DOC-02, DOC-03; cross-cutting.md X-70 to X-72)."
+"description": "Document type payload for creating and editing, including its ordered custom field list\n(02-rules/documents.md DOC-02, DOC-03; cross-cutting.md X-70 to X-72)."
 },
 "DocumentTypeRequestFieldInput": {
 "required": [
@@ -32767,7 +32767,7 @@
 }
 },
 "additionalProperties": false,
-"description": "The directory card, the one level of a person anyone signed in may read (PPL-60,\r\n04-security.md AUTHZ-28): exactly these fields."
+"description": "The directory card, the one level of a person anyone signed in may read (PPL-60,\n04-security.md AUTHZ-28): exactly these fields."
 },
 "EmployeeDocumentStatus": {
 "enum": [
@@ -33376,7 +33376,7 @@
 }
 },
 "additionalProperties": false,
-"description": "A category as creating and editing take it: its fields and its whole list of custom fields in\r\ndisplay order (02-rules/expenses.md EXP-01, EXP-02; cross-cutting.md X-70 to X-72)."
+"description": "A category as creating and editing take it: its fields and its whole list of custom fields in\ndisplay order (02-rules/expenses.md EXP-01, EXP-02; cross-cutting.md X-70 to X-72)."
 },
 "ExpenseCategoryRequestFieldInput": {
 "required": [
@@ -33660,7 +33660,7 @@
 }
 },
 "additionalProperties": false,
-"description": "A request as filing and editing take it: its title and its whole item list\r\n(02-rules/expenses.md EXP-11, EXP-12, EXP-14). Receipts are added to a saved item through\r\ntheir own endpoint, because one upload is one body (04-security.md SEC-44)."
+"description": "A request as filing and editing take it: its title and its whole item list\n(02-rules/expenses.md EXP-11, EXP-12, EXP-14). Receipts are added to a saved item through\ntheir own endpoint, because one upload is one body (04-security.md SEC-44)."
 },
 "ExpenseRequestInputItemInput": {
 "required": [
@@ -33944,7 +33944,7 @@
 }
 },
 "additionalProperties": false,
-"description": "One expense request with its items, the total computed when read (EXP-13), who decided and\r\npaid it, who it waits for, and the actions the caller may take (EXP-14 to EXP-25,\r\n05-architecture.md API-25). `PaidOn` is the organization-local date of the paid instant\r\n(EXP-23, X-06); a decision or payment with no person was taken automatically (X-47)."
+"description": "One expense request with its items, the total computed when read (EXP-13), who decided and\npaid it, who it waits for, and the actions the caller may take (EXP-14 to EXP-25,\n05-architecture.md API-25). `PaidOn` is the organization-local date of the paid instant\n(EXP-23, X-06); a decision or payment with no person was taken automatically (X-47)."
 },
 "ExpenseRequestResponseActions": {
 "required": [
@@ -35150,7 +35150,7 @@
 }
 },
 "additionalProperties": false,
-"description": "A colleague's occasion as day and month only: never a year, an age or a number of years\r\n(DASH-26, AUTHZ-33, D66)."
+"description": "A colleague's occasion as day and month only: never a year, an age or a number of years\n(DASH-26, AUTHZ-33, D66)."
 },
 "GetMyHomeRequestCount": {
 "required": [
@@ -35220,7 +35220,7 @@
 }
 },
 "additionalProperties": false,
-"description": "int? Response.WaitingForYou is null for a person with no direct reports;\r\nint Response.FeedbackRequests counts the candidate tasks waiting for the caller's feedback.\r\nDateOnly Response.Today is the organization's date, so the page's other cards (holidays, who\r\nis away) count from the same day as the API."
+"description": "int? Response.WaitingForYou is null for a person with no direct reports;\nint Response.FeedbackRequests counts the candidate tasks waiting for the caller's feedback.\nDateOnly Response.Today is the organization's date, so the page's other cards (holidays, who\nis away) count from the same day as the API."
 },
 "GetMyLeaveBalancesResponse": {
 "required": [
@@ -35344,7 +35344,7 @@
 }
 },
 "additionalProperties": false,
-"description": "One person. `ManagerId` is null for a root: no manager, a manager whose employment has\r\nended, or a manager the filter leaves out (ORG-36, ORG-37). `DirectReports` counts\r\nevery direct report, whatever the filter (ORG-33)."
+"description": "One person. `ManagerId` is null for a root: no manager, a manager whose employment has\nended, or a manager the filter leaves out (ORG-36, ORG-37). `DirectReports` counts\nevery direct report, whatever the filter (ORG-33)."
 },
 "GetPersonAttendanceCan": {
 "required": [
@@ -35789,7 +35789,7 @@
 }
 },
 "additionalProperties": false,
-"description": "The fields of \"Add person\" (PersonDetailsRequest plus the work email, shift and invitation),\r\nwith exactly its limits (HIRE-42)."
+"description": "The fields of \"Add person\" (PersonDetailsRequest plus the work email, shift and invitation),\nwith exactly its limits (HIRE-42)."
 },
 "HireCandidateResponse": {
 "required": [
@@ -35911,7 +35911,7 @@
 }
 },
 "additionalProperties": false,
-"description": "A holiday set as creating and editing take it: its fields, its whole holiday list and the\r\nshifts it is linked to (02-rules/shifts-and-holidays.md SHF-30 to SHF-32)."
+"description": "A holiday set as creating and editing take it: its fields, its whole holiday list and the\nshifts it is linked to (02-rules/shifts-and-holidays.md SHF-30 to SHF-32)."
 },
 "HolidaySetRequestHolidayInput": {
 "required": [
@@ -36026,7 +36026,7 @@
 }
 },
 "additionalProperties": false,
-"description": "The form of every image endpoint of the module: one uploaded file, or in a demo organization\r\nthe key of a built-in sample (X-61, X-64, 04-security.md SEC-53)."
+"description": "The form of every image endpoint of the module: one uploaded file, or in a demo organization\nthe key of a built-in sample (X-61, X-64, 04-security.md SEC-53)."
 },
 "ImportIssue": {
 "required": [
@@ -36163,7 +36163,7 @@
 }
 },
 "additionalProperties": false,
-"description": "Shared non-pay terms for creating or updating a job offer (HIRE-20, HIRE-21, AUTHZ-34). Basic\r\nsalary and payment method are never accepted here; they live exclusively on\r\n`/api/v1/job-offers/{id}/pay`."
+"description": "Shared non-pay terms for creating or updating a job offer (HIRE-20, HIRE-21, AUTHZ-34). Basic\nsalary and payment method are never accepted here; they live exclusively on\n`/api/v1/job-offers/{id}/pay`."
 },
 "JobOfferPayResponse": {
 "required": [
@@ -36197,7 +36197,7 @@
 }
 },
 "additionalProperties": false,
-"description": "A job offer's pay terms, exposed only through `/api/v1/job-offers/{id}/pay` to holders\r\nof the compensation permission (HIRE-21, AUTHZ-34)."
+"description": "A job offer's pay terms, exposed only through `/api/v1/job-offers/{id}/pay` to holders\nof the compensation permission (HIRE-21, AUTHZ-34)."
 },
 "JobOfferResponse": {
 "required": [
@@ -36314,7 +36314,7 @@
 }
 },
 "additionalProperties": false,
-"description": "A job offer without its pay fields (HIRE-21, AUTHZ-34): basic salary and payment method are\r\nread and set only through `/api/v1/job-offers/{id}/pay`."
+"description": "A job offer without its pay fields (HIRE-21, AUTHZ-34): basic salary and payment method are\nread and set only through `/api/v1/job-offers/{id}/pay`."
 },
 "JobOfferStatus": {
 "enum": [
@@ -36560,7 +36560,7 @@
 }
 },
 "additionalProperties": false,
-"description": "A policy the person is in scope of, with the figures and history of its balance for a paid\r\npolicy (LEAVE-34, LEAVE-35); an unpaid policy has none (LEAVE-03)."
+"description": "A policy the person is in scope of, with the figures and history of its balance for a paid\npolicy (LEAVE-34, LEAVE-35); an unpaid policy has none (LEAVE-03)."
 },
 "LeavePolicyRef": {
 "required": [
@@ -37024,7 +37024,7 @@
 }
 },
 "additionalProperties": false,
-"description": "How an issued link reached the person (04-security.md SEC-22, 08-self-hosting.md HOST-72):\r\n`email` with no link, or `link` with the link to copy and its expiry."
+"description": "How an issued link reached the person (04-security.md SEC-22, 08-self-hosting.md HOST-72):\n`email` with no link, or `link` with the link to copy and its expiry."
 },
 "LinkDeliveryKind": {
 "enum": [
@@ -37354,7 +37354,7 @@
 }
 },
 "additionalProperties": false,
-"description": "One row of the register. It carries every field the edit dialog shows, the description\r\nincluded, so editing from the list never blanks one (AST-12)."
+"description": "One row of the register. It carries every field the edit dialog shows, the description\nincluded, so editing from the list never blanks one (AST-12)."
 },
 "ListAssetTypeOptionsItem": {
 "required": [
@@ -38836,7 +38836,7 @@
 }
 },
 "additionalProperties": false,
-"description": "One request; DateOnly? Item.EmploymentEndsOn is the requester's end date while it waits\r\n(02-rules/people.md PPL-83)."
+"description": "One request; DateOnly? Item.EmploymentEndsOn is the requester's end date while it waits\n(02-rules/people.md PPL-83)."
 },
 "LoanListItem": {
 "required": [
@@ -38946,7 +38946,7 @@
 }
 },
 "additionalProperties": false,
-"description": "A loan's terms as asking for one and editing it while it waits take them: an active type, an\r\namount and a reason (LOAN-10, LOAN-11). It names no person: a loan is always the caller's\r\nown (04-security.md ISO-03)."
+"description": "A loan's terms as asking for one and editing it while it waits take them: an active type, an\namount and a reason (LOAN-10, LOAN-11). It names no person: a loan is always the caller's\nown (04-security.md ISO-03)."
 },
 "LoanResponse": {
 "required": [
@@ -39048,7 +39048,7 @@
 }
 },
 "additionalProperties": false,
-"description": "One loan with who decided it (none when approved automatically, X-47), who may decide it while\r\nit waits, and the actions the caller may take (LOAN-10 to LOAN-19, 05-architecture.md API-25)."
+"description": "One loan with who decided it (none when approved automatically, X-47), who may decide it while\nit waits, and the actions the caller may take (LOAN-10 to LOAN-19, 05-architecture.md API-25)."
 },
 "LoanResponseActions": {
 "required": [
@@ -39481,7 +39481,7 @@
 }
 },
 "additionalProperties": false,
-"description": "The signed-in person's Resignation view (EXIT-30): only their own resignations, never a\r\ntermination about them."
+"description": "The signed-in person's Resignation view (EXIT-30): only their own resignations, never a\ntermination about them."
 },
 "NamedReference": {
 "required": [
@@ -39909,7 +39909,7 @@ null
 }
 },
 "additionalProperties": false,
-"description": "The organization's settings as the Admin's settings page shows them (ORG-02 to ORG-06).\r\n`CanChangeCurrency` is false while any amount exists (ORG-04)."
+"description": "The organization's settings as the Admin's settings page shows them (ORG-02 to ORG-06).\n`CanChangeCurrency` is false while any amount exists (ORG-04)."
 },
 "PagedResponseOfAnnouncementCommentResponse": {
 "required": [
@@ -41048,7 +41048,7 @@ null
 }
 },
 "additionalProperties": false,
-"description": "The person a pay structure or preview belongs to, with the employment facts the preview shows\r\nand needs (COMP-30, COMP-34, COMP-35)."
+"description": "The person a pay structure or preview belongs to, with the employment facts the preview shows\nand needs (COMP-30, COMP-34, COMP-35)."
 },
 "PayslipPreviewResponse": {
 "required": [
@@ -41089,7 +41089,7 @@ null
 }
 },
 "additionalProperties": false,
-"description": "The payslip preview of the current month, computed from the pay structure as it is now and\r\nnever stored (COMP-30 to COMP-35). Preview? PayslipPreviewResponse.Figures is null when employment ended before\r\nthe month began; DateOnly? PayslipPreviewResponse.EmploymentEndedOn then says when (COMP-35)."
+"description": "The payslip preview of the current month, computed from the pay structure as it is now and\nnever stored (COMP-30 to COMP-35). Preview? PayslipPreviewResponse.Figures is null when employment ended before\nthe month began; DateOnly? PayslipPreviewResponse.EmploymentEndedOn then says when (COMP-35)."
 },
 "PayslipPreviewResponsePreview": {
 "required": [
@@ -41156,7 +41156,7 @@ null
 }
 },
 "additionalProperties": false,
-"description": "The lines and totals of COMP-31. bool Preview.DeductionsExceedGross shows the warning of\r\nCOMP-33; bool Preview.PartialMonth the note that no proration is applied (COMP-34)."
+"description": "The lines and totals of COMP-31. bool Preview.DeductionsExceedGross shows the warning of\nCOMP-33; bool Preview.PartialMonth the note that no proration is applied (COMP-34)."
 },
 "PayStructureResponse": {
 "required": [
@@ -41189,7 +41189,7 @@ null
 }
 },
 "additionalProperties": false,
-"description": "One person's pay structure: basic salary, payment method and component assignments with each\r\nline's amount (COMP-10, COMP-11), and whether the caller may change it (COMP-12, X-48). Returned\r\nonly to the person or a holder of the compensation permission (COMP-20, COMP-21)."
+"description": "One person's pay structure: basic salary, payment method and component assignments with each\nline's amount (COMP-10, COMP-11), and whether the caller may change it (COMP-12, X-48). Returned\nonly to the person or a holder of the compensation permission (COMP-20, COMP-21)."
 },
 "PayStructureResponseActions": {
 "required": [
@@ -41594,7 +41594,7 @@ null
 }
 },
 "additionalProperties": false,
-"description": "One leave policy as reading, creating and editing it return it. bool PolicyResponse.TypeLocked says\r\nthe policy has requests or adjustments, so its type can no longer change (LEAVE-05)."
+"description": "One leave policy as reading, creating and editing it return it. bool PolicyResponse.TypeLocked says\nthe policy has requests or adjustments, so its type can no longer change (LEAVE-05)."
 },
 "PraiseBadge": {
 "enum": [
@@ -42254,7 +42254,7 @@ null
 }
 },
 "additionalProperties": false,
-"description": "One record comment as an Admin reads it (PPL-70 to PPL-73): the stored text with its mention\r\ntokens, the current names of the people it mentions (X-83), and what the caller may do."
+"description": "One record comment as an Admin reads it (PPL-70 to PPL-73): the stored text with its mention\ntokens, the current names of the people it mentions (X-83), and what the caller may do."
 },
 "RecordJobOfferAnswerRequest": {
 "required": [
@@ -42495,7 +42495,7 @@ null
 }
 },
 "additionalProperties": false,
-"description": "One waiting request as a card line: what it is, when it was filed, and the facts that tell it\r\napart. string RequestSummary.Title is the leave policy, the correction's reason, the expense title, the\r\nloan type or the document type; empty for a resignation. A correction's date is both\r\nDateOnly? RequestSummary.StartDate and DateOnly? RequestSummary.EndDate; a resignation's last working day is\r\nDateOnly? RequestSummary.EndDate. decimal? RequestSummary.Amount is an expense claim's total or a loan's amount."
+"description": "One waiting request as a card line: what it is, when it was filed, and the facts that tell it\napart. string RequestSummary.Title is the leave policy, the correction's reason, the expense title, the\nloan type or the document type; empty for a resignation. A correction's date is both\nDateOnly? RequestSummary.StartDate and DateOnly? RequestSummary.EndDate; a resignation's last working day is\nDateOnly? RequestSummary.EndDate. decimal? RequestSummary.Amount is an expense claim's total or a loan's amount."
 },
 "ReturnAssetFromMaintenanceRequest": {
 "type": "object",
@@ -42617,7 +42617,7 @@ null
 }
 },
 "additionalProperties": false,
-"description": "One salary component with the number of people it is assigned to: names, kinds and counts\r\ncarry no one's pay (COMP-02, COMP-05)."
+"description": "One salary component with the number of people it is assigned to: names, kinds and counts\ncarry no one's pay (COMP-02, COMP-05)."
 },
 "SendAssetToMaintenanceRequest": {
 "type": "object",
@@ -43021,7 +43021,7 @@ null
 "violet",
 "pink"
 ],
-"description": "The eight named colours a person picks for a shift, a leave policy, an expense category or an\r\nasset type (10-interface.md §2.4; 03-data-model.md DM-20). Shared by those modules."
+"description": "The eight named colours a person picks for a shift, a leave policy, an expense category or an\nasset type (10-interface.md §2.4; 03-data-model.md DM-20). Shared by those modules."
 },
 "TeamDay": {
 "required": [
@@ -43056,7 +43056,7 @@ null
 }
 },
 "additionalProperties": false,
-"description": "Today's label of one direct report. For TeamDayStatus.HalfDayLeave,\r\nDayHalf? TeamDay.LeaveHalf is the half on leave and TeamDayStatus? TeamDay.OtherHalf the attendance of the\r\nother half; both are null otherwise."
+"description": "Today's label of one direct report. For TeamDayStatus.HalfDayLeave,\nDayHalf? TeamDay.LeaveHalf is the half on leave and TeamDayStatus? TeamDay.OtherHalf the attendance of the\nother half; both are null otherwise."
 },
 "TeamDayStatus": {
 "enum": [
