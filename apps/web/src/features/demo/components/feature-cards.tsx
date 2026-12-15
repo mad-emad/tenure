@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 // an accent colour that the deck's styles turn into a soft corner light with a patch of dots
 // (stage.css). They are decorative: the deck is hidden from screen readers. A narrow card (a phone) leaves out its side detail.
 
-export type Accent = "blue" | "emerald" | "amber" | "violet" | "cyan";
+type Accent = "blue" | "emerald" | "amber" | "violet" | "cyan";
 
 type Feature = {
   title: string;
