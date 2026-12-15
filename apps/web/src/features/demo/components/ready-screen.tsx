@@ -18,7 +18,7 @@ function PersonCard({
   onEnter: (person: DemoPersonKey) => void;
 }) {
   return (
-    <li className="flex flex-col gap-4 rounded-lg border bg-card p-5 shadow-card">
+    <li className="flex flex-col gap-4 rounded-xl bg-card p-5">
       <div className="flex items-center gap-3">
         <Avatar name={card.name} pictureUrl={null} size={40} decorative />
         <div className="min-w-0">

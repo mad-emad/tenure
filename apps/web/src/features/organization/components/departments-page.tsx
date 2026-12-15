@@ -1,5 +1,6 @@
 "use client";
 
+import { Buildings2Icon } from "@solar-icons/react/linear/buildings-2";
 import { useState } from "react";
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table/data-table";
 import { useTableState } from "@/components/shared/data-table/use-table-state";
@@ -38,7 +39,7 @@ export function DepartmentsPage() {
         query={departments}
         table={table}
         searchLabel="Search departments"
-        emptyState={{ title: "No departments yet", action: addButton }}
+        emptyState={{ icon: Buildings2Icon, title: "No departments yet", action: addButton }}
         rowActions={(d) => [
           { label: "Edit", onSelect: () => setEditing(d) },
           { label: "Assign people", onSelect: () => setAssigning(d) },

@@ -1,6 +1,9 @@
 "use client";
 
-import { PencilIcon, PlusIcon, Trash2Icon } from "lucide-react";
+import { WalletMoneyIcon } from "@solar-icons/react/linear/wallet-money";
+import { AddIcon } from "@solar-icons/react/linear/add";
+import { PenIcon } from "@solar-icons/react/linear/pen";
+import { TrashBinMinimalisticIcon } from "@solar-icons/react/linear/trash-bin-minimalistic";
 import { useState } from "react";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { DetailList } from "@/components/shared/detail-list";
@@ -8,7 +11,7 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { Money } from "@/components/shared/format";
 import { notify } from "@/components/shared/notify";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { SectionCard } from "@/components/shared/section-card";
 import { IconButton } from "@/components/ui/icon-button";
 import {
   Table,
@@ -86,10 +89,10 @@ function ComponentsTable({
                 <TableCell className="text-end">
                   <div className="inline-flex items-center justify-end gap-1">
                     <IconButton label={`Edit ${item.name}`} onClick={() => onEdit(item)}>
-                      <PencilIcon aria-hidden />
+                      <PenIcon aria-hidden />
                     </IconButton>
                     <IconButton label={`Remove ${item.name}`} onClick={() => onRemove(item)}>
-                      <Trash2Icon aria-hidden />
+                      <TrashBinMinimalisticIcon aria-hidden />
                     </IconButton>
                   </div>
                 </TableCell>
@@ -172,62 +175,53 @@ export function PayStructureView({ structure }: { structure: PayStructureRespons
 
   return (
     <div className="flex flex-col gap-4">
-      <Card>
-        <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-2">
-          <div className="flex flex-col gap-1">
-            <CardTitle>Base pay</CardTitle>
-            {canEdit ? (
-              <CardDescription>Changes apply from now; no past figures are kept.</CardDescription>
-            ) : null}
-          </div>
-          {canEdit ? (
-            <Button variant="outline" size="sm" onClick={() => setDialog({ kind: "editBase" })}>
+      <SectionCard
+        title="Base pay"
+        description={canEdit ? "Changes apply from now; no past figures are kept." : undefined}
+        action={
+          canEdit ? (
+            <Button variant="outline" onClick={() => setDialog({ kind: "editBase" })}>
               Edit base pay
             </Button>
-          ) : null}
-        </CardHeader>
-        <CardContent>
-          <DetailList rows={rows} />
-        </CardContent>
-      </Card>
+          ) : null
+        }
+      >
+        <DetailList rows={rows} />
+      </SectionCard>
 
-      <Card>
-        <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-2">
-          <div className="flex flex-col gap-1">
-            <CardTitle>Salary components</CardTitle>
-            <CardDescription>
-              Earnings, deductions and benefits attached to this pay structure.
-            </CardDescription>
-          </div>
-          {canEdit ? (
-            <Button size="sm" onClick={() => setDialog({ kind: "add" })}>
-              <PlusIcon aria-hidden />
+      <SectionCard
+        title="Salary components"
+        description="Earnings, deductions and benefits attached to this pay structure."
+        action={
+          canEdit ? (
+            <Button onClick={() => setDialog({ kind: "add" })}>
+              <AddIcon aria-hidden />
               Add component
             </Button>
-          ) : null}
-        </CardHeader>
-        <CardContent>
-          {structure.components.length === 0 ? (
-            <EmptyState
-              title="No salary components assigned."
-              action={
-                canEdit ? (
-                  <Button variant="outline" onClick={() => setDialog({ kind: "add" })}>
-                    Add component
-                  </Button>
-                ) : undefined
-              }
-            />
-          ) : (
-            <ComponentsTable
-              components={structure.components}
-              canEdit={canEdit}
-              onEdit={(assignment) => setDialog({ kind: "editAssignment", assignment })}
-              onRemove={(assignment) => setDialog({ kind: "removeAssignment", assignment })}
-            />
-          )}
-        </CardContent>
-      </Card>
+          ) : null
+        }
+      >
+        {structure.components.length === 0 ? (
+          <EmptyState
+            icon={WalletMoneyIcon}
+            title="No salary components assigned."
+            action={
+              canEdit ? (
+                <Button variant="outline" onClick={() => setDialog({ kind: "add" })}>
+                  Add component
+                </Button>
+              ) : undefined
+            }
+          />
+        ) : (
+          <ComponentsTable
+            components={structure.components}
+            canEdit={canEdit}
+            onEdit={(assignment) => setDialog({ kind: "editAssignment", assignment })}
+            onRemove={(assignment) => setDialog({ kind: "removeAssignment", assignment })}
+          />
+        )}
+      </SectionCard>
 
       <PayStructureDialogs
         structure={structure}

@@ -1,4 +1,5 @@
 "use client";
+import { DocumentTextIcon } from "@solar-icons/react/linear/document-text";
 import { useState } from "react";
 import { Page } from "@/components/shared/page";
 import { PageHeader } from "@/components/shared/page-header";
@@ -118,7 +119,7 @@ export function EmployeeDocumentsPage() {
         getRowId={(item) => item.documentId ?? item.employeeId + "-" + item.documentTypeId}
         searchLabel="Search by employee name or number"
         filters={<Filters table={table} />}
-        emptyState={{ title: "No documents in this tab." }}
+        emptyState={{ icon: DocumentTextIcon, title: "No documents in this tab." }}
         {...(tab === "required"
           ? {
               rowActions: (item: Item) => [

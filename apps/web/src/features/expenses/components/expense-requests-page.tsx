@@ -10,7 +10,7 @@ import { ExpenseRequestsTable } from "./expense-requests-table";
 
 export function ExpenseRequestsPage({ organization = false }: { organization?: boolean }) {
   return (
-    <Page variant="wide">
+    <Page>
       <PageHeader
         title={organization ? "Expense requests" : "My expenses"}
         tabs={organization ? <RouteTabs of={routes.admin.expenses} /> : undefined}

@@ -1,4 +1,5 @@
 "use client";
+import { FolderIcon } from "@solar-icons/react/linear/folder";
 import { ErrorState } from "@/components/shared/error-state";
 import { CardSkeleton } from "@/components/shared/skeletons";
 import { useState } from "react";
@@ -187,7 +188,10 @@ export function DocumentTypesPage() {
           table={table}
           query={types}
           searchLabel="Search document types"
-          emptyState={{ title: "Add a folder and a document type to get started." }}
+          emptyState={{
+            icon: FolderIcon,
+            title: "Add a folder and a document type to get started.",
+          }}
           rowActions={(item) => [
             {
               label: "Edit type",

@@ -4,13 +4,6 @@ import { type UseFormReturn, useWatch } from "react-hook-form";
 import { DateField } from "@/components/shared/date-fields";
 import { Field, FormError } from "@/components/shared/field";
 import { Button } from "@/components/ui/button";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import type { ExpenseCategoryResponse } from "@/lib/api/generated/model";
 import { useSession } from "@/lib/session/session-provider";
 import type { ExpenseFormPayload, ExpenseFormValues } from "../schemas";
@@ -25,41 +18,22 @@ function CategoryField({ form, categories, index }: ItemFieldsProps) {
   const prefix = `items.${index}` as const;
   return (
     <Field
-      variant="custom"
+      variant="select"
       control={form.control}
       name={`${prefix}.categoryId`}
       label="Category"
       required
-      render={(field, control) => (
-        <Select
-          name={field.name}
-          value={field.value}
-          onValueChange={(id) => {
-            field.onChange(id);
-            const fields = categories.find((option) => option.id === id)?.fields ?? [];
-            form.setValue(
-              `${prefix}.values`,
-              fields.map((definition) => ({
-                fieldId: definition.id,
-                value: "",
-              })),
-              { shouldDirty: true },
-            );
-            form.clearErrors(`${prefix}.values`);
-          }}
-        >
-          <SelectTrigger {...control} ref={field.ref} onBlur={field.onBlur}>
-            <SelectValue placeholder="Choose a category" />
-          </SelectTrigger>
-          <SelectContent>
-            {categories.map((option) => (
-              <SelectItem key={option.id} value={option.id}>
-                {option.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      )}
+      options={categories.map((option) => ({ value: option.id, label: option.name }))}
+      placeholder="Choose a category"
+      onPick={(id) => {
+        const fields = categories.find((option) => option.id === id)?.fields ?? [];
+        form.setValue(
+          `${prefix}.values`,
+          fields.map((definition) => ({ fieldId: definition.id, value: "" })),
+          { shouldDirty: true },
+        );
+        form.clearErrors(`${prefix}.values`);
+      }}
     />
   );
 }

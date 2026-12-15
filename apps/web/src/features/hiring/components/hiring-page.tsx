@@ -1,4 +1,5 @@
 "use client";
+import { CaseRoundIcon } from "@solar-icons/react/linear/case-round";
 import { useState } from "react";
 import { Page } from "@/components/shared/page";
 import { PageHeader } from "@/components/shared/page-header";
@@ -50,6 +51,7 @@ export function HiringPage() {
         rowHref={(item) => routes.admin.candidate(item.id)}
         searchLabel="Search candidates by name or email"
         emptyState={{
+          icon: CaseRoundIcon,
           title: "No candidates yet.",
           action: <Button onClick={() => setCreating(true)}>Add candidate</Button>,
         }}

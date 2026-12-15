@@ -235,7 +235,7 @@ export function LoanDetailPage({ id }: { id: string }) {
         description={loan.employee.name}
         actions={<LoanActions loan={loan} onSelect={setDialog} />}
       />
-      <Card className="p-4 md:p-6">
+      <Card>
         <DetailList rows={detailRows(loan)} />
       </Card>
       <LoanDialogs loan={loan} dialog={dialog} onClose={() => setDialog(null)} />

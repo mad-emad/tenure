@@ -144,7 +144,7 @@ export function TaskCard({ task }: { task: Task }) {
   const remove = useDeleteCandidateTask();
   const refresh = useInvalidateHiring(task.candidateId);
   return (
-    <Card className="grid gap-3 p-4 wrap-anywhere">
+    <Card className="wrap-anywhere">
       <h3 className="font-semibold">{task.name}</h3>
       <p className="text-sm text-muted-foreground">
         {label(task.status)} · <DateText value={task.startsOn} show="range" end={task.endsOn} />

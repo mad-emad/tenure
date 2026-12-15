@@ -1,5 +1,6 @@
 "use client";
 
+import { BillListIcon } from "@solar-icons/react/linear/bill-list";
 import { useId, useState } from "react";
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table/data-table";
 import { SelectFilter } from "@/components/shared/data-table/select-filter";
@@ -194,7 +195,7 @@ export function ExpenseRequestsTable({ scope, employeeId }: { scope: Scope; empl
       query={query}
       table={table}
       searchLabel={scope === "mine" ? "Search request titles" : "Search titles or people"}
-      emptyState={{ title: "No expense requests yet." }}
+      emptyState={{ icon: BillListIcon, title: "No expense requests yet." }}
       rowName={(row) => row.title}
       rowHref={(row) => routes.expense(row.id)}
       filters={

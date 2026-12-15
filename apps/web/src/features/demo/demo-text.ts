@@ -37,6 +37,13 @@ export function timeLeft(expiresAt: string, now: Date): { text: string; soon: bo
   return { text: durationText(minutes), soon: minutes < 15 };
 }
 
+/** The time left as a running clock, "07:47:12", never below zero (the bar's menu on a tablet). */
+export function clockText(expiresAt: string, now: Date): string {
+  const seconds = Math.max(0, Math.floor((Date.parse(expiresAt) - now.getTime()) / 1000));
+  const parts = [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60];
+  return parts.map((part) => String(part).padStart(2, "0")).join(":");
+}
+
 /** "It will be deleted at 16:42 (in 4 hours)." in the visitor's own time (§2.4). */
 export function deletionLine(expiresAt: string, now: Date, timeZone?: string): string {
   const at = new Intl.DateTimeFormat("en-GB", {

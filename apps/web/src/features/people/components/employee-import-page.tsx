@@ -1,6 +1,7 @@
 "use client";
 
-import { DownloadIcon } from "lucide-react";
+import { FileIcon } from "@solar-icons/react/linear/file";
+import { DownloadMinimalisticIcon } from "@solar-icons/react/linear/download-minimalistic";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -69,7 +70,7 @@ function RowOutcome({ row }: { row: PreviewEmployeeImportRow }) {
 
 function PreviewTable({ preview }: { preview: PreviewEmployeeImportResponse }) {
   if (preview.rows.length === 0) {
-    return <EmptyState title="The file has no rows to import." />;
+    return <EmptyState icon={FileIcon} title="The file has no rows to import." />;
   }
   return (
     <Table>
@@ -169,13 +170,13 @@ export function EmployeeImportPage() {
         actions={
           <Button variant="outline" asChild>
             <a href={getGetImportTemplateUrl()} download>
-              <DownloadIcon aria-hidden />
+              <DownloadMinimalisticIcon aria-hidden />
               Download template
             </a>
           </Button>
         }
       />
-      <Card className="gap-4 p-4 md:p-6">
+      <Card>
         <SourcePicker source={source} onPick={pick} />
         {preview.isPending && <p className="text-sm text-muted-foreground">Checking the file…</p>}
         {problems.length > 0 && (
@@ -187,7 +188,7 @@ export function EmployeeImportPage() {
         )}
       </Card>
       {result !== null && (
-        <Card className="gap-4 p-4 md:p-6">
+        <Card>
           <p className="text-sm">
             {result.toCreate} to add, {result.toUpdate} to update, {result.withErrors} with errors.
           </p>

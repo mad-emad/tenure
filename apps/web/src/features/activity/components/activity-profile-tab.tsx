@@ -4,7 +4,7 @@ import { CardSkeleton } from "@/components/shared/skeletons";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
 import { Button } from "@/components/ui/button";
-import { HistoryIcon } from "lucide-react";
+import { HistoryIcon } from "@solar-icons/react/linear/history";
 import { useListActivity } from "@/lib/api/generated/activity/activity";
 import { ActivityEntry } from "./activity-entry";
 

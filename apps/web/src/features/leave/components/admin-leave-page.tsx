@@ -8,7 +8,7 @@ import { LeaveRequestsTable } from "./leave-requests-table";
 
 export function AdminLeavePage() {
   return (
-    <Page variant="wide">
+    <Page>
       <PageHeader title="Leave requests" tabs={<RouteTabs of={routes.admin.leave} />} />
       <LeaveRequestsTable organization />
     </Page>

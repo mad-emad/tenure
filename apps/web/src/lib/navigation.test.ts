@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { locate, meets, navigationFor } from "./navigation";
+import { locate, meets, navigationFor, sidebarFor } from "./navigation";
 import type { Capabilities } from "./session/session";
 
 const employee: Capabilities = {
@@ -75,5 +75,35 @@ describe("locate", () => {
 
   it("finds nothing for a page outside the navigation", () => {
     expect(locate("/settings", sections)).toBeNull();
+  });
+});
+
+const rows = (capabilities: Capabilities) =>
+  sidebarFor(navigationFor(capabilities)).map((area) => ({
+    label: area.label,
+    rows: area.entries.map((entry) =>
+      entry.kind === "item" ? entry.item.label : `${entry.folder.label}/${entry.items.length}`,
+    ),
+  }));
+
+describe("sidebarFor", () => {
+  it("keeps Home alone and gathers each folder's entries under it", () => {
+    expect(rows(manager)).toEqual([
+      { label: null, rows: ["Home", "My HR/7", "Company/5", "My team/4"] },
+    ]);
+  });
+
+  it("heads only the Administration area", () => {
+    expect(rows(payrollAdmin).map((area) => area.label)).toEqual([null, "Administration"]);
+    expect(rows(payrollAdmin)[1]?.rows).toEqual([
+      "Dashboard",
+      "Workforce/3",
+      "Time and leave/4",
+      "Pay and expenses/3",
+      "Organization/2",
+      "Records/2",
+      "Audit trail",
+      "Settings",
+    ]);
   });
 });

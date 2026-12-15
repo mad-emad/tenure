@@ -1,37 +1,56 @@
 "use client";
 
-import { CalendarXIcon, FilePenIcon } from "lucide-react";
+import { PenNewSquareIcon } from "@solar-icons/react/linear/pen-new-square";
 import { useState } from "react";
-import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
 import { Page } from "@/components/shared/page";
 import { PageHeader } from "@/components/shared/page-header";
-import { PageSkeleton } from "@/components/shared/skeletons";
+import { CardNote, SectionCard } from "@/components/shared/section-card";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   useGetMyAttendance,
   useListMyAttendanceCorrections,
 } from "@/lib/api/generated/attendance/attendance";
-import type { DayResponse } from "@/lib/api/generated/model";
+import type { CurrentShiftResponse, DayResponse } from "@/lib/api/generated/model";
+import { formatCount } from "@/lib/format";
 import { CheckInCard } from "./check-in-card";
 import { CorrectionFormDialog } from "./correction-form-dialog";
 import { CorrectionLinks } from "./correction-links";
-import { DayList } from "./day-list";
-import { MonthSwitcher, useAttendanceMonth } from "./month-switcher";
-import { MyShift } from "./my-shift";
-import { ShiftLine } from "./shift-line";
-import { SummaryCards } from "./summary-cards";
+import { DayDialog } from "./day-dialog";
+import { MonthOverview } from "./month-overview";
+import { useAttendanceMonth } from "./month-switcher";
+import { HolidaysCard, ShiftCard } from "./my-shift";
 
-// My attendance (02-rules/attendance.md ATT-61): today's check-in, the chosen month's days and
-// summary, and the person's correction requests.
+// My attendance (02-rules/attendance.md ATT-61, 10-interface.md UI-58): today's check-in, the
+// chosen month as a calendar whose days open in a dialog, and a rail with the person's shift,
+// holidays and correction requests. The grid is the home page's: a main column and, from `xl`, a
+// rail; below `xl` the rail follows.
 export function MyAttendancePage() {
   const month = useAttendanceMonth();
   const attendance = useGetMyAttendance(month.range);
-  const corrections = useListMyAttendanceCorrections({ pageSize: 10 });
   const [correcting, setCorrecting] = useState<DayResponse | "new" | null>(null);
+  const [opened, setOpened] = useState<DayResponse | null>(null);
+
+  const header = (
+    <PageHeader
+      title="My attendance"
+      actions={
+        <Button variant="outline" onClick={() => setCorrecting("new")}>
+          <PenNewSquareIcon aria-hidden />
+          Request correction
+        </Button>
+      }
+    />
+  );
 
   if (attendance.isPending) {
-    return <PageSkeleton />;
+    return (
+      <Page busy>
+        {header}
+        <AttendanceSkeleton />
+      </Page>
+    );
   }
   if (attendance.isError) {
     return (
@@ -47,57 +66,33 @@ export function MyAttendancePage() {
   }
 
   const data = attendance.data;
-  const days = data.days.toReversed();
   return (
-    <Page variant="wide">
-      <PageHeader
-        title="My attendance"
-        actions={
-          <Button variant="outline" onClick={() => setCorrecting("new")}>
-            Request correction
-          </Button>
-        }
-      />
-      <div className="flex flex-col gap-6">
-        <CheckInCard today={data.today} />
-        <ShiftLine shift={data.shift} />
-        <section aria-labelledby="month-heading" className="flex flex-col gap-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 id="month-heading" className="text-lg font-semibold">
-              Days
-            </h2>
-            <MonthSwitcher month={month} />
-          </div>
-          <SummaryCards summary={data.summary} />
-          {days.length === 0 ? (
-            <EmptyState icon={CalendarXIcon} title="No days to show in this month." />
-          ) : (
-            <DayList
-              days={days}
-              action={{
-                label: "Request correction",
-                icon: <FilePenIcon aria-hidden />,
-                onSelect: setCorrecting,
-                // Work on a weekend day or a holiday counts (SHF-41, ATT-25); only a full-day
-                // leave day refuses a correction (ATT-51).
-                appliesTo: (day) => day.status !== "leave",
-              }}
-            />
-          )}
-        </section>
-        <section aria-labelledby="shift-heading" className="flex flex-col gap-4">
-          <h2 id="shift-heading" className="text-lg font-semibold">
-            My shift
-          </h2>
-          <MyShift />
-        </section>
-        <section aria-labelledby="corrections-heading" className="flex flex-col gap-4">
-          <h2 id="corrections-heading" className="text-lg font-semibold">
-            My corrections
-          </h2>
-          <CorrectionLinks query={corrections} emptyTitle="You have not requested a correction." />
-        </section>
+    <Page>
+      {header}
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
+        <div className="flex min-w-0 flex-col gap-4 xl:col-span-2">
+          <CheckInCard today={data.today} />
+          <MonthOverview
+            month={month}
+            summary={data.summary}
+            days={data.days}
+            shift={data.shift}
+            onOpenDay={setOpened}
+          />
+        </div>
+        <Rail today={data.today.workDate} shift={data.shift} />
       </div>
+      {opened !== null && (
+        <DayDialog
+          day={opened}
+          shift={data.shift}
+          onClose={() => setOpened(null)}
+          onCorrect={(day) => {
+            setOpened(null);
+            setCorrecting(day);
+          }}
+        />
+      )}
       {correcting !== null && (
         <CorrectionFormDialog
           day={correcting === "new" ? null : correcting}
@@ -106,5 +101,53 @@ export function MyAttendancePage() {
         />
       )}
     </Page>
+  );
+}
+
+// The rail: the shift and holidays share a row from `lg`, the corrections take a full one.
+function Rail({ today, shift }: { today: string; shift: CurrentShiftResponse | null }) {
+  const corrections = useListMyAttendanceCorrections({ pageSize: 10 });
+  const total = corrections.data?.total ?? 0;
+  return (
+    <aside
+      aria-label="Shift, holidays and corrections"
+      className="grid min-w-0 grid-cols-1 content-start gap-4 lg:grid-cols-2 xl:grid-cols-1"
+    >
+      <ShiftCard current={shift} />
+      <HolidaysCard today={today} />
+      <div className="lg:col-span-2 xl:col-span-1">
+        <SectionCard
+          title="My corrections"
+          action={
+            total === 0 ? undefined : (
+              <CardNote>{formatCount(total, "request", "requests")}</CardNote>
+            )
+          }
+        >
+          <CorrectionLinks
+            query={corrections}
+            variant="rows"
+            emptyTitle="You have not requested a correction."
+          />
+        </SectionCard>
+      </div>
+    </aside>
+  );
+}
+
+// While the month loads the header is already drawn, and placeholders take the room the cards
+// will: today, the month, and the rail.
+function AttendanceSkeleton() {
+  return (
+    <div aria-hidden className="grid grid-cols-1 gap-4 xl:grid-cols-3">
+      <div className="flex min-w-0 flex-col gap-4 xl:col-span-2">
+        <Skeleton className="h-28 w-full rounded-xl" />
+        <Skeleton className="h-96 w-full rounded-xl" />
+      </div>
+      <div className="flex min-w-0 flex-col gap-4">
+        <Skeleton className="h-40 w-full rounded-xl" />
+        <Skeleton className="h-48 w-full rounded-xl" />
+      </div>
+    </div>
   );
 }

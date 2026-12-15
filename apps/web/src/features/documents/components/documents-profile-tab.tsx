@@ -1,5 +1,5 @@
 "use client";
-import { FileTextIcon } from "lucide-react";
+import { DocumentTextIcon } from "@solar-icons/react/linear/document-text";
 import Link from "next/link";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -129,7 +129,7 @@ function TypeCard({
   const [open, setOpen] = useState(false);
   const latest = item.history[0];
   return (
-    <Card className="grid gap-3 p-4 wrap-anywhere">
+    <Card className="wrap-anywhere">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h3 className="font-semibold">{item.typeName}</h3>
         {item.canUpload && type ? (
@@ -184,7 +184,7 @@ export function DocumentsProfileTab({ employeeId }: Owner) {
       />
     );
   if (!query.data.length)
-    return <EmptyState icon={FileTextIcon} title="No document types have been added yet." />;
+    return <EmptyState icon={DocumentTextIcon} title="No document types have been added yet." />;
   const byId = new Map(types.data.map((type) => [type.id, type]));
   return (
     <div className="grid gap-4 lg:grid-cols-2">

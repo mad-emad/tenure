@@ -1,8 +1,10 @@
 "use client";
 
-import { DownloadIcon, PlusIcon } from "lucide-react";
+import { HandMoneyIcon } from "@solar-icons/react/linear/hand-money";
+import { AddIcon } from "@solar-icons/react/linear/add";
+import { DownloadMinimalisticIcon } from "@solar-icons/react/linear/download-minimalistic";
 import { useState } from "react";
-import { Combobox } from "@/components/shared/combobox";
+import { ComboboxFilter, FilterFrame } from "@/components/shared/data-table/select-filter";
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table/data-table";
 import { type TableState, useTableState } from "@/components/shared/data-table/use-table-state";
 import { DateText, Money } from "@/components/shared/format";
@@ -12,7 +14,6 @@ import { type PersonOption, PersonPicker } from "@/components/shared/person-pick
 import { StatusBadge } from "@/components/shared/status-badge";
 import { Tabs, useTabParam } from "@/components/shared/url-tabs";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
 import { TabsContent } from "@/components/ui/tabs";
 import {
   getExportLoansUrl,
@@ -105,41 +106,34 @@ function LoansFilters({
 
   return (
     <>
-      <div className="flex flex-col gap-1">
-        <Label htmlFor="admin-loans-type" className="sr-only">
-          Loan type
-        </Label>
-        <Combobox
-          id="admin-loans-type"
-          placeholder="All loan types"
-          searchPlaceholder="Search loan types"
-          emptyText="No loan type found."
-          loading={typesQuery.isPending}
-          options={(typesQuery.data?.items ?? []).map((t) => ({
-            value: t.id,
-            label: t.isActive ? t.name : `${t.name} (Switched off)`,
-          }))}
-          value={loanTypeId}
-          onChange={(value) => table.setFilter("loanTypeId", value)}
-        />
-      </div>
-      <div className="w-full sm:w-64">
-        <Label htmlFor="admin-loans-employee" className="sr-only">
-          Employee
-        </Label>
-        <PersonPicker
-          id="admin-loans-employee"
-          placeholder="All employees"
-          people={employeeSearch.people}
-          onSearch={employeeSearch.onSearch}
-          loading={employeeSearch.loading}
-          value={selectedPerson}
-          onChange={(person) => {
-            onSelectPerson(person);
-            table.setFilter("employeeId", person?.id ?? null);
-          }}
-        />
-      </div>
+      <ComboboxFilter
+        label="Loan type"
+        allLabel="All loan types"
+        searchPlaceholder="Search loan types"
+        loading={typesQuery.isPending}
+        options={(typesQuery.data?.items ?? []).map((t) => ({
+          value: t.id,
+          label: t.isActive ? t.name : `${t.name} (Switched off)`,
+        }))}
+        value={loanTypeId}
+        onChange={(value) => table.setFilter("loanTypeId", value)}
+      />
+      <FilterFrame label="Employee">
+        {(control) => (
+          <PersonPicker
+            {...control}
+            placeholder="All employees"
+            people={employeeSearch.people}
+            onSearch={employeeSearch.onSearch}
+            loading={employeeSearch.loading}
+            value={selectedPerson}
+            onChange={(person) => {
+              onSelectPerson(person);
+              table.setFilter("employeeId", person?.id ?? null);
+            }}
+          />
+        )}
+      </FilterFrame>
     </>
   );
 }
@@ -187,7 +181,7 @@ export function AdminLoansPage() {
   const actions =
     tab === "types" ? (
       <Button onClick={() => setCreatingType(true)}>
-        <PlusIcon aria-hidden />
+        <AddIcon aria-hidden />
         Add loan type
       </Button>
     ) : (
@@ -195,7 +189,7 @@ export function AdminLoansPage() {
         {[ExportLoansFormat.csv, ExportLoansFormat.xlsx].map((format) => (
           <Button key={format} variant="outline" asChild>
             <a href={getExportLoansUrl({ format, ...exportParams })} download>
-              <DownloadIcon aria-hidden />
+              <DownloadMinimalisticIcon aria-hidden />
               {format === ExportLoansFormat.csv ? "Export CSV" : "Export Excel"}
             </a>
           </Button>
@@ -204,7 +198,7 @@ export function AdminLoansPage() {
     );
 
   return (
-    <Page variant="wide">
+    <Page>
       <PageHeader title="Loans" actions={actions} />
       <Tabs label="Loan sections" tabs={pageTabs} value={tab} onValueChange={setTab}>
         <TabsContent value="loans" className="flex flex-col gap-4">
@@ -226,7 +220,7 @@ export function AdminLoansPage() {
                 onSelectPerson={setSelectedPerson}
               />
             }
-            emptyState={{ title: "No loans yet." }}
+            emptyState={{ icon: HandMoneyIcon, title: "No loans yet." }}
             rowName={(l) => `${l.employee.name}, ${l.loanTypeName}`}
             rowHref={(l) => routes.loan(l.id)}
           />

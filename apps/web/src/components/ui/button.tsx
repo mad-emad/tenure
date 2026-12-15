@@ -1,16 +1,19 @@
 import { cva, type VariantProps } from "class-variance-authority";
-import { SpinnerGapIcon } from "@phosphor-icons/react/dist/ssr/SpinnerGap";
+import { LoaderIcon } from "@solar-icons/react/linear/loader";
 import { Slot } from "radix-ui";
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 import { focusRing } from "./focus";
 
-// Button of 10-interface.md section 5: sizes 40, 36 and 44 px; the small size grows its hit
-// area to 40 px on touch screens (A11Y-16).
+// The one button of 10-interface.md section 5: every button is 40 px tall, with its tap area
+// grown to 44 px (A11Y-16), so buttons look and behave the same on every page. Only the
+// variant changes its look; a call site adds layout classes (width, alignment), never a look.
 export const buttonVariants = cva(
   [
-    "relative inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap",
-    "transition-colors duration-150 ease-out disabled:pointer-events-none disabled:opacity-50",
+    "relative inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-md px-4 text-sm font-medium whitespace-nowrap",
+    "after:absolute after:-inset-0.5",
+    // A press sinks the button to 97% for feedback; the colours ease, the scale springs back.
+    "transition-[color,background-color,border-color,scale] duration-150 ease-out active:not-disabled:scale-97 disabled:pointer-events-none disabled:opacity-50",
     "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
     focusRing,
   ],
@@ -19,18 +22,15 @@ export const buttonVariants = cva(
       variant: {
         default: "bg-primary text-primary-foreground hover:bg-primary/90",
         secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
-        outline: "border border-input bg-background hover:bg-accent hover:text-accent-foreground",
-        ghost: "hover:bg-accent hover:text-accent-foreground",
+        // A menu's trigger stays filled while its menu is open (`data-state=open`).
+        outline:
+          "border border-input bg-background hover:bg-accent hover:text-accent-foreground data-[state=open]:bg-accent",
+        ghost: "hover:bg-accent hover:text-accent-foreground data-[state=open]:bg-accent",
         destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90",
         link: "text-primary underline-offset-4 hover:underline",
       },
-      size: {
-        default: "h-10 px-4",
-        sm: "h-9 px-3 pointer-coarse:after:absolute pointer-coarse:after:-inset-0.5",
-        lg: "h-11 px-6",
-      },
     },
-    defaultVariants: { variant: "default", size: "default" },
+    defaultVariants: { variant: "default" },
   },
 );
 
@@ -44,7 +44,6 @@ export type ButtonProps = ComponentProps<"button"> &
 export function Button({
   className,
   variant,
-  size,
   asChild = false,
   pending = false,
   disabled,
@@ -52,7 +51,7 @@ export function Button({
   children,
   ...props
 }: ButtonProps) {
-  const classes = cn(buttonVariants({ variant, size }), className);
+  const classes = cn(buttonVariants({ variant }), className);
   if (asChild) {
     // A link styled as a button: Slot needs exactly one child, so no spinner.
     return (
@@ -71,7 +70,7 @@ export function Button({
       aria-busy={pending || undefined}
       {...props}
     >
-      {pending ? <SpinnerGapIcon aria-hidden className="motion-safe:animate-spin" /> : null}
+      {pending ? <LoaderIcon aria-hidden className="motion-safe:animate-spin" /> : null}
       {children}
     </button>
   );

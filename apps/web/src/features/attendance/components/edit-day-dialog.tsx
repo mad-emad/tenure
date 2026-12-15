@@ -1,10 +1,12 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { PlusIcon, Trash2Icon } from "lucide-react";
+import { AddIcon } from "@solar-icons/react/linear/add";
+import { TrashBinMinimalisticIcon } from "@solar-icons/react/linear/trash-bin-minimalistic";
 import { useFieldArray, useForm } from "react-hook-form";
 import type { z } from "zod";
-import { DateField, TimeField } from "@/components/shared/date-fields";
+import { DateField } from "@/components/shared/date-fields";
+import { TimeField } from "@/components/shared/time-field";
 import { Field } from "@/components/shared/field";
 import { FormDialog } from "@/components/shared/form-dialog";
 import { notify } from "@/components/shared/notify";
@@ -88,7 +90,7 @@ export function EditDayDialog({ employeeId, name, day, onClose }: EditDayDialogP
               label={`Remove punch ${String(index + 1)}`}
               onClick={() => punches.remove(index)}
             >
-              <Trash2Icon aria-hidden />
+              <TrashBinMinimalisticIcon aria-hidden />
             </IconButton>
           </li>
         ))}
@@ -99,7 +101,7 @@ export function EditDayDialog({ employeeId, name, day, onClose }: EditDayDialogP
         disabled={punches.fields.length >= 20}
         onClick={() => punches.append({ kind: next, date: day.date, time: "" })}
       >
-        <PlusIcon aria-hidden />
+        <AddIcon aria-hidden />
         Add punch
       </Button>
       <Field variant="textarea" control={form.control} name="reason" label="Reason" required />

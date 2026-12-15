@@ -1,3 +1,4 @@
+import { UsersGroupRoundedIcon } from "@solar-icons/react/linear/users-group-rounded";
 import { type DetailRow, DetailList } from "@/components/shared/detail-list";
 import { EmptyState } from "@/components/shared/empty-state";
 import { DateText } from "@/components/shared/format";
@@ -9,6 +10,7 @@ import type {
   GetEmployeeResponse,
 } from "@/lib/api/generated/model";
 import { routes } from "@/lib/routes";
+import { linkClasses } from "@/components/ui/focus";
 import {
   accountKindLabels,
   endReasonLabels,
@@ -24,7 +26,7 @@ const given = (value: string | null) => (value === null || value === "" ? "Not g
 
 function Details({ title, rows }: { title: string; rows: DetailRow[] }) {
   return (
-    <Card className="gap-4 p-4 md:p-6">
+    <Card>
       <h2 className="text-base font-semibold">{title}</h2>
       <DetailList rows={rows} />
     </Card>
@@ -53,7 +55,7 @@ function ReportingLine({
   reports: EmployeeCard[];
 }) {
   return (
-    <Card className="gap-4 p-4 md:p-6">
+    <Card>
       <h2 className="text-base font-semibold">Reporting line</h2>
       <section aria-label="Reporting manager" className="flex flex-col gap-2">
         <h3 className="text-sm font-medium text-muted-foreground">Reporting manager</h3>
@@ -66,7 +68,7 @@ function ReportingLine({
       <section aria-label="Direct reports" className="flex flex-col gap-2">
         <h3 className="text-sm font-medium text-muted-foreground">Direct reports</h3>
         {reports.length === 0 ? (
-          <EmptyState title="No direct reports" />
+          <EmptyState icon={UsersGroupRoundedIcon} title="No direct reports" />
         ) : (
           <ul className="flex flex-col gap-3">
             {reports.map((report) => (
@@ -94,7 +96,7 @@ export function CardSection({ person }: { person: GetEmployeeResponse }) {
           {
             label: "Work email",
             value: (
-              <a href={`mailto:${card.workEmail}`} className="underline-offset-4 hover:underline">
+              <a href={`mailto:${card.workEmail}`} className={linkClasses}>
                 {card.workEmail}
               </a>
             ),

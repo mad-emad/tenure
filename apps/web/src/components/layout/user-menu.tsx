@@ -1,6 +1,9 @@
 "use client";
 
-import { ChevronsUpDownIcon, LogOutIcon, SettingsIcon, UserIcon } from "lucide-react";
+import { ChevronsUpDownIcon } from "@solar-icons/react/linear/chevrons-up-down";
+import { Logout2Icon as LogOutIcon } from "@solar-icons/react/linear/logout-2";
+import { SettingsIcon } from "@solar-icons/react/linear/settings";
+import { UserRoundedIcon as UserIcon } from "@solar-icons/react/linear/user-rounded";
 import Link from "next/link";
 import { useState } from "react";
 import { Avatar } from "@/components/shared/avatar";
@@ -34,7 +37,7 @@ export function UserMenu() {
         <DropdownMenuTrigger asChild>
           <SidebarMenuButton
             tooltip={user.displayName}
-            className="h-12 group-data-[collapsible=icon]:p-0"
+            className="h-12 px-2 group-data-[collapsed=true]/sidebar-wrapper:px-1"
           >
             <Avatar name={user.displayName} pictureUrl={user.pictureUrl} size={32} decorative />
             <span className="flex min-w-0 flex-1 flex-col text-start leading-tight">
@@ -47,7 +50,7 @@ export function UserMenu() {
         <DropdownMenuContent
           side="top"
           align="start"
-          className="w-(--radix-dropdown-menu-trigger-width) min-w-56"
+          className="w-(--radix-dropdown-menu-trigger-width)"
         >
           <DropdownMenuLabel className="truncate">{user.email}</DropdownMenuLabel>
           <DropdownMenuSeparator />

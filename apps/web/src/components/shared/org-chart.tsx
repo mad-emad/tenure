@@ -13,7 +13,7 @@ const OrgChartTree = dynamic(
   () => import("./org-chart-tree").then((module) => module.OrgChartTree),
   {
     ssr: false,
-    loading: () => <Skeleton className="h-[70dvh] min-h-96 w-full" />,
+    loading: () => <Skeleton className="h-canvas min-h-96 w-full" />,
   },
 );
 
@@ -60,7 +60,6 @@ export function OrgChart({
         {(["tree", "list"] as const).map((option) => (
           <Button
             key={option}
-            size="sm"
             variant={view === option ? "outline" : "ghost"}
             aria-pressed={view === option}
             onClick={() => setChosen(option)}

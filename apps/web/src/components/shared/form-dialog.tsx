@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/dialog";
 import {
   Sheet,
+  SheetBody,
   SheetContent,
   SheetDescription,
   SheetHeader,
@@ -101,9 +102,9 @@ export function FormSheet<TIn extends FieldValues, TOut>(props: FormContainerPro
             <SheetDescription>{props.description}</SheetDescription>
           )}
         </SheetHeader>
-        <div className="px-6 pb-6">
+        <SheetBody>
           <FormBody {...props} onCancel={() => change(false)} />
-        </div>
+        </SheetBody>
       </SheetContent>
     </Sheet>
   );

@@ -1,6 +1,7 @@
 "use client";
 
-import { PlusIcon, TrashIcon } from "lucide-react";
+import { AddIcon } from "@solar-icons/react/linear/add";
+import { TrashBinMinimalisticIcon } from "@solar-icons/react/linear/trash-bin-minimalistic";
 import { Avatar } from "@/components/shared/avatar";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
@@ -12,7 +13,8 @@ import { TagDot, tagColorNames, tagColors } from "@/components/shared/tag-dot";
 import { UserCell } from "@/components/shared/user-cell";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardDescription, CardHeader, CardLink, CardTitle } from "@/components/ui/card";
+import { SectionCard } from "@/components/shared/section-card";
+import { Card, CardLink } from "@/components/ui/card";
 import { IconButton } from "@/components/ui/icon-button";
 import { routes } from "@/lib/routes";
 import { GallerySection } from "./gallery-section";
@@ -31,13 +33,11 @@ function ButtonsAndBadges() {
           </Button>
         ))}
         <Button pending>Saving</Button>
-        <Button size="sm">Small</Button>
-        <Button size="lg">Large</Button>
         <IconButton label="Add">
-          <PlusIcon aria-hidden />
+          <AddIcon aria-hidden />
         </IconButton>
-        <IconButton label="Delete" variant="destructive" size="sm">
-          <TrashIcon aria-hidden />
+        <IconButton label="Delete" variant="destructive">
+          <TrashBinMinimalisticIcon aria-hidden />
         </IconButton>
       </div>
       <div className="flex flex-wrap items-center gap-2">
@@ -91,17 +91,12 @@ function CardsAndStates() {
   return (
     <GallerySection title="Cards and states">
       <div className="grid gap-4 md:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle>Card</CardTitle>
-            <CardDescription>Groups content inside the app.</CardDescription>
-          </CardHeader>
-        </Card>
+        <SectionCard title="Card" description="Groups content inside the app.">
+          <p className="text-sm">Its content.</p>
+        </SectionCard>
         <CardLink href={routes.home}>
-          <CardHeader>
-            <CardTitle>Interactive card</CardTitle>
-            <CardDescription>The whole card is a link.</CardDescription>
-          </CardHeader>
+          <span className="text-base font-semibold">Interactive card</span>
+          <span className="text-sm text-muted-foreground">The whole card is a link.</span>
         </CardLink>
       </div>
       <Card>

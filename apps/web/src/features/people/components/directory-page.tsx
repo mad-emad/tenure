@@ -1,5 +1,6 @@
 "use client";
 
+import { UserIdIcon } from "@solar-icons/react/linear/user-id";
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table/data-table";
 import { useTableState } from "@/components/shared/data-table/use-table-state";
 import { Page } from "@/components/shared/page";
@@ -8,6 +9,7 @@ import { UserCell } from "@/components/shared/user-cell";
 import type { EmployeeCard } from "@/lib/api/generated/model";
 import { useListDirectory } from "@/lib/api/generated/people/people";
 import { routes } from "@/lib/routes";
+import { linkClasses } from "@/components/ui/focus";
 import { CompanyDepartmentFilters } from "./people-filters";
 
 const columns: DataTableColumn<EmployeeCard>[] = [
@@ -15,6 +17,7 @@ const columns: DataTableColumn<EmployeeCard>[] = [
     id: "name",
     header: "Name",
     sortKey: "name",
+    // The row link opens the profile; a second link inside it would nest anchors (UI-41).
     cell: (p) => (
       <UserCell
         person={{
@@ -22,7 +25,6 @@ const columns: DataTableColumn<EmployeeCard>[] = [
           pictureUrl: p.pictureUrl,
           secondary: p.jobTitle,
         }}
-        href={routes.person(p.id)}
       />
     ),
   },
@@ -35,7 +37,7 @@ const columns: DataTableColumn<EmployeeCard>[] = [
     id: "email",
     header: "Work email",
     cell: (p) => (
-      <a href={`mailto:${p.workEmail}`} className="underline-offset-4 hover:underline">
+      <a href={`mailto:${p.workEmail}`} className={linkClasses}>
         {p.workEmail}
       </a>
     ),
@@ -60,7 +62,7 @@ export function DirectoryPage() {
         table={table}
         searchLabel="Search people"
         filters={<CompanyDepartmentFilters table={table} />}
-        emptyState={{ title: "No one is in the directory yet" }}
+        emptyState={{ icon: UserIdIcon, title: "No one is in the directory yet" }}
         rowHref={(p) => routes.person(p.id)}
       />
     </Page>

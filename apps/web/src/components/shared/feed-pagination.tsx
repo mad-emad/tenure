@@ -1,5 +1,6 @@
 "use client";
-import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
+import { AltArrowLeftIcon } from "@solar-icons/react/linear/alt-arrow-left";
+import { AltArrowRightIcon } from "@solar-icons/react/linear/alt-arrow-right";
 import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
 
@@ -39,22 +40,20 @@ export function FeedPagination({
         <Button
           type="button"
           variant="outline"
-          size="sm"
           disabled={page <= 1}
           onClick={() => onPageChange(page - 1)}
         >
-          <ChevronLeftIcon aria-hidden className="rtl:rotate-180" />
+          <AltArrowLeftIcon aria-hidden className="rtl:rotate-180" />
           Previous
         </Button>
         <Button
           type="button"
           variant="outline"
-          size="sm"
           disabled={page >= totalPages}
           onClick={() => onPageChange(page + 1)}
         >
           Next
-          <ChevronRightIcon aria-hidden className="rtl:rotate-180" />
+          <AltArrowRightIcon aria-hidden className="rtl:rotate-180" />
         </Button>
       </div>
     </nav>

@@ -1,5 +1,6 @@
 "use client";
 
+import { UsersGroupRoundedIcon } from "@solar-icons/react/linear/users-group-rounded";
 import { parseAsString, useQueryState } from "nuqs";
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table/data-table";
 import { useTableState } from "@/components/shared/data-table/use-table-state";
@@ -72,7 +73,7 @@ export function TeamAttendancePage() {
   const columns = useColumns();
 
   return (
-    <Page variant="wide">
+    <Page>
       <PageHeader title="Team attendance" description="Your direct reports' days. Read-only." />
       <div className="flex flex-col gap-6">
         <DataTable
@@ -81,7 +82,10 @@ export function TeamAttendancePage() {
           table={table}
           searchLabel="Search your team"
           filters={<MonthSwitcher month={month} />}
-          emptyState={{ title: "No one reports to you in this month." }}
+          emptyState={{
+            icon: UsersGroupRoundedIcon,
+            title: "No one reports to you in this month.",
+          }}
           getRowId={(r) => r.employeeId}
           rowActions={(r) => [{ label: "View days", onSelect: () => void setPerson(r.employeeId) }]}
         />

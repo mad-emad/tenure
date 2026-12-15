@@ -199,7 +199,7 @@ function Actions({ record, admin }: Detail & { admin: boolean }) {
 }
 export function ExitDetail({ record, admin = false }: Detail & { admin?: boolean }) {
   return (
-    <Card className="grid gap-4 p-5">
+    <Card>
       <div className="flex flex-wrap items-center gap-3">
         <StatusBadge status={record.status} />
         <span>

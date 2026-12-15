@@ -7,13 +7,6 @@ import { Field } from "@/components/shared/field";
 import { FormDialog } from "@/components/shared/form-dialog";
 import { notify } from "@/components/shared/notify";
 import { type PersonOption, PersonPicker } from "@/components/shared/person-picker";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { PraiseBadge } from "@/lib/api/generated/model";
 import { useListDirectory } from "@/lib/api/generated/people/people";
 import { useGivePraise } from "@/lib/api/generated/praise/praise";
@@ -67,29 +60,13 @@ export function PraiseFormDialog({
         )}
       />
       <Field
-        variant="custom"
+        variant="select"
         control={form.control}
         name="badge"
         label="Badge"
         required
-        render={(field, control) => (
-          <Select
-            name={field.name}
-            value={field.value ?? ""}
-            onValueChange={(value) => field.onChange(value)}
-          >
-            <SelectTrigger {...control} ref={field.ref} onBlur={field.onBlur}>
-              <SelectValue placeholder="Choose a badge" />
-            </SelectTrigger>
-            <SelectContent>
-              {praiseBadgeOptions.map((option) => (
-                <SelectItem key={option.value} value={option.value}>
-                  {option.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        )}
+        options={praiseBadgeOptions}
+        placeholder="Choose a badge"
       />
       <Field
         variant="textarea"

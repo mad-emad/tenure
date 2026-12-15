@@ -1,6 +1,7 @@
 "use client";
 
-import { PlusIcon } from "lucide-react";
+import { HandMoneyIcon } from "@solar-icons/react/linear/hand-money";
+import { AddIcon } from "@solar-icons/react/linear/add";
 import { useState } from "react";
 import { Combobox } from "@/components/shared/combobox";
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table/data-table";
@@ -77,7 +78,7 @@ export function MyLoansPage() {
 
   const requestButton = (
     <Button onClick={() => setRequesting(true)}>
-      <PlusIcon aria-hidden />
+      <AddIcon aria-hidden />
       Request loan
     </Button>
   );
@@ -117,7 +118,11 @@ export function MyLoansPage() {
               />
             </div>
           }
-          emptyState={{ title: "You have no loan requests yet.", action: requestButton }}
+          emptyState={{
+            icon: HandMoneyIcon,
+            title: "You have no loan requests yet.",
+            action: requestButton,
+          }}
           rowName={(l) => `${l.loanTypeName}, ${l.submittedAt}`}
           rowHref={(l) => routes.loan(l.id)}
         />

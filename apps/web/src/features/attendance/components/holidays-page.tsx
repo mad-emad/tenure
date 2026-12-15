@@ -1,5 +1,6 @@
 "use client";
 
+import { CalendarMarkIcon } from "@solar-icons/react/linear/calendar-mark";
 import { useState } from "react";
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table/data-table";
 import { useTableState } from "@/components/shared/data-table/use-table-state";
@@ -53,7 +54,7 @@ export function HolidaysPage() {
         query={sets}
         table={table}
         searchLabel="Search holiday sets"
-        emptyState={{ title: "No holiday sets yet", action: addButton }}
+        emptyState={{ icon: CalendarMarkIcon, title: "No holiday sets yet", action: addButton }}
         rowActions={(s) => [
           { label: "Edit", onSelect: () => setEditing({ id: s.id }) },
           { label: "Delete", onSelect: () => setDeleting(s), destructive: true },

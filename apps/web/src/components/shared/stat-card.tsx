@@ -1,8 +1,7 @@
-import { ArrowRightIcon } from "lucide-react";
 import type { Route } from "next";
-import Link from "next/link";
 import type { ReactNode } from "react";
 import { Card } from "@/components/ui/card";
+import { MoreLink } from "./section-card";
 
 export type StatCardProps = {
   caption: string;
@@ -18,19 +17,11 @@ export type StatCardProps = {
 // line and link. The caption is the card's `h2` title (UI-54).
 export function StatCard({ caption, value, trend, link }: StatCardProps) {
   return (
-    <Card className="gap-2 p-4 md:p-6">
+    <Card className="gap-2">
       <h2 className="text-sm font-normal text-muted-foreground">{caption}</h2>
-      <p className="text-2xl font-semibold tracking-tight tabular-nums">{value}</p>
+      <p className="text-2xl font-semibold tabular-nums">{value}</p>
       {trend === undefined ? null : <p className="text-xs text-muted-foreground">{trend}</p>}
-      {link === undefined ? null : (
-        <Link
-          href={link.href}
-          className="mt-auto inline-flex items-center gap-1 self-start rounded-sm text-sm font-medium text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          {link.label}
-          <ArrowRightIcon aria-hidden className="size-4 rtl:rotate-180" />
-        </Link>
-      )}
+      {link === undefined ? null : <MoreLink {...link} />}
     </Card>
   );
 }

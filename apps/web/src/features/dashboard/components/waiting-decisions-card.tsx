@@ -1,9 +1,11 @@
-import { ArrowRightIcon } from "lucide-react";
+import { ArrowRightIcon } from "@solar-icons/react/linear/arrow-right";
 import type { Route } from "next";
 import Link from "next/link";
 import type { GetDashboardWaitingDecisions } from "@/lib/api/generated/model";
 import { routes } from "@/lib/routes";
-import { SectionCard } from "./section-card";
+import { RowList, SectionCard } from "@/components/shared/section-card";
+import { linkClasses } from "@/components/ui/focus";
+import { cn } from "@/lib/utils";
 
 type Row = { key: keyof GetDashboardWaitingDecisions; label: string; href: Route };
 
@@ -38,12 +40,12 @@ export function WaitingDecisionsCard({ waiting }: { waiting: GetDashboardWaiting
       title="Waiting decisions"
       action={<span className="text-sm text-muted-foreground tabular-nums">{total} in all</span>}
     >
-      <ul className="flex flex-col divide-y">
+      <RowList>
         {rows.map((row) => (
           <li key={row.key}>
             <Link
               href={row.href}
-              className="flex items-center justify-between gap-4 rounded-sm py-2 text-sm outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+              className={cn(linkClasses, "flex items-center justify-between gap-4 py-2")}
             >
               <span className="min-w-0 truncate">{row.label}</span>
               <span className="flex items-center gap-1 font-medium tabular-nums">
@@ -56,7 +58,7 @@ export function WaitingDecisionsCard({ waiting }: { waiting: GetDashboardWaiting
             </Link>
           </li>
         ))}
-      </ul>
+      </RowList>
     </SectionCard>
   );
 }

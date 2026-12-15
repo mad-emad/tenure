@@ -1,9 +1,9 @@
 "use client";
 
-import { EnvelopeSimpleIcon } from "@phosphor-icons/react/dist/ssr/EnvelopeSimple";
-import { EyeIcon } from "@phosphor-icons/react/dist/ssr/Eye";
-import { EyeSlashIcon } from "@phosphor-icons/react/dist/ssr/EyeSlash";
-import { LockKeyIcon } from "@phosphor-icons/react/dist/ssr/LockKey";
+import { EyeClosedIcon } from "@solar-icons/react/linear/eye-closed";
+import { EyeIcon } from "@solar-icons/react/linear/eye";
+import { LetterIcon } from "@solar-icons/react/linear/letter";
+import { LockKeyholeMinimalisticIcon } from "@solar-icons/react/linear/lock-keyhole-minimalistic";
 import { type ComponentProps, useState } from "react";
 import { IconButton } from "@/components/ui/icon-button";
 import { Input } from "@/components/ui/input";
@@ -18,7 +18,7 @@ type CredentialProps = ComponentProps<typeof Input> & {
 export function CredentialInput({ label, type, ...props }: CredentialProps) {
   const [visible, setVisible] = useState(false);
   const canReveal = type === "password";
-  const SymbolIcon = canReveal ? LockKeyIcon : EnvelopeSimpleIcon;
+  const SymbolIcon = canReveal ? LockKeyholeMinimalisticIcon : LetterIcon;
   return (
     <div className="relative flex items-center">
       <SymbolIcon
@@ -39,7 +39,7 @@ export function CredentialInput({ label, type, ...props }: CredentialProps) {
           onClick={() => setVisible(!visible)}
         >
           {visible ? (
-            <EyeSlashIcon aria-hidden className="size-5" />
+            <EyeClosedIcon aria-hidden className="size-5" />
           ) : (
             <EyeIcon aria-hidden className="size-5" />
           )}

@@ -1,14 +1,14 @@
 "use client";
+import { ChatRoundLineIcon } from "@solar-icons/react/linear/chat-round-line";
 import { debounce, parseAsInteger, parseAsString, useQueryStates } from "nuqs";
 import { Page } from "@/components/shared/page";
 import { PageHeader } from "@/components/shared/page-header";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
-import { FieldFrame } from "@/components/shared/field-frame";
 import { CardSkeleton } from "@/components/shared/skeletons";
 import { FeedPagination } from "@/components/shared/feed-pagination";
-import { SelectFilter } from "@/components/shared/data-table/select-filter";
-import { Input } from "@/components/ui/input";
+import { FilterBar, FilterFrame, SelectFilter } from "@/components/shared/data-table/select-filter";
+import { SearchInput } from "@/components/ui/input";
 import { useListMyFeedbackRequests } from "@/lib/api/generated/hiring/hiring";
 import { CandidateTaskStatus } from "@/lib/api/generated/model";
 import { options } from "../schemas";
@@ -31,13 +31,12 @@ export function FeedbackPage() {
   return (
     <Page>
       <PageHeader title="Feedback requests" />
-      <div className="grid items-end gap-3 sm:grid-cols-2">
-        <FieldFrame label="Search feedback requests">
+      <FilterBar>
+        <FilterFrame label="Search feedback requests">
           {(control) => (
-            <Input
+            <SearchInput
               {...control}
-              type="search"
-              placeholder="Search tasks, candidates or jobs"
+              placeholder="Task, candidate or job"
               value={state.q}
               onChange={(event) =>
                 void setState(
@@ -47,7 +46,7 @@ export function FeedbackPage() {
               }
             />
           )}
-        </FieldFrame>
+        </FilterFrame>
         <SelectFilter
           label="Task status"
           value={status ?? null}
@@ -55,7 +54,7 @@ export function FeedbackPage() {
           options={options(CandidateTaskStatus)}
           onChange={(next) => void setState({ status: next, page: null })}
         />
-      </div>
+      </FilterBar>
       {query.isPending ? (
         <CardSkeleton />
       ) : query.isError ? (
@@ -70,7 +69,7 @@ export function FeedbackPage() {
                 onClearFilters={() => void setState({ q: null, status: null, page: null })}
               />
             ) : (
-              <EmptyState title="No one has asked you for feedback yet." />
+              <EmptyState icon={ChatRoundLineIcon} title="No one has asked you for feedback yet." />
             )
           ) : null}
           {query.data.items.map((task) => (

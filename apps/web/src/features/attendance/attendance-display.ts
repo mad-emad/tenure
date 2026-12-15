@@ -1,6 +1,7 @@
 import type { Status } from "@/components/shared/status-tones";
 import type {
   AttendanceStatus,
+  CurrentShiftResponse,
   DayOfWeek,
   DayResponse,
   NullableOfFullDaySkipReason,
@@ -30,6 +31,41 @@ export function shiftMonth(date: string, delta: number): string {
   const { year, month } = yearMonth(date);
   const moved = new Date(Date.UTC(year, month - 1 + delta, 1));
   return moved.toISOString().slice(0, 10);
+}
+
+/** How many years back the month card's year list reaches. */
+const yearsBack = 10;
+
+const monthName = new Intl.DateTimeFormat("en", { month: "long", timeZone: "UTC" });
+
+/**
+ * The choices of the month card's month and year selects (UI-58): every year from ten back to
+ * this one (and the shown year, if older), and the months of the shown year, which stop at this
+ * month in this year, because there is nothing to show after it.
+ */
+export function monthChoices(
+  shown: string,
+  current: string,
+): { years: { value: string; label: string }[]; months: { value: string; label: string }[] } {
+  const shownYear = Number(shown.slice(0, 4));
+  const currentYear = Number(current.slice(0, 4));
+  const first = Math.min(shownYear, currentYear - yearsBack);
+  const years = Array.from({ length: currentYear - first + 1 }, (_, index) => {
+    const year = String(first + index);
+    return { value: year, label: year };
+  });
+  const last = shownYear === currentYear ? Number(current.slice(5, 7)) : 12;
+  const months = Array.from({ length: last }, (_, index) => ({
+    value: String(index + 1).padStart(2, "0"),
+    label: monthName.format(new Date(Date.UTC(2026, index, 1))),
+  }));
+  return { years, months };
+}
+
+/** "2027-03" for a chosen year and month, never after the current month (`YYYY-MM`). */
+export function chosenMonth(year: string, month: string, current: string): string {
+  const chosen = `${year}-${month}`;
+  return chosen > current ? current : chosen;
 }
 
 /** "March 2027" for the month that holds `date`. */
@@ -195,6 +231,11 @@ export function timelineOffset(workDate: string, localDate: string, localTime: s
   return Math.min(100, ((nextDay + minutes) / (24 * 60)) * 100);
 }
 
+/** The whole minutes from a check-in to its check-out. */
+export function intervalMinutes(start: PunchResponse, end: PunchResponse): number {
+  return Math.floor((Date.parse(end.occurredAt) - Date.parse(start.occurredAt)) / 60_000);
+}
+
 /**
  * The worked intervals of a day's punches for its timeline: each check-in with the check-out after
  * it; an open check-in (an Incomplete or running day) has no end.
@@ -210,4 +251,39 @@ export function punchIntervals(punches: PunchResponse[]) {
     }
   }
   return result;
+}
+
+const weekdayFormat = new Intl.DateTimeFormat("en", { weekday: "long", timeZone: "UTC" });
+
+/** "Monday" for a `YYYY-MM-DD` date. */
+export function weekdayName(date: string): string {
+  return weekdayFormat.format(new Date(`${date}T00:00:00Z`));
+}
+
+/**
+ * The shift's day a worked time is read against in the day dialog (UI-58): the full day of the
+ * shift in force, or its half day on a half-day leave. Null on a day the shift does not cover
+ * (before it started, a weekend, a holiday, full-day leave). It is a reference to read the hours
+ * by; the status still comes only from the API.
+ */
+export function dayReference(
+  day: Pick<DayResponse, "date" | "status" | "leaveHalf">,
+  shift: Pick<CurrentShiftResponse, "name" | "since" | "fullDayMinutes" | "halfDayMinutes"> | null,
+): { minutes: number; text: string } | null {
+  if (shift === null || day.date < shift.since) {
+    return null;
+  }
+  if (day.leaveHalf !== null) {
+    return { minutes: shift.halfDayMinutes, text: `a half day on ${shift.name}` };
+  }
+  const working: DayResponse["status"][] = [
+    "present",
+    "halfDay",
+    "absent",
+    "incomplete",
+    "notCheckedIn",
+  ];
+  return working.includes(day.status)
+    ? { minutes: shift.fullDayMinutes, text: `a full day on ${shift.name}` }
+    : null;
 }

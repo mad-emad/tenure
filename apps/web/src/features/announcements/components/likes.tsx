@@ -20,7 +20,7 @@ export function Likes({ id, commentId, count }: { id: string; commentId?: string
   if (count === 0) return null;
   return (
     <div>
-      <Button variant="link" size="sm" aria-expanded={open} onClick={() => setOpen(!open)}>
+      <Button variant="link" aria-expanded={open} onClick={() => setOpen(!open)}>
         {open ? "Hide likes" : "View likes (" + String(count) + ")"}
       </Button>
       {open ? (

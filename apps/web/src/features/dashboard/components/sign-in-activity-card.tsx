@@ -7,7 +7,7 @@ import { useGetSignInActivity } from "@/lib/api/generated/activity/activity";
 import { formatCount, formatDate, formatShortDate } from "@/lib/format";
 import { routes } from "@/lib/routes";
 import { useSession } from "@/lib/session/session-provider";
-import { SectionCard } from "./section-card";
+import { SectionCard } from "@/components/shared/section-card";
 
 // Sign-in activity (DASH-16): sign-ins per day for the last 7 days and their total, from
 // Activity's endpoint.

@@ -1,6 +1,8 @@
 "use client";
 
-import { PlusIcon } from "lucide-react";
+import { LayersIcon } from "@solar-icons/react/linear/layers";
+import { BoxMinimalisticIcon } from "@solar-icons/react/linear/box-minimalistic";
+import { AddIcon } from "@solar-icons/react/linear/add";
 import { useState } from "react";
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table/data-table";
 import { SelectFilter } from "@/components/shared/data-table/select-filter";
@@ -57,7 +59,7 @@ function CategoriesTab() {
 
   const addButton = (
     <Button onClick={() => setEditing("new")}>
-      <PlusIcon aria-hidden />
+      <AddIcon aria-hidden />
       Add category
     </Button>
   );
@@ -70,7 +72,7 @@ function CategoriesTab() {
         query={query}
         table={table}
         searchLabel="Search categories"
-        emptyState={{ title: "No asset categories yet.", action: addButton }}
+        emptyState={{ icon: LayersIcon, title: "No asset categories yet.", action: addButton }}
         rowName={(c) => c.name}
         rowActions={(c) => [
           { label: "Edit", onSelect: () => setEditing(c) },
@@ -104,7 +106,7 @@ function TypesTab() {
 
   const addButton = (
     <Button onClick={() => setEditing("new")}>
-      <PlusIcon aria-hidden />
+      <AddIcon aria-hidden />
       Add asset type
     </Button>
   );
@@ -126,7 +128,7 @@ function TypesTab() {
             options={(categories.data ?? []).map((c) => ({ value: c.id, label: c.name }))}
           />
         }
-        emptyState={{ title: "No asset types yet.", action: addButton }}
+        emptyState={{ icon: BoxMinimalisticIcon, title: "No asset types yet.", action: addButton }}
         rowName={(t) => t.name}
         rowActions={(t) => [
           { label: "Edit", onSelect: () => setEditing(t) },

@@ -4,6 +4,8 @@ import {
   addDays,
   awayDays,
   celebrationText,
+  greeting,
+  longDate,
   requestHref,
   requestListHref,
   teamDayText,
@@ -18,6 +20,28 @@ function entry(
 ): LeaveCalendarEntry {
   return { employee: { id: name, name }, date, halves, status, requestId: `${name}-${date}` };
 }
+
+describe("greeting", () => {
+  it.each([
+    ["2026-12-14T06:30:00Z", "Good morning"],
+    ["2026-12-14T11:59:00Z", "Good morning"],
+    ["2026-12-14T12:00:00Z", "Good afternoon"],
+    ["2026-12-14T17:59:00Z", "Good afternoon"],
+    ["2026-12-14T18:00:00Z", "Good evening"],
+  ])("reads %s in UTC as %s", (at, text) => {
+    expect(greeting(new Date(at), "UTC")).toBe(text);
+  });
+
+  it("uses the organization's clock", () => {
+    expect(greeting(new Date("2026-12-14T10:00:00Z"), "Asia/Tokyo")).toBe("Good evening");
+  });
+});
+
+describe("longDate", () => {
+  it("names the weekday and month of the wall date", () => {
+    expect(longDate("2026-12-14")).toBe("Monday, December 14");
+  });
+});
 
 describe("addDays", () => {
   it("crosses months and years on wall dates", () => {

@@ -1,5 +1,6 @@
 "use client";
 
+import { ChecklistIcon } from "@solar-icons/react/linear/checklist";
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table/data-table";
 import { useTableState } from "@/components/shared/data-table/use-table-state";
 import { DateText, Money } from "@/components/shared/format";
@@ -80,7 +81,7 @@ export function TeamApprovalsPage() {
         query={waiting}
         table={table}
         searchLabel="Search requests"
-        emptyState={{ title: "Nothing is waiting for you." }}
+        emptyState={{ icon: ChecklistIcon, title: "Nothing is waiting for you." }}
         getRowId={(row) => row.request.id}
         rowName={(row) => `${row.employee.name}: ${row.request.title}`}
         rowHref={(row) => requestHref(row.request.kind, row.request.id)}

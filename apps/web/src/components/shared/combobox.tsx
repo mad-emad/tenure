@@ -1,7 +1,7 @@
 "use client";
 
-import { CaretUpDownIcon } from "@phosphor-icons/react/dist/ssr/CaretUpDown";
-import { CheckIcon } from "@phosphor-icons/react/dist/ssr/Check";
+import { CheckIcon } from "@solar-icons/react/linear/check";
+import { AltArrowDownIcon } from "@solar-icons/react/linear/alt-arrow-down";
 import { type ReactNode, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -13,7 +13,7 @@ import {
   CommandList,
   CommandLoading,
 } from "@/components/ui/command";
-import { controlClasses } from "@/components/ui/input";
+import { FieldAffordance, pickerClasses } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 import type { FieldControlProps } from "./field-frame";
@@ -86,10 +86,8 @@ function PickerList({
   );
 }
 
-const triggerClasses = cn(
-  controlClasses,
-  "flex min-h-10 items-center justify-between gap-2 py-1.5 text-start",
-);
+// The list opens under its field, as wide as it and at least 256 px (UI-46).
+const listWidth = "w-(--radix-popover-trigger-width) min-w-64";
 
 export function Combobox({
   value,
@@ -110,16 +108,16 @@ export function Combobox({
           aria-haspopup="listbox"
           aria-expanded={open}
           disabled={disabled}
-          className={triggerClasses}
+          className={pickerClasses}
           {...control}
         >
           <span className={cn("truncate", current === undefined && "text-muted-foreground")}>
             {current?.label ?? placeholder}
           </span>
-          <CaretUpDownIcon aria-hidden className="size-4 shrink-0 opacity-60" />
+          <FieldAffordance icon={AltArrowDownIcon} />
         </button>
       </PopoverTrigger>
-      <PopoverContent className="w-(--radix-popover-trigger-width) min-w-64 p-0">
+      <PopoverContent className={listWidth}>
         <PickerList
           {...{ options, searchPlaceholder, emptyText, onSearch, loading, renderOption }}
           selected={(candidate) => candidate === value}
@@ -154,7 +152,7 @@ export function MultiSelect({
           aria-haspopup="listbox"
           aria-expanded={open}
           disabled={disabled}
-          className={triggerClasses}
+          className={pickerClasses}
           {...control}
         >
           <span className="flex min-w-0 flex-wrap gap-1">
@@ -167,10 +165,10 @@ export function MultiSelect({
               </Badge>
             ))}
           </span>
-          <CaretUpDownIcon aria-hidden className="size-4 shrink-0 opacity-60" />
+          <FieldAffordance icon={AltArrowDownIcon} />
         </button>
       </PopoverTrigger>
-      <PopoverContent className="w-(--radix-popover-trigger-width) min-w-64 p-0">
+      <PopoverContent className={listWidth}>
         <PickerList
           {...{ options, searchPlaceholder, emptyText, onSearch, loading, renderOption }}
           selected={(candidate) => value.includes(candidate)}

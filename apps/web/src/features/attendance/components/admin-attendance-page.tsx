@@ -1,5 +1,6 @@
 "use client";
 
+import { CalendarIcon } from "@solar-icons/react/linear/calendar";
 import { parseAsString, useQueryState } from "nuqs";
 import { useState } from "react";
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table/data-table";
@@ -74,7 +75,7 @@ export function AdminAttendancePage() {
   const [marking, setMarking] = useState(false);
 
   return (
-    <Page variant="wide">
+    <Page>
       <PageHeader
         title="Attendance"
         tabs={<RouteTabs />}
@@ -92,7 +93,7 @@ export function AdminAttendancePage() {
             <DepartmentFilter table={table} />
           </>
         }
-        emptyState={{ title: "No one was employed in this month." }}
+        emptyState={{ icon: CalendarIcon, title: "No one was employed in this month." }}
         getRowId={(r) => r.employeeId}
         rowActions={(r) => [{ label: "View days", onSelect: () => void setPerson(r.employeeId) }]}
       />

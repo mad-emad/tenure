@@ -1,6 +1,7 @@
 "use client";
 
-import { PlusIcon } from "lucide-react";
+import { HandMoneyIcon } from "@solar-icons/react/linear/hand-money";
+import { AddIcon } from "@solar-icons/react/linear/add";
 import { useState } from "react";
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table/data-table";
 import { useTableState } from "@/components/shared/data-table/use-table-state";
@@ -62,10 +63,11 @@ export function LoanTypesPanel({
         table={table}
         searchLabel="Search loan types"
         emptyState={{
+          icon: HandMoneyIcon,
           title: "No loan types yet.",
           action: (
             <Button onClick={onStartCreate}>
-              <PlusIcon aria-hidden />
+              <AddIcon aria-hidden />
               Add loan type
             </Button>
           ),

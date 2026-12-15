@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { HeartIcon } from "lucide-react";
+import { HeartIcon } from "@solar-icons/react/linear/heart";
 import type { Route } from "next";
 import { type ReactNode, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -111,11 +111,11 @@ function Composer({
       <FormError message={form.formState.errors.root?.["server"]?.message} />
       <div className="flex justify-end gap-2">
         {onCancel === undefined ? null : (
-          <Button variant="ghost" size="sm" onClick={onCancel}>
+          <Button variant="ghost" onClick={onCancel}>
             Cancel
           </Button>
         )}
-        <Button type="submit" size="sm" pending={form.formState.isSubmitting}>
+        <Button type="submit" pending={form.formState.isSubmitting}>
           {submitLabel}
         </Button>
       </div>
@@ -151,7 +151,6 @@ function CommentView({
         {comment.likes === undefined || props.onLike === undefined ? null : (
           <Button
             variant="ghost"
-            size="sm"
             aria-pressed={comment.likes.liked}
             onClick={() => props.onLike?.(comment.id)}
           >
@@ -166,23 +165,18 @@ function CommentView({
         {props.canComment && props.replies !== false ? (
           <Button
             variant="ghost"
-            size="sm"
             onClick={() => setMode({ kind: "reply", id: replyParentOf(comment) })}
           >
             Reply
           </Button>
         ) : null}
         {comment.can.edit ? (
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => setMode({ kind: "edit", id: comment.id })}
-          >
+          <Button variant="ghost" onClick={() => setMode({ kind: "edit", id: comment.id })}>
             Edit
           </Button>
         ) : null}
         {comment.can.delete ? (
-          <Button variant="ghost" size="sm" onClick={() => onDelete(comment)}>
+          <Button variant="ghost" onClick={() => onDelete(comment)}>
             Delete
           </Button>
         ) : null}

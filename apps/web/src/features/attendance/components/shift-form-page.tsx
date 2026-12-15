@@ -15,7 +15,7 @@ import { Page } from "@/components/shared/page";
 import { PageHeader } from "@/components/shared/page-header";
 import { PageSkeleton } from "@/components/shared/skeletons";
 import { TagColorField } from "@/components/shared/tag-color-field";
-import { TimeField } from "@/components/shared/date-fields";
+import { TimeField } from "@/components/shared/time-field";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import {
@@ -27,6 +27,8 @@ import {
 import type { DayOfWeek, ShiftResponse } from "@/lib/api/generated/model";
 import { applyProblemDetails } from "@/lib/api/problem";
 import { routes } from "@/lib/routes";
+import { linkClasses } from "@/components/ui/focus";
+import { cn } from "@/lib/utils";
 import { shortTime, weekFromMonday } from "../attendance-display";
 import { useInvalidateShifts } from "../hooks/use-invalidate-shifts";
 import { type ShiftFormValues, shiftSchema, toHoursAndMinutes, toShiftRequest } from "../schemas";
@@ -249,7 +251,7 @@ function ShiftForm({ shift }: { shift: ShiftResponse | null }) {
 }
 
 const backLink = (
-  <Link href={routes.admin.shifts} className="text-sm font-medium text-primary hover:underline">
+  <Link href={routes.admin.shifts} className={cn(linkClasses, "text-sm text-primary")}>
     Back to shifts
   </Link>
 );

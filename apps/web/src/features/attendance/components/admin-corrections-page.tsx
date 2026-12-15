@@ -1,5 +1,6 @@
 "use client";
 
+import { ClipboardCheckIcon } from "@solar-icons/react/linear/clipboard-check";
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table/data-table";
 import { useTableState } from "@/components/shared/data-table/use-table-state";
 import { DateText } from "@/components/shared/format";
@@ -68,7 +69,7 @@ export function AdminCorrectionsPage() {
   const status = table.filters["status"];
 
   return (
-    <Page variant="wide">
+    <Page>
       <PageHeader title="Attendance" tabs={<RouteTabs />} />
       <div className="flex flex-col gap-4">
         <Tabs
@@ -82,7 +83,7 @@ export function AdminCorrectionsPage() {
           query={corrections}
           table={table}
           searchLabel="Search corrections"
-          emptyState={{ title: "No corrections yet." }}
+          emptyState={{ icon: ClipboardCheckIcon, title: "No corrections yet." }}
           rowName={(c) => `${c.employee.name}, ${c.date}`}
           rowHref={(c) => routes.attendanceCorrection(c.id)}
         />

@@ -1,6 +1,8 @@
 "use client";
 
-import { CalendarRangeIcon, ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
+import { AltArrowLeftIcon } from "@solar-icons/react/linear/alt-arrow-left";
+import { AltArrowRightIcon } from "@solar-icons/react/linear/alt-arrow-right";
+import { CalendarRangeIcon } from "@solar-icons/react/linear/calendar-range";
 import { parseAsString, useQueryState } from "nuqs";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
@@ -40,20 +42,20 @@ export function TeamCalendarPage() {
     void setMonth(next === today.slice(0, 7) ? null : next);
   };
   return (
-    <Page variant="wide">
+    <Page>
       <PageHeader
         title="Team calendar"
         description="Your direct reports' leave and holidays."
         actions={
           <div className="flex items-center gap-1">
             <IconButton label="Previous month" variant="outline" onClick={() => move(-1)}>
-              <ChevronLeftIcon aria-hidden className="rtl:rotate-180" />
+              <AltArrowLeftIcon aria-hidden className="rtl:rotate-180" />
             </IconButton>
             <p aria-live="polite" className="min-w-36 text-center font-medium tabular-nums">
               {formatMonth(range.month)}
             </p>
             <IconButton label="Next month" variant="outline" onClick={() => move(1)}>
-              <ChevronRightIcon aria-hidden className="rtl:rotate-180" />
+              <AltArrowRightIcon aria-hidden className="rtl:rotate-180" />
             </IconButton>
           </div>
         }

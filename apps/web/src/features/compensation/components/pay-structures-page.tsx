@@ -1,5 +1,6 @@
 "use client";
 
+import { WalletMoneyIcon } from "@solar-icons/react/linear/wallet-money";
 import { useRouter } from "next/navigation";
 import { parseAsString, useQueryState } from "nuqs";
 import { Combobox } from "@/components/shared/combobox";
@@ -121,7 +122,7 @@ export function PayStructuresPage() {
   );
 
   return (
-    <Page variant="wide">
+    <Page>
       <PageHeader title="Compensation" tabs={<RouteTabs />} />
       <DataTable
         columns={columns}
@@ -129,7 +130,7 @@ export function PayStructuresPage() {
         table={table}
         searchLabel="Search people by name or employee number"
         filters={<OrgFilters table={table} />}
-        emptyState={{ title: "No pay structures yet." }}
+        emptyState={{ icon: WalletMoneyIcon, title: "No pay structures yet." }}
         rowActions={(p) => [
           {
             label: p.can.edit ? "Manage pay & preview" : "View pay & preview",

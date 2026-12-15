@@ -1,6 +1,7 @@
 "use client";
 
-import { Columns3Icon, SlidersHorizontalIcon } from "lucide-react";
+import { Columns3Icon } from "@solar-icons/react/linear/columns-3";
+import { Tuning2Icon } from "@solar-icons/react/linear/tuning-2";
 import { type ReactNode, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -11,8 +12,8 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Input } from "@/components/ui/input";
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { SearchInput } from "@/components/ui/input";
+import { Sheet, SheetBody, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import type { TableState } from "./use-table-state";
 
 export type ToggleableColumn = {
@@ -32,13 +33,12 @@ function SearchBox({ label, table }: { label: string; table: TableState }) {
     setText(table.q);
   }
   return (
-    <Input
-      type="search"
+    <SearchInput
       aria-label={label}
       placeholder={label}
       value={text}
       maxLength={100}
-      className="sm:max-w-xs"
+      className="w-full sm:w-56"
       onChange={(event) => {
         setText(event.target.value);
         table.setSearch(event.target.value);
@@ -53,7 +53,7 @@ function FilterSheet({ count, children }: { count: number; children: ReactNode }
   return (
     <>
       <Button variant="outline" className="sm:hidden" onClick={() => setOpen(true)}>
-        <SlidersHorizontalIcon aria-hidden />
+        <Tuning2Icon aria-hidden />
         Filters
         {count > 0 ? <Badge variant="secondary">{count}</Badge> : null}
       </Button>
@@ -62,7 +62,7 @@ function FilterSheet({ count, children }: { count: number; children: ReactNode }
           <SheetHeader>
             <SheetTitle>Filters</SheetTitle>
           </SheetHeader>
-          <div className="flex flex-col gap-4 px-6 pb-6">{children}</div>
+          <SheetBody>{children}</SheetBody>
         </SheetContent>
       </Sheet>
     </>
@@ -87,11 +87,12 @@ export function DataToolbar({
   bulkActions?: ReactNode;
 }) {
   return (
-    <div data-print="hide" className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+    // Filters carry their label above the field, so the row lines up on the fields' foot.
+    <div data-print="hide" className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-end">
       {searchLabel === undefined ? null : <SearchBox label={searchLabel} table={table} />}
       {filters === undefined ? null : (
         <>
-          <div className="hidden flex-wrap items-center gap-2 sm:flex">{filters}</div>
+          <div className="hidden flex-wrap items-end gap-2 sm:flex">{filters}</div>
           <FilterSheet count={table.activeFilterCount}>{filters}</FilterSheet>
         </>
       )}

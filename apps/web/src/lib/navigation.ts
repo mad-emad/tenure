@@ -1,41 +1,11 @@
 import type { Route } from "next";
-import {
-  BadgeDollarSignIcon,
-  BriefcaseBusinessIcon,
-  Building2Icon,
-  CalendarCheckIcon,
-  CalendarDaysIcon,
-  CalendarRangeIcon,
-  CheckCheckIcon,
-  ClipboardListIcon,
-  ClockIcon,
-  FileTextIcon,
-  HandCoinsIcon,
-  HeartHandshakeIcon,
-  HomeIcon,
-  InfoIcon,
-  LaptopIcon,
-  LayoutDashboardIcon,
-  LogOutIcon,
-  type LucideIcon,
-  MegaphoneIcon,
-  MessageSquareMoreIcon,
-  NetworkIcon,
-  ReceiptIcon,
-  ScrollTextIcon,
-  SettingsIcon,
-  SparklesIcon,
-  SunIcon,
-  UserPlusIcon,
-  UsersIcon,
-  WalletIcon,
-} from "lucide-react";
+import { icon, type NavIcon } from "@/lib/nav-icons";
 import { routes } from "@/lib/routes";
 import type { Capabilities } from "@/lib/session/session";
 
 // The navigation registry (05-architecture.md §6.8, 01-product.md section 5): every sidebar
-// entry, its icon, its area and what it requires. Sidebar, command search, tabs and breadcrumbs
-// read it; nothing else lists pages (PROD-31).
+// entry, its icon, its area and what it requires. Sidebar, command search and tabs read it;
+// nothing else lists pages (PROD-31).
 
 /** What a navigation entry needs from the session (05-architecture.md §6.8, PROD-34). */
 export type NavRequirement = "signedIn" | "manager" | "admin" | "compensation" | "feedbackProvider";
@@ -43,11 +13,20 @@ export type NavRequirement = "signedIn" | "manager" | "admin" | "compensation" |
 /** A sibling page shown as a tab of its entry (`RouteTabs`, 10-interface.md section 5). */
 type NavTab = { label: string; href: Route; requires: NavRequirement };
 
+/** A collapsible sidebar group: its entries are listed under it, without icons. */
+export type { NavIcon };
+
+type NavFolder = { label: string; icon: NavIcon };
+
 type NavItem = {
   label: string;
+  /** The label inside its sidebar folder, where the folder already says "my" or "team". */
+  short?: string;
   href: Route;
-  icon: LucideIcon;
+  icon: NavIcon;
   requires: NavRequirement;
+  /** The sidebar folder the entry sits in; an entry without one stands on its own. */
+  folder?: NavFolder;
   tabs?: NavTab[];
 };
 
@@ -60,162 +39,147 @@ const tab = (label: string, href: Route, requires: NavRequirement = "admin"): Na
   requires,
 });
 
+const folders = {
+  me: { label: "My HR", icon: icon.user },
+  company: { label: "Company", icon: icon.buildings },
+  team: { label: "My team", icon: icon.team },
+  workforce: { label: "Workforce", icon: icon.people },
+  time: { label: "Time and leave", icon: icon.time },
+  money: { label: "Pay and expenses", icon: icon.money },
+  structure: { label: "Organization", icon: icon.structure },
+  records: { label: "Records", icon: icon.records },
+} satisfies Record<string, NavFolder>;
+
+type Entry = Omit<NavItem, "folder">;
+const page = (label: string, href: Route, pageIcon: NavIcon, requires: NavRequirement): Entry => ({
+  label,
+  href,
+  icon: pageIcon,
+  requires,
+});
+/** Puts entries in a sidebar folder; they stay together in the registry order. */
+const inFolder = (folder: NavFolder, entries: Entry[]): NavItem[] =>
+  entries.map((entry) => ({ ...entry, folder }));
+
 /** The sidebar groups of 01-product.md section 5.2, in its order. */
 export const navigation: NavSection[] = [
   {
     area: "me",
     label: "Me",
     items: [
-      { label: "Home", href: routes.home, icon: HomeIcon, requires: "signedIn" },
-      { label: "My attendance", href: routes.attendance, icon: ClockIcon, requires: "signedIn" },
-      { label: "My leave", href: routes.leave, icon: CalendarDaysIcon, requires: "signedIn" },
-      { label: "My expenses", href: routes.expenses, icon: ReceiptIcon, requires: "signedIn" },
-      { label: "My loans", href: routes.loans, icon: HandCoinsIcon, requires: "signedIn" },
-      { label: "My pay", href: routes.pay, icon: WalletIcon, requires: "signedIn" },
-      { label: "My assets", href: routes.assets, icon: LaptopIcon, requires: "signedIn" },
-      { label: "Documents", href: routes.documents, icon: FileTextIcon, requires: "signedIn" },
-      {
-        label: "Feedback requests",
-        href: routes.feedbackRequests,
-        icon: MessageSquareMoreIcon,
-        requires: "feedbackProvider",
-      },
+      page("Home", routes.home, icon.home, "signedIn"),
+      ...inFolder(folders.me, [
+        {
+          ...page("My attendance", routes.attendance, icon.clock, "signedIn"),
+          short: "Attendance",
+        },
+        { ...page("My leave", routes.leave, icon.calendar, "signedIn"), short: "Leave" },
+        { ...page("My expenses", routes.expenses, icon.bill, "signedIn"), short: "Expenses" },
+        { ...page("My loans", routes.loans, icon.handMoney, "signedIn"), short: "Loans" },
+        { ...page("My pay", routes.pay, icon.wallet, "signedIn"), short: "Pay" },
+        { ...page("My assets", routes.assets, icon.laptop, "signedIn"), short: "Assets" },
+        page("Documents", routes.documents, icon.document, "signedIn"),
+        page("Feedback requests", routes.feedbackRequests, icon.chat, "feedbackProvider"),
+      ]),
     ],
   },
   {
     area: "me",
     label: "Company",
-    items: [
-      {
-        label: "Announcements",
-        href: routes.announcements,
-        icon: MegaphoneIcon,
-        requires: "signedIn",
-      },
-      { label: "Praise", href: routes.praise, icon: SparklesIcon, requires: "signedIn" },
-      { label: "Directory", href: routes.people, icon: UsersIcon, requires: "signedIn" },
-      { label: "Org chart", href: routes.orgChart, icon: NetworkIcon, requires: "signedIn" },
-      { label: "About", href: routes.about, icon: InfoIcon, requires: "signedIn" },
-    ],
+    items: inFolder(folders.company, [
+      page("Announcements", routes.announcements, icon.megaphone, "signedIn"),
+      page("Praise", routes.praise, icon.stars, "signedIn"),
+      page("Directory", routes.people, icon.userId, "signedIn"),
+      page("Org chart", routes.orgChart, icon.structure, "signedIn"),
+      page("About", routes.about, icon.info, "signedIn"),
+    ]),
   },
   {
     area: "team",
     label: "My team",
-    items: [
-      { label: "Team", href: routes.team.overview, icon: HeartHandshakeIcon, requires: "manager" },
+    items: inFolder(folders.team, [
+      { ...page("Team", routes.team.overview, icon.team, "manager"), short: "Overview" },
+      page("Approvals", routes.team.approvals, icon.checklist, "manager"),
       {
-        label: "Approvals",
-        href: routes.team.approvals,
-        icon: CheckCheckIcon,
-        requires: "manager",
+        ...page("Team calendar", routes.team.calendar, icon.calendarDate, "manager"),
+        short: "Calendar",
       },
       {
-        label: "Team calendar",
-        href: routes.team.calendar,
-        icon: CalendarRangeIcon,
-        requires: "manager",
+        ...page("Team attendance", routes.team.attendance, icon.calendarCheck, "manager"),
+        short: "Attendance",
       },
-      {
-        label: "Team attendance",
-        href: routes.team.attendance,
-        icon: CalendarCheckIcon,
-        requires: "manager",
-      },
-    ],
+    ]),
   },
   {
     area: "organization",
     label: "Organization",
     items: [
-      {
-        label: "Dashboard",
-        href: routes.admin.dashboard,
-        icon: LayoutDashboardIcon,
-        requires: "admin",
-      },
-      { label: "People", href: routes.admin.employees, icon: UserPlusIcon, requires: "admin" },
-      { label: "Companies", href: routes.admin.companies, icon: Building2Icon, requires: "admin" },
-      {
-        label: "Departments",
-        href: routes.admin.departments,
-        icon: BriefcaseBusinessIcon,
-        requires: "admin",
-      },
-      {
-        label: "Attendance",
-        href: routes.admin.attendance,
-        icon: ClockIcon,
-        requires: "admin",
-        tabs: [
-          tab("Attendance", routes.admin.attendance),
-          tab("Corrections", routes.admin.attendanceCorrections),
-        ],
-      },
-      { label: "Shifts", href: routes.admin.shifts, icon: CalendarCheckIcon, requires: "admin" },
-      { label: "Holidays", href: routes.admin.holidays, icon: SunIcon, requires: "admin" },
-      {
-        label: "Leave",
-        href: routes.admin.leave,
-        icon: CalendarDaysIcon,
-        requires: "admin",
-        tabs: [
-          tab("Requests", routes.admin.leave),
-          tab("Policies", routes.admin.leavePolicies),
-          tab("Balances", routes.admin.leaveBalances),
-        ],
-      },
-      {
-        label: "Compensation",
-        href: routes.admin.compensation,
-        icon: BadgeDollarSignIcon,
-        requires: "compensation",
-        tabs: [
-          tab("Pay structures", routes.admin.compensation, "compensation"),
-          tab("Salary components", routes.admin.compensationComponents, "compensation"),
-        ],
-      },
-      { label: "Loans", href: routes.admin.loans, icon: HandCoinsIcon, requires: "admin" },
-      {
-        label: "Expenses",
-        href: routes.admin.expenses,
-        icon: ReceiptIcon,
-        requires: "admin",
-        tabs: [
-          tab("Requests", routes.admin.expenses),
-          tab("Summary", routes.admin.expenseSummary),
-          tab("Categories", routes.admin.expenseCategories),
-        ],
-      },
-      {
-        label: "Assets",
-        href: routes.admin.assets,
-        icon: LaptopIcon,
-        requires: "admin",
-        tabs: [
-          tab("Assets", routes.admin.assets),
-          tab("Categories and types", routes.admin.assetCategories),
-        ],
-      },
-      {
-        label: "Documents",
-        href: routes.admin.documents,
-        icon: FileTextIcon,
-        requires: "admin",
-        tabs: [
-          tab("Employee documents", routes.admin.documents),
-          tab("Document types", routes.admin.documentTypes),
-          tab("Organization documents", routes.admin.documentsOrganization),
-        ],
-      },
-      { label: "Hiring", href: routes.admin.hiring, icon: ClipboardListIcon, requires: "admin" },
-      { label: "Exits", href: routes.admin.exits, icon: LogOutIcon, requires: "admin" },
-      {
-        label: "Audit trail",
-        href: routes.admin.activity,
-        icon: ScrollTextIcon,
-        requires: "admin",
-      },
-      { label: "Settings", href: routes.admin.settings, icon: SettingsIcon, requires: "admin" },
+      page("Dashboard", routes.admin.dashboard, icon.dashboard, "admin"),
+      ...inFolder(folders.workforce, [
+        page("Employees", routes.admin.employees, icon.people, "admin"),
+        page("Hiring", routes.admin.hiring, icon.userPlus, "admin"),
+        page("Exits", routes.admin.exits, icon.logout, "admin"),
+      ]),
+      ...inFolder(folders.time, [
+        {
+          ...page("Attendance", routes.admin.attendance, icon.clock, "admin"),
+          tabs: [
+            tab("Attendance", routes.admin.attendance),
+            tab("Corrections", routes.admin.attendanceCorrections),
+          ],
+        },
+        page("Shifts", routes.admin.shifts, icon.calendarCheck, "admin"),
+        page("Holidays", routes.admin.holidays, icon.sun, "admin"),
+        {
+          ...page("Leave", routes.admin.leave, icon.calendar, "admin"),
+          tabs: [
+            tab("Requests", routes.admin.leave),
+            tab("Policies", routes.admin.leavePolicies),
+            tab("Balances", routes.admin.leaveBalances),
+          ],
+        },
+      ]),
+      ...inFolder(folders.money, [
+        {
+          ...page("Compensation", routes.admin.compensation, icon.dollar, "compensation"),
+          tabs: [
+            tab("Pay structures", routes.admin.compensation, "compensation"),
+            tab("Salary components", routes.admin.compensationComponents, "compensation"),
+          ],
+        },
+        page("Loans", routes.admin.loans, icon.handMoney, "admin"),
+        {
+          ...page("Expenses", routes.admin.expenses, icon.bill, "admin"),
+          tabs: [
+            tab("Requests", routes.admin.expenses),
+            tab("Summary", routes.admin.expenseSummary),
+            tab("Categories", routes.admin.expenseCategories),
+          ],
+        },
+      ]),
+      ...inFolder(folders.structure, [
+        page("Companies", routes.admin.companies, icon.company, "admin"),
+        page("Departments", routes.admin.departments, icon.case, "admin"),
+      ]),
+      ...inFolder(folders.records, [
+        {
+          ...page("Assets", routes.admin.assets, icon.laptop, "admin"),
+          tabs: [
+            tab("Assets", routes.admin.assets),
+            tab("Categories and types", routes.admin.assetCategories),
+          ],
+        },
+        {
+          ...page("Documents", routes.admin.documents, icon.document, "admin"),
+          tabs: [
+            tab("Employee documents", routes.admin.documents),
+            tab("Document types", routes.admin.documentTypes),
+            tab("Organization documents", routes.admin.documentsOrganization),
+          ],
+        },
+      ]),
+      page("Audit trail", routes.admin.activity, icon.audit, "admin"),
+      page("Settings", routes.admin.settings, icon.settings, "admin"),
     ],
   },
 ];
@@ -275,4 +239,38 @@ export function locate(pathname: string, sections: NavSection[]): NavLocation | 
     }
   }
   return best;
+}
+
+/** One sidebar row: an entry on its own, or a folder with the entries listed under it. */
+export type SidebarEntry =
+  | { kind: "item"; item: NavItem }
+  | { kind: "folder"; folder: NavFolder; items: NavItem[] };
+
+/**
+ * The sidebar of one person: per area, its rows in registry order, with the entries of one
+ * folder gathered under it. Only the Administration area keeps a heading.
+ */
+export function sidebarFor(
+  sections: NavSection[],
+): { label: string | null; entries: SidebarEntry[] }[] {
+  const areas: { label: string | null; entries: SidebarEntry[] }[] = [];
+  for (const section of sections) {
+    const label = section.area === "organization" ? "Administration" : null;
+    let area = areas.at(-1);
+    if (area === undefined || area.label !== label) {
+      area = { label, entries: [] };
+      areas.push(area);
+    }
+    for (const item of section.items) {
+      const last = area.entries.at(-1);
+      if (item.folder === undefined) {
+        area.entries.push({ kind: "item", item });
+      } else if (last?.kind === "folder" && last.folder === item.folder) {
+        last.items.push(item);
+      } else {
+        area.entries.push({ kind: "folder", folder: item.folder, items: [item] });
+      }
+    }
+  }
+  return areas;
 }

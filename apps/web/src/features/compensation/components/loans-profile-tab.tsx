@@ -1,6 +1,7 @@
 "use client";
 
-import { PlusIcon } from "lucide-react";
+import { HandMoneyIcon } from "@solar-icons/react/linear/hand-money";
+import { AddIcon } from "@solar-icons/react/linear/add";
 import { useState } from "react";
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table/data-table";
 import { type ListQuery } from "@/components/shared/data-table/types";
@@ -57,8 +58,8 @@ function ProfileLoansContent({
   const [requesting, setRequesting] = useState(false);
 
   const requestButton = canRequest ? (
-    <Button size="sm" onClick={() => setRequesting(true)}>
-      <PlusIcon aria-hidden />
+    <Button onClick={() => setRequesting(true)}>
+      <AddIcon aria-hidden />
       Request loan
     </Button>
   ) : undefined;
@@ -75,7 +76,7 @@ function ProfileLoansContent({
         columns={columns}
         query={query}
         table={table}
-        emptyState={{ title: "No loan requests.", action: requestButton }}
+        emptyState={{ icon: HandMoneyIcon, title: "No loan requests.", action: requestButton }}
         rowName={(loan) => loan.loanTypeName}
         rowHref={(loan) => routes.loan(loan.id)}
       />

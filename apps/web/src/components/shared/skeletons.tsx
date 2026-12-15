@@ -1,3 +1,4 @@
+import { pageFrame } from "./page";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -42,7 +43,7 @@ export function TableSkeleton({ columns }: { columns: string[] }) {
 
 export function CardSkeleton() {
   return (
-    <Card aria-busy="true" className="gap-4 p-4 md:p-6">
+    <Card aria-busy="true">
       <span className="sr-only">Loading</span>
       <Skeleton className="h-4 w-1/3" />
       <Skeleton className="h-8 w-1/2" />
@@ -53,10 +54,7 @@ export function CardSkeleton() {
 
 export function PageSkeleton() {
   return (
-    <div
-      aria-busy="true"
-      className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 pb-4 md:px-6 md:pb-6"
-    >
+    <div aria-busy="true" className={pageFrame}>
       <span className="sr-only">Loading</span>
       <Skeleton className="mt-0.5 mb-2 h-12 w-56 rounded-sm" />
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">

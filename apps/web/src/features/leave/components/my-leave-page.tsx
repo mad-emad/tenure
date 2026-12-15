@@ -16,7 +16,7 @@ export function MyLeavePage() {
   const [requesting, setRequesting] = useState(false);
   const data = balances.data;
   return (
-    <Page variant="wide">
+    <Page>
       <PageHeader
         title="My leave"
         actions={

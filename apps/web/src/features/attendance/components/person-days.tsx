@@ -1,6 +1,7 @@
 "use client";
 
-import { CalendarXIcon, PencilIcon } from "lucide-react";
+import { CalendarXIcon } from "@solar-icons/react/linear/calendar-x";
+import { PenIcon } from "@solar-icons/react/linear/pen";
 import { useState } from "react";
 import { EmptyState } from "@/components/shared/empty-state";
 import type { DayResponse, GetPersonAttendanceResponse } from "@/lib/api/generated/model";
@@ -26,7 +27,7 @@ export function PersonDays({ attendance }: { attendance: GetPersonAttendanceResp
             attendance.can.edit
               ? {
                   label: "Edit day",
-                  icon: <PencilIcon aria-hidden />,
+                  icon: <PenIcon aria-hidden />,
                   onSelect: setEditing,
                   appliesTo: (day) => day.status !== "leave",
                 }

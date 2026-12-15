@@ -1,14 +1,13 @@
 "use client";
 
-import { PlusIcon, SearchIcon } from "lucide-react";
+import { AddIcon } from "@solar-icons/react/linear/add";
 import { debounce, parseAsInteger, parseAsString, useQueryStates } from "nuqs";
 import { useState } from "react";
-import { SelectFilter } from "@/components/shared/data-table/select-filter";
-import { FieldFrame } from "@/components/shared/field-frame";
+import { FilterBar, FilterFrame, SelectFilter } from "@/components/shared/data-table/select-filter";
 import { Page } from "@/components/shared/page";
 import { PageHeader } from "@/components/shared/page-header";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { SearchInput } from "@/components/ui/input";
 import { PraiseBadge } from "@/lib/api/generated/model";
 import { praiseBadgeOptions } from "../badges";
 import { PraiseFeed } from "./praise-feed";
@@ -37,35 +36,27 @@ export function PraisePage() {
         description="Public recognition shared across the organization."
         actions={
           <Button type="button" onClick={() => setCreating(true)}>
-            <PlusIcon aria-hidden />
+            <AddIcon aria-hidden />
             Give praise
           </Button>
         }
       />
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        <FieldFrame label="Search praise">
+      <FilterBar>
+        <FilterFrame label="Search praise">
           {(control) => (
-            <div className="relative">
-              <SearchIcon
-                aria-hidden
-                className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
-              />
-              <Input
-                {...control}
-                type="search"
-                className="ps-9"
-                placeholder="Search by person or message"
-                value={state.q}
-                onChange={(event) =>
-                  void setState(
-                    { q: event.target.value || null, page: null },
-                    { history: "replace", limitUrlUpdates: debounce(300) },
-                  )
-                }
-              />
-            </div>
+            <SearchInput
+              {...control}
+              placeholder="Person or message"
+              value={state.q}
+              onChange={(event) =>
+                void setState(
+                  { q: event.target.value || null, page: null },
+                  { history: "replace", limitUrlUpdates: debounce(300) },
+                )
+              }
+            />
           )}
-        </FieldFrame>
+        </FilterFrame>
         <SelectFilter
           label="Badge"
           value={badge ?? null}
@@ -73,7 +64,7 @@ export function PraisePage() {
           options={praiseBadgeOptions}
           allLabel="All badges"
         />
-      </div>
+      </FilterBar>
       <PraiseFeed
         badge={badge}
         q={state.q}

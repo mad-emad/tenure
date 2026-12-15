@@ -7,6 +7,7 @@ import { Tabs } from "@/components/shared/url-tabs";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
+  SheetBody,
   SheetContent,
   SheetDescription,
   SheetHeader,
@@ -49,12 +50,12 @@ export function PayStructureSheet({ employeeId, onClose }: PayStructureSheetProp
                 {structure.data?.employee.employeeNumber ?? "Compensation"}
               </SheetDescription>
             </div>
-            <Button variant="outline" size="sm" asChild>
+            <Button variant="outline" asChild>
               <Link href={routes.person(employeeId)}>Open profile</Link>
             </Button>
           </div>
         </SheetHeader>
-        <div className="flex flex-col gap-4 px-6 pb-6">
+        <SheetBody>
           <Tabs label="Compensation sections" tabs={sheetTabs} value={tab} onValueChange={setTab}>
             <TabsContent value="structure">
               {structure.isPending ? <Skeleton className="h-64 w-full" /> : null}
@@ -73,7 +74,7 @@ export function PayStructureSheet({ employeeId, onClose }: PayStructureSheetProp
               {preview.data === undefined ? null : <PayslipPreviewCard preview={preview.data} />}
             </TabsContent>
           </Tabs>
-        </div>
+        </SheetBody>
       </SheetContent>
     </Sheet>
   );

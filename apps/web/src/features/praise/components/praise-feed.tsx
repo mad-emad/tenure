@@ -1,7 +1,9 @@
 "use client";
 import { FeedPagination } from "@/components/shared/feed-pagination";
 
-import { ArrowRightIcon, AwardIcon, Trash2Icon } from "lucide-react";
+import { ArrowRightIcon } from "@solar-icons/react/linear/arrow-right";
+import { MedalRibbonIcon } from "@solar-icons/react/linear/medal-ribbon";
+import { TrashBinMinimalisticIcon } from "@solar-icons/react/linear/trash-bin-minimalistic";
 import { useState } from "react";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -95,7 +97,7 @@ function PraiseRow({ item, onRemove }: { item: PraiseItem; onRemove: (item: Prai
   const Icon = meta.icon;
   return (
     <li key={item.id}>
-      <Card className="flex flex-col gap-3 p-4 md:p-5">
+      <Card>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
             <UserCell
@@ -130,12 +132,11 @@ function PraiseRow({ item, onRemove }: { item: PraiseItem; onRemove: (item: Prai
               <IconButton
                 label={`Remove praise for ${item.recipientName}`}
                 variant="ghost"
-                size="sm"
                 onClick={() => {
                   onRemove(item);
                 }}
               >
-                <Trash2Icon aria-hidden />
+                <TrashBinMinimalisticIcon aria-hidden />
               </IconButton>
             ) : null}
           </div>
@@ -188,7 +189,7 @@ function EmptyPraise({
     <Card>
       <EmptyState
         variant={narrowed ? "no-results" : "no-data"}
-        icon={AwardIcon}
+        icon={MedalRibbonIcon}
         title={narrowed ? "No praise matches those filters." : "No praise yet."}
         onClearFilters={narrowed ? onClearFilters : undefined}
         action={

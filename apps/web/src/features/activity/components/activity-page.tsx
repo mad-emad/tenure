@@ -1,4 +1,5 @@
 "use client";
+import { HistoryIcon } from "@solar-icons/react/linear/history";
 import { EmployeeFilter } from "@/components/shared/data-table/employee-filter";
 import { Page } from "@/components/shared/page";
 import { PageHeader } from "@/components/shared/page-header";
@@ -82,7 +83,7 @@ export function ActivityPage() {
         rowName={describeEvent}
         searchLabel="Search by record name"
         filters={<ActivityFilters table={table} />}
-        emptyState={{ title: "No changes recorded yet." }}
+        emptyState={{ icon: HistoryIcon, title: "No changes recorded yet." }}
       />
     </Page>
   );

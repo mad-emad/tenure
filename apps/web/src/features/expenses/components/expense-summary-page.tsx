@@ -1,5 +1,6 @@
 "use client";
 
+import { WalletIcon } from "@solar-icons/react/linear/wallet";
 import { useState } from "react";
 import { DatePicker } from "@/components/shared/date-fields";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -30,10 +31,10 @@ function Summary({ data }: { data: GetExpenseSummaryResponse }) {
         <StatCard caption="Waiting now" value={data.waitingRequests} />
       </div>
       <div className="grid gap-4 lg:grid-cols-2">
-        <Card className="grid content-start gap-3 p-4">
+        <Card>
           <h2 className="font-semibold">Paid amount by category</h2>
           {data.paidByCategory.length === 0 ? (
-            <EmptyState title="No payments in this range." />
+            <EmptyState icon={WalletIcon} title="No payments in this range." />
           ) : (
             <dl className="grid gap-2">
               {data.paidByCategory.map((row) => (
@@ -47,7 +48,7 @@ function Summary({ data }: { data: GetExpenseSummaryResponse }) {
             </dl>
           )}
         </Card>
-        <Card className="grid content-start gap-3 p-4">
+        <Card>
           <h2 className="font-semibold">Requests by status</h2>
           <dl className="grid gap-2">
             {data.requestsByStatus.map((row) => (
@@ -61,7 +62,7 @@ function Summary({ data }: { data: GetExpenseSummaryResponse }) {
           </dl>
         </Card>
       </div>
-      <Card className="grid gap-3 p-4">
+      <Card>
         <h2 className="font-semibold">Paid per month</h2>
         <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-2">
           {data.paidPerMonth.map((row) => {
@@ -90,7 +91,7 @@ export function ExpenseSummaryPage() {
   const [to, setTo] = useState<string | null>(null);
   const summary = useGetExpenseSummary(range);
   return (
-    <Page variant="wide">
+    <Page>
       <PageHeader
         title="Expense summary"
         description={`All amounts in ${organization.currency}.`}

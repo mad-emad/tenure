@@ -1,6 +1,6 @@
 "use client";
 
-import { PrinterIcon } from "lucide-react";
+import { PrinterIcon } from "@solar-icons/react/linear/printer";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 
@@ -19,7 +19,7 @@ export function PrintLayout({ title, children }: { title: string; children: Reac
       <article
         aria-label={title}
         data-print="sheet"
-        className="mx-auto flex w-full max-w-3xl flex-col gap-6 rounded-lg border bg-card p-6 text-card-foreground shadow-card md:p-10"
+        className="mx-auto flex w-full max-w-3xl flex-col gap-6 rounded-xl bg-card p-6 text-card-foreground md:p-10"
       >
         {children}
       </article>

@@ -1,6 +1,7 @@
 "use client";
 
-import { Trash2Icon } from "lucide-react";
+import { ClockCircleIcon } from "@solar-icons/react/linear/clock-circle";
+import { TrashBinMinimalisticIcon } from "@solar-icons/react/linear/trash-bin-minimalistic";
 import { useState } from "react";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -13,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Card } from "@/components/ui/card";
 import {
   useDeleteShiftAssignment,
   useListShiftAssignments,
@@ -36,41 +38,43 @@ function Periods({ employeeId }: { employeeId: string }) {
     return <ErrorState error={periods.error} onRetry={() => void periods.refetch()} />;
   }
   if (periods.data.length === 0) {
-    return <EmptyState title="This person has no shift yet." />;
+    return <EmptyState icon={ClockCircleIcon} title="This person has no shift yet." />;
   }
   return (
     <>
-      <ol className="divide-y rounded-lg border" aria-label="Shift changes">
-        {periods.data.map((p) => (
-          <li key={p.id} className="flex items-center justify-between gap-4 px-4 py-3">
-            <span className="flex min-w-0 flex-col gap-1">
-              <span className="flex items-center gap-2 font-medium">
-                <TagDot color={p.color} />
-                {p.shiftName}
-                {p.isCurrent ? (
-                  <span className="text-sm font-normal text-muted-foreground">Current</span>
-                ) : null}
+      <Card flush>
+        <ol className="divide-y" aria-label="Shift changes">
+          {periods.data.map((p) => (
+            <li key={p.id} className="flex items-center justify-between gap-4 px-4 py-3">
+              <span className="flex min-w-0 flex-col gap-1">
+                <span className="flex items-center gap-2 font-medium">
+                  <TagDot color={p.color} />
+                  {p.shiftName}
+                  {p.isCurrent ? (
+                    <span className="text-sm font-normal text-muted-foreground">Current</span>
+                  ) : null}
+                </span>
+                <span className="text-sm text-muted-foreground">
+                  From <DateText value={p.startsOn} />
+                  {p.endsOn === null ? null : (
+                    <>
+                      {" "}
+                      to <DateText value={p.endsOn} />
+                    </>
+                  )}
+                  {p.note === "" ? null : `. ${p.note}`}
+                </span>
               </span>
-              <span className="text-sm text-muted-foreground">
-                From <DateText value={p.startsOn} />
-                {p.endsOn === null ? null : (
-                  <>
-                    {" "}
-                    to <DateText value={p.endsOn} />
-                  </>
-                )}
-                {p.note === "" ? null : `. ${p.note}`}
-              </span>
-            </span>
-            <IconButton
-              label={`Delete the change from ${p.startsOn}`}
-              onClick={() => setDeleting(p)}
-            >
-              <Trash2Icon aria-hidden />
-            </IconButton>
-          </li>
-        ))}
-      </ol>
+              <IconButton
+                label={`Delete the change from ${p.startsOn}`}
+                onClick={() => setDeleting(p)}
+              >
+                <TrashBinMinimalisticIcon aria-hidden />
+              </IconButton>
+            </li>
+          ))}
+        </ol>
+      </Card>
       {deleting !== null && (
         <ConfirmDialog
           open

@@ -1,6 +1,9 @@
 "use client";
 
-import { CakeIcon, LogOutIcon, PartyPopperIcon, UserPlusIcon } from "lucide-react";
+import { CakeIcon } from "@solar-icons/react/linear/cake";
+import { ConfettiIcon } from "@solar-icons/react/linear/confetti";
+import { Logout2Icon } from "@solar-icons/react/linear/logout-2";
+import { UserPlusRoundedIcon } from "@solar-icons/react/linear/user-plus-rounded";
 import { ErrorState } from "@/components/shared/error-state";
 import { DateText } from "@/components/shared/format";
 import { Page } from "@/components/shared/page";
@@ -12,7 +15,7 @@ import { formatCount } from "@/lib/format";
 import { routes } from "@/lib/routes";
 import { HeadCountCard, OrgUnitCard } from "./head-count-card";
 import { PersonList } from "./person-list";
-import { CardGrid, SectionCard } from "./section-card";
+import { CardGrid, SectionCard } from "@/components/shared/section-card";
 import { SignInActivityCard } from "./sign-in-activity-card";
 import { WaitingDecisionsCard } from "./waiting-decisions-card";
 
@@ -67,7 +70,7 @@ function PeopleCards({ data }: { data: GetDashboardResponse }) {
     <>
       <SectionCard title="New hires" link={directory}>
         <PersonList
-          icon={UserPlusIcon}
+          icon={UserPlusRoundedIcon}
           empty="No one joins within 14 days of today."
           rows={data.newHires.map((row) => ({
             key: row.person.id,
@@ -78,7 +81,7 @@ function PeopleCards({ data }: { data: GetDashboardResponse }) {
       </SectionCard>
       <SectionCard title="Leaving" link={{ href: routes.admin.exits, label: "Exits" }}>
         <PersonList
-          icon={LogOutIcon}
+          icon={Logout2Icon}
           empty="No one leaves within 14 days of today."
           rows={data.leaving.map((row) => ({
             key: row.person.id,
@@ -107,7 +110,7 @@ function PeopleCards({ data }: { data: GetDashboardResponse }) {
       </SectionCard>
       <SectionCard title="Work anniversaries" link={directory}>
         <PersonList
-          icon={PartyPopperIcon}
+          icon={ConfettiIcon}
           empty="No work anniversaries within 7 days of today."
           rows={data.anniversaries.map((row) => ({
             key: row.person.id,

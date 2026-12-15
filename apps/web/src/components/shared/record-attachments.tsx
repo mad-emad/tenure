@@ -46,7 +46,6 @@ export function RecordAttachments({
           </a>
           {editable && files.length > minimum ? (
             <Button
-              size="sm"
               variant="ghost"
               aria-label={"Remove " + file.fileName}
               onClick={() => setSelected(file)}

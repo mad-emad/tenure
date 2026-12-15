@@ -1,9 +1,9 @@
 import type { Route } from "next";
-import { Building2Icon } from "lucide-react";
+import { Buildings2Icon } from "@solar-icons/react/linear/buildings-2";
 import { EmptyState } from "@/components/shared/empty-state";
 import type { GetDashboardGroupCount, GetDashboardHeadCount } from "@/lib/api/generated/model";
 import { routes } from "@/lib/routes";
-import { SectionCard } from "./section-card";
+import { RowList, SectionCard } from "@/components/shared/section-card";
 
 /** A label and its count on one line, the count aligned at the end edge (UI-11). */
 function CountRow({ label, count }: { label: string; count: number }) {
@@ -19,13 +19,15 @@ function CountRow({ label, count }: { label: string; count: number }) {
 export function HeadCountCard({ headCount }: { headCount: GetDashboardHeadCount }) {
   return (
     <SectionCard title="Head count" link={{ href: routes.admin.employees, label: "All employees" }}>
-      <p className="text-2xl font-semibold tracking-tight tabular-nums">{headCount.total}</p>
-      <p className="text-sm text-muted-foreground">Employees whose employment has not ended</p>
-      <dl className="mt-2 flex flex-col divide-y">
+      <div className="flex flex-col gap-1">
+        <p className="text-2xl font-semibold tabular-nums">{headCount.total}</p>
+        <p className="text-sm text-muted-foreground">Employees whose employment has not ended</p>
+      </div>
+      <RowList as="dl">
         <CountRow label="Registered" count={headCount.registered} />
         <CountRow label="Yet to register" count={headCount.yetToRegister} />
         <CountRow label="Not invited" count={headCount.notInvited} />
-      </dl>
+      </RowList>
     </SectionCard>
   );
 }
@@ -43,9 +45,9 @@ export function OrgUnitCard({
   return (
     <SectionCard title={title} link={link}>
       {groups.length === 0 ? (
-        <EmptyState icon={Building2Icon} title="No employees yet." />
+        <EmptyState icon={Buildings2Icon} title="No employees yet." />
       ) : (
-        <dl className="flex flex-col divide-y">
+        <RowList as="dl">
           {groups.map((group) => (
             <CountRow
               key={group.id ?? "none"}
@@ -53,7 +55,7 @@ export function OrgUnitCard({
               count={group.count}
             />
           ))}
-        </dl>
+        </RowList>
       )}
     </SectionCard>
   );

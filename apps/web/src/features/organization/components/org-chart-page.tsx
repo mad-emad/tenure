@@ -1,7 +1,8 @@
 "use client";
 
+import { UsersGroupRoundedIcon } from "@solar-icons/react/linear/users-group-rounded";
 import { parseAsString, useQueryStates } from "nuqs";
-import { Combobox } from "@/components/shared/combobox";
+import { ComboboxFilter } from "@/components/shared/data-table/select-filter";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
 import { OrgChart } from "@/components/shared/org-chart";
@@ -33,37 +34,36 @@ export function OrgChartPage() {
   const narrowed = filters.companyId !== null || filters.departmentId !== null;
 
   return (
-    <Page variant="wide">
+    <Page>
       <PageHeader title="Org chart" />
       <div className="flex flex-col gap-2 sm:flex-row" data-print="hide">
-        <div className="w-full sm:w-64">
-          <Combobox
-            placeholder="Every company"
-            searchPlaceholder="Search companies"
-            options={(companies.data ?? []).map((c) => ({ value: c.id, label: c.name }))}
-            loading={companies.isPending}
-            value={filters.companyId}
-            onChange={(companyId) => void setFilters({ companyId })}
-          />
-        </div>
-        <div className="w-full sm:w-64">
-          <Combobox
-            placeholder="Every department"
-            searchPlaceholder="Search departments"
-            options={(departments.data ?? []).map((d) => ({ value: d.id, label: d.name }))}
-            loading={departments.isPending}
-            value={filters.departmentId}
-            onChange={(departmentId) => void setFilters({ departmentId })}
-          />
-        </div>
+        <ComboboxFilter
+          label="Company"
+          allLabel="Every company"
+          searchPlaceholder="Search companies"
+          options={(companies.data ?? []).map((c) => ({ value: c.id, label: c.name }))}
+          loading={companies.isPending}
+          value={filters.companyId}
+          onChange={(companyId) => void setFilters({ companyId })}
+        />
+        <ComboboxFilter
+          label="Department"
+          allLabel="Every department"
+          searchPlaceholder="Search departments"
+          options={(departments.data ?? []).map((d) => ({ value: d.id, label: d.name }))}
+          loading={departments.isPending}
+          value={filters.departmentId}
+          onChange={(departmentId) => void setFilters({ departmentId })}
+        />
       </div>
       {chart.isPending ? (
-        <Skeleton className="h-[70dvh] min-h-96 w-full" />
+        <Skeleton className="h-canvas min-h-96 w-full" />
       ) : chart.isError ? (
         <ErrorState variant="page" error={chart.error} onRetry={() => void chart.refetch()} />
       ) : chart.data.length === 0 ? (
         <EmptyState
           variant={narrowed ? "no-results" : "no-data"}
+          icon={UsersGroupRoundedIcon}
           title={narrowed ? "Nobody matches these filters" : "Nobody is here yet"}
           onClearFilters={
             narrowed ? () => void setFilters({ companyId: null, departmentId: null }) : undefined

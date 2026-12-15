@@ -1,19 +1,18 @@
 "use client";
 
 import { Command as CommandPrimitive } from "cmdk";
-import { MagnifyingGlassIcon } from "@phosphor-icons/react/dist/ssr/MagnifyingGlass";
-import type { ComponentProps } from "react";
+import { MagnifierIcon } from "@solar-icons/react/linear/magnifier";
+import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { ScrollArea } from "./scroll-area";
 
-// cmdk gives the input combobox and listbox semantics with aria-activedescendant (A11Y-18).
+// cmdk gives the input combobox and listbox semantics with aria-activedescendant (A11Y-18). It
+// paints nothing of its own: it takes the surface it sits on, the glass of a picker or a dialog.
 export function Command({ className, ...props }: ComponentProps<typeof CommandPrimitive>) {
   return (
     <CommandPrimitive
       data-slot="command"
-      className={cn(
-        "flex size-full flex-col overflow-hidden bg-popover text-popover-foreground",
-        className,
-      )}
+      className={cn("flex size-full flex-col overflow-hidden", className)}
       {...props}
     />
   );
@@ -21,28 +20,35 @@ export function Command({ className, ...props }: ComponentProps<typeof CommandPr
 
 export function CommandInput({
   className,
+  end,
   ...props
-}: ComponentProps<typeof CommandPrimitive.Input>) {
+}: ComponentProps<typeof CommandPrimitive.Input> & {
+  /** Shown at the end of the field row, such as the key that closes it. */
+  end?: ReactNode;
+}) {
   return (
-    <div className="flex h-12 items-center gap-2 border-b px-3">
-      <MagnifyingGlassIcon aria-hidden className="size-4 shrink-0 opacity-60" />
+    // The field row lines its icon up with the rows' icons below (both 18 px in, 20 px wide).
+    <div className="flex h-14 shrink-0 items-center gap-3 border-b px-4.5">
+      <MagnifierIcon aria-hidden className="size-5 shrink-0 text-muted-foreground" />
       <CommandPrimitive.Input
         className={cn(
-          "flex h-10 w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground disabled:opacity-50",
+          "flex h-10 w-full min-w-0 bg-transparent text-sm outline-none placeholder:text-muted-foreground disabled:opacity-50",
           className,
         )}
         {...props}
       />
+      {end}
     </div>
   );
 }
 
+// The list grows with its results up to 320 px, then scrolls inside the shared scroll area, so
+// its bar floats and shows only while in use; cmdk scrolls the active row into view through it.
 export function CommandList({ className, ...props }: ComponentProps<typeof CommandPrimitive.List>) {
   return (
-    <CommandPrimitive.List
-      className={cn("max-h-80 scroll-py-1 overflow-x-hidden overflow-y-auto", className)}
-      {...props}
-    />
+    <ScrollArea className="max-h-80" viewportClassName="scroll-py-2">
+      <CommandPrimitive.List className={cn("overflow-x-hidden", className)} {...props} />
+    </ScrollArea>
   );
 }
 
@@ -66,7 +72,8 @@ export function CommandGroup({
   return (
     <CommandPrimitive.Group
       className={cn(
-        "overflow-hidden p-1 text-foreground [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-muted-foreground",
+        // Headings and rows are the sidebar's: 32 px labels, 40 px rows, 10 px in, 12 px gaps.
+        "overflow-hidden px-2 pb-2 text-foreground first:pt-2 [&_[cmdk-group-heading]]:flex [&_[cmdk-group-heading]]:h-8 [&_[cmdk-group-heading]]:items-center [&_[cmdk-group-heading]]:px-2.5 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-muted-foreground",
         className,
       )}
       {...props}
@@ -78,7 +85,7 @@ export function CommandItem({ className, ...props }: ComponentProps<typeof Comma
   return (
     <CommandPrimitive.Item
       className={cn(
-        "relative flex cursor-default items-center gap-2 rounded-md px-2 py-2 text-sm outline-none select-none data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50 data-[selected=true]:bg-accent data-[selected=true]:text-accent-foreground [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "relative flex h-10 cursor-default items-center gap-3 rounded-md px-2.5 text-sm outline-none select-none data-[disabled=true]:pointer-events-none data-[disabled=true]:text-muted-foreground data-[selected=true]:bg-accent data-[selected=true]:text-accent-foreground [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-5",
         className,
       )}
       {...props}

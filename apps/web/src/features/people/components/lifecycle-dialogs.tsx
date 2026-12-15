@@ -7,13 +7,8 @@ import { DateField } from "@/components/shared/date-fields";
 import { Field } from "@/components/shared/field";
 import { FormDialog } from "@/components/shared/form-dialog";
 import { notify } from "@/components/shared/notify";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { FieldFrame } from "@/components/shared/field-frame";
+import { OptionSelect } from "@/components/ui/select";
 import {
   AccountKind,
   EmploymentEndReason,
@@ -150,17 +145,21 @@ function Reassignment({
   };
   return (
     <div className="flex flex-col gap-2">
-      <span className="text-sm font-medium">{report.name}</span>
-      <Select value={mode} onValueChange={choose}>
-        <SelectTrigger aria-label={`New reporting manager for ${report.name}`}>
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="keep">Keep {leaving.name} until the end date</SelectItem>
-          <SelectItem value="none">No manager</SelectItem>
-          <SelectItem value="person">Choose a new manager</SelectItem>
-        </SelectContent>
-      </Select>
+      <FieldFrame label={report.name}>
+        {(control) => (
+          <OptionSelect
+            {...control}
+            aria-label={`New reporting manager for ${report.name}`}
+            options={[
+              { value: "keep", label: `Keep ${leaving.name} until the end date` },
+              { value: "none", label: "No manager" },
+              { value: "person", label: "Choose a new manager" },
+            ]}
+            value={mode}
+            onValueChange={choose}
+          />
+        )}
+      </FieldFrame>
       {mode === "person" && (
         <ManagerPicker
           label={`New reporting manager for ${report.name}`}

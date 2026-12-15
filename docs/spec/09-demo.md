@@ -145,15 +145,15 @@ A slim bar above the application shell, shown on every page of the signed-in app
 
 | Element | Content | Behaviour |
 |---|---|---|
-| Label | "Demo" | Static. |
-| Current person | "Viewing as Amara Okafor · HR Admin" | Opens a menu listing the other two people with name and role ("Mateo Fernández · Team lead", "Lina Haddad · Contributor"); choosing one switches (4.2). |
-| Time left | "Deleted in 3 h 40 min" | Computed from `expiresAt`, updated every minute; under 15 minutes it reads "Deleted in 12 min" in the warning style. |
+| Label | A green dot and "Live demo" ("Demo" on a phone) | Static, at the start of the bar. The sky art fades into the page over the 24 px under the bar, along an eased curve so the fade has no visible edge, as the sign-in scene does. |
+| Current person | "Viewing as Amara Okafor · HR Admin", a filled `secondary` button with a chevron, centred in the bar | Opens a menu listing the other two people with name and role ("Mateo Fernández · Team lead", "Lina Haddad · Contributor"); choosing one switches (4.2). |
+| Time left | A stopwatch icon and "Deleted in 3 h 40 min" | Computed from `expiresAt`, updated every minute; under 15 minutes it reads "Deleted in 12 min" in the warning style. It is not a live region. |
 | Start over | "Start over" | Opens the standard confirmation dialog: "Start over? This deletes your workspace and everything you changed, and creates a fresh one." Confirm calls `POST /api/v1/demo/start-over` with a new idempotency key, then shows the provisioning screen. |
 
 | ID | Requirement |
 |---|---|
 | DEMO-31 | Start over first checks the per-address limit, the slot and the cap exactly as a new provisioning. Only if all pass does it delete the current demo organization (the cleanup deletion of section 8) and provision a new one in the same request. If a limit refuses, the current demo is left untouched and the visitor sees the limit's message (section 7). A successful start over counts against the per-address limit. |
-| DEMO-32 | The bar is keyboard reachable in tab order before the application's navigation, has `role="region"` with the label "Demo controls", and on a phone collapses to "Demo · Amara · 3 h 40 min" with a menu holding the switch and Start over. |
+| DEMO-32 | The bar is keyboard reachable in tab order before the application's navigation, has `role="region"` with the label "Demo controls", is 64 px tall with its 40 px buttons 12 px from the top, bottom and end edges, and below `xl` collapses to "Demo · Amara · 3 h 40 min" with a menu holding the switch and Start over. |
 | DEMO-33 | `GET /api/v1/demo` returns `{ "currentPerson", "people", "expiresAt", "changesLeft" }` for a live demo session and `404` otherwise; the bar is drawn from it. |
 
 ## 5. The dataset

@@ -10,13 +10,7 @@ import { FormSheet } from "@/components/shared/form-dialog";
 import { DateText, Duration } from "@/components/shared/format";
 import { notify } from "@/components/shared/notify";
 import { Button } from "@/components/ui/button";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { OptionSelect } from "@/components/ui/select";
 import { usePreviewLeaveRequest, useSubmitLeaveRequest } from "@/lib/api/generated/leave/leave";
 import {
   DayHalf,
@@ -27,6 +21,13 @@ import { applyProblemDetails } from "@/lib/api/problem";
 import { routes } from "@/lib/routes";
 import { useInvalidateLeave } from "../hooks/use-invalidate-leave";
 import { leaveRequestSchema, type LeaveRequestValues, withinRange } from "../schemas";
+
+// A day of the request is taken whole or as one half; "full" means no half is sent.
+const halves = [
+  { value: "full", label: "Full day" },
+  { value: DayHalf.morning, label: "Morning" },
+  { value: DayHalf.afternoon, label: "Afternoon" },
+];
 
 function PreviewDays({
   preview,
@@ -63,23 +64,17 @@ function PreviewDays({
               <label htmlFor={selectId}>
                 <DateText value={day.date} />
               </label>
-              <Select
+              <OptionSelect
+                id={selectId}
+                inline
+                options={halves}
                 value={values.find((value) => value.date === day.date)?.half ?? "full"}
                 onValueChange={(next) => {
                   const half = Object.values(DayHalf).find((value) => value === next);
                   const rest = values.filter((value) => value.date !== day.date);
                   onChange(half ? [...rest, { date: day.date, half }] : rest);
                 }}
-              >
-                <SelectTrigger id={selectId} className="w-auto">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="full">Full day</SelectItem>
-                  <SelectItem value={DayHalf.morning}>Morning</SelectItem>
-                  <SelectItem value={DayHalf.afternoon}>Afternoon</SelectItem>
-                </SelectContent>
-              </Select>
+              />
             </li>
           );
         })}

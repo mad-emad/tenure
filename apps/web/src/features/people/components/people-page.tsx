@@ -1,6 +1,7 @@
 "use client";
 
-import { DownloadIcon } from "lucide-react";
+import { UsersGroupTwoRoundedIcon } from "@solar-icons/react/linear/users-group-two-rounded";
+import { DownloadMinimalisticIcon } from "@solar-icons/react/linear/download-minimalistic";
 import Link from "next/link";
 import { useState } from "react";
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table/data-table";
@@ -18,13 +19,8 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { FilterFrame } from "@/components/shared/data-table/select-filter";
+import { OptionSelect } from "@/components/ui/select";
 import {
   type ExportEmployeesParams,
   ExportEmployeesFormat,
@@ -48,6 +44,7 @@ const columns: DataTableColumn<ListEmployeesItem>[] = [
     id: "name",
     header: "Name",
     sortKey: "name",
+    // The row link opens the profile; a second link inside it would nest anchors (UI-41).
     cell: (p) => (
       <UserCell
         person={{
@@ -55,7 +52,6 @@ const columns: DataTableColumn<ListEmployeesItem>[] = [
           pictureUrl: p.pictureUrl,
           secondary: p.jobTitle,
         }}
-        href={routes.person(p.id)}
       />
     ),
   },
@@ -150,7 +146,7 @@ export function PeoplePage() {
   );
 
   return (
-    <Page variant="wide">
+    <Page>
       <PageHeader title="People" actions={actions} />
       <DataTable
         columns={columns}
@@ -168,6 +164,7 @@ export function PeoplePage() {
           </>
         }
         emptyState={{
+          icon: UsersGroupTwoRoundedIcon,
           title: "No people yet",
           action: (
             <Button asChild>
@@ -180,7 +177,7 @@ export function PeoplePage() {
           selected: invite.selected,
           onChange: invite.setSelected,
           bulkActions: (
-            <Button size="sm" pending={invite.pending} onClick={() => void invite.run()}>
+            <Button pending={invite.pending} onClick={() => void invite.run()}>
               Invite selected
             </Button>
           ),
@@ -232,18 +229,11 @@ function useInviteSelected() {
 
 function StateFilter({ value, onChange }: { value: string; onChange: (value: string) => void }) {
   return (
-    <Select value={value} onValueChange={onChange}>
-      <SelectTrigger aria-label="State" className="w-auto">
-        <SelectValue />
-      </SelectTrigger>
-      <SelectContent>
-        {stateFilters.map((option) => (
-          <SelectItem key={option.value} value={option.value}>
-            {option.label}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
+    <FilterFrame label="State">
+      {(control) => (
+        <OptionSelect {...control} options={stateFilters} value={value} onValueChange={onChange} />
+      )}
+    </FilterFrame>
   );
 }
 
@@ -253,7 +243,7 @@ function ExportMenu({ params }: { params: ExportEmployeesParams }) {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="outline">
-          <DownloadIcon aria-hidden />
+          <DownloadMinimalisticIcon aria-hidden />
           Export
         </Button>
       </DropdownMenuTrigger>

@@ -1,2 +1,3 @@
-// The content skeleton (WEB-40), placed below the area guards so a refused area answers 404.
-export { PageSkeleton as default } from "@/components/shared/skeletons";
+// The home draws itself while its data loads (UI-42): the same page, with placeholders only
+// where data goes, so the route's fallback and the loading page are one and the same.
+export { HomeView as default } from "./home-view";

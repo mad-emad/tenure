@@ -1,5 +1,6 @@
 "use client";
 
+import { DocumentTextIcon } from "@solar-icons/react/linear/document-text";
 import Link from "next/link";
 import { useState } from "react";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
@@ -82,7 +83,7 @@ export function LeavePoliciesPage() {
   const invalidate = useInvalidateLeave();
   const [deleting, setDeleting] = useState<ListLeavePoliciesItem | null>(null);
   return (
-    <Page variant="wide">
+    <Page>
       <PageHeader
         title="Leave policies"
         tabs={<RouteTabs of={routes.admin.leave} />}
@@ -102,7 +103,7 @@ export function LeavePoliciesPage() {
         rowActions={(row) => [
           { label: "Delete policy", destructive: true, onSelect: () => setDeleting(row) },
         ]}
-        emptyState={{ title: "No leave policies yet." }}
+        emptyState={{ icon: DocumentTextIcon, title: "No leave policies yet." }}
       />
       {deleting && (
         <ConfirmDialog

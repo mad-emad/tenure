@@ -1,10 +1,11 @@
 "use client";
 
-import { DownloadIcon } from "lucide-react";
+import { BuildingsIcon } from "@solar-icons/react/linear/buildings";
+import { DownloadMinimalisticIcon } from "@solar-icons/react/linear/download-minimalistic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Combobox } from "@/components/shared/combobox";
+import { ComboboxFilter } from "@/components/shared/data-table/select-filter";
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table/data-table";
 import { useTableState } from "@/components/shared/data-table/use-table-state";
 import { Page } from "@/components/shared/page";
@@ -72,7 +73,7 @@ export function CompaniesPage() {
               <Button key={format} variant="outline" asChild>
                 {/* A plain link: the browser downloads the file through the one origin (API-64). */}
                 <a href={getExportCompaniesUrl({ format, ...exportParams })} download>
-                  <DownloadIcon aria-hidden />
+                  <DownloadMinimalisticIcon aria-hidden />
                   {format === ExportCompaniesFormat.csv ? "Export CSV" : "Export Excel"}
                 </a>
               </Button>
@@ -87,18 +88,17 @@ export function CompaniesPage() {
         table={table}
         searchLabel="Search companies"
         filters={
-          <div className="w-full sm:w-64">
-            <Combobox
-              placeholder="Any parent company"
-              searchPlaceholder="Search companies"
-              options={(options.data ?? []).map((c) => ({ value: c.id, label: c.name }))}
-              loading={options.isPending}
-              value={parentId}
-              onChange={(value) => table.setFilter("parentCompanyId", value)}
-            />
-          </div>
+          <ComboboxFilter
+            label="Parent company"
+            allLabel="Any parent company"
+            searchPlaceholder="Search companies"
+            options={(options.data ?? []).map((c) => ({ value: c.id, label: c.name }))}
+            loading={options.isPending}
+            value={parentId}
+            onChange={(value) => table.setFilter("parentCompanyId", value)}
+          />
         }
-        emptyState={{ title: "No companies yet", action: addButton }}
+        emptyState={{ icon: BuildingsIcon, title: "No companies yet", action: addButton }}
         rowHref={(c) => routes.admin.company(c.id)}
         rowActions={(c) => [
           { label: "Edit", onSelect: () => router.push(routes.admin.companyEdit(c.id)) },

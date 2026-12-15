@@ -1,7 +1,8 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { PlusIcon, Trash2Icon } from "lucide-react";
+import { AddIcon } from "@solar-icons/react/linear/add";
+import { TrashBinMinimalisticIcon } from "@solar-icons/react/linear/trash-bin-minimalistic";
 import { type UseFormReturn, useFieldArray, useForm } from "react-hook-form";
 import type { z } from "zod";
 import { MultiSelect } from "@/components/shared/combobox";
@@ -90,7 +91,7 @@ function HolidayRows({ form }: { form: Form }) {
             className="row-start-1 sm:row-start-auto"
             onClick={() => holidays.remove(index)}
           >
-            <Trash2Icon aria-hidden />
+            <TrashBinMinimalisticIcon aria-hidden />
           </IconButton>
         </div>
       ))}
@@ -105,7 +106,7 @@ function HolidayRows({ form }: { form: Form }) {
         disabled={holidays.fields.length >= 200}
         onClick={() => holidays.append({ date: "", name: "" })}
       >
-        <PlusIcon aria-hidden />
+        <AddIcon aria-hidden />
         Add holiday
       </Button>
     </fieldset>

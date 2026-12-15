@@ -15,9 +15,10 @@ import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { CardSkeleton, PageSkeleton } from "@/components/shared/skeletons";
 import { notify } from "@/components/shared/notify";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { SearchInput } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
-import { MegaphoneIcon, HeartIcon } from "lucide-react";
+import { HeartIcon } from "@solar-icons/react/linear/heart";
+import { MegaphoneIcon } from "@solar-icons/react/linear/megaphone";
 import { useSession } from "@/lib/session/session-provider";
 import { routes } from "@/lib/routes";
 import { problemMessage } from "@/lib/api/problem";
@@ -30,6 +31,7 @@ import {
   useUnlikeAnnouncement,
 } from "@/lib/api/generated/announcements/announcements";
 import type { ListAnnouncementsItem, AnnouncementResponse } from "@/lib/api/generated/model";
+import { linkClasses } from "@/components/ui/focus";
 import { useInvalidateAnnouncements } from "../hooks/use-invalidate-announcements";
 import { goneMessage, isGone } from "../gone";
 import { mentionNames } from "../schemas";
@@ -63,7 +65,7 @@ function Post({ item }: { item: ListAnnouncementsItem | AnnouncementResponse }) 
       </p>
       {"attachmentCount" in item ? (
         <h2 className="text-lg font-semibold">
-          <Link className="hover:underline" href={routes.announcement(item.id)}>
+          <Link className={linkClasses} href={routes.announcement(item.id)}>
             {item.title}
           </Link>
         </h2>
@@ -75,7 +77,6 @@ function Post({ item }: { item: ListAnnouncementsItem | AnnouncementResponse }) 
       <div className="flex flex-wrap items-center gap-2">
         <Button
           variant="outline"
-          size="sm"
           aria-pressed={item.likedByMe}
           pending={like.isPending || unlike.isPending}
           onClick={() => void toggle()}
@@ -111,8 +112,8 @@ export function AnnouncementFeed() {
           ) : undefined
         }
       />
-      <Input
-        type="search"
+      <SearchInput
+        className="w-full sm:w-56"
         aria-label="Search announcements"
         placeholder="Search announcements"
         value={state.q}
@@ -137,7 +138,7 @@ export function AnnouncementFeed() {
             />
           ) : null}
           {query.data.items.map((item) => (
-            <Card className="p-5" key={item.id}>
+            <Card key={item.id}>
               <Post item={item} />
             </Card>
           ))}
@@ -188,7 +189,7 @@ export function AnnouncementDetail({ id }: { id: string }) {
           </>
         }
       />
-      <Card className="p-5">
+      <Card>
         <Post item={item} />
       </Card>
       <AnnouncementComments id={id} />

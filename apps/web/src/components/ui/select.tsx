@@ -1,15 +1,17 @@
 "use client";
 
-import { CheckIcon, ChevronDownIcon } from "lucide-react";
+import { AltArrowDownIcon } from "@solar-icons/react/linear/alt-arrow-down";
+import { CheckIcon } from "@solar-icons/react/linear/check";
 import { Select as SelectPrimitive } from "radix-ui";
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
-import { controlClasses } from "./input";
+import { FieldAffordance, pickerClasses } from "./input";
+import { glassItem, glassSurface, overlayMotion } from "./surface";
 
-export const Select = SelectPrimitive.Root;
-export const SelectValue = SelectPrimitive.Value;
+const Select = SelectPrimitive.Root;
+const SelectValue = SelectPrimitive.Value;
 
-export function SelectTrigger({
+function SelectTrigger({
   className,
   children,
   ...props
@@ -18,21 +20,21 @@ export function SelectTrigger({
     <SelectPrimitive.Trigger
       data-slot="select-trigger"
       className={cn(
-        controlClasses,
-        "flex h-10 items-center justify-between gap-2 text-start data-[placeholder]:text-muted-foreground [&>span]:truncate",
+        pickerClasses,
+        "h-10 data-[placeholder]:text-muted-foreground [&>span]:truncate",
         className,
       )}
       {...props}
     >
       {children}
       <SelectPrimitive.Icon asChild>
-        <ChevronDownIcon aria-hidden className="size-4 shrink-0 opacity-60" />
+        <FieldAffordance icon={AltArrowDownIcon} />
       </SelectPrimitive.Icon>
     </SelectPrimitive.Trigger>
   );
 }
 
-export function SelectContent({
+function SelectContent({
   className,
   children,
   position = "popper",
@@ -44,21 +46,23 @@ export function SelectContent({
         data-slot="select-content"
         position={position}
         className={cn(
-          "relative z-50 max-h-(--radix-select-content-available-height) min-w-(--radix-select-trigger-width) overflow-hidden rounded-md border bg-popover text-popover-foreground shadow-overlay",
-          "duration-200 ease-out data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0",
+          glassSurface,
+          "relative z-50 max-h-(--radix-select-content-available-height) min-w-(--radix-select-trigger-width) overflow-hidden",
+          "origin-(--radix-select-content-transform-origin)",
+          overlayMotion,
           position === "popper" &&
             "data-[side=bottom]:translate-y-1 data-[side=top]:-translate-y-1",
           className,
         )}
         {...props}
       >
-        <SelectPrimitive.Viewport className="p-1">{children}</SelectPrimitive.Viewport>
+        <SelectPrimitive.Viewport>{children}</SelectPrimitive.Viewport>
       </SelectPrimitive.Content>
     </SelectPrimitive.Portal>
   );
 }
 
-export function SelectItem({
+function SelectItem({
   className,
   children,
   ...props
@@ -66,10 +70,7 @@ export function SelectItem({
   return (
     <SelectPrimitive.Item
       data-slot="select-item"
-      className={cn(
-        "relative flex w-full cursor-default items-center gap-2 rounded-md py-2 ps-2 pe-8 text-sm outline-none select-none focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
-        className,
-      )}
+      className={cn(glassItem, "w-full pe-8", className)}
       {...props}
     >
       <span className="absolute end-2 flex size-4 items-center justify-center">
@@ -79,5 +80,62 @@ export function SelectItem({
       </span>
       <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
     </SelectPrimitive.Item>
+  );
+}
+
+export type SelectOption = { value: string; label: string };
+
+/**
+ * A select of plain options, the one way to write one: `Field variant="select"`, the table
+ * filters and every inline choice use it. The rest of its props go to the trigger (id, ARIA
+ * links, ref, blur), so a field frame can label it.
+ */
+export function OptionSelect({
+  options,
+  value,
+  onValueChange,
+  placeholder = "Select",
+  name,
+  disabled,
+  inline = false,
+  quiet = false,
+  className,
+  ...trigger
+}: Omit<ComponentProps<typeof SelectTrigger>, "children" | "onChange" | "value"> & {
+  options: readonly SelectOption[];
+  value: string;
+  onValueChange: (value: string) => void;
+  placeholder?: string;
+  /**
+   * The one exception to full width (UI-73): a choice inside a row of text, such as a day's half
+   * in a leave request or the rows per page, is as wide as its longest option.
+   */
+  inline?: boolean;
+  /**
+   * Without the field's outline and fill, for a choice inside another control, such as the month
+   * and year of the calendar or the half of the day in the time field.
+   */
+  quiet?: boolean;
+}) {
+  return (
+    <Select name={name} value={value} onValueChange={onValueChange} disabled={disabled}>
+      <SelectTrigger
+        {...trigger}
+        className={cn(
+          (inline || quiet) && "w-fit",
+          quiet && "gap-1 border-transparent bg-transparent px-2 font-medium hover:bg-accent",
+          className,
+        )}
+      >
+        <SelectValue placeholder={placeholder} />
+      </SelectTrigger>
+      <SelectContent>
+        {options.map((option) => (
+          <SelectItem key={option.value} value={option.value}>
+            {option.label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
   );
 }

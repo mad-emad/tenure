@@ -1,6 +1,9 @@
 "use client";
 
-import { FileIcon, ImageIcon, UploadIcon, XIcon } from "lucide-react";
+import { CloseIcon } from "@solar-icons/react/linear/close";
+import { FileIcon } from "@solar-icons/react/linear/file";
+import { GalleryIcon } from "@solar-icons/react/linear/gallery";
+import { UploadMinimalisticIcon } from "@solar-icons/react/linear/upload-minimalistic";
 import { type ChangeEvent, useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
@@ -78,7 +81,7 @@ export function FileUpload({
         disabled={disabled || full}
         onClick={() => inputRef.current?.click()}
       >
-        <UploadIcon aria-hidden />
+        <UploadMinimalisticIcon aria-hidden />
         {label}
       </Button>
       <p id={hintId} className="text-xs text-muted-foreground">
@@ -127,7 +130,7 @@ export function FileList({
   return (
     <ul className="flex flex-col divide-y rounded-md border">
       {files.map((file) => {
-        const Icon = file.contentType.startsWith("image/") ? ImageIcon : FileIcon;
+        const Icon = file.contentType.startsWith("image/") ? GalleryIcon : FileIcon;
         return (
           <li key={file.id} className="flex items-center gap-3 px-3 py-2 text-sm">
             <Icon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
@@ -148,12 +151,11 @@ export function FileList({
             {onRemove === undefined ? null : (
               <IconButton
                 label={`Remove ${file.name}`}
-                size="xs"
                 variant="ghost"
                 disabled={disabled}
                 onClick={() => onRemove(file)}
               >
-                <XIcon aria-hidden />
+                <CloseIcon aria-hidden />
               </IconButton>
             )}
           </li>

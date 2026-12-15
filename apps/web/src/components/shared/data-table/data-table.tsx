@@ -1,5 +1,6 @@
 "use client";
 
+import { DocumentIcon } from "@solar-icons/react/linear/document";
 import {
   type ColumnDef,
   columnVisibilityFeature,
@@ -137,6 +138,7 @@ function Body<T extends RowData>({
     // A page past the end (an old bookmark, rows deleted meanwhile): the list is not empty.
     return (
       <EmptyState
+        icon={DocumentIcon}
         title="This page is past the end of the list."
         action={
           <Button variant="outline" onClick={() => state.setPage(1)}>
@@ -154,7 +156,11 @@ function Body<T extends RowData>({
         onClearFilters={state.clearFilters}
       />
     ) : (
-      <EmptyState title={props.emptyState.title} action={props.emptyState.action} />
+      <EmptyState
+        icon={props.emptyState.icon}
+        title={props.emptyState.title}
+        action={props.emptyState.action}
+      />
     );
   }
   const view = {
@@ -185,7 +191,7 @@ export function DataTable<T extends RowData>(props: DataTableProps<T>) {
         selectedCount={props.selection?.selected.length ?? 0}
         bulkActions={props.selection?.bulkActions}
       />
-      <div className="overflow-hidden rounded-lg border bg-card">
+      <div className="overflow-hidden rounded-xl border">
         <Body props={props} table={table} />
       </div>
       {total > 0 ? <DataTableFooter table={props.table} total={total} /> : null}

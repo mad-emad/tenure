@@ -39,7 +39,7 @@ export default async function LandingPage() {
       <div className="flex flex-wrap justify-center gap-2">
         <StartDemoButton>Try demo</StartDemoButton>
         {session === null ? null : (
-          <Button asChild size="lg" variant="outline">
+          <Button asChild variant="outline">
             <Link href={homeFor(session)}>Continue</Link>
           </Button>
         )}

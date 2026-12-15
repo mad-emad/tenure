@@ -1,4 +1,4 @@
-// The cookie that remembers whether the sidebar is expanded (10-interface.md UI-51). A plain
-// module, so the server layout reads the same name the client writes.
-export const sidebarCookie = "sidebar_state";
-export const sidebarCookieMaxAge = 60 * 60 * 24 * 7;
+// The cookie that remembers a collapsed sidebar (10-interface.md UI-51). A plain module, because
+// the signed-in layout reads it on the server, and a value exported from a client module is
+// only a reference there.
+export const sidebarCookie = "sidebar";

@@ -1,5 +1,7 @@
 "use client";
 
+import { LaptopMinimalisticIcon } from "@solar-icons/react/linear/laptop-minimalistic";
+import { HistoryIcon } from "@solar-icons/react/linear/history";
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table/data-table";
 import { useTableState } from "@/components/shared/data-table/use-table-state";
 import { DateText } from "@/components/shared/format";
@@ -111,7 +113,7 @@ function SelfAssetsTab() {
         query={query}
         table={table}
         searchLabel="Search my assets"
-        emptyState={{ title: "No assets currently assigned." }}
+        emptyState={{ icon: LaptopMinimalisticIcon, title: "No assets currently assigned." }}
         rowName={(row) => row.name}
       />
     </section>
@@ -131,7 +133,7 @@ function AdminCurrentAssets({ employeeId }: { employeeId: string }) {
       query={query}
       table={table}
       searchLabel="Search currently held assets"
-      emptyState={{ title: "No assets currently held." }}
+      emptyState={{ icon: LaptopMinimalisticIcon, title: "No assets currently held." }}
       rowName={(row) => row.name}
       rowHref={(row) => routes.admin.asset(row.id)}
     />
@@ -147,7 +149,7 @@ function AdminAssetHistory({ employeeId }: { employeeId: string }) {
       query={query}
       table={table}
       searchLabel="Search previously held assets"
-      emptyState={{ title: "No previously held assets." }}
+      emptyState={{ icon: HistoryIcon, title: "No previously held assets." }}
       rowName={(row) => row.assetName}
       rowHref={(row) => routes.admin.asset(row.assetId)}
     />

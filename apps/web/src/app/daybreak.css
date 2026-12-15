@@ -77,15 +77,6 @@
   filter: drop-shadow(0 1px 3px #0005);
 }
 
-.daybreak-rays {
-  transform-origin: center;
-}
-
-.dark .daybreak-rays {
-  opacity: 0;
-  transform: rotate(45deg) scale(0.48);
-}
-
 /* The header sits outside the mask so its controls always remain sharp. */
 .daybreak-sky {
   position: absolute;
@@ -511,25 +502,6 @@
   }
   :root:not(.dark) .daybreak-scene:has([data-previous-theme]) .daybreak-ridge::before {
     animation: daybreak-brighten 1.3s ease-in-out;
-  }
-
-  .dark .daybreak-switch[data-previous-theme] .daybreak-rays {
-    animation: daybreak-fold 0.34s ease-in both;
-  }
-  :root:not(.dark) .daybreak-switch[data-previous-theme] .daybreak-rays {
-    animation: daybreak-unfold 0.46s 0.16s ease-out both;
-  }
-}
-@keyframes daybreak-fold {
-  from {
-    opacity: 1;
-    transform: rotate(0) scale(1);
-  }
-}
-@keyframes daybreak-unfold {
-  from {
-    opacity: 0;
-    transform: rotate(45deg) scale(0.48);
   }
 }
 @keyframes daybreak-dusk {

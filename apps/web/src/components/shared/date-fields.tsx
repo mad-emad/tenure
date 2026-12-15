@@ -1,13 +1,14 @@
 "use client";
 
-import { CalendarIcon } from "lucide-react";
+import { CalendarIcon } from "@solar-icons/react/linear/calendar";
 import { type ReactNode, useState } from "react";
 import type { FieldPath, FieldValues } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
-import { Input } from "@/components/ui/input";
+import { FieldAffordance, pickerClasses } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { formatDate, formatDateRange } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import {
   type DateRangeValue,
   fromIsoDate,
@@ -17,9 +18,12 @@ import {
 } from "./date-values";
 import { Field, type FieldProps } from "./field";
 import { type FieldControlProps, FieldFrame } from "./field-frame";
+import { TimeControl } from "./time-field";
 
-// The one set of date and time fields (10-interface.md section 5): the calendar in a popover
-// opened by a real button, a native time input, "Clear" beside the trigger, weeks from Monday.
+// The one set of date and time fields (10-interface.md section 5, UI-46): each looks like every
+// other field (40 px, full width) with its affordance icon at the end, a calendar for a date and
+// a clock for a time. The calendar opens in the glass popover from a real button, with "Clear"
+// under it; weeks start on Monday.
 
 type BoundProps<T extends FieldValues, N extends FieldPath<T>> = Omit<
   Extract<FieldProps<T, N>, { variant: "custom" }>,
@@ -67,29 +71,32 @@ function PickerShell({
 }) {
   const [open, setOpen] = useState(false);
   return (
-    <div className="flex items-center gap-2">
-      <Popover open={open} onOpenChange={setOpen}>
-        <PopoverTrigger asChild>
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <button type="button" {...control} disabled={disabled} className={pickerClasses}>
+          <span className={cn("truncate", text === null && "text-muted-foreground")}>
+            {text ?? "Pick a date"}
+          </span>
+          <FieldAffordance icon={CalendarIcon} />
+        </button>
+      </PopoverTrigger>
+      <PopoverContent>
+        {children(() => setOpen(false))}
+        {onClear === null ? null : (
           <Button
-            variant="outline"
-            {...control}
-            disabled={disabled}
-            className="min-w-0 flex-1 justify-start font-normal"
+            variant="ghost"
+            className="self-end"
+            aria-label={`Clear ${label}`}
+            onClick={() => {
+              onClear();
+              setOpen(false);
+            }}
           >
-            <CalendarIcon aria-hidden className="text-muted-foreground" />
-            {text === null ? <span className="text-muted-foreground">Pick a date</span> : text}
+            Clear
           </Button>
-        </PopoverTrigger>
-        <PopoverContent align="start" className="w-auto p-0">
-          {children(() => setOpen(false))}
-        </PopoverContent>
-      </Popover>
-      {onClear === null ? null : (
-        <Button variant="ghost" aria-label={`Clear ${label}`} disabled={disabled} onClick={onClear}>
-          Clear
-        </Button>
-      )}
-    </div>
+        )}
+      </PopoverContent>
+    </Popover>
   );
 }
 
@@ -124,6 +131,8 @@ function DatePickerControl({
           selected={selected}
           defaultMonth={selected ?? fromIsoDate(min)}
           disabled={limitsFor({ min, max })}
+          startMonth={fromIsoDate(min)}
+          endMonth={fromIsoDate(max)}
           onSelect={(date) => {
             onChange(date === undefined ? null : toIsoDate(date));
             close();
@@ -196,6 +205,8 @@ export function DateRangeField<T extends FieldValues, N extends FieldPath<T>>({
                 selected={{ from: fromIsoDate(value?.start), to: fromIsoDate(value?.end) }}
                 defaultMonth={fromIsoDate(value?.start) ?? fromIsoDate(min)}
                 disabled={limitsFor({ min, max })}
+                startMonth={fromIsoDate(min)}
+                endMonth={fromIsoDate(max)}
                 onSelect={(range) => {
                   if (range?.from === undefined) {
                     field.onChange(null);
@@ -219,31 +230,6 @@ export function DateRangeField<T extends FieldValues, N extends FieldPath<T>>({
   );
 }
 
-/** A time of day, held as `HH:mm` or null, in the native time input. */
-export function TimeField<T extends FieldValues, N extends FieldPath<T>>(props: BoundProps<T, N>) {
-  return (
-    <Field
-      {...props}
-      variant="custom"
-      render={(field, control) => (
-        <Input
-          {...control}
-          type="time"
-          name={field.name}
-          ref={field.ref}
-          disabled={props.disabled}
-          value={asString(field.value)}
-          onBlur={field.onBlur}
-          onChange={(event) =>
-            field.onChange(event.target.value === "" ? null : event.target.value)
-          }
-          className="w-36"
-        />
-      )}
-    />
-  );
-}
-
 /** A local date and time, held as `YYYY-MM-DDTHH:mm` or null: the calendar and a time input. */
 export function DateTimeField<T extends FieldValues, N extends FieldPath<T>>({
   min,
@@ -257,38 +243,36 @@ export function DateTimeField<T extends FieldValues, N extends FieldPath<T>>({
       render={(field, control) => {
         const { date, time } = splitDateTime(asString(field.value));
         return (
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="min-w-0 flex-1">
-              <PickerShell
-                label={props.label}
-                control={control}
-                disabled={props.disabled}
-                text={date === "" ? null : formatDate(date, "UTC")}
-                onClear={date === "" ? null : () => field.onChange(null)}
-              >
-                {(close) => (
-                  <Calendar
-                    mode="single"
-                    selected={fromIsoDate(date)}
-                    defaultMonth={fromIsoDate(date) ?? fromIsoDate(min)}
-                    disabled={limitsFor({ min, max })}
-                    onSelect={(picked) => {
-                      field.onChange(
-                        picked === undefined ? null : joinDateTime(toIsoDate(picked), time),
-                      );
-                      close();
-                    }}
-                  />
-                )}
-              </PickerShell>
-            </div>
-            <Input
-              type="time"
-              aria-label={`${props.label}, time`}
+          <div className="grid gap-2 sm:grid-cols-2">
+            <PickerShell
+              label={props.label}
+              control={control}
+              disabled={props.disabled}
+              text={date === "" ? null : formatDate(date, "UTC")}
+              onClear={date === "" ? null : () => field.onChange(null)}
+            >
+              {(close) => (
+                <Calendar
+                  mode="single"
+                  selected={fromIsoDate(date)}
+                  defaultMonth={fromIsoDate(date) ?? fromIsoDate(min)}
+                  disabled={limitsFor({ min, max })}
+                  startMonth={fromIsoDate(min)}
+                  endMonth={fromIsoDate(max)}
+                  onSelect={(picked) => {
+                    field.onChange(
+                      picked === undefined ? null : joinDateTime(toIsoDate(picked), time),
+                    );
+                    close();
+                  }}
+                />
+              )}
+            </PickerShell>
+            <TimeControl
+              label={`${props.label}, time`}
               disabled={props.disabled === true || date === ""}
-              value={time}
-              onChange={(event) => field.onChange(joinDateTime(date, event.target.value))}
-              className="w-36"
+              value={time === "" ? null : time}
+              onChange={(next) => field.onChange(joinDateTime(date, next ?? ""))}
             />
           </div>
         );

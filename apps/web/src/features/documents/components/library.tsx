@@ -1,4 +1,5 @@
 "use client";
+import { FolderOpenIcon } from "@solar-icons/react/linear/folder-open";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -131,7 +132,7 @@ function Library({ admin = false }: { admin?: boolean }) {
         query={query}
         columns={columnsFor(admin)}
         searchLabel="Search organization documents"
-        emptyState={{ title: "No documents have been shared yet." }}
+        emptyState={{ icon: FolderOpenIcon, title: "No documents have been shared yet." }}
         filters={
           <SelectFilter
             label="Folder"

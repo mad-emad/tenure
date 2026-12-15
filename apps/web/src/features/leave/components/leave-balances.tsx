@@ -1,5 +1,7 @@
 "use client";
 
+import { HistoryIcon } from "@solar-icons/react/linear/history";
+import { DocumentTextIcon } from "@solar-icons/react/linear/document-text";
 import Link from "next/link";
 import { EmptyState } from "@/components/shared/empty-state";
 import { DateText, Duration } from "@/components/shared/format";
@@ -21,7 +23,7 @@ function History({ rows }: { rows: LeaveHistoryLine[] }) {
     <details className="grid gap-3">
       <summary className="cursor-pointer font-medium">Balance history</summary>
       {rows.length === 0 ? (
-        <EmptyState title="No balance activity." />
+        <EmptyState icon={HistoryIcon} title="No balance activity." />
       ) : (
         <ol className="mt-3 grid max-h-80 gap-2 overflow-y-auto">
           {rows.map((row) => (
@@ -93,13 +95,14 @@ export function LeaveBalances({
   policies: LeavePolicyBalance[];
   onAdjust?: (policy: LeavePolicyBalance) => void;
 }) {
-  if (policies.length === 0) return <EmptyState title="No leave policies apply to this person." />;
+  if (policies.length === 0)
+    return <EmptyState icon={DocumentTextIcon} title="No leave policies apply to this person." />;
   return (
     <div className="grid gap-3">
       {policies.map((row) => {
         const { policy, figures, history } = row;
         return (
-          <Card key={policy.id} className="grid gap-4 p-4">
+          <Card key={policy.id}>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="flex items-center gap-2 font-semibold">
                 <TagDot color={policy.color} /> {policy.name}

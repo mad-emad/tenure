@@ -37,7 +37,7 @@ function Item({ label, children }: { label: string; children: ReactNode }) {
 function Details({ request }: { request: ExpenseRequestResponse }) {
   return (
     <>
-      <Card className="p-4">
+      <Card>
         <dl className="grid gap-4 sm:grid-cols-2">
           <Item label="Status">
             <StatusBadge status={request.status} />
@@ -79,7 +79,7 @@ function Details({ request }: { request: ExpenseRequestResponse }) {
           Items
         </h2>
         {request.items.map((item) => (
-          <Card key={item.id} className="grid gap-4 p-4">
+          <Card key={item.id}>
             <div className="flex flex-wrap items-start justify-between gap-2">
               <h3 className="min-w-0 font-semibold break-words">{item.title}</h3>
               <Money amount={item.amount} />

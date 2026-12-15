@@ -1,5 +1,6 @@
 "use client";
 
+import { TagIcon } from "@solar-icons/react/linear/tag";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import { useFieldArray, useForm } from "react-hook-form";
@@ -163,7 +164,10 @@ export function ExpenseFormPage({
       {categories.isError ? (
         <ErrorState error={categories.error} onRetry={() => void categories.refetch()} />
       ) : categories.data.length === 0 ? (
-        <EmptyState title="Ask an Admin to add an expense category before filing a request." />
+        <EmptyState
+          icon={TagIcon}
+          title="Ask an Admin to add an expense category before filing a request."
+        />
       ) : (
         <ExpenseForm request={request} categories={categories.data} onCancel={onCancel} />
       )}

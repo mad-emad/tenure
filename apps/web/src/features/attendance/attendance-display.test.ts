@@ -1,8 +1,12 @@
 import { describe, expect, it } from "vitest";
 import type { TodayResponse } from "@/lib/api/generated/model";
 import {
+  chosenMonth,
+  monthChoices,
   dayBadge,
+  dayReference,
   halfDayText,
+  intervalMinutes,
   monthLabel,
   monthParamRange,
   monthRange,
@@ -11,6 +15,7 @@ import {
   shiftMonth,
   timelineOffset,
   todayText,
+  weekdayName,
   workingDaysText,
   zoneToday,
 } from "./attendance-display";
@@ -160,5 +165,86 @@ describe("halfDayText (ATT-27)", () => {
 
   it("is empty on a day without half-day leave", () => {
     expect(halfDayText(half(null, null, 480))).toBeNull();
+  });
+});
+
+const punchAt = (occurredAt: string, kind: "checkIn" | "checkOut") => ({
+  id: occurredAt,
+  kind,
+  occurredAt,
+  localDate: "2027-03-08",
+  localTime: "",
+  source: "self" as const,
+});
+
+describe("intervalMinutes (ATT-61)", () => {
+  it("counts whole minutes from a check-in to its check-out", () => {
+    expect(
+      intervalMinutes(
+        punchAt("2027-03-08T09:02:00Z", "checkIn"),
+        punchAt("2027-03-08T12:31:59Z", "checkOut"),
+      ),
+    ).toBe(209);
+  });
+});
+
+describe("weekdayName", () => {
+  it("names the weekday of a calendar date, whatever the browser's zone", () => {
+    expect(weekdayName("2027-03-08")).toBe("Monday");
+    expect(weekdayName("2027-03-14")).toBe("Sunday");
+  });
+});
+
+describe("dayReference", () => {
+  const shift = {
+    name: "Day shift",
+    since: "2026-01-05",
+    fullDayMinutes: 480,
+    halfDayMinutes: 240,
+  };
+  const day = { date: "2026-12-08", status: "present", leaveHalf: null } as const;
+
+  it("reads a working day against the shift's full day", () => {
+    expect(dayReference(day, shift)).toEqual({ minutes: 480, text: "a full day on Day shift" });
+    expect(dayReference({ ...day, status: "absent" }, shift)?.minutes).toBe(480);
+  });
+
+  it("reads a half-day leave against the shift's half day", () => {
+    expect(dayReference({ ...day, status: "halfDayLeave", leaveHalf: "morning" }, shift)).toEqual({
+      minutes: 240,
+      text: "a half day on Day shift",
+    });
+  });
+
+  it("has no reference without a shift, before it started, or on a day off", () => {
+    expect(dayReference(day, null)).toBeNull();
+    expect(dayReference({ ...day, date: "2025-12-08" }, shift)).toBeNull();
+    expect(dayReference({ ...day, status: "weekend" }, shift)).toBeNull();
+    expect(dayReference({ ...day, status: "holiday" }, shift)).toBeNull();
+    expect(dayReference({ ...day, status: "leave" }, shift)).toBeNull();
+  });
+});
+
+describe("monthChoices and chosenMonth", () => {
+  it("offers ten years back and the months up to this one in this year", () => {
+    const { years, months } = monthChoices("2026-12-01", "2026-12");
+    expect(years[0]).toEqual({ value: "2016", label: "2016" });
+    expect(years.at(-1)).toEqual({ value: "2026", label: "2026" });
+    expect(months).toHaveLength(12);
+    expect(monthChoices("2027-01-01", "2027-03").months.map((m) => m.label)).toEqual([
+      "January",
+      "February",
+      "March",
+    ]);
+    expect(monthChoices("2025-06-01", "2027-03").months).toHaveLength(12);
+  });
+
+  it("reaches back to an older shown year", () => {
+    expect(monthChoices("2010-05-01", "2026-12").years[0]?.value).toBe("2010");
+  });
+
+  it("never chooses a month after the current one", () => {
+    expect(chosenMonth("2026", "11", "2027-03")).toBe("2026-11");
+    expect(chosenMonth("2027", "09", "2027-03")).toBe("2027-03");
   });
 });

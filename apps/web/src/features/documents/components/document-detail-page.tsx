@@ -124,7 +124,7 @@ export function DocumentDetailPage({ id }: { id: string }) {
   return (
     <Page>
       <PageHeader title={doc.typeName} description={doc.employeeName} />
-      <Card className="grid gap-4 p-5 wrap-anywhere">
+      <Card className="wrap-anywhere">
         <div className="flex flex-wrap gap-3">
           <StatusBadge status={doc.status} />
           <Expiry state={doc.expiry} />

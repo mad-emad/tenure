@@ -43,7 +43,7 @@ function decisionLabel(correction: CorrectionResponse): string {
 function Details({ correction }: { correction: CorrectionResponse }) {
   const current = correction.currentPunches;
   return (
-    <Card className="p-4 md:p-6">
+    <Card>
       <dl className="grid gap-4 sm:grid-cols-2">
         <Item label="Status">
           <StatusBadge status={correction.status} />

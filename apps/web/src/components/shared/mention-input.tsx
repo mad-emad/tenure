@@ -2,7 +2,9 @@
 
 import { type KeyboardEvent, useId, useRef, useState } from "react";
 import { Command, CommandItem, CommandList } from "@/components/ui/command";
+import { glassSurface } from "@/components/ui/surface";
 import { Textarea } from "@/components/ui/textarea";
+import { cn } from "@/lib/utils";
 import type { FieldControlProps } from "./field-frame";
 import {
   activeQuery,
@@ -67,7 +69,7 @@ function Suggestions({
     <CommandList
       id={id}
       aria-label="People to mention"
-      className="absolute inset-x-0 top-full z-50 mt-1 max-h-60 rounded-md border bg-popover p-1 shadow-overlay"
+      className={cn(glassSurface, "absolute inset-x-0 top-full z-50 mt-1")}
     >
       {people.map((person) => (
         <CommandItem
@@ -145,7 +147,7 @@ export function MentionInput({
     <Command
       shouldFilter={false}
       loop
-      className="relative overflow-visible bg-transparent"
+      className="relative overflow-visible"
       onValueChange={() => requestAnimationFrame(() => setActiveId(selectedOptionId(listId)))}
     >
       <Textarea

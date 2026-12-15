@@ -1,6 +1,7 @@
 "use client";
 
-import { ImageIcon } from "lucide-react";
+import { LaptopMinimalisticIcon } from "@solar-icons/react/linear/laptop-minimalistic";
+import { GalleryIcon } from "@solar-icons/react/linear/gallery";
 import { useMemo, useState } from "react";
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table/data-table";
 import { useTableState } from "@/components/shared/data-table/use-table-state";
@@ -12,6 +13,7 @@ import { TagDot } from "@/components/shared/tag-dot";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
+  SheetBody,
   SheetContent,
   SheetDescription,
   SheetHeader,
@@ -36,9 +38,9 @@ function AssetPhotosSheet({ asset, onClose }: { asset: ListMyAssetsItem; onClose
             {asset.tag} · {asset.typeName}
           </SheetDescription>
         </SheetHeader>
-        <div className="flex flex-col gap-4 px-6 pb-6">
+        <SheetBody>
           {asset.photos.length === 0 ? (
-            <EmptyState icon={ImageIcon} title="No photos on this asset." />
+            <EmptyState icon={GalleryIcon} title="No photos on this asset." />
           ) : (
             <ul className="grid gap-4">
               {asset.photos.map((photo) => (
@@ -61,7 +63,7 @@ function AssetPhotosSheet({ asset, onClose }: { asset: ListMyAssetsItem; onClose
               ))}
             </ul>
           )}
-        </div>
+        </SheetBody>
       </SheetContent>
     </Sheet>
   );
@@ -115,7 +117,7 @@ function buildColumns(
         row.photos.length === 0 ? (
           <span className="text-muted-foreground">—</span>
         ) : (
-          <Button type="button" variant="ghost" size="sm" onClick={() => onViewPhotos(row)}>
+          <Button type="button" variant="ghost" onClick={() => onViewPhotos(row)}>
             View ({row.photos.length})
           </Button>
         ),
@@ -141,7 +143,7 @@ export function MyAssetsPage() {
         query={query}
         table={table}
         searchLabel="Search my assets"
-        emptyState={{ title: "No assets assigned to you." }}
+        emptyState={{ icon: LaptopMinimalisticIcon, title: "No assets assigned to you." }}
         rowName={(row) => row.name}
         rowActions={(row) =>
           row.photos.length > 0 ? [{ label: "View photos", onSelect: () => setViewing(row) }] : []

@@ -186,7 +186,7 @@ export function Offer({ candidate }: { candidate: CandidateDetailResponse }) {
   const [editing, setEditing] = useState(false);
   const { offer } = candidate;
   return (
-    <Card className="grid gap-4 p-5 wrap-anywhere">
+    <Card className="wrap-anywhere">
       <h2 className="font-semibold">Job offer</h2>
       {offer ? (
         <>

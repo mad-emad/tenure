@@ -1,6 +1,6 @@
 "use client";
 
-import { MoreHorizontalIcon } from "lucide-react";
+import { MenuDotsIcon } from "@solar-icons/react/linear/menu-dots";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
@@ -227,7 +227,7 @@ function ActionsMenu({
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="outline" aria-label={`Actions for ${name}`}>
-          <MoreHorizontalIcon aria-hidden />
+          <MenuDotsIcon aria-hidden />
           Actions
         </Button>
       </DropdownMenuTrigger>

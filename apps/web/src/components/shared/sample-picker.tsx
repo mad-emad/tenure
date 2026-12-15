@@ -1,6 +1,6 @@
 "use client";
 
-import { FileIcon } from "lucide-react";
+import { FileIcon } from "@solar-icons/react/linear/file";
 import { Button } from "@/components/ui/button";
 
 type SampleOption = { key: string; label: string };

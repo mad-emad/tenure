@@ -71,7 +71,14 @@ describe("DemoBarView", () => {
 
     await user.click(screen.getByRole("button", { name: /Viewing as Amara Okafor/ }));
     const items = screen.getAllByRole("menuitem").map((item) => item.textContent);
-    expect(items).toEqual(["Mateo Fernández · Team lead", "Lina Haddad · Contributor"]);
+    // Start over is in the menu too; CSS shows it there only below `lg`, with the time left as a
+    // running clock on a tablet.
+    expect(items).toEqual([
+      "Mateo Fernández · Team lead",
+      "Lina Haddad · Contributor",
+      expect.stringMatching(/^Start over\d{2,}:\d{2}:\d{2}$/),
+    ]);
+    expect(screen.getByRole("menuitem", { name: "Start over" })).toBeTruthy();
     await user.click(screen.getByRole("menuitem", { name: "Lina Haddad · Contributor" }));
 
     expect(onSwitch).toHaveBeenCalledWith("contributor");

@@ -1,6 +1,8 @@
 "use client";
 
-import { PlusIcon, Trash2Icon } from "lucide-react";
+import { LaptopMinimalisticIcon } from "@solar-icons/react/linear/laptop-minimalistic";
+import { AddIcon } from "@solar-icons/react/linear/add";
+import { TrashBinMinimalisticIcon } from "@solar-icons/react/linear/trash-bin-minimalistic";
 import { useState } from "react";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table/data-table";
@@ -199,7 +201,7 @@ export function AssetsPage() {
 
   const addButton = (
     <Button onClick={() => setEditing("new")}>
-      <PlusIcon aria-hidden />
+      <AddIcon aria-hidden />
       Add asset
     </Button>
   );
@@ -214,7 +216,7 @@ export function AssetsPage() {
         table={table}
         searchLabel="Search assets by name or tag"
         filters={<AssetsFilters table={table} />}
-        emptyState={{ title: "No assets yet.", action: addButton }}
+        emptyState={{ icon: LaptopMinimalisticIcon, title: "No assets yet.", action: addButton }}
         rowName={(row) => row.name}
         rowHref={(row) => routes.admin.asset(row.id)}
         rowActions={(row) =>
@@ -224,8 +226,8 @@ export function AssetsPage() {
           selected: selectedIds,
           onChange: setSelectedIds,
           bulkActions: (
-            <Button variant="destructive" size="sm" onClick={() => setBulkOpen(true)}>
-              <Trash2Icon aria-hidden />
+            <Button variant="destructive" onClick={() => setBulkOpen(true)}>
+              <TrashBinMinimalisticIcon aria-hidden />
               Delete selected ({selectedIds.length})
             </Button>
           ),

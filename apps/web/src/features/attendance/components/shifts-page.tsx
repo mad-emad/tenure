@@ -1,5 +1,6 @@
 "use client";
 
+import { ClockCircleIcon } from "@solar-icons/react/linear/clock-circle";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -78,7 +79,7 @@ export function ShiftsPage() {
           query={shifts}
           table={table}
           searchLabel="Search shifts"
-          emptyState={{ title: "No shifts yet", action: addButton }}
+          emptyState={{ icon: ClockCircleIcon, title: "No shifts yet", action: addButton }}
           rowHref={(s) => routes.admin.shiftEdit(s.id)}
           rowActions={(s) => [
             { label: "Edit", onSelect: () => router.push(routes.admin.shiftEdit(s.id)) },

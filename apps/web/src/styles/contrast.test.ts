@@ -45,11 +45,21 @@ function contrast(a: string, b: string): number {
 
 const tones = ["success", "warning", "info", "danger", "neutral"];
 
+// Every text role on every surface it is written on: the page, the card, the quiet `muted`
+// panels and the status tints (10-interface.md section 2.7).
 const textPairs: [string, string][] = [
   ...tones.flatMap((tone): [string, string][] => [
     [`${tone}-foreground`, `${tone}-subtle`],
     [`${tone}-foreground`, "background"],
+    [`${tone}-foreground`, "card"],
+    [`${tone}-foreground`, "muted"],
+    [`${tone}-foreground`, "sidebar-accent"],
   ]),
+  ["muted-foreground", "card"],
+  ["muted-foreground", "sidebar-accent"],
+  ["primary", "card"],
+  ["foreground", "muted"],
+  ["foreground", "sidebar-accent"],
   ["foreground", "background"],
   ["card-foreground", "card"],
   ["popover-foreground", "popover"],
@@ -80,6 +90,57 @@ describe.each(Object.entries(themes))("the %s theme", (_, values) => {
 
   it.each(markPairs)("%s on %s reaches 3:1", (mark, surface) => {
     expect(contrast(value(mark), value(surface))).toBeGreaterThanOrEqual(3);
+  });
+});
+
+// The glass of menus and popovers (UI-52): the dark `glass` at 88% over the page, worst over a
+// white page, with the hover fill (the text colour at 10%) on top. Text keeps 4.5:1 on both.
+const glass = {
+  ...Object.fromEntries(themes.dark),
+  ...Object.fromEntries(tokens(".surface-glass")),
+};
+
+type Rgb = [number, number, number];
+
+function srgb(triplet: string): Rgb {
+  return rgb(triplet.split("/")[0]?.trim() ?? "");
+}
+
+function over(top: Rgb, alpha: number, below: Rgb): Rgb {
+  const mix = (index: 0 | 1 | 2) => top[index] * alpha + below[index] * (1 - alpha);
+  return [mix(0), mix(1), mix(2)];
+}
+
+const relative = (color: Rgb) => {
+  const [r, g, b] = color.map(channel);
+  return 0.2126 * (r ?? 0) + 0.7152 * (g ?? 0) + 0.0722 * (b ?? 0);
+};
+
+const ratio = (a: Rgb, b: Rgb) => {
+  const [high, low] = [relative(a), relative(b)].toSorted((x, y) => y - x);
+  return ((high ?? 0) + 0.05) / ((low ?? 0) + 0.05);
+};
+
+const glassValue = (name: string) => glass[name] ?? "";
+
+describe("the glass of menus", () => {
+  const value = glassValue;
+  const pages = {
+    white: srgb(themes.light.get("background") ?? ""),
+    dark: srgb(themes.dark.get("background") ?? ""),
+  };
+
+  it.each(Object.entries(pages))("keeps its text readable over a %s page", (_, page) => {
+    const panel = over(srgb(value("glass")), 0.88, page);
+    const hover = over(srgb(value("foreground")), 0.1, panel);
+    for (const text of ["foreground", "muted-foreground", "danger-foreground"]) {
+      expect(ratio(srgb(value(text)), panel), `${text} on the glass`).toBeGreaterThanOrEqual(4.5);
+      expect(
+        ratio(srgb(value(text)), hover),
+        `${text} under the hover fill`,
+      ).toBeGreaterThanOrEqual(4.5);
+    }
+    expect(ratio(srgb(value("ring")), panel), "ring on the glass").toBeGreaterThanOrEqual(3);
   });
 });
 

@@ -1,10 +1,13 @@
 "use client";
 
-import { XIcon } from "lucide-react";
+import { CloseIcon } from "@solar-icons/react/linear/close";
 import { Dialog as DialogPrimitive } from "radix-ui";
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 import { IconButton } from "./icon-button";
+import { DrawerHandle } from "./drawer-handle";
+import { ScrollArea } from "./scroll-area";
+import { useDrawerDrag } from "./use-drawer-drag";
 
 export const Dialog = DialogPrimitive.Root;
 /** @public */
@@ -30,41 +33,99 @@ export function DialogOverlay({
   );
 }
 
-const sizes = { sm: "sm:max-w-md", default: "sm:max-w-lg md:max-w-[740px]" } as const;
+const sizes = {
+  sm: "sm:max-w-md",
+  default: "sm:max-w-lg md:max-w-dialog",
+  // The command search: flush, its field row and list run to the edges and it scrolls its own
+  // list (UI-52).
+  command: "sm:max-w-xl",
+} as const;
 
-export type DialogContentProps = ComponentProps<typeof DialogPrimitive.Content> & {
+export type DialogContentProps = Omit<ComponentProps<typeof DialogPrimitive.Content>, "ref"> & {
   size?: keyof typeof sizes;
+  /** Opens and closes without motion: for a dialog opened from the keyboard many times a day. */
+  instant?: boolean;
+  /** The corner close button; off when the dialog draws its own (the command search). */
+  closeButton?: boolean;
 };
 
-// Full screen below `sm`, centred with a 90% dynamic-height cap from `sm` (UI-60).
+const still = "data-[state=closed]:animate-none data-[state=open]:animate-none";
+
+// Below `sm` (Tailwind's 40rem) a dialog is a drawer and can be dragged down to close.
+const phoneDrawer = () => window.matchMedia("(width < 40rem)").matches;
+
+// A drawer below `sm`, floating 8 px from the screen's sides and bottom over the backdrop, with a
+// grab handle, that follows the finger down and closes past a quarter of its height or on a
+// flick; centred from `sm`. Both are capped at 90% of the dynamic height (UI-60). The frame never
+// scrolls: its body is a scroll area whose bar floats inside the dialog (UI-51), so a long form
+// neither shifts the layout nor draws the browser's bar across the rounded edge.
 export function DialogContent({
   className,
   children,
   size = "default",
+  instant = false,
+  closeButton = true,
+  onPointerDown,
   ...props
 }: DialogContentProps) {
+  const drawer = useDrawerDrag(phoneDrawer);
   return (
     <DialogPrimitive.Portal>
-      <DialogOverlay />
+      <DialogOverlay ref={drawer.overlayRef} className={instant ? still : undefined} />
       <DialogPrimitive.Content
+        ref={drawer.contentRef}
+        onPointerDown={(event) => {
+          onPointerDown?.(event);
+          drawer.onPointerDown(event);
+        }}
         data-slot="dialog-content"
         className={cn(
-          "fixed inset-0 z-50 m-auto flex h-dvh w-full flex-col gap-4 overflow-y-auto bg-popover p-6 text-popover-foreground shadow-overlay outline-none",
-          "sm:h-fit sm:max-h-[90dvh] sm:rounded-lg sm:border",
-          "duration-200 ease-out data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95",
+          "fixed z-50 flex max-h-overlay flex-col overflow-hidden rounded-xl border bg-popover text-popover-foreground shadow-overlay outline-none",
+          "inset-x-2 bottom-2 sm:inset-0 sm:m-auto sm:h-fit sm:w-full",
+          "data-[state=closed]:animate-out data-[state=open]:animate-in",
+          "duration-300 ease-drawer max-sm:data-[state=closed]:slide-out-to-bottom max-sm:data-[state=open]:slide-in-from-bottom",
+          "sm:duration-200 sm:ease-out sm:data-[state=closed]:fade-out-0 sm:data-[state=closed]:zoom-out-95 sm:data-[state=open]:fade-in-0 sm:data-[state=open]:zoom-in-95",
           sizes[size],
+          instant && still,
           className,
         )}
         {...props}
       >
-        {children}
-        <DialogPrimitive.Close asChild>
-          <IconButton label="Close" size="xs" tooltip={false} className="absolute end-4 top-4">
-            <XIcon aria-hidden />
-          </IconButton>
-        </DialogPrimitive.Close>
+        <DrawerHandle className="sm:hidden" />
+        {size === "command" ? (
+          <>
+            {children}
+            {closeButton ? <OverlayClose /> : null}
+          </>
+        ) : (
+          <ScrollArea className="max-h-[inherit]">
+            {/* The close button sits in the scrolled body, so content never slides under it. */}
+            <div className="relative flex flex-col gap-4 p-6">
+              {children}
+              {closeButton ? <OverlayClose /> : null}
+            </div>
+          </ScrollArea>
+        )}
       </DialogPrimitive.Content>
     </DialogPrimitive.Portal>
+  );
+}
+
+// The close button of dialogs and sheets, 16 px from the end edge and centred on the first line of
+// the title beside it (UI-60): the title starts 24 px down and its `text-lg leading-none` line is
+// 18 px tall, so the 40 px button's top is 24 + 18 / 2 − 20 = 13 px, whatever the title's length.
+// The header keeps its end padding clear of it, so a long title wraps before reaching it.
+export function OverlayClose() {
+  return (
+    <DialogPrimitive.Close asChild>
+      <IconButton
+        label="Close"
+        tooltip={false}
+        className="absolute end-4 top-[calc(--spacing(6)+var(--text-lg)/2-var(--spacing)*5)]"
+      >
+        <CloseIcon aria-hidden />
+      </IconButton>
+    </DialogPrimitive.Close>
   );
 }
 

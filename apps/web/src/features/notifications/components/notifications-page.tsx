@@ -1,7 +1,8 @@
 "use client";
 import { FeedPagination } from "@/components/shared/feed-pagination";
 
-import { BellIcon, CheckCheckIcon } from "lucide-react";
+import { BellIcon } from "@solar-icons/react/linear/bell";
+import { CheckReadIcon as CheckCheckIcon } from "@solar-icons/react/linear/check-read";
 import { parseAsInteger, parseAsString, useQueryStates } from "nuqs";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
@@ -69,8 +70,10 @@ export function NotificationsPage() {
         </Card>
       ) : (
         <div className="flex flex-col gap-4">
-          <Card className="overflow-hidden p-0">
-            <ul className="divide-y">
+          {/* Rows sit 10 px inside the card with 10 px corners, as in the bell's panel, so a
+              hovered row's curve runs parallel to the card's (UI-13). */}
+          <Card className="p-2.5">
+            <ul className="flex flex-col">
               {query.data.items.map((item) => (
                 <li key={item.id}>
                   <NotificationRow

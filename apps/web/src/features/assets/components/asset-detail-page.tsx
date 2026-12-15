@@ -1,6 +1,7 @@
 "use client";
 
-import { ArrowLeftIcon, HistoryIcon } from "lucide-react";
+import { ArrowLeftIcon } from "@solar-icons/react/linear/arrow-left";
+import { HistoryIcon } from "@solar-icons/react/linear/history";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -123,7 +124,7 @@ function AssetDetailsCard({ asset }: { asset: AssetResponse }) {
       : []),
   ];
   return (
-    <Card className="p-4 md:p-6">
+    <Card>
       <DetailList rows={rows} />
     </Card>
   );
@@ -131,7 +132,7 @@ function AssetDetailsCard({ asset }: { asset: AssetResponse }) {
 
 function AssetHistoryCard({ history }: { history: AssetHistoryItemResponse[] }) {
   return (
-    <Card className="flex flex-col gap-4 p-4 md:p-6">
+    <Card>
       <h2 className="text-base font-semibold">History</h2>
       {history.length === 0 ? (
         <EmptyState icon={HistoryIcon} title="No history recorded." />
@@ -178,7 +179,7 @@ export function AssetDetailPage({ id }: { id: string }) {
   return (
     <Page>
       <div className="flex items-center">
-        <Button asChild variant="ghost" size="sm">
+        <Button asChild variant="ghost">
           <Link href={routes.admin.assets}>
             <ArrowLeftIcon aria-hidden className="size-4 rtl:rotate-180" />
             All assets
@@ -193,7 +194,7 @@ export function AssetDetailPage({ id }: { id: string }) {
         }
       />
       <AssetDetailsCard asset={asset} />
-      <Card className="p-4 md:p-6">
+      <Card>
         <AssetPhotos assetId={asset.id} assetName={asset.name} photos={asset.photos} />
       </Card>
       <AssetHistoryCard history={asset.history} />

@@ -1,5 +1,6 @@
 "use client";
 
+import { Sun2Icon } from "@solar-icons/react/linear/sun-2";
 import { useId, useState } from "react";
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table/data-table";
 import { SelectFilter } from "@/components/shared/data-table/select-filter";
@@ -207,7 +208,7 @@ export function LeaveRequestsTable({
       query={organization ? all : mine}
       table={table}
       searchLabel={organization && !singlePerson ? "Search people" : "Search requests"}
-      emptyState={{ title: "No leave requests yet." }}
+      emptyState={{ icon: Sun2Icon, title: "No leave requests yet." }}
       rowName={(row) => `${row.policy.name}, ${row.employee.name}`}
       rowHref={(row) => routes.leaveRequest(row.id)}
       filters={

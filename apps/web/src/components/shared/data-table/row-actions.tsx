@@ -1,6 +1,6 @@
 "use client";
 
-import { EllipsisIcon } from "lucide-react";
+import { MenuDotsIcon } from "@solar-icons/react/linear/menu-dots";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -18,8 +18,8 @@ export function RowActions({ name, actions }: { name: string; actions: RowAction
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <IconButton label={`Actions for ${name}`} size="sm" tooltip={false} data-print="hide">
-          <EllipsisIcon aria-hidden />
+        <IconButton label={`Actions for ${name}`} tooltip={false} data-print="hide">
+          <MenuDotsIcon aria-hidden />
         </IconButton>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">

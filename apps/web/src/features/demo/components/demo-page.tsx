@@ -20,9 +20,7 @@ function ColdStart({ onStart }: { onStart: () => void }) {
         A made-up company of 56 people with leave, attendance, expenses and documents. You choose
         who to be. Nothing to sign up for.
       </p>
-      <Button size="lg" onClick={onStart}>
-        Start your demo
-      </Button>
+      <Button onClick={onStart}>Start your demo</Button>
     </section>
   );
 }

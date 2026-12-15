@@ -1,5 +1,6 @@
 "use client";
 
+import { TagIcon } from "@solar-icons/react/linear/tag";
 import { useState } from "react";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table/data-table";
@@ -60,7 +61,7 @@ export function ExpenseCategoriesPage() {
   const remove = useDeleteExpenseCategory();
   const invalidate = useInvalidateExpenseCategories();
   return (
-    <Page variant="wide">
+    <Page>
       <PageHeader
         title="Expense categories"
         tabs={<RouteTabs of={routes.admin.expenses} />}
@@ -71,7 +72,7 @@ export function ExpenseCategoriesPage() {
         query={categories}
         table={table}
         searchLabel="Search categories"
-        emptyState={{ title: "No expense categories yet." }}
+        emptyState={{ icon: TagIcon, title: "No expense categories yet." }}
         rowName={(row) => row.name}
         rowActions={(row) => [
           { label: "Edit category", onSelect: () => setEditing(row.id) },

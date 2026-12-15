@@ -1,10 +1,13 @@
 "use client";
 
-import { AlertTriangleIcon, InfoIcon } from "lucide-react";
+import { DocumentTextIcon } from "@solar-icons/react/linear/document-text";
+import { DangerTriangleIcon } from "@solar-icons/react/linear/danger-triangle";
+import { InfoCircleIcon } from "@solar-icons/react/linear/info-circle";
 import { DetailList } from "@/components/shared/detail-list";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Money } from "@/components/shared/format";
 import { PrintLayout } from "@/components/shared/print-layout";
+import { Card } from "@/components/ui/card";
 import type {
   PayLine,
   PayslipPreviewResponse,
@@ -101,7 +104,7 @@ function PreviewFigures({ figures }: { figures: PayslipPreviewResponsePreview })
         </div>
         {figures.deductionsExceedGross ? (
           <output className="flex items-center gap-2 text-sm text-warning-foreground">
-            <AlertTriangleIcon aria-hidden className="size-4 shrink-0" />
+            <DangerTriangleIcon aria-hidden className="size-4 shrink-0" />
             Deductions exceed gross pay.
           </output>
         ) : null}
@@ -131,9 +134,9 @@ export function PayslipPreviewCard({ preview }: { preview: PayslipPreviewRespons
     const endedOn =
       preview.employmentEndedOn === null ? "" : formatDate(preview.employmentEndedOn, "UTC");
     return (
-      <div className="rounded-lg border bg-card">
-        <EmptyState title={`No preview: employment ended on ${endedOn}.`} />
-      </div>
+      <Card>
+        <EmptyState icon={DocumentTextIcon} title={`No preview: employment ended on ${endedOn}.`} />
+      </Card>
     );
   }
 
@@ -159,7 +162,7 @@ export function PayslipPreviewCard({ preview }: { preview: PayslipPreviewRespons
       </div>
 
       <div className="flex items-start gap-2 rounded-md border border-neutral-line bg-neutral-subtle px-3 py-2 text-sm text-neutral-foreground">
-        <InfoIcon aria-hidden className="mt-0.5 size-4 shrink-0" />
+        <InfoCircleIcon aria-hidden className="mt-0.5 size-4 shrink-0" />
         <p>Preview computed from the current pay structure. This is not a payslip of record.</p>
       </div>
 

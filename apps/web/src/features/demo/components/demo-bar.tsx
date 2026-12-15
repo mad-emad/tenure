@@ -10,50 +10,94 @@ import { useSession } from "@/lib/session/session-provider";
 import { requestStart } from "../demo-storage";
 import { useEnterAs } from "../hooks/use-enter-as";
 import { useNow } from "../hooks/use-now";
-import { DemoBarView } from "./demo-bar-view";
+import { DemoBarPlaceholder, DemoBarView, DemoSwitch } from "./demo-bar-view";
 
-function LiveDemoBar() {
+// What the band and the phone header's switcher share: the demo, switching people (announced to
+// a screen reader) and Start over behind its confirmation.
+function useDemoControls() {
   const demo = useGetDemo();
-  const now = useNow(60_000);
   const router = useRouter();
   const enter = useEnterAs(demo.data?.currentPerson);
   const [announcement, setAnnouncement] = useState("");
   const [confirming, setConfirming] = useState(false);
+  const people = demo.data?.people ?? [];
+  const confirm = (
+    <ConfirmDialog
+      open={confirming}
+      onOpenChange={setConfirming}
+      title="Start over?"
+      description="This deletes your workspace and everything you changed, and creates a fresh one."
+      confirmLabel="Start over"
+      destructive
+      onConfirm={async () => {
+        // `/demo` sends the start-over with a new key and shows the provisioning screen (§4.3).
+        requestStart("startOver");
+        router.push(routes.demo);
+      }}
+    />
+  );
+  return {
+    data: demo.data,
+    switching: enter.pending,
+    announcement,
+    confirm,
+    onSwitch: (person: DemoPersonKey) => {
+      void enter.enter(person).then(() => {
+        const name = people.find((card) => card.person === person)?.name ?? "";
+        setAnnouncement(`You are now viewing as ${name}`);
+      });
+    },
+    onStartOver: () => setConfirming(true),
+  };
+}
 
-  if (demo.data === undefined) {
-    return <div data-print="hide" className="h-11 border-b bg-info-subtle" />;
-  }
-  const people = demo.data.people;
-  async function switchTo(person: DemoPersonKey) {
-    await enter.enter(person);
-    const name = people.find((card) => card.person === person)?.name ?? "";
-    setAnnouncement(`You are now viewing as ${name}`);
+function LiveDemoBar() {
+  const controls = useDemoControls();
+  const now = useNow(60_000);
+  if (controls.data === undefined) {
+    return <DemoBarPlaceholder />;
   }
   return (
     <>
       <DemoBarView
-        demo={demo.data}
+        demo={controls.data}
         now={now}
-        switching={enter.pending}
-        announcement={announcement}
-        onSwitch={(person) => void switchTo(person)}
-        onStartOver={() => setConfirming(true)}
+        switching={controls.switching}
+        announcement={controls.announcement}
+        onSwitch={controls.onSwitch}
+        onStartOver={controls.onStartOver}
       />
-      <ConfirmDialog
-        open={confirming}
-        onOpenChange={setConfirming}
-        title="Start over?"
-        description="This deletes your workspace and everything you changed, and creates a fresh one."
-        confirmLabel="Start over"
-        destructive
-        onConfirm={async () => {
-          // `/demo` sends the start-over with a new key and shows the provisioning screen (§4.3).
-          requestStart("startOver");
-          router.push(routes.demo);
-        }}
-      />
+      {controls.confirm}
     </>
   );
+}
+
+function LiveHeaderSwitch() {
+  const controls = useDemoControls();
+  if (controls.data === undefined) {
+    return null;
+  }
+  return (
+    <>
+      <DemoSwitch
+        compact
+        demo={controls.data}
+        switching={controls.switching}
+        onSwitch={controls.onSwitch}
+        onStartOver={controls.onStartOver}
+      />
+      <p className="sr-only" aria-live="polite">
+        {controls.announcement}
+      </p>
+      {controls.confirm}
+    </>
+  );
+}
+
+/** The switcher in the phone's app header (UI-53), where the band has no room for it. */
+export function DemoHeaderSwitch() {
+  const session = useSession();
+  return session.organization.isDemo ? <LiveHeaderSwitch /> : null;
 }
 
 // The demo bar above the app header in a demo organization (10-interface.md UI-53, 09-demo.md

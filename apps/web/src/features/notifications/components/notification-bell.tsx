@@ -1,13 +1,22 @@
 "use client";
 
-import { BellIcon, CheckCheckIcon } from "lucide-react";
+import { ArrowRightUpIcon } from "@solar-icons/react/linear/arrow-right-up";
+import { MenuDotsIcon } from "@solar-icons/react/linear/menu-dots";
+import { BellIcon } from "@solar-icons/react/linear/bell";
+import { CheckReadIcon } from "@solar-icons/react/linear/check-read";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { IconButton } from "@/components/ui/icon-button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { SidebarMenuButton } from "@/components/ui/sidebar";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -24,75 +33,125 @@ export function NotificationBell() {
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <SidebarMenuButton
-          type="button"
-          isActive={active}
-          tooltip={
-            unreadCount > 0 ? `Notifications (${formatUnreadCount(unreadCount)})` : "Notifications"
-          }
-        >
+        <SidebarMenuButton type="button" isActive={active} tooltip="Notifications">
           <BellIcon aria-hidden />
           <span className="flex-1 truncate">Notifications</span>
           {unreadCount > 0 ? (
-            <Badge variant="default" className="ms-auto px-1.5 py-0 text-xs tabular-nums">
+            // A one-digit count is a circle; longer counts grow into a pill around it.
+            <Badge variant="default" className="ms-auto h-5 min-w-5 justify-center px-1 py-0">
               {formatUnreadCount(unreadCount)}
               <span className="sr-only"> unread</span>
             </Badge>
           ) : null}
         </SidebarMenuButton>
       </PopoverTrigger>
-      <PopoverContent align="start" side="top" className="w-80 p-0 sm:w-96">
-        <div className="flex items-center justify-between border-b px-3 py-2">
-          <h2 className="text-sm font-semibold">Notifications</h2>
-          {unreadCount > 0 ? (
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              pending={markAll.isPending}
-              onClick={() => markAll.mutate()}
-            >
-              <CheckCheckIcon aria-hidden className="size-4" />
-              Mark all as read
-            </Button>
-          ) : null}
+      {/* The glass of every popover (UI-52), the bell's width. */}
+      <PopoverContent
+        align="start"
+        side="top"
+        className="w-88"
+        // Focus the panel itself on open, so the first button's tooltip does not pop up unasked;
+        // Tab still moves into the panel's controls.
+        onOpenAutoFocus={(event) => {
+          event.preventDefault();
+          if (event.currentTarget instanceof HTMLElement) event.currentTarget.focus();
+        }}
+      >
+        <div className="flex h-10 shrink-0 items-center gap-1 ps-2.5">
+          <h2 className="me-auto font-semibold">Notifications</h2>
+          <PanelMenu
+            canMarkAll={unreadCount > 0 && !markAll.isPending}
+            onMarkAll={() => markAll.mutate()}
+            onLeave={() => setOpen(false)}
+          />
         </div>
-        <div className="max-h-96 overflow-y-auto p-1">
-          {query.isPending ? (
-            <div aria-busy="true" className="flex flex-col gap-2 p-2">
-              <span className="sr-only">Loading notifications</span>
-              <Skeleton className="h-12 w-full" />
-              <Skeleton className="h-12 w-full" />
-              <Skeleton className="h-12 w-full" />
-            </div>
-          ) : query.isError ? (
-            <ErrorState error={query.error} onRetry={() => void query.refetch()} />
-          ) : query.data.items.length === 0 ? (
-            <EmptyState icon={BellIcon} title="You have no notifications yet." />
-          ) : (
-            <ul className="flex flex-col gap-0.5">
-              {query.data.items.map((item) => (
-                <li key={item.id}>
-                  <NotificationRow
-                    item={item}
-                    compact
-                    onOpen={() => setOpen(false)}
-                    onMarkRead={(id) => markOne.mutateAsync({ id })}
-                  />
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-        <div className="border-t p-2">
-          <Button asChild variant="ghost" size="sm" className="w-full justify-center">
-            <Link href={routes.notifications} onClick={() => setOpen(false)}>
-              View all notifications
-            </Link>
-          </Button>
-        </div>
+        <ScrollArea className="max-h-canvas">
+          <PanelBody
+            query={query}
+            onOpen={() => setOpen(false)}
+            onMarkRead={(id) => markOne.mutateAsync({ id })}
+          />
+        </ScrollArea>
       </PopoverContent>
     </Popover>
+  );
+}
+
+// The panel's two actions behind one dots button, in a menu of the same dark glass.
+function PanelMenu({
+  canMarkAll,
+  onMarkAll,
+  onLeave,
+}: {
+  canMarkAll: boolean;
+  onMarkAll: () => void;
+  onLeave: () => void;
+}) {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <IconButton label="Notification options">
+          <MenuDotsIcon aria-hidden />
+        </IconButton>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <DropdownMenuItem disabled={!canMarkAll} onSelect={onMarkAll}>
+          <CheckReadIcon aria-hidden />
+          Mark all as read
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link href={routes.notifications} onClick={onLeave}>
+            <ArrowRightUpIcon aria-hidden className="rtl:-scale-x-100" />
+            All notifications
+          </Link>
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+function PanelBody({
+  query,
+  onOpen,
+  onMarkRead,
+}: {
+  query: ReturnType<typeof useBell>["query"];
+  onOpen: () => void;
+  onMarkRead: (id: string) => Promise<unknown>;
+}) {
+  if (query.isPending) {
+    return (
+      <div aria-busy="true" className="flex flex-col gap-1">
+        <span className="sr-only">Loading notifications</span>
+        <Skeleton className="h-16 w-full" />
+        <Skeleton className="h-16 w-full" />
+        <Skeleton className="h-16 w-full" />
+      </div>
+    );
+  }
+  if (query.isError) {
+    return <ErrorState error={query.error} onRetry={() => void query.refetch()} />;
+  }
+  const items = query.data.items;
+  if (items.length === 0) {
+    return (
+      <div className="flex flex-col items-center gap-1 px-6 py-16 text-center">
+        <p className="font-semibold">No notifications yet</p>
+        <p className="text-sm text-muted-foreground">
+          You will hear here when a request needs you or something changes for you.
+        </p>
+      </div>
+    );
+  }
+  // Newest first, as the API sends them; unread ones carry a dot instead of a group heading.
+  return (
+    <ul className="flex flex-col">
+      {items.map((item) => (
+        <li key={item.id}>
+          <NotificationRow item={item} compact onOpen={onOpen} onMarkRead={onMarkRead} />
+        </li>
+      ))}
+    </ul>
   );
 }
 

@@ -23,7 +23,7 @@ function index(nodes: OrgNode[], into = new Map<string, OrgNode>()): Map<string,
 function NodeCard({ node }: { node: OrgNode }) {
   const reports = reportsText(node.directReports);
   return (
-    <div className="flex h-full flex-col justify-center gap-1 rounded-lg border bg-card p-3 text-card-foreground shadow-card">
+    <div className="flex h-full flex-col justify-center gap-1 rounded-lg bg-card p-3 text-card-foreground">
       <UserCell person={node.person} size="sm" />
       <p className="truncate text-xs text-muted-foreground">
         {[node.department, reports].filter((part) => part !== null).join(" · ")}
@@ -82,7 +82,7 @@ export function OrgChartTree({
   return (
     <div
       ref={measure}
-      className="h-[70dvh] min-h-96 w-full overflow-hidden rounded-lg border bg-muted/30 [&_.rd3t-link]:stroke-border"
+      className="h-canvas min-h-96 w-full overflow-hidden rounded-xl border [&_.rd3t-link]:stroke-border"
     >
       {width === 0 ? null : (
         <Tree

@@ -1,6 +1,7 @@
 "use client";
 
-import { PlaneIcon, UsersIcon } from "lucide-react";
+import { AirplaneIcon } from "@solar-icons/react/linear/airplane";
+import { UsersGroupRoundedIcon } from "@solar-icons/react/linear/users-group-rounded";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
 import { DateText } from "@/components/shared/format";
@@ -15,7 +16,7 @@ import type { GetTeamOverviewMember } from "@/lib/api/generated/model";
 import { routes } from "@/lib/routes";
 import { addDays, awayDays, teamDayText } from "../dashboard-display";
 import { PersonList } from "./person-list";
-import { CardGrid, QuerySection, SectionCard } from "./section-card";
+import { CardGrid, QuerySection, SectionCard } from "@/components/shared/section-card";
 
 // My team's overview (DASH-31, DASH-33): each direct report's day, who is away this week and
 // how many of their requests wait for the manager.
@@ -53,7 +54,7 @@ export function TeamOverviewPage() {
 function TeamToday({ members }: { members: GetTeamOverviewMember[] }) {
   return (
     <PersonList
-      icon={UsersIcon}
+      icon={UsersGroupRoundedIcon}
       empty="No one reports to you today."
       rows={members.map((member) => ({
         key: member.person.id,
@@ -110,7 +111,7 @@ function WhoIsAway({ today }: { today: string }) {
       {(data) => {
         const days = awayDays(data.leave, today);
         if (days.length === 0) {
-          return <EmptyState icon={PlaneIcon} title="No one is away in the next 7 days." />;
+          return <EmptyState icon={AirplaneIcon} title="No one is away in the next 7 days." />;
         }
         return (
           <ul className="flex flex-col gap-4">

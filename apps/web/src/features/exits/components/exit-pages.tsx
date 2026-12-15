@@ -1,4 +1,5 @@
 "use client";
+import { Logout2Icon } from "@solar-icons/react/linear/logout-2";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { DateText } from "@/components/shared/format";
@@ -55,7 +56,7 @@ export function MyResignation() {
         <p className="text-muted-foreground">You have no pending resignation.</p>
       )}
       {history.map((entry) => (
-        <Card className="grid gap-3 p-5" key={entry.id}>
+        <Card key={entry.id}>
           <StatusBadge status={entry.status} />
           <p>
             Last working day · <DateText value={entry.lastWorkingDate} />
@@ -200,7 +201,7 @@ export function AdminExits() {
         rowHref={(row) => routes.admin.exit(row.id)}
         filters={<ExitFilters table={table} />}
         searchLabel="Search by employee name or number"
-        emptyState={{ title: "No exit requests in this tab." }}
+        emptyState={{ icon: Logout2Icon, title: "No exit requests in this tab." }}
       />
       {creating ? (
         <ExitForm

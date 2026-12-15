@@ -1,15 +1,10 @@
 "use client";
 
-import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
+import { AltArrowLeftIcon } from "@solar-icons/react/linear/alt-arrow-left";
+import { AltArrowRightIcon } from "@solar-icons/react/linear/alt-arrow-right";
 import { useId } from "react";
 import { Button } from "@/components/ui/button";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { OptionSelect } from "@/components/ui/select";
 import { pageNumbers, pageSizes, rangeText } from "./table-codecs";
 import type { TableState } from "./use-table-state";
 
@@ -27,7 +22,10 @@ export function DataTableFooter({ table, total }: { table: TableState; total: nu
           <span id={labelId} className="text-muted-foreground">
             Rows per page
           </span>
-          <Select
+          <OptionSelect
+            aria-labelledby={labelId}
+            inline
+            options={pageSizes.map((size) => ({ value: String(size), label: String(size) }))}
             value={String(table.pageSize)}
             onValueChange={(value) => {
               const size = pageSizes.find((candidate) => String(candidate) === value);
@@ -35,28 +33,16 @@ export function DataTableFooter({ table, total }: { table: TableState; total: nu
                 table.setPageSize(size);
               }
             }}
-          >
-            <SelectTrigger aria-labelledby={labelId} className="h-9 w-auto">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {pageSizes.map((size) => (
-                <SelectItem key={size} value={String(size)}>
-                  {size}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          />
         </div>
         <nav aria-label="Pages" className="flex items-center gap-1">
           <Button
             variant="outline"
-            size="sm"
             aria-label="Previous page"
             disabled={table.page <= 1}
             onClick={() => table.setPage(Math.min(table.page - 1, pageCount))}
           >
-            <ChevronLeftIcon aria-hidden className="rtl:rotate-180" />
+            <AltArrowLeftIcon aria-hidden className="rtl:rotate-180" />
           </Button>
           {pageNumbers(table.page, pageCount).map((entry, index) =>
             entry === "gap" ? (
@@ -67,7 +53,6 @@ export function DataTableFooter({ table, total }: { table: TableState; total: nu
               <Button
                 key={entry}
                 variant={entry === table.page ? "secondary" : "ghost"}
-                size="sm"
                 aria-current={entry === table.page ? "page" : undefined}
                 aria-label={`Page ${String(entry)}`}
                 className="hidden tabular-nums sm:inline-flex"
@@ -79,12 +64,11 @@ export function DataTableFooter({ table, total }: { table: TableState; total: nu
           )}
           <Button
             variant="outline"
-            size="sm"
             aria-label="Next page"
             disabled={table.page >= pageCount}
             onClick={() => table.setPage(table.page + 1)}
           >
-            <ChevronRightIcon aria-hidden className="rtl:rotate-180" />
+            <AltArrowRightIcon aria-hidden className="rtl:rotate-180" />
           </Button>
         </nav>
       </div>

@@ -7,13 +7,6 @@ import { Field } from "@/components/shared/field";
 import { FormDialog } from "@/components/shared/form-dialog";
 import { notify } from "@/components/shared/notify";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
   useCreateAsset,
   useListAssetCategoryOptions,
   useListAssetTypeOptions,
@@ -83,30 +76,12 @@ function CategoryAndTypeFields({
       <Field
         control={form.control}
         name="assetCategoryId"
-        variant="custom"
+        variant="select"
         label="Category"
         required
-        render={(field, control) => (
-          <Select
-            name={field.name}
-            value={field.value}
-            onValueChange={(next) => {
-              field.onChange(next);
-              form.setValue("assetTypeId", "");
-            }}
-          >
-            <SelectTrigger {...control} ref={field.ref} onBlur={field.onBlur}>
-              <SelectValue placeholder="Choose a category" />
-            </SelectTrigger>
-            <SelectContent>
-              {categoryOptions.map((option) => (
-                <SelectItem key={option.value} value={option.value}>
-                  {option.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        )}
+        options={categoryOptions}
+        placeholder="Choose a category"
+        onPick={() => form.setValue("assetTypeId", "")}
       />
       <Field
         control={form.control}

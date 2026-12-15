@@ -1,12 +1,10 @@
 "use client";
 
-import {
-  CalendarHeartIcon,
-  CalendarOffIcon,
-  InboxIcon,
-  MegaphoneIcon,
-  PalmtreeIcon,
-} from "lucide-react";
+import { CalendarXIcon } from "@solar-icons/react/linear/calendar-x";
+import { ConfettiIcon } from "@solar-icons/react/linear/confetti";
+import { InboxIcon } from "@solar-icons/react/linear/inbox";
+import { MegaphoneIcon } from "@solar-icons/react/linear/megaphone";
+import { SuitcaseIcon } from "@solar-icons/react/linear/suitcase";
 import Link from "next/link";
 import { EmptyState } from "@/components/shared/empty-state";
 import { DateText, Duration } from "@/components/shared/format";
@@ -23,10 +21,17 @@ import {
   requestListHref,
   upcomingHolidays,
 } from "../dashboard-display";
-import { QuerySection, SectionCard } from "./section-card";
-
-const linkClass =
-  "rounded-sm font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring";
+import { Skeleton } from "@/components/ui/skeleton";
+import { linkClasses } from "@/components/ui/focus";
+import { cn } from "@/lib/utils";
+import {
+  LineSkeleton,
+  QuerySection,
+  RowList,
+  RowsSkeleton,
+  SectionCard,
+  useArrived,
+} from "@/components/shared/section-card";
 
 // Leave balances (DASH-21): what the person may book now under each policy that applies.
 export function BalancesCard() {
@@ -36,14 +41,15 @@ export function BalancesCard() {
       title="Leave balances"
       link={{ href: routes.leave, label: "Request leave" }}
       query={balances}
+      skeleton={<RowsSkeleton rows={2} shape="pair" />}
     >
       {(data) => {
         const rows = data.policies.filter((row) => row.figures !== null);
         if (rows.length === 0) {
-          return <EmptyState icon={PalmtreeIcon} title="No leave policy applies to you yet." />;
+          return <EmptyState icon={SuitcaseIcon} title="No leave policy applies to you yet." />;
         }
         return (
-          <dl className="flex flex-col divide-y">
+          <RowList as="dl">
             {rows.map((row) => (
               <div
                 key={row.policy.id}
@@ -55,18 +61,28 @@ export function BalancesCard() {
                 </dd>
               </div>
             ))}
-          </dl>
+          </RowList>
         );
       }}
     </QuerySection>
   );
 }
 
-// My requests (DASH-22): the latest 5 waiting items, the count, and each module's list.
-export function MyRequestsCard({ home }: { home: GetMyHomeResponse }) {
+// My requests (DASH-22): the latest 5 waiting items, the count, and each module's list. Until
+// the home has loaded, the title stands and its count and rows are placeholders.
+export function MyRequestsCard({ home }: { home: GetMyHomeResponse | undefined }) {
+  const arrived = useArrived(home === undefined);
+  if (home === undefined) {
+    return (
+      <SectionCard title="My requests" action={<LineSkeleton className="w-16" />}>
+        <RowsSkeleton rows={3} shape="stacked" />
+      </SectionCard>
+    );
+  }
   return (
     <SectionCard
       title="My requests"
+      arrived={arrived}
       action={
         <span className="text-sm text-muted-foreground tabular-nums">
           {home.myRequestsTotal} waiting
@@ -76,12 +92,12 @@ export function MyRequestsCard({ home }: { home: GetMyHomeResponse }) {
       {home.myRequests.length === 0 ? (
         <EmptyState icon={InboxIcon} title="None of your requests are waiting." />
       ) : (
-        <ul className="flex flex-col divide-y">
+        <RowList>
           {home.myRequests.map((request) => (
             <li key={request.id} className="flex flex-col gap-1 py-2 text-sm">
               <Link
                 href={requestHref(request.kind, request.id)}
-                className={`${linkClass} truncate`}
+                className={cn(linkClasses, "truncate")}
               >
                 {request.title}
               </Link>
@@ -91,13 +107,13 @@ export function MyRequestsCard({ home }: { home: GetMyHomeResponse }) {
               </span>
             </li>
           ))}
-        </ul>
+        </RowList>
       )}
       {home.myRequestCounts.length === 0 ? null : (
-        <ul aria-label="Waiting by kind" className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+        <ul aria-label="Waiting by kind" className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
           {home.myRequestCounts.map((count) => (
             <li key={count.kind}>
-              <Link href={requestListHref(count.kind)} className={linkClass}>
+              <Link href={requestListHref(count.kind)} className={linkClasses}>
                 {requestKindText(count.kind)}: <span className="tabular-nums">{count.count}</span>
               </Link>
             </li>
@@ -116,15 +132,16 @@ export function AnnouncementsCard() {
       title="Announcements"
       link={{ href: routes.announcements, label: "All announcements" }}
       query={announcements}
+      skeleton={<RowsSkeleton rows={3} shape="stacked" />}
     >
       {(data) =>
         data.items.length === 0 ? (
           <EmptyState icon={MegaphoneIcon} title="No announcements yet." />
         ) : (
-          <ul className="flex flex-col divide-y">
+          <RowList>
             {data.items.map((item) => (
               <li key={item.id} className="flex flex-col gap-1 py-2 text-sm">
-                <Link href={routes.announcement(item.id)} className={`${linkClass} truncate`}>
+                <Link href={routes.announcement(item.id)} className={cn(linkClasses, "truncate")}>
                   {item.title}
                 </Link>
                 <span className="text-xs text-muted-foreground">
@@ -132,7 +149,7 @@ export function AnnouncementsCard() {
                 </span>
               </li>
             ))}
-          </ul>
+          </RowList>
         )
       }
     </QuerySection>
@@ -140,21 +157,23 @@ export function AnnouncementsCard() {
 }
 
 // Upcoming holidays (DASH-24): the next 3 holidays of the person's shift, from today on.
-export function HolidaysCard({ today }: { today: string }) {
+// It needs the home's today as well as the shift, so it waits for both.
+export function HolidaysCard({ today }: { today: string | undefined }) {
   const shift = useGetMyShift();
   return (
     <QuerySection
       title="Upcoming holidays"
       link={{ href: routes.attendance, label: "My attendance" }}
-      query={shift}
+      query={today === undefined ? { ...shift, isPending: true } : shift}
+      skeleton={<RowsSkeleton rows={3} shape="pair" />}
     >
       {(data) => {
-        const next = upcomingHolidays(data.holidays, today);
+        const next = upcomingHolidays(data.holidays, today ?? "");
         if (next.length === 0) {
-          return <EmptyState icon={CalendarOffIcon} title="No upcoming holidays." />;
+          return <EmptyState icon={CalendarXIcon} title="No upcoming holidays." />;
         }
         return (
-          <dl className="flex flex-col divide-y">
+          <RowList as="dl">
             {next.map((holiday) => (
               <div
                 key={holiday.date}
@@ -166,26 +185,38 @@ export function HolidaysCard({ today }: { today: string }) {
                 </dd>
               </div>
             ))}
-          </dl>
+          </RowList>
         );
       }}
     </QuerySection>
   );
 }
 
+const celebrationRow = "border-t py-2 first:border-t-0 sm:nth-2:border-t-0";
+
 // Celebrations (DASH-26): day and month only, never a year, an age or years of service.
-export function CelebrationsCard({ celebrations }: { celebrations: GetMyHomeCelebration[] }) {
+export function CelebrationsCard({
+  celebrations,
+}: {
+  celebrations: GetMyHomeCelebration[] | undefined;
+}) {
+  const arrived = useArrived(celebrations === undefined);
   return (
-    <SectionCard title="Celebrations" link={{ href: routes.people, label: "People" }}>
-      {celebrations.length === 0 ? (
-        <EmptyState
-          icon={CalendarHeartIcon}
-          title="No birthdays or work anniversaries this week."
-        />
+    <SectionCard
+      title="Celebrations"
+      link={{ href: routes.people, label: "People" }}
+      arrived={arrived}
+    >
+      {celebrations === undefined ? (
+        <PeopleSkeleton />
+      ) : celebrations.length === 0 ? (
+        <EmptyState icon={ConfettiIcon} title="No birthdays or work anniversaries this week." />
       ) : (
-        <ul className="flex flex-col divide-y">
+        // Two columns where the card is wide: the list is short names, not long lines. A hairline
+        // sits between rows only, as in every card list (UI-74).
+        <ul className="-my-2 grid grid-cols-1 gap-x-6 sm:grid-cols-2">
           {celebrations.map((entry) => (
-            <li key={`${entry.employeeId}-${entry.kind}`} className="py-2">
+            <li key={`${entry.employeeId}-${entry.kind}`} className={celebrationRow}>
               <UserCell
                 person={{
                   displayName: entry.name,
@@ -199,5 +230,23 @@ export function CelebrationsCard({ celebrations }: { celebrations: GetMyHomeCele
         </ul>
       )}
     </SectionCard>
+  );
+}
+
+// Six people as the celebrations list draws them: a 32 px avatar beside a name and a detail line.
+const people = ["p1", "p2", "p3", "p4", "p5", "p6"] as const;
+function PeopleSkeleton() {
+  return (
+    <div aria-hidden className="-my-2 grid grid-cols-1 gap-x-6 sm:grid-cols-2">
+      {people.map((key) => (
+        <div key={key} className={cn(celebrationRow, "flex items-center gap-2")}>
+          <Skeleton className="size-8 shrink-0 rounded-full" />
+          <span className="flex min-w-0 flex-1 flex-col">
+            <LineSkeleton className="w-28" />
+            <LineSkeleton size="xs" className="w-36" />
+          </span>
+        </div>
+      ))}
+    </div>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { CopyIcon } from "lucide-react";
+import { CopyIcon } from "@solar-icons/react/linear/copy";
 import { DateText } from "@/components/shared/format";
 import { notify } from "@/components/shared/notify";
 import { Button } from "@/components/ui/button";

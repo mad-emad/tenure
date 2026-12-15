@@ -1,14 +1,17 @@
 "use client";
 
-import { FlagIcon, UsersIcon } from "lucide-react";
-import { type ReactNode, useState } from "react";
+import { NotebookIcon } from "@solar-icons/react/linear/notebook";
+import { FlagIcon } from "@solar-icons/react/linear/flag";
+import { UsersGroupRoundedIcon } from "@solar-icons/react/linear/users-group-rounded";
+import { useState } from "react";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
 import { Page } from "@/components/shared/page";
 import { PageHeader } from "@/components/shared/page-header";
 import { CardSkeleton } from "@/components/shared/skeletons";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
+import { PageSection } from "@/components/shared/section-card";
 import type { AboutResponse } from "@/lib/api/generated/model";
 import { useGetAbout } from "@/lib/api/generated/organization/organization";
 import { useSession } from "@/lib/session/session-provider";
@@ -19,26 +22,6 @@ import { AboutTextsDialog } from "./about-texts-dialog";
 import { BoardMemberFormDialog } from "./board-member-form-dialog";
 import { MilestoneFormDialog } from "./milestone-form-dialog";
 
-function Section({
-  title,
-  action,
-  children,
-}: {
-  title: string;
-  action?: ReactNode;
-  children: ReactNode;
-}) {
-  return (
-    <section className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-lg font-semibold">{title}</h2>
-        {action}
-      </div>
-      {children}
-    </section>
-  );
-}
-
 // The hero image and text, the mission and the values; a section with no text is not shown
 // (ORG-41).
 function Texts({ about }: { about: AboutResponse }) {
@@ -46,29 +29,27 @@ function Texts({ about }: { about: AboutResponse }) {
     <>
       {about.heroImageUrl === null && about.heroText === "" ? null : (
         <Card>
-          <CardContent className="flex flex-col gap-4">
-            {about.heroImageUrl === null ? null : (
-              <img
-                src={about.heroImageUrl}
-                alt=""
-                width={1280}
-                height={320}
-                className="h-auto max-h-80 w-full rounded-md object-cover"
-              />
-            )}
-            {about.heroText === "" ? null : (
-              <p className="text-lg text-balance whitespace-pre-line">{about.heroText}</p>
-            )}
-          </CardContent>
+          {about.heroImageUrl === null ? null : (
+            <img
+              src={about.heroImageUrl}
+              alt=""
+              width={1280}
+              height={320}
+              className="h-auto max-h-80 w-full rounded-md object-cover"
+            />
+          )}
+          {about.heroText === "" ? null : (
+            <p className="text-lg text-balance whitespace-pre-line">{about.heroText}</p>
+          )}
         </Card>
       )}
       {about.missionText === "" ? null : (
-        <Section title="Mission">
+        <PageSection title="Mission">
           <p className="text-sm whitespace-pre-line text-muted-foreground">{about.missionText}</p>
-        </Section>
+        </PageSection>
       )}
       {about.valuesText === "" ? null : (
-        <Section title="Values">
+        <PageSection title="Values">
           <ul className="flex flex-col gap-1 text-sm">
             {about.valuesText
               .split("\n")
@@ -77,7 +58,7 @@ function Texts({ about }: { about: AboutResponse }) {
                 <li key={line}>{line}</li>
               ))}
           </ul>
-        </Section>
+        </PageSection>
       )}
     </>
   );
@@ -122,7 +103,7 @@ function AboutContent({ about, canEdit }: { about: AboutResponse; canEdit: boole
   const [editing, setEditing] = useState<Editing | null>(null);
   const add = (label: string, next: Editing) =>
     canEdit ? (
-      <Button variant="outline" size="sm" onClick={() => setEditing(next)}>
+      <Button variant="outline" onClick={() => setEditing(next)}>
         {label}
       </Button>
     ) : undefined;
@@ -133,7 +114,7 @@ function AboutContent({ about, canEdit }: { about: AboutResponse; canEdit: boole
     <div className="flex flex-col gap-8">
       <Texts about={about} />
       {showMilestones ? (
-        <Section
+        <PageSection
           title="Milestones"
           action={add("Add milestone", { kind: "milestone", milestone: null })}
         >
@@ -142,16 +123,19 @@ function AboutContent({ about, canEdit }: { about: AboutResponse; canEdit: boole
           ) : (
             <Milestones milestones={about.milestones} canEdit={canEdit} onEdit={setEditing} />
           )}
-        </Section>
+        </PageSection>
       ) : null}
       {showBoard ? (
-        <Section title="Board" action={add("Add board member", { kind: "member", member: null })}>
+        <PageSection
+          title="Board"
+          action={add("Add board member", { kind: "member", member: null })}
+        >
           {about.boardMembers.length === 0 ? (
-            <EmptyState icon={UsersIcon} title="No board members yet." />
+            <EmptyState icon={UsersGroupRoundedIcon} title="No board members yet." />
           ) : (
             <Board members={about.boardMembers} canEdit={canEdit} onEdit={setEditing} />
           )}
-        </Section>
+        </PageSection>
       ) : null}
       {canEdit ? (
         <div className="flex flex-wrap gap-2" data-print="hide">
@@ -194,7 +178,7 @@ export function AboutPage() {
       ) : (
         <>
           {empty && !capabilities.isAdmin ? (
-            <EmptyState title="An Admin has not written the About page yet" />
+            <EmptyState icon={NotebookIcon} title="An Admin has not written the About page yet" />
           ) : null}
           <AboutContent about={about.data} canEdit={capabilities.isAdmin} />
         </>

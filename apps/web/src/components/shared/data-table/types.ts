@@ -1,3 +1,4 @@
+import type { Icon as SolarIcon } from "@solar-icons/react/lib/types";
 import type { Route } from "next";
 import type { ReactNode } from "react";
 import type { TableState } from "./use-table-state";
@@ -50,7 +51,8 @@ export type DataTableProps<T> = {
   /** The filter controls of the toolbar (UI-39). */
   filters?: ReactNode;
   /** The `no-data` empty state: one sentence and the fixing action (UI-43). */
-  emptyState: { title: string; action?: ReactNode };
+  /** What the empty list shows: a 32 px icon that names the records, the sentence, the action. */
+  emptyState: { title: string; icon?: SolarIcon; action?: ReactNode };
   rowActions?: (row: T) => RowAction[];
   /** Up to two quick-action `IconButton`s before the menu (UI-41). */
   quickActions?: (row: T) => ReactNode;

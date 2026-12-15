@@ -1,6 +1,8 @@
 "use client";
 
-import { ArrowDownIcon, ArrowUpDownIcon, ArrowUpIcon } from "lucide-react";
+import { ArrowDownIcon } from "@solar-icons/react/linear/arrow-down";
+import { ArrowUpIcon } from "@solar-icons/react/linear/arrow-up";
+import { SortVerticalIcon } from "@solar-icons/react/linear/sort-vertical";
 import type { Route } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -14,6 +16,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
+import { linkClasses } from "@/components/ui/focus";
 import { parseSort } from "./table-codecs";
 import type { DataTableColumn } from "./types";
 
@@ -46,10 +49,7 @@ function Primary({ href, children }: { href: Route | undefined; children: ReactN
     return children;
   }
   return (
-    <Link
-      href={href}
-      className="rounded-sm font-medium outline-none after:absolute after:inset-0 hover:underline focus-visible:ring-2 focus-visible:ring-ring"
-    >
+    <Link href={href} className={cn(linkClasses, "after:absolute after:inset-0")}>
       {children}
     </Link>
   );
@@ -57,12 +57,12 @@ function Primary({ href, children }: { href: Route | undefined; children: ReactN
 
 function sortIcon(active: boolean, descending: boolean) {
   if (!active) {
-    return <ArrowUpDownIcon aria-hidden className="size-3.5 opacity-50" />;
+    return <SortVerticalIcon aria-hidden className="size-4 text-muted-foreground" />;
   }
   return descending ? (
-    <ArrowDownIcon aria-hidden className="size-3.5" />
+    <ArrowDownIcon aria-hidden className="size-4" />
   ) : (
-    <ArrowUpIcon aria-hidden className="size-3.5" />
+    <ArrowUpIcon aria-hidden className="size-4" />
   );
 }
 

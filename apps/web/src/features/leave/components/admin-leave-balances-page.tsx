@@ -1,5 +1,6 @@
 "use client";
 
+import { UserSearchIcon } from "@solar-icons/react/linear/user-search";
 import { useId, useState } from "react";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
@@ -51,7 +52,7 @@ export function AdminLeaveBalancesPage() {
     pictureUrl: item.pictureUrl,
   }));
   return (
-    <Page variant="wide">
+    <Page>
       <PageHeader title="Leave balances" tabs={<RouteTabs of={routes.admin.leave} />} />
       {employees.isError ? (
         <ErrorState error={employees.error} onRetry={() => void employees.refetch()} />
@@ -71,7 +72,7 @@ export function AdminLeaveBalancesPage() {
       {person ? (
         <SelectedBalances key={person.id} person={person} />
       ) : (
-        <EmptyState title="Choose a person to see their leave balances." />
+        <EmptyState icon={UserSearchIcon} title="Choose a person to see their leave balances." />
       )}
     </Page>
   );

@@ -3,7 +3,7 @@
 import { useTheme } from "next-themes";
 import { Page } from "@/components/shared/page";
 import { PageHeader } from "@/components/shared/page-header";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { SectionCard } from "@/components/shared/section-card";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useSession } from "@/lib/session/session-provider";
@@ -17,40 +17,27 @@ export function AccountSettings() {
   return (
     <Page>
       <PageHeader title="Account settings" />
-      <Card>
-        <CardHeader>
-          <CardTitle>Theme</CardTitle>
-          <CardDescription>Applies on this device.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <RadioGroup
-            aria-label="Theme"
-            value={resolvedTheme === "dark" ? "dark" : "light"}
-            onValueChange={setTheme}
-            className="flex flex-wrap gap-6"
-          >
-            {(["light", "dark"] as const).map((theme) => (
-              <div key={theme} className="flex items-center gap-2">
-                <RadioGroupItem id={`theme-${theme}`} value={theme} />
-                <Label htmlFor={`theme-${theme}`}>{theme === "light" ? "Light" : "Dark"}</Label>
-              </div>
-            ))}
-          </RadioGroup>
-        </CardContent>
-      </Card>
-      <Card>
-        <CardHeader>
-          <CardTitle>Password</CardTitle>
-          {organization.isDemo ? (
-            <CardDescription>Not available in the demo.</CardDescription>
-          ) : null}
-        </CardHeader>
-        {organization.isDemo ? null : (
-          <CardContent>
-            <ChangePasswordForm />
-          </CardContent>
-        )}
-      </Card>
+      <SectionCard title="Theme" description="Applies on this device.">
+        <RadioGroup
+          aria-label="Theme"
+          value={resolvedTheme === "dark" ? "dark" : "light"}
+          onValueChange={setTheme}
+          className="flex flex-wrap gap-6"
+        >
+          {(["light", "dark"] as const).map((theme) => (
+            <div key={theme} className="flex items-center gap-2">
+              <RadioGroupItem id={`theme-${theme}`} value={theme} />
+              <Label htmlFor={`theme-${theme}`}>{theme === "light" ? "Light" : "Dark"}</Label>
+            </div>
+          ))}
+        </RadioGroup>
+      </SectionCard>
+      <SectionCard
+        title="Password"
+        description={organization.isDemo ? "Not available in the demo." : undefined}
+      >
+        {organization.isDemo ? null : <ChangePasswordForm />}
+      </SectionCard>
     </Page>
   );
 }

@@ -3,9 +3,10 @@
 import type { ReactNode } from "react";
 import { EmptyState } from "@/components/shared/empty-state";
 import { UserCell } from "@/components/shared/user-cell";
+import { RowList } from "@/components/shared/section-card";
 import type { PersonCard } from "@/lib/api/generated/model";
 import { routes } from "@/lib/routes";
-import type { LucideIcon } from "lucide-react";
+import type { Icon as SolarIcon } from "@solar-icons/react/lib/types";
 
 export type PersonRow = { key: string; person: PersonCard; trailing: ReactNode };
 
@@ -17,13 +18,13 @@ export function PersonList({
 }: {
   rows: PersonRow[];
   empty: string;
-  icon: LucideIcon;
+  icon: SolarIcon;
 }) {
   if (rows.length === 0) {
     return <EmptyState title={empty} icon={icon} />;
   }
   return (
-    <ul className="flex flex-col divide-y">
+    <RowList>
       {rows.map((row) => (
         <li key={row.key} className="flex items-center justify-between gap-4 py-2">
           <UserCell
@@ -37,6 +38,6 @@ export function PersonList({
           <span className="shrink-0 text-end text-sm text-muted-foreground">{row.trailing}</span>
         </li>
       ))}
-    </ul>
+    </RowList>
   );
 }

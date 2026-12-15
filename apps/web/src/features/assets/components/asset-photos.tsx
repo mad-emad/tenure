@@ -1,6 +1,7 @@
 "use client";
 
-import { ImageIcon, Trash2Icon } from "lucide-react";
+import { GalleryIcon } from "@solar-icons/react/linear/gallery";
+import { TrashBinMinimalisticIcon } from "@solar-icons/react/linear/trash-bin-minimalistic";
 import { useState } from "react";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -25,7 +26,7 @@ function PhotoGrid({
   onDelete: (photo: AssetPhotoResponse) => void;
 }) {
   if (photos.length === 0) {
-    return <EmptyState icon={ImageIcon} title="No photos attached yet." />;
+    return <EmptyState icon={GalleryIcon} title="No photos attached yet." />;
   }
   return (
     <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -49,11 +50,10 @@ function PhotoGrid({
             <Button
               type="button"
               variant="ghost"
-              size="sm"
               aria-label={`Remove photo ${photo.fileName}`}
               onClick={() => onDelete(photo)}
             >
-              <Trash2Icon aria-hidden className="size-4" />
+              <TrashBinMinimalisticIcon aria-hidden className="size-4" />
               Remove
             </Button>
           </div>

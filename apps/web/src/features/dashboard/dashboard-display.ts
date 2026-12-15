@@ -13,6 +13,28 @@ import { formatDayMonth } from "@/lib/format";
 // What the dashboard, the employee home and My team show, as pure functions so each rule of
 // 02-rules/dashboard-and-activity.md that the page applies has a unit test.
 
+/** "Good morning" before noon, "Good afternoon" until 6 pm, then "Good evening", by the
+ * organization's clock, so the home greets people by their own working day. */
+export function greeting(now: Date, timeZone: string): string {
+  const hour = Number(
+    new Intl.DateTimeFormat("en-US", { hour: "numeric", hourCycle: "h23", timeZone }).format(now),
+  );
+  if (hour < 12) {
+    return "Good morning";
+  }
+  return hour < 18 ? "Good afternoon" : "Good evening";
+}
+
+/** "Monday, December 14" for the organization's today (`YYYY-MM-DD`, a wall date). */
+export function longDate(date: string): string {
+  return new Intl.DateTimeFormat("en-US", {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(`${date}T00:00:00Z`));
+}
+
 /** A calendar date (`YYYY-MM-DD`) moved by whole days; dates are wall dates, never shifted. */
 export function addDays(date: string, days: number): string {
   const value = new Date(`${date}T00:00:00Z`);

@@ -4,13 +4,6 @@ import { useState } from "react";
 import { useWatch } from "react-hook-form";
 import { MultiSelect } from "@/components/shared/combobox";
 import { Field, FormSection } from "@/components/shared/field";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { AudienceScope, type PolicyResponse } from "@/lib/api/generated/model";
 import {
   useListCompanyOptions,
@@ -97,32 +90,13 @@ export function LeavePolicyAudience({
       description="Balances follow each person's current company and department."
     >
       <Field
-        variant="custom"
+        variant="select"
         control={form.control}
         name="audienceScope"
         label="Applies to"
         required
-        render={(field, control) => (
-          <Select
-            name={field.name}
-            value={field.value}
-            onValueChange={(value) => {
-              field.onChange(value);
-              form.setValue("audienceIds", [], { shouldDirty: true });
-            }}
-          >
-            <SelectTrigger {...control} ref={field.ref} onBlur={field.onBlur}>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {scopes.map((option) => (
-                <SelectItem key={option.value} value={option.value}>
-                  {option.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        )}
+        options={scopes}
+        onPick={() => form.setValue("audienceIds", [], { shouldDirty: true })}
       />
       {scope !== AudienceScope.everyone && (
         <Members

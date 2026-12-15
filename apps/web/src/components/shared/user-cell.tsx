@@ -1,6 +1,7 @@
 import type { Route } from "next";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
+import { linkClasses } from "@/components/ui/focus";
 import { Avatar } from "./avatar";
 
 export type UserCellPerson = {
@@ -27,7 +28,7 @@ export function UserCell({
     href === undefined ? (
       <span className="truncate font-medium">{person.displayName}</span>
     ) : (
-      <Link href={href} className="truncate font-medium underline-offset-4 hover:underline">
+      <Link href={href} className={cn(linkClasses, "truncate")}>
         {person.displayName}
       </Link>
     );

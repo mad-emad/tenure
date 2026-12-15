@@ -1,13 +1,14 @@
 "use client";
 
-import { SearchIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { type ReactNode, useMemo, useState, useSyncExternalStore } from "react";
-import { CommandSearch, shortcutLabel } from "@/components/shared/command-search";
+import { CommandSearch, shortcutKeys } from "@/components/shared/command-search";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { Wordmark } from "@/components/shared/wordmark";
 import {
+  hiddenWhenCollapsed,
+  hiddenWhenOpen,
   Sidebar,
   SidebarContent,
   SidebarFooter,
@@ -15,8 +16,12 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarToggle,
 } from "@/components/ui/sidebar";
-import { locate, navigationFor } from "@/lib/navigation";
+import { Kbd, KbdGroup } from "@/components/ui/kbd";
+import { cn } from "@/lib/utils";
+import { icon } from "@/lib/nav-icons";
+import { locate, navigationFor, sidebarFor } from "@/lib/navigation";
 import { routes } from "@/lib/routes";
 import { useSession } from "@/lib/session/session-provider";
 import { NavGroup } from "./nav-group";
@@ -24,42 +29,28 @@ import { UserMenu } from "./user-menu";
 
 const subscribe = () => () => undefined;
 
-// The organization at the top of the sidebar (UI-52): its logo or initial, its name and the
-// wordmark line, linking to About.
-function OrganizationHeader() {
-  const { organization } = useSession();
+// The product at the top of the sidebar: the Tenure mark and wordmark, linking home. The
+// organization's own name and logo live on its About page, under Company. On the rail the word
+// fades out and the mark alone fades in, centred in the 40 px row. The phone's sheet is drawn
+// outside the rail's wrapper, so the collapsed state cannot hide the mark there: it never shows.
+function ProductHeader() {
   return (
-    <SidebarMenu>
-      <SidebarMenuItem>
-        <SidebarMenuButton
-          asChild
-          tooltip={organization.name}
-          className="h-12 group-data-[collapsible=icon]:p-0"
-        >
-          <Link href={routes.about}>
-            <span className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-md bg-muted text-sm font-semibold text-foreground">
-              {organization.logoUrl === null ? (
-                organization.name.trim().charAt(0).toUpperCase()
-              ) : (
-                <img
-                  src={organization.logoUrl}
-                  alt=""
-                  width={32}
-                  height={32}
-                  className="size-full object-cover"
-                />
-              )}
-            </span>
-            <span className="flex min-w-0 flex-col leading-tight">
-              <span className="truncate text-sm font-semibold text-foreground">
-                {organization.name}
-              </span>
-              <Wordmark className="text-xs font-normal text-muted-foreground" />
-            </span>
-          </Link>
-        </SidebarMenuButton>
-      </SidebarMenuItem>
-    </SidebarMenu>
+    <Link
+      href={routes.home}
+      aria-label="Tenure, home"
+      className="relative flex h-12 items-center overflow-hidden rounded-md px-2.5 text-foreground outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:ring-inset"
+    >
+      <Wordmark signature className={cn("w-24 shrink-0 md:w-24", hiddenWhenCollapsed)} />
+      <span
+        aria-hidden
+        className={cn(
+          "absolute inset-0 flex items-center justify-center max-md:hidden",
+          hiddenWhenOpen,
+        )}
+      >
+        <Wordmark mark className="size-7" />
+      </span>
+    </Link>
   );
 }
 
@@ -78,22 +69,25 @@ export function AppSidebar({
   const [searching, setSearching] = useState(false);
   const shortcut = useSyncExternalStore(
     subscribe,
-    () => shortcutLabel(navigator.platform),
+    () => shortcutKeys(navigator.platform),
     () => "Ctrl K",
   );
   const sections = useMemo(() => navigationFor(capabilities), [capabilities]);
   const location = locate(pathname, sections);
+  const areas = useMemo(() => sidebarFor(sections), [sections]);
 
   return (
     <Sidebar>
       <SidebarHeader>
-        <OrganizationHeader />
+        <ProductHeader />
+        <SidebarToggle />
       </SidebarHeader>
       <SidebarContent>
-        {sections.map((section) => (
+        {areas.map((area) => (
           <NavGroup
-            key={`${section.area}-${section.label}`}
-            section={section}
+            key={area.label ?? "workspace"}
+            label={area.label}
+            entries={area.entries}
             location={location}
           />
         ))}
@@ -101,10 +95,14 @@ export function AppSidebar({
       <SidebarFooter>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton tooltip={`Search (${shortcut})`} onClick={() => setSearching(true)}>
-              <SearchIcon aria-hidden />
+            <SidebarMenuButton tooltip="Search" onClick={() => setSearching(true)}>
+              <icon.search.linear aria-hidden />
               <span>Search</span>
-              <kbd className="ms-auto text-xs text-muted-foreground">{shortcut}</kbd>
+              <KbdGroup className="ms-auto">
+                {shortcut.split(" ").map((key) => (
+                  <Kbd key={key}>{key}</Kbd>
+                ))}
+              </KbdGroup>
             </SidebarMenuButton>
           </SidebarMenuItem>
           <SidebarMenuItem>{notificationBell}</SidebarMenuItem>

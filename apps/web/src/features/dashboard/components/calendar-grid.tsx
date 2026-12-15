@@ -89,7 +89,7 @@ export function CalendarGrid({
   return (
     <section
       aria-label={label}
-      className="relative overflow-x-auto rounded-lg border bg-card outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="relative overflow-x-auto rounded-xl bg-card outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <table className="w-full border-separate border-spacing-0 text-sm">
         <caption className="sr-only">{label}</caption>

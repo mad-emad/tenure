@@ -1,6 +1,7 @@
 "use client";
 
-import { BellIcon, CheckIcon } from "lucide-react";
+import { BellIcon } from "@solar-icons/react/linear/bell";
+import { CheckCircleIcon } from "@solar-icons/react/linear/check-circle";
 import Link from "next/link";
 import { Avatar } from "@/components/shared/avatar";
 import { DateText } from "@/components/shared/format";
@@ -36,57 +37,79 @@ export function NotificationRow({
     if (unread) void onMarkRead(item.id).catch(() => undefined);
   }
 
+  const quiet = "text-muted-foreground";
   return (
+    // Unread is a dot at the end and full-strength words, not a filled row, so the list stays
+    // calm; the row fills with `accent` only under the pointer (on the bell's glass that is the
+    // text colour at 10%). The padding belongs to the link, so the whole row opens the
+    // notification, edges included.
     <div
       className={cn(
-        "flex items-start gap-3 transition-colors",
-        compact ? "rounded-md px-2 py-2" : "px-4 py-3",
-        unread ? "bg-accent/40" : "hover:bg-accent/20",
+        "group/row flex gap-3 rounded-md transition-colors duration-150 ease-out hover:bg-accent",
+        !compact && "pe-2",
       )}
     >
       <Link
         href={href}
         onClick={open}
-        className="flex min-w-0 flex-1 items-start gap-3 text-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        className={cn(
+          "flex min-w-0 flex-1 items-start gap-3 rounded-md text-start focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
+          compact ? "p-2.5" : "py-3 ps-3.5",
+        )}
       >
-        <div className="relative mt-0.5 shrink-0">
-          {item.actorName ? (
-            <Avatar name={item.actorName} pictureUrl={item.actorPictureUrl} size={32} />
-          ) : (
-            <span className="flex size-8 items-center justify-center rounded-full bg-muted text-muted-foreground">
-              <BellIcon aria-hidden className="size-4" />
-            </span>
-          )}
-          {unread ? (
-            <span
-              aria-hidden
-              className="absolute -end-0.5 -top-0.5 size-2.5 rounded-full bg-primary ring-2 ring-background"
-            />
-          ) : null}
-        </div>
+        <RowAvatar item={item} compact={compact} />
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <p className={cn("text-sm break-words", unread && "font-medium")}>
+          <p className={cn("text-sm break-words", compact && "line-clamp-2", !unread && quiet)}>
             {notificationMessage(item)}
             {unread ? <span className="sr-only"> (unread)</span> : null}
           </p>
-          <span className="text-xs text-muted-foreground">
+          <span className={cn("text-xs", quiet)}>
             <DateText value={item.createdAt} show="relative" />
           </span>
         </div>
+        {unread ? (
+          <span aria-hidden className="mt-1.5 size-2 shrink-0 rounded-full bg-info-foreground" />
+        ) : null}
       </Link>
       {showMarkAction && unread ? (
         <Button
           type="button"
           variant="ghost"
-          size="sm"
-          className="shrink-0"
+          className="shrink-0 self-center"
           aria-label="Mark read"
           onClick={() => void onMarkRead(item.id).catch(() => undefined)}
         >
-          <CheckIcon aria-hidden className="size-4" />
+          <CheckCircleIcon aria-hidden className="size-4" />
           <span className="hidden sm:inline">Mark read</span>
         </Button>
       ) : null}
+    </div>
+  );
+}
+
+// The actor's initials, or a bell for the system's own notices.
+function RowAvatar({ item, compact }: { item: NotificationItem; compact: boolean }) {
+  return (
+    <div className="relative mt-0.5 shrink-0">
+      {item.actorName ? (
+        // The initials sit on `muted`, the hover fill's own tone, so under the pointer they
+        // change to `background` to stay a distinct circle (on the glass, both are translucent).
+        <Avatar
+          name={item.actorName}
+          pictureUrl={item.actorPictureUrl}
+          size={compact ? 24 : 32}
+          className="*:transition-colors *:duration-150 group-hover/row:*:bg-background"
+        />
+      ) : (
+        <span
+          className={cn(
+            "flex items-center justify-center rounded-full bg-muted text-muted-foreground transition-colors duration-150 group-hover/row:bg-background",
+            compact ? "size-6" : "size-8",
+          )}
+        >
+          <BellIcon aria-hidden className={compact ? "size-3.5" : "size-4"} />
+        </span>
+      )}
     </div>
   );
 }

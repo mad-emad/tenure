@@ -87,7 +87,6 @@ export function DocumentFolders({ kind }: FolderProps) {
           </div>
           <div>
             <Button
-              size="sm"
               variant="ghost"
               aria-label={"Edit " + folder.name}
               onClick={() => setEditing(folder)}
@@ -95,7 +94,6 @@ export function DocumentFolders({ kind }: FolderProps) {
               Edit
             </Button>
             <Button
-              size="sm"
               variant="ghost"
               aria-label={"Delete " + folder.name}
               onClick={() => setDeleting(folder)}

@@ -1,6 +1,7 @@
 "use client";
-import { useId, useState } from "react";
+import { useState } from "react";
 import { type PersonOption, PersonPicker } from "@/components/shared/person-picker";
+import { FilterFrame } from "./select-filter";
 import type { TableState } from "./use-table-state";
 
 /**
@@ -24,7 +25,6 @@ export function EmployeeFilter({
     selected: PersonOption | null;
   };
 }) {
-  const labelId = useId();
   const [picked, setPicked] = useState<PersonOption | null>(null);
   const currentId = table.filters[name];
   const value =
@@ -34,22 +34,21 @@ export function EmployeeFilter({
         ? search.selected
         : null;
   return (
-    <div className="grid gap-2 text-sm">
-      <span id={labelId} className="font-medium">
-        {label}
-      </span>
-      <PersonPicker
-        aria-labelledby={labelId}
-        placeholder="Anyone"
-        value={value}
-        people={search.people}
-        loading={search.loading}
-        onSearch={search.onSearch}
-        onChange={(person) => {
-          setPicked(person);
-          table.setFilter(name, person?.id ?? null);
-        }}
-      />
-    </div>
+    <FilterFrame label={label}>
+      {(control) => (
+        <PersonPicker
+          {...control}
+          placeholder="Anyone"
+          value={value}
+          people={search.people}
+          loading={search.loading}
+          onSearch={search.onSearch}
+          onChange={(person) => {
+            setPicked(person);
+            table.setFilter(name, person?.id ?? null);
+          }}
+        />
+      )}
+    </FilterFrame>
   );
 }

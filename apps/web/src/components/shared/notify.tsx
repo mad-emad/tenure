@@ -1,20 +1,20 @@
 "use client";
 
-import { CheckCircleIcon } from "@phosphor-icons/react/dist/ssr/CheckCircle";
-import { InfoIcon } from "@phosphor-icons/react/dist/ssr/Info";
-import { WarningIcon } from "@phosphor-icons/react/dist/ssr/Warning";
-import { WarningCircleIcon } from "@phosphor-icons/react/dist/ssr/WarningCircle";
-import { XIcon } from "@phosphor-icons/react/dist/ssr/X";
+import { CheckCircleIcon } from "@solar-icons/react/linear/check-circle";
+import { CloseIcon } from "@solar-icons/react/linear/close";
+import { DangerCircleIcon } from "@solar-icons/react/linear/danger-circle";
+import { DangerTriangleIcon } from "@solar-icons/react/linear/danger-triangle";
+import { InfoCircleIcon } from "@solar-icons/react/linear/info-circle";
 import { toast, Toaster as Sonner } from "sonner";
 import { ApiError } from "@/lib/api/problem";
 
 type Tone = "success" | "error" | "info" | "warning";
 
-const toneIcons: Record<Tone, { icon: typeof InfoIcon; className: string }> = {
+const toneIcons: Record<Tone, { icon: typeof InfoCircleIcon; className: string }> = {
   success: { icon: CheckCircleIcon, className: "text-success-foreground" },
-  error: { icon: WarningCircleIcon, className: "text-danger-foreground" },
-  info: { icon: InfoIcon, className: "text-info-foreground" },
-  warning: { icon: WarningIcon, className: "text-warning-foreground" },
+  error: { icon: DangerCircleIcon, className: "text-danger-foreground" },
+  info: { icon: InfoCircleIcon, className: "text-info-foreground" },
+  warning: { icon: DangerTriangleIcon, className: "text-warning-foreground" },
 };
 
 // Success and info close after 4 seconds, warning and error after 8 (UI-35).
@@ -67,7 +67,7 @@ export function Toaster({ position }: { position: "top-center" | "bottom-center"
       position={position}
       visibleToasts={2}
       closeButton
-      icons={{ close: <XIcon aria-hidden className="size-4" /> }}
+      icons={{ close: <CloseIcon aria-hidden className="size-4" /> }}
       gap={8}
       toastOptions={{
         unstyled: true,

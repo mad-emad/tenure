@@ -3,12 +3,16 @@
 import { Popover as PopoverPrimitive } from "radix-ui";
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
+import { glassSurface, overlayMotion } from "./surface";
 
 export const Popover = PopoverPrimitive.Root;
 export const PopoverTrigger = PopoverPrimitive.Trigger;
 /** @public */
 export const PopoverAnchor = PopoverPrimitive.Anchor;
 
+// Every popover is a list, a picker or a panel of rows, so it is the glass of menus (UI-52), with
+// no border, shadow or arrow. It is as wide as its content: a calendar keeps its own size beside
+// a wide field, and a list that should match its field says so (`Combobox`).
 export function PopoverContent({
   className,
   align = "start",
@@ -22,8 +26,10 @@ export function PopoverContent({
         align={align}
         sideOffset={sideOffset}
         className={cn(
-          "z-50 w-72 max-w-(--radix-popover-content-available-width) rounded-lg border bg-popover p-4 text-popover-foreground shadow-overlay outline-none",
-          "duration-200 ease-out data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0",
+          glassSurface,
+          "z-50 flex max-h-(--radix-popover-content-available-height) max-w-(--radix-popover-content-available-width) flex-col outline-none",
+          "origin-(--radix-popover-content-transform-origin)",
+          overlayMotion,
           className,
         )}
         {...props}

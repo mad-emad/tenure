@@ -1,5 +1,6 @@
 "use client";
 
+import { CalendarXIcon } from "@solar-icons/react/linear/calendar-x";
 import Link from "next/link";
 import { type ReactNode, useState } from "react";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -30,7 +31,7 @@ function halvesText(halves: string[]) {
 
 function RequestFacts({ request }: { request: LeaveRequestResponse }) {
   return (
-    <Card className="p-4">
+    <Card>
       <dl className="grid gap-4 sm:grid-cols-2">
         <Definition label="Status">
           <StatusBadge status={request.status} />
@@ -92,10 +93,10 @@ function RequestFacts({ request }: { request: LeaveRequestResponse }) {
 
 function RequestDays({ request }: { request: LeaveRequestResponse }) {
   return (
-    <Card className="grid gap-3 p-4">
+    <Card>
       <h2 className="font-semibold">Requested days</h2>
       {request.days.length === 0 ? (
-        <EmptyState title="This request has no days." />
+        <EmptyState icon={CalendarXIcon} title="This request has no days." />
       ) : (
         <ul className="grid gap-2">
           {request.days.map((day) => (

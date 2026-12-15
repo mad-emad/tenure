@@ -1,6 +1,8 @@
 "use client";
 
-import { CheckIcon, CircleIcon, LoaderCircleIcon } from "lucide-react";
+import { CheckCircleIcon as CheckIcon } from "@solar-icons/react/linear/check-circle";
+import { LoaderIcon as LoaderCircleIcon } from "@solar-icons/react/linear/loader";
+import { RecordCircleIcon as CircleIcon } from "@solar-icons/react/linear/record-circle";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -57,7 +59,7 @@ export function ProvisioningScreen({
       <h1 id="provisioning-title" className="text-center text-xl font-semibold text-balance">
         Setting up a private workspace for you
       </h1>
-      <ol className="flex flex-col gap-3 rounded-lg border bg-card p-5 text-sm shadow-card">
+      <ol className="flex flex-col gap-3 rounded-xl bg-card p-5 text-sm">
         {checklistLines.map((line, index) => {
           const state: LineState = index < done ? "done" : index === done ? "working" : "waiting";
           return (

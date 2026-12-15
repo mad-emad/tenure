@@ -1,6 +1,6 @@
 "use client";
 
-import { CircleAlertIcon } from "lucide-react";
+import { DangerCircleIcon } from "@solar-icons/react/linear/danger-circle";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { ApiError } from "@/lib/api/problem";
@@ -46,7 +46,7 @@ export function ErrorState({ variant = "inline", error, onRetry, children }: Err
         variant === "page" ? "py-24" : "py-12",
       )}
     >
-      <CircleAlertIcon aria-hidden className="size-8 text-danger-foreground" />
+      <DangerCircleIcon aria-hidden className="size-8 text-danger-foreground" />
       <div className="flex max-w-md flex-col gap-2">
         <p className="text-sm font-medium">{title}</p>
         {detail === undefined ? null : <p className="text-sm text-muted-foreground">{detail}</p>}

@@ -6,6 +6,7 @@ import {
   durationText,
   firstName,
   timeLeft,
+  clockText,
 } from "./demo-text";
 
 const now = new Date("2027-03-10T12:42:00Z");
@@ -21,6 +22,16 @@ describe("timeLeft", () => {
 
   it("never goes below zero", () => {
     expect(timeLeft("2027-03-10T12:00:00Z", now)).toEqual({ text: "0 min", soon: true });
+  });
+});
+
+describe("clockText", () => {
+  it("reads hours, minutes and seconds", () => {
+    expect(clockText("2027-03-10T16:22:09Z", now)).toBe("03:40:09");
+  });
+
+  it("never goes below zero", () => {
+    expect(clockText("2027-03-10T12:00:00Z", now)).toBe("00:00:00");
   });
 });
 

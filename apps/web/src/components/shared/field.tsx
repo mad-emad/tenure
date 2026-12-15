@@ -11,18 +11,12 @@ import {
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { OptionSelect } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
-import { cn } from "@/lib/utils";
 import { CredentialInput } from "./credential-input";
 import { type FieldControlProps, FieldFrame } from "./field-frame";
+import { PageSection } from "./section-card";
 
 /** @public */
 export type FieldOption = { value: string; label: string };
@@ -52,7 +46,13 @@ type Variant<T extends FieldValues, N extends FieldPath<T>> =
     }
   | { variant: "textarea"; placeholder?: string }
   | { variant: "number"; min?: number; max?: number; step?: number }
-  | { variant: "select"; options: FieldOption[]; placeholder?: string }
+  | {
+      variant: "select";
+      options: readonly FieldOption[];
+      placeholder?: string;
+      /** Runs after the value is set, for a choice that resets another field. */
+      onPick?: (value: string) => void;
+    }
   | { variant: "checkbox" | "switch" }
   | { variant: "radio-group"; options: FieldOption[] }
   | {
@@ -75,7 +75,7 @@ export function numberFieldValue(input: { value: string; valueAsNumber: number }
 }
 
 type ChoiceProps<T extends FieldValues, N extends FieldPath<T>> = {
-  props: Common<T, N> & { options: FieldOption[]; placeholder?: string };
+  props: Common<T, N> & { options: readonly FieldOption[]; placeholder?: string };
   field: ControllerRenderProps<T, N>;
   control: FieldControlProps;
 };
@@ -84,25 +84,22 @@ function SelectControl<T extends FieldValues, N extends FieldPath<T>>({
   props,
   field,
   control,
-}: ChoiceProps<T, N>) {
+}: ChoiceProps<T, N> & { props: { onPick?: (value: string) => void } }) {
   return (
-    <Select
+    <OptionSelect
+      {...control}
+      ref={field.ref}
+      onBlur={field.onBlur}
       name={field.name}
+      options={props.options}
+      placeholder={props.placeholder}
       value={asText(field.value)}
-      onValueChange={field.onChange}
       disabled={props.disabled}
-    >
-      <SelectTrigger {...control} ref={field.ref} onBlur={field.onBlur}>
-        <SelectValue placeholder={props.placeholder ?? "Select"} />
-      </SelectTrigger>
-      <SelectContent>
-        {props.options.map((option) => (
-          <SelectItem key={option.value} value={option.value}>
-            {option.label}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
+      onValueChange={(value) => {
+        field.onChange(value);
+        props.onPick?.(value);
+      }}
+    />
   );
 }
 
@@ -251,14 +248,8 @@ export function FormSection({
   children: ReactNode;
 }) {
   return (
-    <section className="flex flex-col gap-4">
-      <div className="flex flex-col gap-1">
-        <h2 className="text-lg font-semibold">{title}</h2>
-        {description === undefined ? null : (
-          <p className="text-sm text-muted-foreground">{description}</p>
-        )}
-      </div>
-      <div className={cn("grid gap-4 md:grid-cols-2")}>{children}</div>
-    </section>
+    <PageSection title={title} description={description}>
+      <div className="grid gap-4 md:grid-cols-2">{children}</div>
+    </PageSection>
   );
 }

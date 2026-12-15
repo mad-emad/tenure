@@ -4,6 +4,7 @@ import { ErrorState } from "@/components/shared/error-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Sheet,
+  SheetBody,
   SheetContent,
   SheetDescription,
   SheetHeader,
@@ -30,13 +31,13 @@ export function PersonDaysSheet({ employeeId, range, onClose }: PersonDaysSheetP
           <SheetTitle>{data?.name ?? "Attendance"}</SheetTitle>
           <SheetDescription>{data?.employeeNumber ?? "Days of the month"}</SheetDescription>
         </SheetHeader>
-        <div className="flex flex-col gap-4 px-6 pb-6">
+        <SheetBody>
           {attendance.isPending ? <Skeleton className="h-64 w-full" /> : null}
           {attendance.isError ? (
             <ErrorState error={attendance.error} onRetry={() => void attendance.refetch()} />
           ) : null}
           {data === undefined ? null : <PersonDays attendance={data} />}
-        </div>
+        </SheetBody>
       </SheetContent>
     </Sheet>
   );

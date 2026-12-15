@@ -10,7 +10,7 @@ import { notify } from "@/components/shared/notify";
 import { Page } from "@/components/shared/page";
 import { PageHeader } from "@/components/shared/page-header";
 import { CardSkeleton } from "@/components/shared/skeletons";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { SectionCard } from "@/components/shared/section-card";
 import type { OrganizationSettingsResponse } from "@/lib/api/generated/model";
 import {
   useGetOrganizationSettings,
@@ -144,19 +144,14 @@ function Logo({ settings }: { settings: OrganizationSettingsResponse }) {
   const replace = useReplaceOrganizationLogo({ mutation: { onSuccess: invalidate } });
   const remove = useRemoveOrganizationLogo({ mutation: { onSuccess: invalidate } });
   return (
-    <Card className="self-start">
-      <CardHeader>
-        <CardTitle>Logo</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <ImageControl
-          label="Logo"
-          url={settings.logoUrl}
-          onUpload={(file) => replace.mutateAsync({ data: { file } })}
-          onRemove={() => remove.mutateAsync()}
-        />
-      </CardContent>
-    </Card>
+    <SectionCard title="Logo" className="self-start">
+      <ImageControl
+        label="Logo"
+        url={settings.logoUrl}
+        onUpload={(file) => replace.mutateAsync({ data: { file } })}
+        onRemove={() => remove.mutateAsync()}
+      />
+    </SectionCard>
   );
 }
 

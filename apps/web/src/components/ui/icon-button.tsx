@@ -1,37 +1,28 @@
 "use client";
 
-import { cva, type VariantProps } from "class-variance-authority";
+import type { VariantProps } from "class-variance-authority";
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 import { buttonVariants } from "./button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./tooltip";
 
 // Icon-only control; `label` is required and is both the accessible name and the tooltip
-// (10-interface.md A11Y-03). Small sizes reach 40 px on touch screens (A11Y-16).
-const iconSizes = cva("px-0", {
-  variants: {
-    size: {
-      default: "size-10",
-      sm: "size-9 pointer-coarse:after:absolute pointer-coarse:after:-inset-0.5",
-      xs: "size-8 pointer-coarse:after:absolute pointer-coarse:after:-inset-1",
-    },
-  },
-  defaultVariants: { size: "default" },
-});
-
+// (10-interface.md A11Y-03). It is the same 40 px square everywhere, with the button's 44 px tap
+// area (A11Y-16).
 export type IconButtonProps = Omit<ComponentProps<"button">, "aria-label"> &
-  VariantProps<typeof iconSizes> &
   Pick<VariantProps<typeof buttonVariants>, "variant"> & {
     label: string;
     /** Leaves the tooltip out where the label is already written next to the button. */
     tooltip?: boolean;
+    /** Where the tooltip opens; above the button unless it would cover what it points at. */
+    tooltipSide?: ComponentProps<typeof TooltipContent>["side"];
   };
 
 export function IconButton({
   label,
-  size,
   variant = "ghost",
   tooltip = true,
+  tooltipSide,
   className,
   type = "button",
   ...props
@@ -41,7 +32,7 @@ export function IconButton({
       type={type}
       aria-label={label}
       data-slot="icon-button"
-      className={cn(buttonVariants({ variant }), iconSizes({ size }), className)}
+      className={cn(buttonVariants({ variant }), "size-10 px-0", className)}
       {...props}
     />
   );
@@ -51,7 +42,7 @@ export function IconButton({
   return (
     <Tooltip>
       <TooltipTrigger asChild>{button}</TooltipTrigger>
-      <TooltipContent>{label}</TooltipContent>
+      <TooltipContent side={tooltipSide}>{label}</TooltipContent>
     </Tooltip>
   );
 }

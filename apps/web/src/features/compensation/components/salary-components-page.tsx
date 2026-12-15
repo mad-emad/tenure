@@ -1,6 +1,7 @@
 "use client";
 
-import { PlusIcon } from "lucide-react";
+import { WalletMoneyIcon } from "@solar-icons/react/linear/wallet-money";
+import { AddIcon } from "@solar-icons/react/linear/add";
 import { useState } from "react";
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table/data-table";
 import { useTableState } from "@/components/shared/data-table/use-table-state";
@@ -62,13 +63,13 @@ export function SalaryComponentsPage() {
 
   const addButton = (
     <Button onClick={() => setCreating(true)}>
-      <PlusIcon aria-hidden />
+      <AddIcon aria-hidden />
       Add component
     </Button>
   );
 
   return (
-    <Page variant="wide">
+    <Page>
       <PageHeader title="Compensation" tabs={<RouteTabs />} actions={addButton} />
       <div className="flex flex-col gap-4">
         <Tabs
@@ -82,7 +83,11 @@ export function SalaryComponentsPage() {
           query={list}
           table={table}
           searchLabel="Search salary components"
-          emptyState={{ title: "No salary components yet.", action: addButton }}
+          emptyState={{
+            icon: WalletMoneyIcon,
+            title: "No salary components yet.",
+            action: addButton,
+          }}
           rowActions={(c) => [
             { label: "Edit", onSelect: () => setEditing(c) },
             { label: "Delete", onSelect: () => setDeleting(c), destructive: true },

@@ -1,9 +1,20 @@
-// Phosphor Sun and Moon, fill weight (MIT, see PHOSPHOR-LICENSE.txt).
-// Their outlines share eleven cubic segments so SVG can interpolate the actual edge.
+// Solar's linear Sun and Moon. The moon's outline is Solar's own; the
+// sun's disc is redrawn as the same eight cubic segments, so SVG can interpolate one edge into
+// the other instead of swapping icons.
 const sun =
-  "M190.36 142.40C187.75 153.71 182.11 164.10 174.04 172.46C160.08 186.91 140.14 193.97 120.20 191.52C99.08 188.93 80.63 176.01 70.98 157.06C63.97 143.31 62.17 127.49 65.90 112.52C69.91 96.42 80.02 82.51 94.09 73.72C95.98 72.54 97.94 71.46 99.94 70.48C101.95 69.50 104.01 68.62 106.11 67.86C119.17 63.11 133.42 62.73 146.71 66.80C160.00 70.86 171.61 79.14 179.78 90.38C185.27 97.94 189.04 106.61 190.82 115.79C192.54 124.59 192.38 133.66 190.36 142.40Z";
+  "M12 18C15.31 18 18 15.31 18 12C18 11.58 17.96 11.16 17.87 10.75C17.72 10.07 17.46 9.41 17.09 8.82C16.61 8.05 15.95 7.39 15.18 6.91C14.53 6.5 13.8 6.22 13.04 6.09C12.7 6.03 12.35 6 12 6C8.69 6 6 8.69 6 12C6 15.31 8.69 18 12 18Z";
 const moon =
-  "M235.54 150.21C229.08 171.30 216.13 189.81 198.54 203.12C167.04 226.83 124.84 230.69 89.56 213.08C54.28 195.47 31.99 159.43 32.00 120.00C31.93 97.44 39.27 75.47 52.88 57.48C66.19 39.89 84.70 26.94 105.79 20.48C108.62 19.61 111.71 20.37 113.80 22.47C115.90 24.56 116.66 27.65 115.79 30.48C106.39 61.56 114.86 95.29 137.82 118.25C160.78 141.21 194.51 149.68 225.59 140.28C228.42 139.41 231.51 140.17 233.60 142.27C235.70 144.36 236.46 147.45 235.59 150.28Z";
+  "M12 22C17.52 22 22 17.52 22 12C22 11.54 21.31 11.46 21.07 11.86C19.93 13.74 17.86 15 15.5 15C11.91 15 9 12.09 9 8.5C9 6.14 10.26 4.07 12.14 2.93C12.54 2.69 12.46 2 12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22Z";
+const rays = [
+  "M12 2V3",
+  "M12 21V22",
+  "M22 12L21 12",
+  "M3 12L2 12",
+  "M19.07 4.93L18.68 5.32",
+  "M5.32 18.68L4.93 19.07",
+  "M19.07 19.07L18.68 18.68",
+  "M5.32 5.32L4.93 4.93",
+];
 
 function startMorph(node: SVGAnimateElement | null) {
   if (node && window.matchMedia("(prefers-reduced-motion: no-preference)").matches) {
@@ -11,23 +22,29 @@ function startMorph(node: SVGAnimateElement | null) {
   }
 }
 
-export function ThemeGlyph({ dark, animate }: { dark: boolean; animate: boolean }) {
+// The theme switch's glyph (UI-33): the sun's disc grows into the moon's crescent while its rays
+// turn and fold in, and back. It morphs only after a click (`animate`), never on first paint.
+export function ThemeGlyph({
+  dark,
+  animate,
+  className = "size-6",
+}: {
+  dark: boolean;
+  animate: boolean;
+  className?: string;
+}) {
   const outline = dark ? moon : sun;
   return (
-    <svg aria-hidden="true" viewBox="0 0 256 256" fill="currentColor" className="size-6">
-      <g className="daybreak-rays">
-        {[0, 45, 90, 135, 180, 225, 270, 315].map((angle) => (
-          <rect
-            key={angle}
-            x="120"
-            y="8"
-            width="16"
-            height="40"
-            rx="8"
-            transform={`rotate(${angle} 128 128)`}
-          />
-        ))}
-      </g>
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+    >
       <path d={outline}>
         {animate ? (
           <animate
@@ -37,13 +54,24 @@ export function ThemeGlyph({ dark, animate }: { dark: boolean; animate: boolean 
             begin="indefinite"
             from={dark ? sun : moon}
             to={outline}
-            dur="620ms"
+            dur="500ms"
             calcMode="spline"
             keyTimes="0;1"
-            keySplines="0.3 0 0.16 1"
+            keySplines="0.23 1 0.32 1"
           />
         ) : null}
       </path>
+      <g
+        className={
+          dark
+            ? "origin-center scale-50 rotate-45 opacity-0 motion-safe:transition-[opacity,scale,rotate] motion-safe:duration-300 motion-safe:ease-out"
+            : "origin-center motion-safe:transition-[opacity,scale,rotate] motion-safe:delay-150 motion-safe:duration-300 motion-safe:ease-out"
+        }
+      >
+        {rays.map((d) => (
+          <path key={d} d={d} />
+        ))}
+      </g>
     </svg>
   );
 }
