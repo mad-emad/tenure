@@ -1,6 +1,6 @@
 "use client";
 
-import { CloseCircleIcon } from "@solar-icons/react/linear/close-circle";
+import { CloseIcon } from "@solar-icons/react/linear/close";
 import { CalendarIcon } from "@solar-icons/react/linear/calendar";
 import { type ReactNode, useState } from "react";
 import type { FieldPath, FieldValues } from "react-hook-form";
@@ -93,7 +93,7 @@ function PickerShell({
               setOpen(false);
             }}
           >
-            <CloseCircleIcon aria-hidden />
+            <CloseIcon aria-hidden />
             Clear
           </Button>
         )}

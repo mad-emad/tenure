@@ -21,7 +21,7 @@
   --mist-gutter: clamp(1.375rem, 6.6vw, 2rem);
   --mist-height: clamp(11rem, min(max(38svh, 58vw), 100svh - 22.5rem), 26rem);
   --mist-radius: 0.875rem;
-  --mist-target: 3.125rem;
+  --mist-target: 2.5rem;
   --mist-column: 22.75rem;
   --mist-inset: 1rem;
   display: grid;
@@ -422,7 +422,7 @@
 
 @media (max-height: 29rem) or (forced-colors: active), print {
   .daybreak-auth {
-    --mist-target: 2.75rem;
+    --mist-target: 2.5rem;
     grid-template-columns: 1fr;
     grid-template-rows: auto 1fr;
   }

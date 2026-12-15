@@ -88,7 +88,7 @@ export function ReadyScreen({
     >
       <StageText
         titleId="ready-title"
-        title="Your workspace is ready"
+        title="Your workspace is ready to use"
         lead="Choose who to enter as."
         action={
           <Button type="submit" pending={pending}>

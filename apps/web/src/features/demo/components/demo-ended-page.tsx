@@ -8,7 +8,7 @@ export function DemoEndedPage({ lifetimeHours }: { lifetimeHours: number }) {
     <StageText
       title="This demo has ended"
       lead={`Demo workspaces are deleted after ${String(lifetimeHours)} hours.`}
-      action={<StartDemoButton>Start a new demo</StartDemoButton>}
+      action={<StartDemoButton>Start new demo</StartDemoButton>}
     />
   );
 }

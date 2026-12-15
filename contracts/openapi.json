@@ -39705,6 +39705,13 @@ null
 null
 ]
 },
+"NullableOfDayOff": {
+"enum": [
+"holiday",
+"weekend",
+null
+]
+},
 "NullableOfDemoPerson": {
 "enum": [
 "hrAdmin",
@@ -42948,7 +42955,9 @@ null
 "SignInDayCount": {
 "required": [
 "date",
-"count"
+"count",
+"absent",
+"dayOff"
 ],
 "type": "object",
 "properties": {
@@ -42959,9 +42968,24 @@ null
 "count": {
 "type": "integer",
 "format": "int32"
+},
+"absent": {
+"type": "integer",
+"format": "int32"
+},
+"dayOff": {
+"oneOf": [
+{
+"type": "null"
+},
+{
+"$ref": "#/components/schemas/NullableOfDayOff"
+}
+]
 }
 },
-"additionalProperties": false
+"additionalProperties": false,
+"description": "A day of the sign-in window: its sign-ins, how many people were absent, and whether it was a\nHoliday or a Weekend for most people."
 },
 "SignInRequest": {
 "required": [

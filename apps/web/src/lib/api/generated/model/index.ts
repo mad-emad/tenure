@@ -403,6 +403,7 @@ export * from './nullableOfAudienceScope';
 export * from './nullableOfComponentCalculation';
 export * from './nullableOfCustomFieldType';
 export * from './nullableOfDayHalf';
+export * from './nullableOfDayOff';
 export * from './nullableOfDemoPerson';
 export * from './nullableOfDemoPersonKey';
 export * from './nullableOfDocumentFolderKind';

@@ -4,8 +4,15 @@
  * Tenure.Api | v1
  * OpenAPI spec version: 1.0.0
  */
+import type { NullableOfDayOff } from './nullableOfDayOff';
 
+/**
+ * A day of the sign-in window: its sign-ins, how many people were absent, and whether it was a
+ * Holiday or a Weekend for most people.
+ */
 export interface SignInDayCount {
   date: string;
   count: number;
+  absent: number;
+  dayOff: null | NullableOfDayOff;
 }

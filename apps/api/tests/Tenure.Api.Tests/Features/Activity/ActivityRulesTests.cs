@@ -1,3 +1,4 @@
+using Tenure.Api.Common.Contracts;
 using Tenure.Api.Features.Activity;
 
 namespace Tenure.Api.Tests.Features.Activity;
@@ -22,7 +23,12 @@ public sealed class ActivityRulesTests
         var summary = ActivityRules.SummarizeSignIns(
             [lateEst, lateEst, morningEst, outside],
             today,
-            ToLocal
+            ToLocal,
+            new Dictionary<DateOnly, OrgDay>
+            {
+                [new DateOnly(2027, 1, 9)] = new(0, DayOff.Weekend),
+                [new DateOnly(2027, 1, 10)] = new(4, null),
+            }
         );
 
         Assert.Equal(7, summary.Days.Count);
@@ -31,6 +37,13 @@ public sealed class ActivityRulesTests
         Assert.Equal(3, summary.Total);
         Assert.Equal(2, summary.Days.Single(d => d.Date == new DateOnly(2027, 1, 10)).Count);
         Assert.Equal(1, summary.Days.Single(d => d.Date == new DateOnly(2027, 1, 11)).Count);
+        Assert.Equal(4, summary.Days.Single(d => d.Date == new DateOnly(2027, 1, 10)).Absent);
+        Assert.Equal(0, summary.Days[^1].Absent);
+        Assert.Equal(
+            DayOff.Weekend,
+            summary.Days.Single(d => d.Date == new DateOnly(2027, 1, 9)).DayOff
+        );
+        Assert.Null(summary.Days.Single(d => d.Date == new DateOnly(2027, 1, 10)).DayOff);
     }
 
     [Fact]

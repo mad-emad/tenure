@@ -1,7 +1,7 @@
 "use client";
 
 import { UndoLeftIcon } from "@solar-icons/react/linear/undo-left";
-import { CloseCircleIcon } from "@solar-icons/react/linear/close-circle";
+import { CloseIcon } from "@solar-icons/react/linear/close";
 import { CheckCircleIcon } from "@solar-icons/react/linear/check-circle";
 import { useRouter } from "next/navigation";
 import { type ReactNode, useState } from "react";
@@ -119,7 +119,7 @@ function CorrectionActions({
       ) : null}
       {can.reject ? (
         <Button variant="outline" onClick={() => onSelect("reject")}>
-          <CloseCircleIcon aria-hidden />
+          <CloseIcon aria-hidden />
           Reject
         </Button>
       ) : null}

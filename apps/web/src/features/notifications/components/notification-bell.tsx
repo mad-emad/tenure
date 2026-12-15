@@ -145,7 +145,9 @@ function PanelBody({
   }
   // Newest first, as the API sends them; unread ones carry a dot instead of a group heading.
   return (
-    <ul className="flex flex-col">
+    // A small inset on both sides, so a row's hover fill stays clear of the panel's edge and its
+    // scrollbar.
+    <ul className="flex flex-col px-1">
       {items.map((item) => (
         <li key={item.id}>
           <NotificationRow item={item} compact onOpen={onOpen} onMarkRead={onMarkRead} />

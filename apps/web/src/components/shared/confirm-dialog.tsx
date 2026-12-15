@@ -1,6 +1,6 @@
 "use client";
 
-import { CloseCircleIcon } from "@solar-icons/react/linear/close-circle";
+import { CloseIcon } from "@solar-icons/react/linear/close";
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -130,7 +130,7 @@ export function ConfirmDialog(props: ConfirmDialogProps) {
             disabled={pending}
             onClick={() => change(false)}
           >
-            <CloseCircleIcon aria-hidden />
+            <CloseIcon aria-hidden />
             Cancel
           </Button>
           <Button

@@ -127,6 +127,11 @@ public sealed class AttendanceDemoSeedTests : IAsyncLifetime
             (await PunchesAsync(22, calendar.Before(1))).Select(p => p.Kind)
         );
         Assert.Empty(await PunchesAsync(47, calendar.Before(9)));
+        // The last working week has absences for the sign-in activity chart (DASH-16).
+        foreach (var (number, back) in new[] { (34, 1), (37, 2), (42, 2), (38, 3), (35, 4) })
+        {
+            Assert.Empty(await PunchesAsync(number, calendar.Before(back)));
+        }
         Assert.Equal(2, (await PunchesAsync(15, calendar.Before(4))).Count);
         var chloe = await PunchesAsync(53, calendar.Before(8));
         Assert.All(chloe, p => Assert.Equal(PunchSource.Correction, p.Source));

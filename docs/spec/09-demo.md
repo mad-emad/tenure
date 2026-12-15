@@ -27,16 +27,16 @@ The demo is not a separate product or deployment. A hosted demo is an ordinary d
 | # | What the visitor sees | What the server does | Time budget |
 |---|---|---|---|
 | 1 | The landing page at `/`. Clicks "Try demo". | Nothing. The click handler stores a one-time "start" flag in `sessionStorage` and navigates to `/demo`. | instant |
-| 2 | `/demo`. If this browser already holds a live demo session: the "ready" screen at once (step 6). If the start flag is present: the provisioning screen (2.2), and the flag is removed. Otherwise (a cold visit or a crawler): a short page with one "Start your demo" button, which starts step 3 when clicked. No form of any kind. | `GET /api/v1/demo` to detect a live demo session. | under 200 ms |
+| 2 | `/demo`. If this browser already holds a live demo session: the "ready" screen at once (step 6). If the start flag is present: the provisioning screen (2.2), and the flag is removed. Otherwise (a cold visit or a crawler): a short page with one "Try demo" button, which starts step 3 when clicked. No form of any kind. | `GET /api/v1/demo` to detect a live demo session. | under 200 ms |
 | 3 | The provisioning screen's checklist starts advancing. | The page sends `POST /api/v1/demo` with body `{ "timeZone": "<browser zone>" }` and header `Idempotency-Key: <uuid>`, a random UUID created once per tab and kept in `sessionStorage` until a demo is ready. | request sent at once |
 | 4 | Checklist lines tick on a client timer (2.2). The last line stays in progress until the server answers. | Runs the checks and the provisioning transaction (2.3). | server: 95th percentile at or under 3 s with two provisionings running at once on the hosted server |
-| 5 | After 8 s with no answer, a line appears: "Still working — this can take a few more seconds." After 20 s, the client stops waiting and shows "This is taking longer than it should." with a "Try again" button. | "Try again" resends the same request with the same idempotency key. If the first request finished in the meantime, the server returns that organization instead of creating a second one. | bounded at 20 s on the client; the server aborts the transaction at 20 s |
+| 5 | After 8 s with no answer, a line appears in the place kept for it: "Still working, this can take a few more seconds." After 20 s, the client stops waiting and shows "This is taking longer than it should." with a "Try again" button. | "Try again" resends the same request with the same idempotency key. If the first request finished in the meantime, the server returns that organization instead of creating a second one. | bounded at 20 s on the client; the server aborts the transaction at 20 s |
 | 6 | The "ready" screen (2.4) with the three demo people. | Nothing until "Enter as ‹name›" is clicked. The session cookie set in step 4 already belongs to the HR Admin. | waits for the visitor |
 | 7 | The chosen person's home page with the demo bar on top. | Choosing the HR Admin only navigates. Choosing either other person calls `POST /api/v1/demo/switch` (section 4) and then navigates. | under 300 ms |
 
 | ID | Requirement |
 |---|---|
-| DEMO-01 | No demo is ever created by a page load or a link. Provisioning starts only from a user's click: "Try demo" on the landing page (through the one-time flag) or "Start your demo" / "Try again" / "Start over" / "Start a new demo" on the demo pages. A crawler that follows links or renders `/demo` creates nothing. |
+| DEMO-01 | No demo is ever created by a page load or a link. Provisioning starts only from a user's click: "Try demo" on the landing page (through the one-time flag) or "Start new demo" on the landing page and "Try demo" / "Try again" / "Start over" / "Start new demo" on the demo pages. A crawler that follows links or renders `/demo` creates nothing. |
 | DEMO-02 | Provisioning is one HTTP request and one database transaction. The visitor gets a complete demo organization or none; there is no half-built state, no background seeding task and no streamed progress. |
 | DEMO-03 | The idempotency key is a UUID supplied in the `Idempotency-Key` header; a request without a valid UUID gets `400`. The key is stored on the demo organization (unique). A request whose key matches a live demo organization returns `200` with the same body as the original `201` and sets a session cookie for that organization's HR Admin; it does not count against any limit. A key that matches an expired organization that still exists answers `401` `demo.expired`, and the page starts again with a new key; a key whose organization has been deleted is treated as new. When the insert fails on the unique key because a concurrent request with the same key committed first, the server re-reads that organization and replies as a replay. |
 | DEMO-04 | `POST /api/v1/demo` returns `404` when `Tenure__Demo__Enabled` is `false`. All `/api/v1/demo*` endpoints and the `/demo` pages do the same. |
@@ -47,20 +47,19 @@ The demo is not a separate product or deployment. A hosted demo is an ordinary d
 Content, top to bottom:
 
 - The heading "Setting up your workspace", on the stage of [10-interface.md](10-interface.md) UI-76.
-- The checklist, as a bar in nine parts with the line in work under it. Each line names what is being created, with the real counts from the fixed dataset:
-  1. Creating Northstar Labs: 2 companies, 6 departments
-  2. Hiring 56 people with managers and reporting lines
-  3. Setting up 2 shifts and 10 public holidays
-  4. Recording 60 days of attendance
-  5. Granting leave balances and filing 40 leave requests
-  6. Adding pay structures, 6 loans and 25 expense claims
-  7. Assigning 70 assets and filing 110 documents
-  8. Opening 5 hiring cases and 4 exits
-  9. Posting 8 announcements and 30 praise messages
+- The checklist as a thought line: a turning star, "Generating…" with a running timer, and under it the lines so far, each arriving below the last, the one in work pulsing and the finished ones ticked; when all are done the label reads "Generated in ‹time›". Meanwhile the stage's wordmark fills with a wave as the lines finish. Every line is laid out from the start and the ones not reached are hidden, so the screen never grows. Eight lines of three or four words, with the real counts from the fixed dataset, so the screen stands about as tall as the "ready" screen after it:
+  1. Creating 2 companies
+  2. Hiring 56 people
+  3. Adding 2 shifts
+  4. Recording 60 attendance days
+  5. Filing 40 leave requests
+  6. Assigning 70 assets
+  7. Opening 5 hiring cases
+  8. Posting 8 announcements
 
 | ID | Requirement |
 |---|---|
-| DEMO-06 | Lines 1 to 8 tick one at a time every 400 ms; line 9 stays "in progress" until the server answers, then all lines show done. If the server answers before line 8 ticks, the remaining lines tick at 100 ms intervals so the visitor still sees each one. |
+| DEMO-06 | Lines 1 to 7 tick one at a time every 400 ms; line 8 stays "in progress" until the server answers, then all lines show done. If the server answers before line 7 ticks, the remaining lines tick at 100 ms intervals so the visitor still sees each one. |
 | DEMO-07 | The checklist is a polite live region; each completed line is announced once. With `prefers-reduced-motion: reduce` the lines change state without animation. |
 | DEMO-08 | The counts in the checklist, and the document outcome of 5.10 (3 waiting for verification, 2 rejected, 2 expiring, 1 expired, 18 required outstanding), are constants that match the fixed dataset; a test asserts that the seed creates exactly these numbers. |
 
@@ -86,7 +85,7 @@ In this order:
 
 ### 2.4 The "ready" screen
 
-- Heading "Your workspace is ready".
+- Heading "Your workspace is ready to use".
 - "It will be deleted at 16:42 (in 4 hours)." The time is the expiry in the visitor's local time.
 - The three people as one choice: under the line "Choose who to enter as.", a radio group of three rows, each with the person's picture, name and job title, in this order. The HR Admin is chosen first. Under the group, one button, "Enter as ‹first name›":
 
@@ -124,8 +123,8 @@ The numbers in brackets are roster numbers (section 5.2).
 | ID | Requirement |
 |---|---|
 | DEMO-25 | A demo session is the ordinary session cookie of [04-security.md](04-security.md). There is no demo-only authentication scheme and no "view as" flag: the session always belongs to one real user, and every request is authorized as that user. |
-| DEMO-26 | A demo session's access ends at the organization's expiry. The session cookie and its ticket carry a demo marker and expire 24 hours after the organization's expiry, without sliding ([04-security.md](04-security.md) SEC-42), so the browser still sends the cookie after the deadline. Every request made with a demo session checks the expiry against the clock; from the expiry onwards the API answers `401` with error code `demo.expired`, whether or not cleanup has run, and also when the organization has already been deleted (a ticket with the demo marker whose organization no longer exists). The exceptions are `GET /api/v1/instance`, `GET` and `POST /api/v1/demo`, `POST /api/v1/demo/start-over` and `DELETE /api/v1/session`: there an expired demo cookie is treated as absent and cleared, so "Start a new demo" works from an expired tab ([04-security.md](04-security.md) SEC-10) |
-| DEMO-27 | On `demo.expired` the web app shows `/demo/ended`: heading "This demo has ended", text "Demo workspaces are deleted after 4 hours. A new one takes a few seconds and has the same story.", and a "Start a new demo" button (a user click, DEMO-01). |
+| DEMO-26 | A demo session's access ends at the organization's expiry. The session cookie and its ticket carry a demo marker and expire 24 hours after the organization's expiry, without sliding ([04-security.md](04-security.md) SEC-42), so the browser still sends the cookie after the deadline. Every request made with a demo session checks the expiry against the clock; from the expiry onwards the API answers `401` with error code `demo.expired`, whether or not cleanup has run, and also when the organization has already been deleted (a ticket with the demo marker whose organization no longer exists). The exceptions are `GET /api/v1/instance`, `GET` and `POST /api/v1/demo`, `POST /api/v1/demo/start-over` and `DELETE /api/v1/session`: there an expired demo cookie is treated as absent and cleared, so "Start new demo" works from an expired tab ([04-security.md](04-security.md) SEC-10) |
+| DEMO-27 | On `demo.expired` the web app shows `/demo/ended`: heading "This demo has ended", text "Demo workspaces are deleted after 4 hours. A new one takes a few seconds and has the same story.", and a "Start new demo" button (a user click, DEMO-01). |
 
 ### 4.2 Switching person
 
@@ -289,6 +288,10 @@ Attendance is generated by rule, then overridden by the exceptions table.
 | #43 Bogdan Ionescu | WD−14 | nothing | Absent |
 | #54 Omar Farouk | WD−20 | nothing | Absent |
 | #48 Valentina Ruiz | WD−5 | nothing | Absent |
+| #34 Tobias Becker | WD−1 | nothing | Absent |
+| #37 Ji-ho Park, #42 Eleni Papadopoulos | WD−2 | nothing | Absent |
+| #38 Daniel Okonkwo | WD−3 | nothing | Absent |
+| #35 Aroha Ngata | WD−4 | nothing | Absent |
 | #22 Rafael Costa | WD−11 | 09:05–13:25 | Half day |
 | #29 Nikolai Petrov | WD−6 | 08:58–13:28 | Half day |
 | #46 Grace Wanjiru | WD−17 | 09:10–13:25 | Half day |
@@ -575,7 +578,7 @@ Every error code and status in this chapter is an entry of the catalogue in [05-
 
 ## 9. The landing page
 
-The landing page stands on the same stage as the demo pages ([10-interface.md](10-interface.md) UI-76): a heading, one sentence on what the product covers, "Try demo", and "No sign-up. Deleted after ‹n› hours."
+The landing page stands on the same stage as the demo pages ([10-interface.md](10-interface.md) UI-76): a heading, one sentence on what the product covers, "Try demo", and "No sign-up. Deleted after ‹n› hours." A visitor whose session is in a live demo gets "Start new demo" (start over, 2.1) and "Continue current demo" to their home instead of "Try demo"; anyone else sees only "Try demo".
 
 | ID | Requirement |
 |---|---|

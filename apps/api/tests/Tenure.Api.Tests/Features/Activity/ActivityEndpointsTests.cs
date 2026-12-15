@@ -1,8 +1,10 @@
 using System.Net;
 using Tenure.Api.Common.Activity;
+using Tenure.Api.Common.Contracts;
 using Tenure.Api.Common.Persistence;
 using Tenure.Api.Features.Activity;
 using Tenure.Api.Features.Identity.Domain;
+using Tenure.Api.Tests.Features.Attendance;
 using Tenure.Api.Tests.Support;
 
 namespace Tenure.Api.Tests.Features.Activity;
@@ -128,11 +130,54 @@ public sealed class ActivityEndpointsTests(TestHost host)
         using var adminClient = await AuthedClient.ForAsync(org.Admin, Ct);
         var summary = await adminClient.GetFromJsonAsync<SignInActivityResponse>(
             "/api/v1/sign-in-activity",
+            AttendanceBuilders.Json,
             Ct
         );
         Assert.Equal(7, summary!.Days.Count);
         Assert.Equal(4, summary.Total);
         Assert.Equal(3, summary.Days[^1].Count);
+    }
+
+    [Fact]
+    [Trait("Req", "DASH-16")]
+    public async Task Sign_in_activity_counts_the_people_absent_on_each_past_day()
+    {
+        var org = await TestOrganization.CreateAsync(await host.ApiAsync(), Ct);
+        // On the standard shift since January with no punches: absent on every past working day.
+        await org.AddStaffAsync(Ct, "Avery Absent");
+        await org.AddStaffAsync(Ct, "Blake Absent");
+
+        using var adminClient = await AuthedClient.ForAsync(org.Admin, Ct);
+        var summary = await adminClient.GetFromJsonAsync<SignInActivityResponse>(
+            "/api/v1/sign-in-activity",
+            AttendanceBuilders.Json,
+            Ct
+        );
+
+        Assert.Contains(summary!.Days, d => d.Absent >= 2);
+        // Today is not labelled yet, so no one counts as absent on it.
+        Assert.Equal(0, summary.Days[^1].Absent);
+    }
+
+    [Fact]
+    [Trait("Req", "DASH-16")]
+    public async Task Sign_in_activity_marks_the_weekend_days_of_the_window()
+    {
+        var org = await TestOrganization.CreateAsync(await host.ApiAsync(), Ct);
+        await org.AddStaffAsync(Ct, "Avery Absent");
+
+        using var adminClient = await AuthedClient.ForAsync(org.Admin, Ct);
+        var summary = await adminClient.GetFromJsonAsync<SignInActivityResponse>(
+            "/api/v1/sign-in-activity",
+            AttendanceBuilders.Json,
+            Ct
+        );
+
+        // Seven days always hold the standard shift's two days off, and no absence falls on them.
+        var weekend = summary!.Days.Where(d => d.DayOff == DayOff.Weekend).ToList();
+        Assert.Equal(2, weekend.Count);
+        Assert.All(weekend, d => Assert.Equal(0, d.Absent));
+        Assert.Equal(5, summary.Days.Count(d => d.DayOff is null));
     }
 
     private static Task SeedSampleEventsAsync(

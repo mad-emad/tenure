@@ -12,6 +12,7 @@ export type ChartColor =
   | "chart-7"
   | "chart-8"
   | "foreground"
+  | "muted-foreground"
   | "success"
   | "warning"
   | "danger"
@@ -22,11 +23,16 @@ export type ChartColor =
 export type ChartSeries = { key: string; label: string; color: ChartColor };
 
 export type ChartSpec = {
-  /** `bar` and `line` draw each series over the categories; `donut` draws the first series. */
-  kind: "bar" | "line" | "donut";
+  /**
+   * `bar` and `line` draw each series over the categories; `area` draws them as soft areas edge
+   * to edge, with the legend in the card's title row; `donut` draws the first series.
+   */
+  kind: "bar" | "line" | "area" | "donut";
   data: Record<string, string | number>[];
   /** The field holding each category's label (a month, a status, a department). */
   categoryKey: string;
+  /** For `area`: the field holding each category's tooltip title, when it says more than the label. */
+  titleKey?: string;
   series: ChartSeries[];
   /** For `donut`: each slice's colour, by category, when the slices are statuses. */
   sliceColors?: Record<string, ChartColor>;

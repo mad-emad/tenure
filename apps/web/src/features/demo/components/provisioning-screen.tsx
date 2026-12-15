@@ -3,34 +3,15 @@
 import { RestartIcon } from "@solar-icons/react/linear/restart";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
 import { checklistLines, nextTick } from "../checklist";
-import { StageText } from "./stage-parts";
-
-// The nine lines (09-demo.md §2.2) as a bar in nine parts and the line in work.
-function Checklist({ done }: { done: number }) {
-  return (
-    <div className="flex flex-col gap-3">
-      <div aria-hidden className="flex gap-1">
-        {checklistLines.map((line, index) => (
-          <span
-            key={line}
-            className={cn(
-              "h-1 flex-1 rounded-full bg-primary transition-opacity duration-200 ease-out",
-              index >= done && "opacity-15",
-            )}
-          />
-        ))}
-      </div>
-      <p aria-hidden className="truncate text-sm text-muted-foreground">
-        {checklistLines[Math.min(done, checklistLines.length - 1)]}
-      </p>
-    </div>
-  );
-}
+import { useStageProgress } from "./stage-progress";
+import { ThoughtLine } from "./thought-line";
 
 // The provisioning screen (09-demo.md §2.2): the checklist ticks on a client timer while the one
 // request runs (DEMO-06); each finished line is announced once in a polite live region (DEMO-07).
+// The whole checklist is laid out from the start and a line is kept for the "still working" note,
+// so the centred screen never grows while the lines arrive; the stage's wordmark fills as they
+// finish.
 export function ProvisioningScreen({
   answered,
   slow,
@@ -45,6 +26,7 @@ export function ProvisioningScreen({
   onDone: () => void;
 }) {
   const [done, setDone] = useState(0);
+  useStageProgress(done / checklistLines.length);
 
   useEffect(() => {
     const delay = nextTick(done, answered);
@@ -57,34 +39,38 @@ export function ProvisioningScreen({
 
   const lastDone = done > 0 ? checklistLines[done - 1] : undefined;
   return (
-    <section aria-labelledby="provisioning-title">
-      <StageText
-        titleId="provisioning-title"
-        title="Setting up your workspace"
-        action={
-          stalled ? (
-            <Button className="stage-action" onClick={onRetry}>
-              <RestartIcon aria-hidden />
-              Try again
-            </Button>
-          ) : undefined
-        }
-      >
-        <Checklist done={done} />
-        <p className="sr-only" aria-live="polite">
-          {lastDone === undefined ? "" : `Done: ${lastDone}`}
-        </p>
-        {slow && !stalled ? (
-          <p className="text-sm" aria-live="polite">
-            Still working — this can take a few more seconds.
-          </p>
-        ) : null}
-        {stalled ? (
-          <p className="text-sm" role="alert">
+    <section
+      aria-labelledby="provisioning-title"
+      className="daybreak-form flex min-w-0 flex-col motion-safe:animate-in motion-safe:duration-500 motion-safe:ease-out motion-safe:fade-in-0"
+    >
+      <h1 id="provisioning-title" className="text-balance">
+        Setting up your workspace
+      </h1>
+      <ThoughtLine
+        label="Generating…"
+        doneLabel="Generated in"
+        steps={checklistLines}
+        done={done}
+        working={done < checklistLines.length}
+      />
+      <p className="sr-only" aria-live="polite">
+        {lastDone === undefined ? "" : `Done: ${lastDone}`}
+      </p>
+      {stalled ? (
+        <>
+          <p className="min-h-5 text-sm text-muted-foreground" role="alert">
             This is taking longer than it should.
           </p>
-        ) : null}
-      </StageText>
+          <Button className="stage-action" onClick={onRetry}>
+            <RestartIcon aria-hidden />
+            Try again
+          </Button>
+        </>
+      ) : (
+        <p className="min-h-5 text-sm text-muted-foreground" aria-live="polite">
+          {slow ? "Still working, this can take a few more seconds." : ""}
+        </p>
+      )}
     </section>
   );
 }

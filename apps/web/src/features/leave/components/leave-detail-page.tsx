@@ -1,6 +1,6 @@
 "use client";
 
-import { CloseCircleIcon } from "@solar-icons/react/linear/close-circle";
+import { CloseIcon } from "@solar-icons/react/linear/close";
 import { CheckCircleIcon } from "@solar-icons/react/linear/check-circle";
 import { CalendarXIcon } from "@solar-icons/react/linear/calendar-x";
 import Link from "next/link";
@@ -152,13 +152,13 @@ export function LeaveDetailPage({ id }: { id: string }) {
           <>
             {request.can.cancel && (
               <Button variant="outline" onClick={() => setAction("cancel")}>
-                <CloseCircleIcon aria-hidden />
+                <CloseIcon aria-hidden />
                 Cancel request
               </Button>
             )}
             {request.can.reject && (
               <Button variant="outline" onClick={() => setAction("reject")}>
-                <CloseCircleIcon aria-hidden />
+                <CloseIcon aria-hidden />
                 Reject
               </Button>
             )}

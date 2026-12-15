@@ -4,7 +4,7 @@ import { SendSquareIcon } from "@solar-icons/react/linear/send-square";
 import { TrashBinTrashIcon } from "@solar-icons/react/linear/trash-bin-trash";
 import { ReplyIcon } from "@solar-icons/react/linear/reply";
 import { PenIcon } from "@solar-icons/react/linear/pen";
-import { CloseCircleIcon } from "@solar-icons/react/linear/close-circle";
+import { CloseIcon } from "@solar-icons/react/linear/close";
 import { ChatRoundLineIcon } from "@solar-icons/react/linear/chat-round-line";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { HeartIcon } from "@solar-icons/react/linear/heart";
@@ -118,7 +118,7 @@ function Composer({
       <div className="flex justify-end gap-2">
         {onCancel === undefined ? null : (
           <Button variant="ghost" onClick={onCancel}>
-            <CloseCircleIcon aria-hidden />
+            <CloseIcon aria-hidden />
             Cancel
           </Button>
         )}

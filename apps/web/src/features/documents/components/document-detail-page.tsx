@@ -1,7 +1,7 @@
 "use client";
 import { TrashBinTrashIcon } from "@solar-icons/react/linear/trash-bin-trash";
 import { ShieldCheckIcon } from "@solar-icons/react/linear/shield-check";
-import { CloseCircleIcon } from "@solar-icons/react/linear/close-circle";
+import { CloseIcon } from "@solar-icons/react/linear/close";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
@@ -78,7 +78,7 @@ function Actions({ doc }: { doc: GetEmployeeDocumentResponse }) {
             Verify
           </Button>
           <Button variant="outline" onClick={() => setDialog("reject")}>
-            <CloseCircleIcon aria-hidden />
+            <CloseIcon aria-hidden />
             Reject
           </Button>
         </>

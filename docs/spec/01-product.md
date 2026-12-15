@@ -339,7 +339,7 @@ The `#` column is a stable module number used by `11-work-packages.md` and by ot
 
 **M39 My team.** For managers only: an overview of direct reports with who is away today and this week, an approvals inbox of waiting leave, attendance corrections and expenses from direct reports, a team calendar by month showing their leave and holidays, and their attendance days, read-only.
 
-**M40 Organization dashboard.** The landing screen for Admins: headcount and new joiners, attendance today, who is away, requests waiting for an Admin, documents expiring within 30 days, expense totals, and the sign-in activity card (sign-ins per day over the last 7 days, [dashboard-and-activity.md](02-rules/dashboard-and-activity.md) DASH-16; there is only one sign-in method, so no per-method breakdown).
+**M40 Organization dashboard.** The landing screen for Admins: headcount and new joiners, attendance today, who is away, requests waiting for an Admin, documents expiring within 30 days, expense totals, and the sign-in activity card (sign-ins and absences per day over the last 7 days, [dashboard-and-activity.md](02-rules/dashboard-and-activity.md) DASH-16; there is only one sign-in method, so no per-method breakdown).
 
 **M41 Audit trail.** A read-only, paged list of recorded changes and approvals (who, what, when, before and after), filterable by person, record kind and date. Nobody edits or deletes audit entries. What is audited is in `03-data-model.md`.
 

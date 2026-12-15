@@ -1,7 +1,7 @@
 "use client";
 import { UndoLeftIcon } from "@solar-icons/react/linear/undo-left";
 import { PenIcon } from "@solar-icons/react/linear/pen";
-import { CloseCircleIcon } from "@solar-icons/react/linear/close-circle";
+import { CloseIcon } from "@solar-icons/react/linear/close";
 import { CheckCircleIcon } from "@solar-icons/react/linear/check-circle";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
@@ -178,7 +178,7 @@ function Actions({ record, admin }: Detail & { admin: boolean }) {
       ) : null}
       {can.reject ? (
         <Button variant="destructive" onClick={() => setAction("reject")}>
-          <CloseCircleIcon aria-hidden />
+          <CloseIcon aria-hidden />
           Reject
         </Button>
       ) : null}

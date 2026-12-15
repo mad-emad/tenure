@@ -3,8 +3,9 @@
 import type { Icon as SolarIcon } from "@solar-icons/react/lib/types";
 import type { Route } from "next";
 import dynamic from "next/dynamic";
+import type { ReactNode } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
-import type { ChartSpec } from "./chart-types";
+import { type ChartSpec, chartColor } from "./chart-types";
 import { CardNote, SectionCard } from "./section-card";
 
 // The chart library is loaded on demand, so pages without a chart never download it (PERF).
@@ -33,13 +34,25 @@ export type ChartCardProps = {
 // lazily loaded chart in a responsive container at least 240 px high. The title is an `h2`,
 // because these cards sit directly under the page heading (UI-54).
 export function ChartCard({ title, icon, note, summary, chart, link }: ChartCardProps) {
+  let action: ReactNode = note === undefined ? undefined : <CardNote>{note}</CardNote>;
+  if (chart.kind === "area") {
+    // The area chart's key: a dot of each series' colour with its name.
+    action = (
+      <span aria-hidden className="flex items-center gap-3 text-xs text-muted-foreground">
+        {chart.series.map((series) => (
+          <span key={series.key} className="flex items-center gap-1.5">
+            <span
+              className="size-2 rounded-full"
+              style={{ background: chartColor(series.color) }}
+            />
+            {series.label}
+          </span>
+        ))}
+      </span>
+    );
+  }
   return (
-    <SectionCard
-      title={title}
-      icon={icon}
-      action={note === undefined ? undefined : <CardNote>{note}</CardNote>}
-      link={link}
-    >
+    <SectionCard title={title} icon={icon} action={action} link={link}>
       <p className="sr-only">{summary}</p>
       {/* A fixed height: the chart's container sizes itself at 100% of its parent. */}
       <div aria-hidden className="h-60">

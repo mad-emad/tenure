@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
 using Tenure.Api.Common.Auth;
+using Tenure.Api.Common.Contracts;
 using Tenure.Api.Common.Persistence;
 using Tenure.Api.Common.Time;
 using Tenure.Api.Features.Identity.Domain;
@@ -9,7 +10,8 @@ namespace Tenure.Api.Features.Activity;
 
 /// <summary>
 /// <c>GET /api/v1/sign-in-activity</c>: 7-day daily sign-in counts in the organization's time zone
-/// (DASH-16, SEC-86). Counts sign-ins, not distinct people.
+/// (DASH-16, SEC-86). Counts sign-ins, not distinct people, beside the people absent each day and whether the day
+/// was a Holiday or a Weekend.
 /// </summary>
 public static class GetSignInActivity
 {
@@ -22,6 +24,7 @@ public static class GetSignInActivity
     internal static async Task<Ok<SignInActivityResponse>> Handle(
         AppDbContext db,
         OrgClock clock,
+        IDailyAttendance attendance,
         CancellationToken ct
     )
     {
@@ -36,6 +39,10 @@ public static class GetSignInActivity
             .Select(s => s.OccurredAt)
             .ToListAsync(ct);
 
-        return TypedResults.Ok(ActivityRules.SummarizeSignIns(instants, today, clock.ToLocalDate));
+        var days = await attendance.PerDayAsync(firstDay, today, ct);
+
+        return TypedResults.Ok(
+            ActivityRules.SummarizeSignIns(instants, today, clock.ToLocalDate, days)
+        );
     }
 }

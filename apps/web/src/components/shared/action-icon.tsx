@@ -2,7 +2,7 @@ import { createElement } from "react";
 import type { Icon as SolarIcon } from "@solar-icons/react/lib/types";
 import { AddCircleIcon } from "@solar-icons/react/linear/add-circle";
 import { CheckCircleIcon } from "@solar-icons/react/linear/check-circle";
-import { CloseCircleIcon } from "@solar-icons/react/linear/close-circle";
+import { CloseIcon } from "@solar-icons/react/linear/close";
 import { DisketteIcon } from "@solar-icons/react/linear/diskette";
 import { KeyIcon } from "@solar-icons/react/linear/key";
 import { Logout2Icon } from "@solar-icons/react/linear/logout-2";
@@ -27,12 +27,12 @@ const verbIcons: Record<string, SolarIcon> = {
   delete: TrashBinTrashIcon,
   remove: TrashBinTrashIcon,
   discard: TrashBinTrashIcon,
-  clear: CloseCircleIcon,
-  reject: CloseCircleIcon,
-  cancel: CloseCircleIcon,
-  revoke: CloseCircleIcon,
-  suspend: CloseCircleIcon,
-  end: CloseCircleIcon,
+  clear: CloseIcon,
+  reject: CloseIcon,
+  cancel: CloseIcon,
+  revoke: CloseIcon,
+  suspend: CloseIcon,
+  end: CloseIcon,
   withdraw: UndoLeftIcon,
   return: UndoLeftIcon,
   submit: SendSquareIcon,

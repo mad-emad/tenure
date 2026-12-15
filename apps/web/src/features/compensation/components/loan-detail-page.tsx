@@ -2,7 +2,7 @@
 
 import { UndoLeftIcon } from "@solar-icons/react/linear/undo-left";
 import { PenIcon } from "@solar-icons/react/linear/pen";
-import { CloseCircleIcon } from "@solar-icons/react/linear/close-circle";
+import { CloseIcon } from "@solar-icons/react/linear/close";
 import { CheckCircleIcon } from "@solar-icons/react/linear/check-circle";
 import { Banknote2Icon } from "@solar-icons/react/linear/banknote-2";
 import { useRouter } from "next/navigation";
@@ -123,7 +123,7 @@ function LoanActions({
       ) : null}
       {can.reject ? (
         <Button variant="outline" onClick={() => onSelect("reject")}>
-          <CloseCircleIcon aria-hidden />
+          <CloseIcon aria-hidden />
           Reject
         </Button>
       ) : null}

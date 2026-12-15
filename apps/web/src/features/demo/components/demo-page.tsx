@@ -22,7 +22,7 @@ function ColdStart({ lifetimeHours, onStart }: { lifetimeHours: number; onStart:
       action={
         <Button className="stage-action" onClick={onStart}>
           <PlayIcon aria-hidden />
-          Start your demo
+          Try demo
         </Button>
       }
       note={`No sign-up. Deleted after ${String(lifetimeHours)} hours.`}
@@ -110,7 +110,7 @@ function StartScreens({
 }
 
 // `/demo` (09-demo.md §2.1): a live demo shows the "ready" screen; the one-time flag of a user's
-// click starts provisioning; anything else (a cold visit, a crawler) gets one "Start your demo"
+// click starts provisioning; anything else (a cold visit, a crawler) gets one "Try demo"
 // button, so no page load ever creates a demo (DEMO-01).
 export function DemoPage({ lifetimeHours }: { lifetimeHours: number }) {
   const live = useGetDemo({ query: { retry: false } });

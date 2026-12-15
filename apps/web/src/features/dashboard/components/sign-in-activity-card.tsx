@@ -9,9 +9,11 @@ import { formatCount, formatShortDate } from "@/lib/format";
 import { routes } from "@/lib/routes";
 import { useSession } from "@/lib/session/session-provider";
 import { SectionCard } from "@/components/shared/section-card";
+import { dayTitle } from "../day-title";
 
-// Sign-in activity (DASH-16): sign-ins per day for the last 7 days and their total, from
-// Activity's endpoint.
+// Sign-in activity (DASH-16): sign-ins and the people absent on each of the last 7 days, from
+// Activity's endpoint, as two soft areas in the foreground's shades. A holiday or a weekend says so
+// in its tooltip ("Dec 10 (Holiday)"), so a day with no sign-ins reads as a day off.
 export function SignInActivityCard() {
   const { organization } = useSession();
   const activity = useGetSignInActivity();
@@ -35,25 +37,32 @@ export function SignInActivityCard() {
     (best, day) => (day.count > (best?.count ?? -1) ? day : best),
     days[0],
   );
-  const summary =
+  const absent = days.reduce((sum, day) => sum + day.absent, 0);
+  const signIns =
     total === 0
       ? "No sign-ins in the last 7 days."
       : `${formatCount(total, "sign-in", "sign-ins")} in the last 7 days; the busiest day was ${formatShortDate(busiest?.date ?? "", organization.timeZone)}.`;
+  const summary = `${signIns} ${formatCount(absent, "absence", "absences")} in the same days.`;
   return (
     <ChartCard
       title="Sign-in activity"
       icon={Login2Icon}
-      note={`${String(total)} in 7 days`}
       summary={summary}
       link={{ href: routes.admin.activity, label: "Audit trail" }}
       chart={{
-        kind: "bar",
+        kind: "area",
         categoryKey: "day",
+        titleKey: "title",
         data: days.map((day) => ({
           day: formatShortDate(day.date, organization.timeZone),
+          title: dayTitle(formatShortDate(day.date, organization.timeZone), day.dayOff),
           count: day.count,
+          absent: day.absent,
         })),
-        series: [{ key: "count", label: "Sign-ins", color: "foreground" }],
+        series: [
+          { key: "count", label: "Sign-ins", color: "foreground" },
+          { key: "absent", label: "Absent", color: "muted-foreground" },
+        ],
       }}
     />
   );

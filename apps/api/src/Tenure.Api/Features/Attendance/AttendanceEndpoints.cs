@@ -20,6 +20,7 @@ public sealed class AttendanceEndpoints : IEndpointGroup
     public void AddServices(IServiceCollection services)
     {
         services.AddScoped<IWorkCalendar, WorkCalendar>();
+        services.AddScoped<IDailyAttendance, DailyAttendance>();
         services.AddScoped<IProvisioningStep, ProvisioningStep>();
         services.AddScoped<WaitingSteps>();
         services.AddScoped<IWaitingSteps>(sp => sp.GetRequiredService<WaitingSteps>());

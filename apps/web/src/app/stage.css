@@ -17,7 +17,7 @@
   place-items: center;
   min-inline-size: 0;
   margin: 0 var(--mist-inset) var(--mist-inset);
-  padding: 4rem 1rem 3.5rem;
+  padding: 3.5rem 1rem;
   border-radius: 1.5rem;
   background: var(--mist-field);
   overflow: hidden;
@@ -39,59 +39,313 @@
   outline-offset: 2px;
 }
 
-/* The deck: the front card, two behind it, and the rest out of sight at the back. */
+/* The pixel field fills the panel behind the cards (pixel-field.tsx). */
+.pixel-field {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  color: hsl(var(--foreground));
+  pointer-events: none;
+}
+
+/* The deck: a depth carousel (feature-deck.tsx writes each card's place every frame). The card
+   behind stands 76 px towards the end side, so the deck sits half that towards the start to keep
+   the group centred, and a card leaves room for that step and a margin on both sides. */
 .deck {
   --aside: 1;
   position: relative;
-  inline-size: min(21rem, 100%);
-  block-size: 21rem;
+  inline-size: 100%;
+  block-size: 19rem;
+  perspective: 1400px;
+  perspective-origin: 50% 50%;
+  transform-style: preserve-3d;
 }
 
 [dir="rtl"] .deck {
   --aside: -1;
 }
 
+/* Landscape cards. Each card's accent lights its end corner and holds a patch of dots there, an
+   echo of the pixel field behind the deck. */
 .deck-card {
+  --surface: hsl(var(--background));
+  --corner: 100% 0%;
+  position: absolute;
+  inset-block-start: 50%;
+  left: calc(50% - var(--aside) * 2.4rem);
+  inline-size: min(26rem, 100% - 7rem);
+  block-size: 14rem;
+  border: 1px solid var(--mist-border);
+  background:
+    radial-gradient(20rem 13rem at var(--corner), hsl(var(--accent) / 0.13), transparent 70%),
+    var(--surface);
+  box-shadow:
+    0 1.75rem 3.5rem -1.75rem #0000003d,
+    0 0.5rem 1.25rem -0.75rem #00000024;
+  filter: blur(var(--blur, 0));
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  transform-origin: center;
+  will-change: transform, opacity, filter;
+  user-select: none;
+}
+
+[dir="rtl"] .deck-card {
+  --corner: 0% 0%;
+}
+
+.deck-card[data-accent="blue"] {
+  --accent: var(--tag-blue);
+}
+
+.deck-card[data-accent="emerald"] {
+  --accent: var(--tag-emerald);
+}
+
+.deck-card[data-accent="amber"] {
+  --accent: var(--tag-amber);
+}
+
+.deck-card[data-accent="violet"] {
+  --accent: var(--tag-violet);
+}
+
+.deck-card[data-accent="cyan"] {
+  --accent: var(--tag-cyan);
+}
+
+.deck-card::before {
+  content: "";
   position: absolute;
   inset: 0;
-  z-index: 0;
-  border: 1px solid var(--mist-border);
-  background: hsl(var(--background));
-  box-shadow: 0 1rem 2.5rem -1.5rem #0000002e;
-  opacity: 0;
-  transform: translateY(-2.75rem) scale(0.88);
-  transform-origin: top;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(hsl(var(--accent) / 0.55) 0.75px, transparent 1.25px) 0 0 / 8px 8px;
+  mask-image: radial-gradient(11rem 7rem at var(--corner), #000, transparent 75%);
+  pointer-events: none;
 }
 
 .dark .deck-card {
-  background: hsl(var(--card));
+  --surface: hsl(var(--card));
+  box-shadow:
+    inset 0 1px 0 #ffffff0f,
+    0 1.75rem 3.5rem -1.5rem #000000b3,
+    0 0.5rem 1.25rem -0.75rem #00000080;
 }
 
-.deck-card[data-place="0"] {
-  z-index: 3;
-  opacity: 1;
-  transform: none;
+/* The deck can be dragged sideways from anywhere on it; the page still scrolls under a vertical
+   swipe. */
+.deck,
+.deck-card {
+  cursor: grab;
+  touch-action: pan-y;
 }
 
-.deck-card[data-place="1"] {
-  z-index: 2;
-  opacity: 1;
-  transform: translateY(-1rem) scale(0.95);
+.deck[data-dragging],
+.deck[data-dragging] .deck-card {
+  cursor: grabbing;
 }
 
-.deck-card[data-place="2"] {
-  z-index: 1;
-  opacity: 1;
-  transform: translateY(-2rem) scale(0.9);
+/* A soft reflection that follows the pointer across the card it is on (deck-pointer.ts). */
+.deck-glare {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    16rem circle at var(--glare-x, 50%) var(--glare-y, 0%),
+    hsl(var(--accent) / 0.06),
+    transparent 65%
+  );
+  /* Only the front card reflects, so a card that turns away under a still pointer goes dark. */
+  opacity: calc(var(--glare, 0) * var(--front, 0));
+  pointer-events: none;
+  transition: opacity 0.3s ease;
 }
 
-/* Only the front card is read; those behind show their edge. */
-.deck-card > * {
+.dark .deck-glare {
+  background:
+    radial-gradient(
+      12rem circle at var(--glare-x, 50%) var(--glare-y, 0%),
+      #ffffff08,
+      transparent 70%
+    ),
+    radial-gradient(
+      16rem circle at var(--glare-x, 50%) var(--glare-y, 0%),
+      hsl(var(--accent) / 0.06),
+      transparent 65%
+    );
+}
+
+/* The cards behind sink into the panel. */
+.deck-card::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  background: var(--mist-field);
+  opacity: var(--shade, 0);
+  pointer-events: none;
+}
+
+/* The Thought Line while a demo is set up (thought-line.tsx), with React Bits' measures: 16 px
+   type, the steps at 0.85em, a 0.65em rhythm and a hairline joining the marks. */
+.thought {
+  --thought-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --thought-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: normal;
+}
+
+.thought-head {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  white-space: nowrap;
+}
+
+.thought-glyph {
+  display: inline-flex;
+  flex: none;
+  inline-size: 1.1em;
+  block-size: 1.1em;
+  margin-inline-end: 0.2em;
+  opacity: 0.55;
+  transition: opacity 0.35s var(--thought-ease);
+}
+
+.thought-glyph svg {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.thought-label {
+  display: inline-grid;
+}
+
+.thought-text {
+  grid-area: 1 / 1;
+  inline-size: max-content;
   opacity: 0;
 }
 
-.deck-card:is([data-place="0"], [data-shuffled]) > * {
+.thought-text[data-active] {
   opacity: 1;
+}
+
+.thought-text-done[data-active] {
+  opacity: 0.8;
+}
+
+.thought-breath {
+  display: inline-block;
+}
+
+.thought-timer {
+  padding-inline: 0.48em;
+  border-radius: 0.5em;
+  background: color-mix(in srgb, currentColor 7%, transparent);
+  font-size: 0.75em;
+  line-height: 1.65;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.75;
+}
+
+.thought-timer[data-done] {
+  opacity: 0.8;
+}
+
+.thought-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65em;
+  padding: 0.75em 0 0.2em;
+  font-size: 0.85em;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+/* The marks stand in a column as wide as the star above them and the text starts where the label
+   does (the star's 0.2em margin and the head's 0.3em gap), both in the head's em, so the whole
+   line keeps one edge. */
+.thought-step {
+  display: flex;
+  align-items: center;
+  gap: calc(0.5em / 0.85);
+}
+
+.thought-mark {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  inline-size: calc(1.1em / 0.85);
+  block-size: 1em;
+  opacity: 0.8;
+}
+
+/* Solar icons set their own font size (24 px) inline; its variable hands them the step's. */
+.thought-mark svg {
+  --solar-size: 1em;
+  inline-size: 1em;
+  block-size: 1em;
+}
+
+/* A hairline runs down the marks' centre from each mark to the next, with a small gap at both
+   ends: the marks sit 0.85em apart (the 0.65em gap and the line's 0.1em leading on each side). */
+.thought-step:not(:last-child) .thought-mark::after {
+  content: "";
+  position: absolute;
+  inset-block-start: calc(100% + 0.2em);
+  inset-inline-start: calc(50% - 0.5px);
+  block-size: 0.45em;
+  inline-size: 1px;
+  background: currentColor;
+  opacity: 0.25;
+}
+
+.thought-pulse {
+  display: block;
+  inline-size: 0.4em;
+  block-size: 0.4em;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0 0.22em color-mix(in srgb, currentColor 12%, transparent);
+}
+
+.thought-step[data-state="done"] .thought-step-text {
+  opacity: 0.65;
+}
+
+/* A step not reached yet holds its place, so the line never grows. */
+.thought-step[data-state="ahead"] {
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(-0.25rem);
+}
+
+/* The wordmark filling while a demo is set up (liquid-wordmark.tsx). */
+.liquid-level {
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.liquid-wave-back {
+  translate: -64px -5px;
+}
+
+/* Stacked on a narrow screen, the column starts at the gutter, in line with the wordmark. */
+@media (width < 48rem) {
+  /* On a phone the front card takes most of the width; the cards behind peek out at the end. */
+  .deck-card {
+    left: calc(50% - var(--aside) * 1.5rem);
+    inline-size: min(26rem, 100% - 3rem);
+  }
 }
 
 @media (width >= 48rem) {
@@ -103,20 +357,31 @@
     display: flex;
     flex-direction: column;
   }
+  /* Every stage screen is centred in the column; the screens are kept close in height (the
+     checklist has eight lines, the "ready" screen three people), so a title moves little between
+     them. */
   .stage-column > .daybreak-panel {
     flex: 1;
-    padding-block: 6rem;
+    justify-content: center;
+    padding-block: 5rem;
+  }
+  .stage .daybreak-form {
+    margin-block: 0;
   }
   .stage-column > .daybreak-panel > :not(.daybreak-form) {
     display: flex;
     flex: 1;
     flex-direction: column;
+    justify-content: center;
   }
   .stage-header {
     position: absolute;
     inset: 0 0 auto;
     z-index: 1;
     padding: 2rem var(--mist-gutter);
+  }
+  .deck {
+    block-size: 100%;
   }
   .stage-showcase {
     position: sticky;
@@ -138,37 +403,93 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .deck-card {
+  .thought-step {
     transition:
-      transform 0.6s cubic-bezier(0.22, 1, 0.36, 1),
-      opacity 0.4s var(--ease-out);
+      opacity 0.2s var(--thought-ease),
+      transform 0.2s var(--thought-ease),
+      visibility 0.2s;
   }
-  .deck-card > * {
-    transition: opacity 0.3s var(--ease-out);
+  .thought-step-text {
+    transition: opacity 0.35s ease;
   }
-  .deck-card[data-shuffled] {
-    animation: deck-shuffle 0.75s cubic-bezier(0.45, 0, 0.25, 1);
+  .thought-text {
+    filter: blur(2px);
+    transition:
+      opacity 0.35s var(--thought-ease),
+      filter 0.35s var(--thought-ease);
+  }
+  .thought-text[data-active] {
+    filter: none;
+  }
+  .thought-timer {
+    transition:
+      opacity 0.35s ease,
+      transform 0.35s var(--thought-ease-in-out);
+  }
+  /* While working, the star turns and breathes and the label shimmers. */
+  .thought[data-working] .thought-glyph {
+    animation:
+      thought-turn 3.2s linear infinite,
+      thought-breathe 1.6s var(--thought-ease-in-out) infinite;
+  }
+  .thought[data-working] .thought-breath {
+    background: linear-gradient(
+        100deg,
+        color-mix(in srgb, currentColor 64%, transparent) 30%,
+        currentColor 50%,
+        color-mix(in srgb, currentColor 64%, transparent) 70%
+      )
+      125% 0 / 250% 100%;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: thought-shimmer 1.8s linear infinite;
+  }
+  .thought-pulse {
+    animation: thought-pulse 1.6s var(--thought-ease-in-out) infinite;
+  }
+  .liquid-wave-front {
+    animation: liquid-drift 2.4s linear infinite;
+  }
+  .liquid-wave-back {
+    animation: liquid-drift 3.8s linear infinite reverse;
   }
 }
 
-/* The front card is drawn aside, then slides in behind the others. */
-@keyframes deck-shuffle {
-  0% {
-    z-index: 4;
-    opacity: 1;
-    transform: none;
-  }
-  45% {
-    z-index: 4;
-    opacity: 1;
-    transform: translateX(calc(var(--aside) * 48%)) rotate(calc(var(--aside) * 5deg));
-  }
-  46% {
-    z-index: 0;
-  }
+@keyframes thought-breathe {
+  0%,
   100% {
-    z-index: 0;
+    opacity: 0.55;
+  }
+  50% {
     opacity: 1;
-    transform: translateY(-2.75rem) scale(0.88);
+  }
+}
+
+@keyframes thought-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes thought-turn {
+  to {
+    rotate: 1turn;
+  }
+}
+
+@keyframes thought-shimmer {
+  to {
+    background-position: -125% 0;
+  }
+}
+
+/* One wavelength (liquid-wordmark.tsx), so the loop has no seam. */
+@keyframes liquid-drift {
+  to {
+    transform: translateX(-186px);
   }
 }

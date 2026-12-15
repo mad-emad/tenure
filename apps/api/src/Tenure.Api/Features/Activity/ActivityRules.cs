@@ -1,10 +1,15 @@
 using System.Text.Json;
+using Tenure.Api.Common.Contracts;
 
 namespace Tenure.Api.Features.Activity;
 
 public sealed record AuditChangeItem(string Field, string? From, string? To, bool Sensitive);
 
-public sealed record SignInDayCount(DateOnly Date, int Count);
+/// <summary>
+/// A day of the sign-in window: its sign-ins, how many people were absent, and whether it was a
+/// Holiday or a Weekend for most people.
+/// </summary>
+public sealed record SignInDayCount(DateOnly Date, int Count, int Absent, DayOff? DayOff);
 
 public sealed record SignInActivityResponse(int Total, IReadOnlyList<SignInDayCount> Days);
 
@@ -110,12 +115,14 @@ public static class ActivityRules
 
     /// <summary>
     /// Counts sign-ins per organization-local calendar day over the 7-day window
-    /// <c>today - 6 .. today</c> inclusive (DASH-16).
+    /// <c>today - 6 .. today</c> inclusive (DASH-16), beside each day's absences and whether it was a
+    /// Holiday or a Weekend.
     /// </summary>
     public static SignInActivityResponse SummarizeSignIns(
         IEnumerable<DateTimeOffset> instants,
         DateOnly today,
-        Func<DateTimeOffset, DateOnly> toLocalDate
+        Func<DateTimeOffset, DateOnly> toLocalDate,
+        IReadOnlyDictionary<DateOnly, OrgDay> attendance
     )
     {
         var firstDay = today.AddDays(-(SignInWindowDays - 1));
@@ -135,7 +142,9 @@ public static class ActivityRules
         var total = 0;
         for (var i = 0; i < SignInWindowDays; i++)
         {
-            days[i] = new SignInDayCount(firstDay.AddDays(i), counts[i]);
+            var date = firstDay.AddDays(i);
+            var day = attendance.GetValueOrDefault(date);
+            days[i] = new SignInDayCount(date, counts[i], day?.Absent ?? 0, day?.DayOff);
             total += counts[i];
         }
 
