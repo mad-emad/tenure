@@ -43,7 +43,7 @@ function checkStagedSizes() {
     staged.push({ blob: fields[index].split(" ")[3], file: fields[index + 1] });
   }
   if (staged.length === 0) return;
-  const sizes = capture("git cat-file --batch-check=%(objectsize)", {
+  const sizes = capture('git cat-file "--batch-check=%(objectsize)"', {
     input: `${staged.map(({ blob }) => blob).join("\n")}\n`,
   }).split("\n");
   const large = staged
