@@ -160,3 +160,23 @@ export function awayDays(entries: LeaveCalendarEntry[], today: string, days = 7)
     .toSorted(([a], [b]) => a.localeCompare(b))
     .map(([date, people]) => ({ date, people }));
 }
+
+/** More dots than this stop reading as people; a larger head count is shared out over them. */
+const mostDots = 100;
+
+/**
+ * The head count as dots, each the index of its bucket, in the buckets' order: one per person up
+ * to 100 people, and a share of 100 beyond.
+ */
+export function headCountDots(counts: number[]): number[] {
+  const total = counts.reduce((sum, count) => sum + count, 0);
+  const length = Math.min(total, mostDots);
+  return Array.from({ length }, (_, index) => {
+    const at = ((index + 0.5) / length) * total;
+    let end = 0;
+    return counts.findIndex((count) => {
+      end += count;
+      return at < end;
+    });
+  });
+}

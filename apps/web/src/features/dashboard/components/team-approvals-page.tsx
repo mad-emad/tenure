@@ -72,10 +72,7 @@ export function TeamApprovalsPage() {
   const waiting = useListTeamWaiting(table.params);
   return (
     <Page>
-      <PageHeader
-        title="Approvals"
-        description="Your direct reports' requests waiting for your decision, oldest first."
-      />
+      <PageHeader title="Approvals" />
       <DataTable
         columns={columns}
         query={waiting}

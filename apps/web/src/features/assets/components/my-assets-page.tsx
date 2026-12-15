@@ -135,10 +135,7 @@ export function MyAssetsPage() {
 
   return (
     <Page>
-      <PageHeader
-        title="My assets"
-        description="Equipment and company property currently assigned to you."
-      />
+      <PageHeader title="My assets" />
       <DataTable
         columns={columns}
         query={query}

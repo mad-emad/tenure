@@ -80,7 +80,7 @@ function PeopleCards({ data }: { data: GetDashboardResponse }) {
           rows={data.newHires.map((row) => ({
             key: row.person.id,
             person: row.person,
-            trailing: <DateText value={row.date} />,
+            trailing: <DateText value={row.date} show="short" />,
           }))}
         />
       </SectionCard>
@@ -97,7 +97,7 @@ function PeopleCards({ data }: { data: GetDashboardResponse }) {
             person: row.person,
             trailing: (
               <span className="flex flex-col items-end">
-                <DateText value={row.date} />
+                <DateText value={row.date} show="short" />
                 {row.endReason === null ? null : (
                   <span className="text-xs">{endReasons[row.endReason]}</span>
                 )}
@@ -113,7 +113,7 @@ function PeopleCards({ data }: { data: GetDashboardResponse }) {
           rows={data.birthdays.map((row) => ({
             key: row.person.id,
             person: row.person,
-            trailing: <DateText value={row.date} />,
+            trailing: <DateText value={row.date} show="short" />,
           }))}
         />
       </SectionCard>
@@ -126,7 +126,7 @@ function PeopleCards({ data }: { data: GetDashboardResponse }) {
             person: row.person,
             trailing: (
               <span className="flex flex-col items-end">
-                <DateText value={row.date} />
+                <DateText value={row.date} show="short" />
                 <span className="text-xs">{formatCount(row.years, "year", "years")}</span>
               </span>
             ),

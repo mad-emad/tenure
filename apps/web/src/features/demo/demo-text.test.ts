@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
   addressLimitText,
-  countsLine,
   deletionLine,
   durationText,
   firstName,
@@ -55,16 +54,6 @@ describe("deletionLine", () => {
   it("gives minutes when the hours are not whole", () => {
     expect(deletionLine("2027-03-10T13:12:00Z", now, "UTC")).toBe(
       "It will be deleted at 13:12 (in 30 min).",
-    );
-  });
-});
-
-describe("countsLine", () => {
-  it("joins the four counts", () => {
-    expect(
-      countsLine({ people: 56, departments: 6, waitingForDecision: 14, attendanceDays: 2214 }),
-    ).toBe(
-      "56 people · 6 departments · 14 requests waiting for a decision · 2,214 days of attendance",
     );
   });
 });

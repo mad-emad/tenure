@@ -74,7 +74,7 @@ export function TeamAttendancePage() {
 
   return (
     <Page>
-      <PageHeader title="Team attendance" description="Your direct reports' days. Read-only." />
+      <PageHeader title="Team attendance" />
       <div className="flex flex-col gap-6">
         <DataTable
           columns={columns}

@@ -11,6 +11,7 @@ import { SuitcaseIcon } from "@solar-icons/react/linear/suitcase";
 import Link from "next/link";
 import { EmptyState } from "@/components/shared/empty-state";
 import { DateText, Duration } from "@/components/shared/format";
+import { TagDot } from "@/components/shared/tag-dot";
 import { UserCell } from "@/components/shared/user-cell";
 import { useListAnnouncements } from "@/lib/api/generated/announcements/announcements";
 import { useGetMyShift } from "@/lib/api/generated/attendance/attendance";
@@ -59,7 +60,10 @@ export function BalancesCard() {
                 key={row.policy.id}
                 className="flex items-baseline justify-between gap-4 py-2 text-sm"
               >
-                <dt className="min-w-0 truncate">{row.policy.name}</dt>
+                <dt className="flex min-w-0 items-center gap-2">
+                  <TagDot color={row.policy.color} />
+                  <span className="truncate">{row.policy.name}</span>
+                </dt>
                 <dd className="font-medium">
                   <Duration days={row.figures?.availableNow ?? 0} />
                 </dd>
@@ -72,7 +76,7 @@ export function BalancesCard() {
   );
 }
 
-// My requests (DASH-22): the latest 5 waiting items, the count, and each module's list. Until
+// My requests (DASH-22): the latest 5 waiting items, the count and, past 5, each module's list. Until
 // the home has loaded, the title stands and its count and rows are placeholders.
 export function MyRequestsCard({ home }: { home: GetMyHomeResponse | undefined }) {
   const arrived = useArrived(home === undefined);
@@ -114,7 +118,8 @@ export function MyRequestsCard({ home }: { home: GetMyHomeResponse | undefined }
           ))}
         </RowList>
       )}
-      {home.myRequestCounts.length === 0 ? null : (
+      {/* Where the rest are, once the rows above no longer hold them all. */}
+      {home.myRequestsTotal <= home.myRequests.length ? null : (
         <ul aria-label="Waiting by kind" className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
           {home.myRequestCounts.map((count) => (
             <li key={count.kind}>
@@ -188,7 +193,7 @@ export function HolidaysCard({ today }: { today: string | undefined }) {
               >
                 <dt className="min-w-0 truncate">{holiday.name}</dt>
                 <dd className="text-muted-foreground">
-                  <DateText value={holiday.date} />
+                  <DateText value={holiday.date} show="short" />
                 </dd>
               </div>
             ))}

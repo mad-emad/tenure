@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "./daybreak.css";
+@import "./stage.css";
 
 /* Design tokens of 10-interface.md section 2. Values are HSL triplets, exposed to Tailwind as
    hsl(var(--name)) (UI-03). The contrast test reads the two blocks below (UI-05). */

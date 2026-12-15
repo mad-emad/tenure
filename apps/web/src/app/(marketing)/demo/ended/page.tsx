@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { DemoEndedPage } from "@/features/demo/components/demo-ended-page";
-import { DemoStage } from "@/features/demo/components/demo-stage";
 import { getInstance } from "@/lib/session/get-instance";
 
 export const metadata: Metadata = { title: "This demo has ended" };
@@ -12,9 +11,5 @@ export default async function DemoEndedRoute() {
   if (!instance.demoEnabled) {
     notFound();
   }
-  return (
-    <DemoStage>
-      <DemoEndedPage lifetimeHours={instance.demoLifetimeHours} />
-    </DemoStage>
-  );
+  return <DemoEndedPage lifetimeHours={instance.demoLifetimeHours} />;
 }

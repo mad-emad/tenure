@@ -20,6 +20,7 @@ const demo = (overrides: Partial<GetDemoResponse> = {}): GetDemoResponse => ({
       jobTitle: "Head of People",
       accountKind: "admin",
       summary: "",
+      pictureUrl: null,
     },
     {
       person: "teamLead",
@@ -27,6 +28,7 @@ const demo = (overrides: Partial<GetDemoResponse> = {}): GetDemoResponse => ({
       jobTitle: "Engineering Lead, Platform",
       accountKind: "employee",
       summary: "",
+      pictureUrl: null,
     },
     {
       person: "contributor",
@@ -34,6 +36,7 @@ const demo = (overrides: Partial<GetDemoResponse> = {}): GetDemoResponse => ({
       jobTitle: "Software Engineer, Platform",
       accountKind: "employee",
       summary: "",
+      pictureUrl: null,
     },
   ],
   ...overrides,

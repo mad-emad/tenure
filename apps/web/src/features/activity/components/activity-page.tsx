@@ -75,7 +75,7 @@ export function ActivityPage() {
   const query = useListActivity({ ...table.params });
   return (
     <Page>
-      <PageHeader title="Audit trail" description="Review changes across the organization." />
+      <PageHeader title="Audit trail" />
       <DataTable
         columns={columns}
         table={table}

@@ -193,7 +193,6 @@ export function PayStructureView({ structure }: { structure: PayStructureRespons
 
       <SectionCard
         title="Salary components"
-        description="Earnings, deductions and benefits attached to this pay structure."
         action={
           canEdit ? (
             <Button onClick={() => setDialog({ kind: "add" })}>

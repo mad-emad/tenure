@@ -85,11 +85,7 @@ export function MyLoansPage() {
 
   return (
     <Page>
-      <PageHeader
-        title="My loans"
-        description="Your loan requests and their current status."
-        actions={requestButton}
-      />
+      <PageHeader title="My loans" actions={requestButton} />
       <div className="flex flex-col gap-4">
         <Tabs
           label="Status"

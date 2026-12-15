@@ -122,7 +122,19 @@ public sealed class DemoStoryTests(DemoApi demo) : IClassFixture<DemoApi>
         var (_, second) = await demo.StartAsync();
 
         Assert.Equal(first.Counts, second.Counts);
-        Assert.Equal(first.People, second.People);
+        // The same people and words; each demo holds its own copy of their pictures.
+        Assert.Equal(
+            first.People.Select(p => p with { PictureUrl = null }),
+            second.People.Select(p => p with { PictureUrl = null })
+        );
+        Assert.Equal(
+            6,
+            first
+                .People.Concat(second.People)
+                .Select(p => p.PictureUrl)
+                .Distinct(StringComparer.Ordinal)
+                .Count()
+        );
         Assert.Equal(14, first.Counts.WaitingForDecision);
     }
 

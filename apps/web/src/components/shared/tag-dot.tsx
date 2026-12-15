@@ -35,6 +35,18 @@ export const tagBackgrounds: Record<TagColor, string> = {
   pink: "bg-tag-pink",
 };
 
+/** The colour as the text colour, for a mark drawn with `currentColor` in an SVG. */
+export const tagMarks: Record<TagColor, string> = {
+  red: "text-tag-red",
+  orange: "text-tag-orange",
+  amber: "text-tag-amber",
+  emerald: "text-tag-emerald",
+  cyan: "text-tag-cyan",
+  blue: "text-tag-blue",
+  violet: "text-tag-violet",
+  pink: "text-tag-pink",
+};
+
 // The colour mark of a shift, policy, category or asset type (UI-07): an 8 px dot, or a 3 px bar
 // at the start edge of a row or calendar cell. Decorative: the name is always written beside it.
 export function TagDot({

@@ -7,6 +7,7 @@ import {
   greeting,
   longDate,
   requestHref,
+  headCountDots,
   requestListHref,
   teamDayText,
   upcomingHolidays,
@@ -110,6 +111,20 @@ describe("awayDays (DASH-33)", () => {
       { date: "2027-03-10", people: [{ id: "Ari", name: "Ari", portion: "Afternoon" }] },
       { date: "2027-03-12", people: [{ id: "Bo", name: "Bo", portion: "Full day" }] },
       { date: "2027-03-16", people: [{ id: "Ed", name: "Ed", portion: "Morning" }] },
+    ]);
+  });
+});
+
+describe("headCountDots", () => {
+  it("draws one dot per person in the order of the buckets", () => {
+    expect(headCountDots([3, 0, 2])).toEqual([0, 0, 0, 2, 2]);
+    expect(headCountDots([0, 0, 0])).toEqual([]);
+  });
+
+  it("shares 100 dots out over a larger head count", () => {
+    const dots = headCountDots([450, 40, 10]);
+    expect([0, 1, 2].map((bucket) => dots.filter((dot) => dot === bucket).length)).toEqual([
+      90, 8, 2,
     ]);
   });
 });

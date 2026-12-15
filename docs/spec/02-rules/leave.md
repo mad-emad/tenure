@@ -161,7 +161,7 @@ Worked example (LEAVE-62, monthly accrual). "Flex days": paid, 18 days a year, `
 
 | ID | Requirement |
 |---|---|
-| LEAVE-80 | **My leave** (self): the balance of every paid policy the person is in scope of (LEAVE-34), with its history; their requests, newest first, with status; the request form with the server preview (LEAVE-44). |
+| LEAVE-80 | **My leave** (self): the balance of every paid policy the person is in scope of (LEAVE-34), with its history; their requests, newest first, with status; their approved and waiting leave over the year, with the holidays of their shift; the request form with the server preview (LEAVE-44). |
 | LEAVE-81 | **My team** (manager of the person): Waiting requests of direct reports to decide; the team calendar of Approved leave days (Waiting days shown as such) by date; each report's balances. |
 | LEAVE-82 | **Organization** (Admin): every request, filterable by status, policy, company, department, person and date range, paged and sorted on the server (X-20; default sort: first leave day descending); each person's balances and adjustments; policy management. |
 | LEAVE-83 | "Who is away" on a date means people with an Approved leave day of cost greater than zero on that date; a half day shows as "morning" or "afternoon". |

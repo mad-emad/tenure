@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   LeaveLedgerKind,
@@ -101,7 +101,7 @@ const unpaidPolicy: LeavePolicyBalance = {
 afterEach(cleanup);
 
 describe("LeaveBalances", () => {
-  it("renders paid figures, carry-forward cap, unpaid notice and disambiguated adjust button", () => {
+  it("shows what is left of a paid policy only, with a named adjust button", () => {
     const onAdjust = vi.fn();
     render(
       <QueryClientProvider client={new QueryClient()}>
@@ -110,12 +110,31 @@ describe("LeaveBalances", () => {
         </SessionProvider>
       </QueryClientProvider>,
     );
-    expect(screen.getByText(/resets each January/i).textContent).toContain(
-      "up to 5 days carry forward",
-    );
-    expect(screen.getByText(/This policy has no balance to track/i)).toBeTruthy();
+    expect(screen.getByText("18").parentElement?.textContent).toBe("18 days available");
+    expect(screen.queryByText("Unpaid leave")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Adjust balance for Annual leave" }));
     expect(onAdjust).toHaveBeenCalledWith(paidPolicy);
+  });
+
+  it("keeps the whole sum, the entitlement and the history behind Details", () => {
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <SessionProvider session={session}>
+          <LeaveBalances policies={[paidPolicy]} />
+        </SessionProvider>
+      </QueryClientProvider>,
+    );
+    expect(screen.queryByText("Carried forward")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Details of Annual leave" }));
+
+    const dialog = screen.getByRole("dialog", { name: "Annual leave" });
+    expect(dialog.textContent).toContain("Resets each January (up to 5 days carry forward).");
+    expect(within(dialog).getByText("Carried forward").nextElementSibling?.textContent).toBe(
+      "5 days",
+    );
+    // A part that is zero and only explains itself is left out.
+    expect(within(dialog).queryByText("Adjusted")).toBeNull();
+    expect(within(dialog).getByText("Grant")).toBeTruthy();
   });
 
   it("renders an empty state when no policies apply", () => {

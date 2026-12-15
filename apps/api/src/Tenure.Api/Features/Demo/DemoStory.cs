@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Tenure.Api.Common.Files;
 using Tenure.Api.Common.Persistence;
 using Tenure.Api.Features.Attendance.Domain;
 using Tenure.Api.Features.Compensation.Domain;
@@ -27,7 +28,8 @@ public sealed record DemoPersonCard(
     string Name,
     string JobTitle,
     AccountKind AccountKind,
-    string Summary
+    string Summary,
+    string? PictureUrl
 );
 
 /// <summary>The counts of the "ready" screen, read from the rows (DEMO-10).</summary>
@@ -107,6 +109,12 @@ public static class DemoStory
                 employee.Name,
                 employee.JobTitle,
                 account.Kind,
+                PictureFileId = db.Set<StoredFile>()
+                    .Where(f =>
+                        f.OwnerKind == FileOwnerKind.EmployeePicture && f.OwnerId == employee.Id
+                    )
+                    .Select(f => (Guid?)f.Id)
+                    .FirstOrDefault(),
             }
         )
             .AsNoTracking()
@@ -117,7 +125,14 @@ public static class DemoStory
             .. Summaries.Select(s =>
             {
                 var row = rows[IdOf(organization, s.Key)];
-                return new DemoPersonCard(s.Key, row.Name, row.JobTitle, row.Kind, s.Summary);
+                return new DemoPersonCard(
+                    s.Key,
+                    row.Name,
+                    row.JobTitle,
+                    row.Kind,
+                    s.Summary,
+                    row.PictureFileId is { } file ? $"/api/v1/files/{file}" : null
+                );
             }),
         ];
     }

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { DemoStage } from "@/features/demo/components/demo-stage";
 import { DemoPage } from "@/features/demo/components/demo-page";
 import { getInstance } from "@/lib/session/get-instance";
 
@@ -12,9 +11,5 @@ export default async function DemoRoute() {
   if (!instance.demoEnabled) {
     notFound();
   }
-  return (
-    <DemoStage>
-      <DemoPage lifetimeHours={instance.demoLifetimeHours} />
-    </DemoStage>
-  );
+  return <DemoPage lifetimeHours={instance.demoLifetimeHours} />;
 }

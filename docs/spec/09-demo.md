@@ -31,7 +31,7 @@ The demo is not a separate product or deployment. A hosted demo is an ordinary d
 | 3 | The provisioning screen's checklist starts advancing. | The page sends `POST /api/v1/demo` with body `{ "timeZone": "<browser zone>" }` and header `Idempotency-Key: <uuid>`, a random UUID created once per tab and kept in `sessionStorage` until a demo is ready. | request sent at once |
 | 4 | Checklist lines tick on a client timer (2.2). The last line stays in progress until the server answers. | Runs the checks and the provisioning transaction (2.3). | server: 95th percentile at or under 3 s with two provisionings running at once on the hosted server |
 | 5 | After 8 s with no answer, a line appears: "Still working — this can take a few more seconds." After 20 s, the client stops waiting and shows "This is taking longer than it should." with a "Try again" button. | "Try again" resends the same request with the same idempotency key. If the first request finished in the meantime, the server returns that organization instead of creating a second one. | bounded at 20 s on the client; the server aborts the transaction at 20 s |
-| 6 | The "ready" screen (2.4) with three cards, one per demo person. | Nothing until a card is chosen. The session cookie set in step 4 already belongs to the HR Admin. | waits for the visitor |
+| 6 | The "ready" screen (2.4) with the three demo people. | Nothing until "Enter as ‹name›" is clicked. The session cookie set in step 4 already belongs to the HR Admin. | waits for the visitor |
 | 7 | The chosen person's home page with the demo bar on top. | Choosing the HR Admin only navigates. Choosing either other person calls `POST /api/v1/demo/switch` (section 4) and then navigates. | under 300 ms |
 
 | ID | Requirement |
@@ -46,8 +46,8 @@ The demo is not a separate product or deployment. A hosted demo is an ordinary d
 
 Content, top to bottom:
 
-- The text wordmark "Tenure" and the line "Setting up a private workspace for you".
-- The checklist. Each line names what is being created, with the real counts from the fixed dataset:
+- The heading "Setting up your workspace", on the stage of [10-interface.md](10-interface.md) UI-76.
+- The checklist, as a bar in nine parts with the line in work under it. Each line names what is being created, with the real counts from the fixed dataset:
   1. Creating Northstar Labs: 2 companies, 6 departments
   2. Hiring 56 people with managers and reporting lines
   3. Setting up 2 shifts and 10 public holidays
@@ -57,7 +57,6 @@ Content, top to bottom:
   7. Assigning 70 assets and filing 110 documents
   8. Opening 5 hiring cases and 4 exits
   9. Posting 8 announcements and 30 praise messages
-- Under the checklist: "This workspace is yours alone. No sign-up. It is deleted after 4 hours." (the number is `demoLifetimeHours`).
 
 | ID | Requirement |
 |---|---|
@@ -79,7 +78,7 @@ In this order:
 
 | ID | Requirement |
 |---|---|
-| DEMO-10 | The `201` body is `{ "expiresAt": "<UTC instant>", "people": [ { "person": "hrAdmin", "name", "jobTitle", "accountKind", "summary" }, … three entries in the order HR Admin, team lead, contributor ], "counts": { "people": 56, "departments": 6, "waitingForDecision": <int>, "attendanceDays": <int> } }`. `waitingForDecision` and `attendanceDays` are counted from the rows actually inserted. Enum values use the wire format of [05-architecture.md](05-architecture.md). |
+| DEMO-10 | The `201` body is `{ "expiresAt": "<UTC instant>", "people": [ { "person": "hrAdmin", "name", "jobTitle", "accountKind", "summary", "pictureUrl" }, … three entries in the order HR Admin, team lead, contributor ], "counts": { "people": 56, "departments": 6, "waitingForDecision": <int>, "attendanceDays": <int> } }`. `waitingForDecision` and `attendanceDays` are counted from the rows actually inserted. Enum values use the wire format of [05-architecture.md](05-architecture.md). |
 | DEMO-11 | Provisioning inserts in bulk, one save per stage, with change tracking off. It hashes no password: no seeded user has a password (SEED-11). It writes no file: every seeded attachment points at a built-in sample file ([08-self-hosting.md](08-self-hosting.md), HOST-66). |
 | DEMO-12 | Provisioning runs without an Organization in the request context and so uses the explicit system scope that [04-security.md](04-security.md) allows only in allow-listed places; every row it writes carries the new Organization's id. |
 | DEMO-13 | The provisioning time is measured on the hosted server, with two provisionings running at once, before launch. If the 95th percentile is above 3 s, the attendance history is shortened first (60 to 40 days, changing checklist line 4 and the constants of DEMO-08); a binary bulk copy is the next step only if that is not enough. |
@@ -88,11 +87,10 @@ In this order:
 ### 2.4 The "ready" screen
 
 - Heading "Your workspace is ready".
-- One line with the counts from the response, for example "56 people · 6 departments · 14 requests waiting for a decision · 2,214 days of attendance". `waitingForDecision` counts waiting leave requests, attendance corrections, expense claims, loans, documents to verify and resignations (3 + 2 + 4 + 1 + 3 + 1 = 14).
 - "It will be deleted at 16:42 (in 4 hours)." The time is the expiry in the visitor's local time.
-- Three cards side by side (stacked on a phone), in this order, each with the person's initials avatar, name, job title, account kind, one sentence, and a button:
+- The three people as one choice: under the line "Choose who to enter as.", a radio group of three rows, each with the person's picture, name and job title, in this order. The HR Admin is chosen first. Under the group, one button, "Enter as ‹first name›":
 
-| Card | Name and title | Account | Sentence | Button |
+| Row | Name and title | Account | Sentence (`summary`, in the response only) | Button |
 |---|---|---|---|---|
 | 1 | Amara Okafor, Head of People | Admin, with compensation permission | "Sees the whole company: every approval waiting, everyone's pay, people, policies and settings. Mateo's conference expense is waiting for her." | Enter as Amara |
 | 2 | Mateo Fernández, Engineering Lead, Platform | Employee with a team of 4 | "Runs the Platform team. Lina's leave request and attendance correction are waiting for him." | Enter as Mateo |
@@ -100,8 +98,8 @@ In this order:
 
 | ID | Requirement |
 |---|---|
-| DEMO-15 | The cards' names, titles and sentences come from the `people` array of the response or of `GET /api/v1/demo`, never from hard-coded client text, so the server's dataset is the single source. |
-| DEMO-16 | Opening `/demo` with a live demo session shows this screen again, with an extra line "You are currently viewing as ‹name›." and the same three buttons. |
+| DEMO-15 | The people's names, titles and pictures (`pictureUrl`) come from the `people` array of the response or of `GET /api/v1/demo`, never from hard-coded client text, so the server's dataset is the single source. |
+| DEMO-16 | Opening `/demo` with a live demo session shows this screen again, with that person already chosen. |
 
 ## 3. The three demo people
 
@@ -577,7 +575,7 @@ Every error code and status in this chapter is an entry of the catalogue in [05-
 
 ## 9. The landing page
 
-The landing page's design is done later and is not specified. Only its behaviour is fixed.
+The landing page stands on the same stage as the demo pages ([10-interface.md](10-interface.md) UI-76): a heading, one sentence on what the product covers, "Try demo", and "No sign-up. Deleted after ‹n› hours."
 
 | ID | Requirement |
 |---|---|

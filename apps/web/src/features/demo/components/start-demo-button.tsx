@@ -13,6 +13,7 @@ export function StartDemoButton({ children }: { children: string }) {
   const router = useRouter();
   return (
     <Button
+      className="stage-action"
       onClick={() => {
         requestStart("start");
         router.push(routes.demo);

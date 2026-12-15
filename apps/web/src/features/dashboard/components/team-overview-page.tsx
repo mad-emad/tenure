@@ -37,7 +37,7 @@ export function TeamOverviewPage() {
   const { today, members } = overview.data;
   return (
     <Page>
-      <PageHeader title="Team" description="Your direct reports today." />
+      <PageHeader title="Team" />
       <CardGrid>
         <SectionCard
           title="Today"
@@ -93,11 +93,7 @@ function WaitingCount() {
     <StatCard
       caption="Waiting for you"
       value={waiting.data?.total ?? "–"}
-      trend={
-        waiting.isError
-          ? "The count could not be loaded."
-          : "Requests from your direct reports, oldest first"
-      }
+      trend={waiting.isError ? "The count could not be loaded." : undefined}
       link={{ href: routes.team.approvals, label: "Approvals" }}
     />
   );

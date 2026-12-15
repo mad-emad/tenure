@@ -1,4 +1,4 @@
-import type { DemoCounts, DemoPersonKey } from "@/lib/api/generated/model";
+import type { DemoPersonKey } from "@/lib/api/generated/model";
 
 // The words of the demo pages and bar (09-demo.md §2.4, §4.3, §7), as pure functions of the data.
 
@@ -59,17 +59,6 @@ export function deletionLine(expiresAt: string, now: Date, timeZone?: string): s
       ? `${hours} ${hours === 1 ? "hour" : "hours"}`
       : durationText(minutes);
   return `It will be deleted at ${at} (in ${span}).`;
-}
-
-/** "56 people · 6 departments · 14 requests waiting for a decision · 2,214 days of attendance". */
-export function countsLine(counts: DemoCounts): string {
-  const number = new Intl.NumberFormat("en-US");
-  return [
-    `${number.format(counts.people)} people`,
-    `${number.format(counts.departments)} departments`,
-    `${number.format(counts.waitingForDecision)} requests waiting for a decision`,
-    `${number.format(counts.attendanceDays)} days of attendance`,
-  ].join(" · ");
 }
 
 /** The address limit's page (DEMO-50); the API's detail says how long to wait. */

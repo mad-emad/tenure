@@ -32353,7 +32353,8 @@
 "name",
 "jobTitle",
 "accountKind",
-"summary"
+"summary",
+"pictureUrl"
 ],
 "type": "object",
 "properties": {
@@ -32371,6 +32372,12 @@
 },
 "summary": {
 "type": "string"
+},
+"pictureUrl": {
+"type": [
+"null",
+"string"
+]
 }
 },
 "additionalProperties": false,

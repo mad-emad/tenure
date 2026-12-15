@@ -40,7 +40,7 @@ export function WaitingDecisionsCard({ waiting }: { waiting: GetDashboardWaiting
     <SectionCard
       title="Waiting decisions"
       icon={HourglassIcon}
-      action={<span className="text-sm text-muted-foreground tabular-nums">{total} in all</span>}
+      action={<span className="text-sm text-muted-foreground tabular-nums">{total}</span>}
     >
       <RowList>
         {rows.map((row) => (

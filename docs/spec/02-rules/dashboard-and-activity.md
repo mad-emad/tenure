@@ -35,7 +35,7 @@ The employee home is the first page of the Me area. Everyone has it, Admins incl
 |---|---|
 | DASH-20 | **Today.** The check-in card for the signed-in person: today's state, the check-in or check-out action and today's hours, as specified in [attendance.md](attendance.md). |
 | DASH-21 | **Leave balances.** The person's available balance for each leave policy that applies to them, as computed in [leave.md](leave.md), with a link to request leave. |
-| DASH-22 | **My requests.** The person's own items that are waiting: leave requests, attendance corrections, expense requests and loans in `Waiting`, a resignation in `Waiting`, and documents in `Waiting`; the latest 5, with a count and a link to each module's list. |
+| DASH-22 | **My requests.** The person's own items that are waiting: leave requests, attendance corrections, expense requests and loans in `Waiting`, a resignation in `Waiting`, and documents in `Waiting`; the latest 5, with a count and, when more than 5 wait, a link to each module's list. |
 | DASH-23 | **Announcements.** The 3 newest announcements the person can see (ANN-04), with a link to the feed. |
 | DASH-24 | **Upcoming holidays.** The next 3 holiday dates, from today on, of the holiday sets linked to the person's current shift ([shifts-and-holidays.md](shifts-and-holidays.md)), with each holiday's name. |
 | DASH-25 | **Waiting for you** (only for a person with direct reports): the number of their direct reports' requests they can decide now, linking to My team. **Feedback requests** (only for a person who is the feedback provider of a candidate task not yet Passed or Failed): the number of such tasks, linking to the list (HIRE-13). |

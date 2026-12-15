@@ -128,7 +128,6 @@ function ForYou({ home }: { home: GetMyHomeResponse }) {
           href={routes.team.approvals}
           count={home.waitingForYou}
           title="Waiting for you"
-          text="Your direct reports' requests you can decide now"
         />
       )}
       {home.feedbackRequests === 0 ? null : (
@@ -136,7 +135,6 @@ function ForYou({ home }: { home: GetMyHomeResponse }) {
           href={routes.feedbackRequests}
           count={home.feedbackRequests}
           title="Feedback requests"
-          text="Candidate tasks waiting for your feedback"
         />
       )}
     </section>
@@ -149,10 +147,7 @@ function ForYouSkeleton() {
     <div aria-hidden className="flex flex-col gap-2 lg:col-span-2 xl:col-span-1">
       <div className="flex items-center gap-3 rounded-xl bg-card p-2.5 pe-4">
         <Skeleton className="size-10 shrink-0" />
-        <span className="flex min-w-0 flex-1 flex-col">
-          <LineSkeleton className="w-28" />
-          <LineSkeleton size="xs" className="w-3/4" />
-        </span>
+        <LineSkeleton className="w-28" />
       </div>
     </div>
   );
@@ -160,26 +155,13 @@ function ForYouSkeleton() {
 
 // One row: the count in a tile, what it is, and a chevron. The tile sits 10 px inside the
 // 20 px card, so its radius is 10 px (`rounded-md`), concentric with the card (UI-13).
-function ActionRow({
-  href,
-  count,
-  title,
-  text,
-}: {
-  href: Route;
-  count: number;
-  title: string;
-  text: string;
-}) {
+function ActionRow({ href, count, title }: { href: Route; count: number; title: string }) {
   return (
     <CardLink href={href} className="flex-row items-center gap-3 p-2.5 pe-4">
       <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-background text-base font-semibold tabular-nums">
         {count}
       </span>
-      <span className="flex min-w-0 flex-1 flex-col">
-        <span className="text-sm font-medium">{title}</span>
-        <span className="truncate text-xs text-muted-foreground">{text}</span>
-      </span>
+      <span className="min-w-0 flex-1 truncate text-sm font-medium">{title}</span>
       <AltArrowRightIcon
         aria-hidden
         className="size-4 shrink-0 text-muted-foreground rtl:rotate-180"

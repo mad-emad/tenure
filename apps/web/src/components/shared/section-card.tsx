@@ -79,8 +79,8 @@ export function CardSection({ label, children }: { label: string; children: Reac
 // The one titled card (10-interface.md section 5, UI-54): an `h2` title row, an optional
 // description under it, the content, and the link to the full screen it summarizes. Pages,
 // dashboards, the home and every rail build their cards from it. A card may lead its title with
-// the icon of what it holds, in a 28 px tile on the page's colour: a mark to find the card by,
-// so it is decorative and hidden from accessibility APIs (UI-17).
+// the icon of what it holds, 20 px: a mark to find the card by, so it
+// is decorative and hidden from accessibility APIs (UI-17).
 export function SectionCard({
   title,
   icon: Icon,
@@ -106,23 +106,11 @@ export function SectionCard({
   return (
     <Card className={className}>
       <div className="flex flex-col gap-1">
-        {/* One row whether or not there is an action, so titles line up across cards: 24 px
-            tall, or 28 px beside an icon tile. */}
-        <div
-          className={cn(
-            "flex items-center justify-between gap-2",
-            Icon === undefined ? "min-h-6" : "min-h-7",
-          )}
-        >
-          <div className="flex min-w-0 items-center gap-2.5">
-            {Icon === undefined ? null : (
-              <span
-                aria-hidden
-                className="flex size-7 shrink-0 items-center justify-center rounded-md bg-background text-muted-foreground"
-              >
-                <Icon className="size-4" />
-              </span>
-            )}
+        {/* One row, at least 24 px tall with or without an icon or an action, so titles line up
+            across cards. */}
+        <div className="flex min-h-6 items-center justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-2">
+            {Icon === undefined ? null : <Icon aria-hidden className="size-5 shrink-0" />}
             <h2 className="min-w-0 text-base font-semibold">{title}</h2>
           </div>
           {action}

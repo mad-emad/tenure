@@ -11,6 +11,7 @@ export type ChartColor =
   | "chart-6"
   | "chart-7"
   | "chart-8"
+  | "foreground"
   | "success"
   | "warning"
   | "danger"

@@ -45,7 +45,6 @@ export function TeamCalendarPage() {
     <Page>
       <PageHeader
         title="Team calendar"
-        description="Your direct reports' leave and holidays."
         actions={
           <div className="flex items-center gap-1">
             <IconButton label="Previous month" variant="outline" onClick={() => move(-1)}>

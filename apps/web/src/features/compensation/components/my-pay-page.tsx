@@ -48,10 +48,7 @@ export function MyPayPage() {
   return (
     <Page>
       <div data-print="hide">
-        <PageHeader
-          title="My pay"
-          description="Your current pay structure and this month's payslip preview."
-        />
+        <PageHeader title="My pay" />
       </div>
       <Tabs label="Pay views" tabs={viewTabs} value={view} onValueChange={setView}>
         <TabsContent value="preview">

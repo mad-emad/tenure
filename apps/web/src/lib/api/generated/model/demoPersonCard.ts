@@ -16,4 +16,6 @@ export interface DemoPersonCard {
   jobTitle: string;
   accountKind: AccountKind;
   summary: string;
+  /** @nullable */
+  pictureUrl: string | null;
 }
