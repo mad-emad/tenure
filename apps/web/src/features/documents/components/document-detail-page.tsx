@@ -29,7 +29,7 @@ import { routes } from "@/lib/routes";
 import { useSession } from "@/lib/session/session-provider";
 import { rejectSchema } from "../schemas";
 import { useInvalidateDocuments } from "../hooks/use-invalidate-documents";
-import { Expiry } from "./documents-profile-tab";
+import { Expiry } from "./upload-dialog";
 
 function useActions(doc: GetEmployeeDocumentResponse) {
   const [dialog, setDialog] = useState<"verify" | "reject" | "delete" | null>(null);

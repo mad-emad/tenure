@@ -1,27 +1,31 @@
 "use client";
 
-import { SendSquareIcon } from "@solar-icons/react/linear/send-square";
 import { TrashBinTrashIcon } from "@solar-icons/react/linear/trash-bin-trash";
 import { ReplyIcon } from "@solar-icons/react/linear/reply";
 import { PenIcon } from "@solar-icons/react/linear/pen";
-import { CloseIcon } from "@solar-icons/react/linear/close";
 import { ChatRoundLineIcon } from "@solar-icons/react/linear/chat-round-line";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { HeartIcon } from "@solar-icons/react/linear/heart";
+import { MenuDotsIcon } from "@solar-icons/react/linear/menu-dots";
+import Link from "next/link";
 import type { Route } from "next";
 import { type ReactNode, useState } from "react";
-import { useForm } from "react-hook-form";
-import { z } from "zod";
 import { Button } from "@/components/ui/button";
-import { applyProblemDetails } from "@/lib/api/problem";
-import { cn } from "@/lib/utils";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { linkClasses } from "@/components/ui/focus";
+import { IconButton } from "@/components/ui/icon-button";
+import { Avatar } from "./avatar";
+import { CommentComposer } from "./comment-composer";
 import { type ThreadComment, type ThreadOrder, replyParentOf, threadOf } from "./comment-thread";
 import { ConfirmDialog } from "./confirm-dialog";
-import { Field, FormError } from "./field";
 import { DateText } from "./format";
-import { MentionInput, MentionText } from "./mention-input";
+import { LikeButton } from "./like-button";
+import { MentionText } from "./mention-input";
 import type { PersonOption } from "./person-picker";
-import { UserCell, type UserCellPerson } from "./user-cell";
+import type { UserCellPerson } from "./user-cell";
 
 export type CommentItem = ThreadComment & {
   author: UserCellPerson;
@@ -48,6 +52,8 @@ export type CommentsProps = {
   onEdit: (id: string, body: string) => Promise<unknown>;
   onDelete: (id: string) => Promise<unknown>;
   onLike?: (id: string) => void;
+  /** Opens the list of people who liked a comment (ANN-13). */
+  onShowLikes?: (id: string) => void;
   /** The more-comments button of a paged thread (ANN-14). */
   more?: { onLoad: () => void; loading: boolean };
   /** False for a list without replies, such as a person's record comments (PPL-70). */
@@ -56,83 +62,49 @@ export type CommentsProps = {
   order?: ThreadOrder;
 };
 
-const bodySchema = z.object({
-  body: z.string().trim().min(1, "Write a comment.").max(2000, "Keep it to 2,000 characters."),
-});
-type BodyValues = z.infer<typeof bodySchema>;
+type Mode = { kind: "edit" | "reply"; id: string } | null;
 
-function Composer({
-  label,
-  submitLabel,
-  initial = "",
-  props,
-  onSubmit,
-  onCancel,
+// The comment's own actions behind one quiet menu, so a thread reads as words, not as buttons.
+function OwnActions({
+  comment,
+  setMode,
+  onDelete,
 }: {
-  label: string;
-  submitLabel: string;
-  initial?: string;
-  props: CommentsProps;
-  onSubmit: (body: string) => Promise<unknown>;
-  onCancel?: () => void;
+  comment: CommentItem;
+  setMode: (mode: Mode) => void;
+  onDelete: (comment: CommentItem) => void;
 }) {
-  const form = useForm<BodyValues>({
-    resolver: zodResolver(bodySchema),
-    defaultValues: { body: initial },
-  });
-  async function submit(values: BodyValues) {
-    try {
-      await onSubmit(values.body);
-      form.reset({ body: "" });
-      onCancel?.();
-    } catch (error) {
-      applyProblemDetails(form, error);
-    }
+  if (!comment.can.edit && !comment.can.delete) {
+    return null;
   }
   return (
-    <form
-      noValidate
-      className="flex flex-col gap-2"
-      onSubmit={(event) => void form.handleSubmit(submit)(event)}
-    >
-      <Field
-        variant="custom"
-        control={form.control}
-        name="body"
-        label={label}
-        render={(field, control) => (
-          <MentionInput
-            {...control}
-            value={field.value}
-            onChange={field.onChange}
-            onBlur={field.onBlur}
-            names={props.names}
-            people={props.mentions.people}
-            onSearch={props.mentions.onSearch}
-            maxLength={2000}
-            rows={2}
-          />
-        )}
-      />
-      <FormError message={form.formState.errors.root?.["server"]?.message} />
-      <div className="flex justify-end gap-2">
-        {onCancel === undefined ? null : (
-          <Button variant="ghost" onClick={onCancel}>
-            <CloseIcon aria-hidden />
-            Cancel
-          </Button>
-        )}
-        <Button type="submit" pending={form.formState.isSubmitting}>
-          <SendSquareIcon aria-hidden />
-          {submitLabel}
-        </Button>
-      </div>
-    </form>
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <IconButton label="Comment actions" tooltip={false}>
+          <MenuDotsIcon aria-hidden />
+        </IconButton>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start">
+        {comment.can.edit ? (
+          <DropdownMenuItem onSelect={() => setMode({ kind: "edit", id: comment.id })}>
+            <PenIcon aria-hidden />
+            Edit
+          </DropdownMenuItem>
+        ) : null}
+        {comment.can.delete ? (
+          <DropdownMenuItem destructive onSelect={() => onDelete(comment)}>
+            <TrashBinTrashIcon aria-hidden />
+            Delete
+          </DropdownMenuItem>
+        ) : null}
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 
-type Mode = { kind: "edit" | "reply"; id: string } | null;
-
+// One comment: the picture, then the name with the time beside it, the words, and one row of
+// quiet icons under them (like, reply, the author's own actions). The row starts 10 px before
+// the words, so its first icon, 20 px inside a 40 px button, stands on the words' edge.
 function CommentView({
   comment,
   props,
@@ -144,53 +116,51 @@ function CommentView({
   setMode: (mode: Mode) => void;
   onDelete: (comment: CommentItem) => void;
 }) {
+  const { likes } = comment;
+  const { onLike, onShowLikes } = props;
   return (
-    <article id={`comment-${comment.id}`} className="flex scroll-mt-20 flex-col gap-1">
-      <div className="flex flex-wrap items-center gap-2">
-        <UserCell person={comment.author} href={comment.authorHref} size="sm" />
-        <span className="text-xs text-muted-foreground">
-          <DateText value={comment.createdAt} show="relative" />
-          {comment.editedAt === null ? null : " · Edited"}
-        </span>
-      </div>
-      <MentionText text={comment.body} names={props.names} />
-      {comment.attachments}
-      <div className="-ms-2 flex flex-wrap items-center gap-1" data-print="hide">
-        {comment.likes === undefined || props.onLike === undefined ? null : (
-          <Button
-            variant="ghost"
-            aria-pressed={comment.likes.liked}
-            onClick={() => props.onLike?.(comment.id)}
-          >
-            <HeartIcon
-              aria-hidden
-              className={cn(comment.likes.liked && "fill-current text-primary")}
+    <article id={`comment-${comment.id}`} className="flex min-w-0 scroll-mt-20 gap-3">
+      <Avatar
+        name={comment.author.displayName}
+        pictureUrl={comment.author.pictureUrl}
+        size={32}
+        decorative
+      />
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 text-sm">
+          {comment.authorHref === undefined ? (
+            <span className="font-medium">{comment.author.displayName}</span>
+          ) : (
+            <Link href={comment.authorHref} className={linkClasses}>
+              {comment.author.displayName}
+            </Link>
+          )}
+          <span className="text-xs text-muted-foreground">
+            <DateText value={comment.createdAt} show="relative" />
+            {comment.editedAt === null ? null : " · Edited"}
+          </span>
+        </div>
+        <MentionText text={comment.body} names={props.names} />
+        {comment.attachments}
+        <div className="-ms-2.5 flex flex-wrap items-center" data-print="hide">
+          {likes === undefined || onLike === undefined ? null : (
+            <LikeButton
+              liked={likes.liked}
+              count={likes.count}
+              onToggle={() => onLike(comment.id)}
+              onShowLikes={onShowLikes === undefined ? undefined : () => onShowLikes(comment.id)}
             />
-            Like
-            <span className="tabular-nums">{comment.likes.count}</span>
-          </Button>
-        )}
-        {props.canComment && props.replies !== false ? (
-          <Button
-            variant="ghost"
-            onClick={() => setMode({ kind: "reply", id: replyParentOf(comment) })}
-          >
-            <ReplyIcon aria-hidden />
-            Reply
-          </Button>
-        ) : null}
-        {comment.can.edit ? (
-          <Button variant="ghost" onClick={() => setMode({ kind: "edit", id: comment.id })}>
-            <PenIcon aria-hidden />
-            Edit
-          </Button>
-        ) : null}
-        {comment.can.delete ? (
-          <Button variant="ghost" onClick={() => onDelete(comment)}>
-            <TrashBinTrashIcon aria-hidden />
-            Delete
-          </Button>
-        ) : null}
+          )}
+          {props.canComment && props.replies !== false ? (
+            <IconButton
+              label="Reply"
+              onClick={() => setMode({ kind: "reply", id: replyParentOf(comment) })}
+            >
+              <ReplyIcon aria-hidden className="size-5 rtl:-scale-x-100" />
+            </IconButton>
+          ) : null}
+          <OwnActions comment={comment} setMode={setMode} onDelete={onDelete} />
+        </div>
       </div>
     </article>
   );
@@ -206,11 +176,12 @@ function Entry(props: {
   const { comment, all, mode, setMode } = props;
   if (mode?.kind === "edit" && mode.id === comment.id) {
     return (
-      <Composer
+      <CommentComposer
         label="Edit comment"
         submitLabel="Save"
         initial={comment.body}
-        props={all}
+        names={all.names}
+        mentions={all.mentions}
         onSubmit={(body) => all.onEdit(comment.id, body)}
         onCancel={() => setMode(null)}
       />
@@ -229,10 +200,11 @@ export function Comments(props: CommentsProps) {
   );
   const order = props.order ?? "oldestFirst";
   const composer = props.canComment ? (
-    <Composer
+    <CommentComposer
       label="Add a comment"
       submitLabel="Comment"
-      props={props}
+      names={props.names}
+      mentions={props.mentions}
       onSubmit={(body) => props.onAdd(body, null)}
     />
   ) : null;
@@ -241,19 +213,20 @@ export function Comments(props: CommentsProps) {
       {order === "newestFirst" ? composer : null}
       <ul className="flex flex-col gap-4">
         {threadOf(props.comments, order).map(({ comment, replies }) => (
-          <li key={comment.id} className="flex flex-col gap-3">
+          <li key={comment.id} className="flex flex-col gap-2">
             {entry(comment)}
             {replies.length === 0 && !(mode?.kind === "reply" && mode.id === comment.id) ? null : (
-              <ul className="ms-4 flex flex-col gap-3 border-s ps-4">
+              <ul className="ms-4 flex flex-col gap-2 border-s ps-6">
                 {replies.map((reply) => (
                   <li key={reply.id}>{entry(reply)}</li>
                 ))}
                 {mode?.kind === "reply" && mode.id === comment.id ? (
                   <li>
-                    <Composer
+                    <CommentComposer
                       label={`Reply to ${comment.author.displayName}`}
                       submitLabel="Reply"
-                      props={props}
+                      names={props.names}
+                      mentions={props.mentions}
                       onSubmit={(body) => props.onAdd(body, comment.id)}
                       onCancel={() => setMode(null)}
                     />

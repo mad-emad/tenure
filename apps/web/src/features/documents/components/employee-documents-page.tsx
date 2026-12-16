@@ -23,7 +23,7 @@ import {
   type ListEmployeeDocumentsItem as Item,
 } from "@/lib/api/generated/model";
 import { routes } from "@/lib/routes";
-import { UploadDialog } from "./documents-profile-tab";
+import { UploadDialog } from "./upload-dialog";
 
 const labels = {
   waiting: "Waiting verification",

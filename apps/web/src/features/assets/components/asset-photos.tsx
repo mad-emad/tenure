@@ -1,7 +1,7 @@
 "use client";
 
 import { GalleryIcon } from "@solar-icons/react/linear/gallery";
-import { TrashBinMinimalisticIcon } from "@solar-icons/react/linear/trash-bin-minimalistic";
+import { TrashBinTrashIcon } from "@solar-icons/react/linear/trash-bin-trash";
 import { useState } from "react";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -53,7 +53,7 @@ function PhotoGrid({
               aria-label={`Remove photo ${photo.fileName}`}
               onClick={() => onDelete(photo)}
             >
-              <TrashBinMinimalisticIcon aria-hidden className="size-4" />
+              <TrashBinTrashIcon aria-hidden className="size-4" />
               Remove
             </Button>
           </div>

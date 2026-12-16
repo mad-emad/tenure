@@ -1,6 +1,6 @@
 "use client";
 
-import { AddCircleIcon } from "@solar-icons/react/linear/add-circle";
+import { AddIcon } from "@solar-icons/react/linear/add";
 import { TagIcon } from "@solar-icons/react/linear/tag";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
@@ -129,7 +129,7 @@ function ExpenseForm({
         disabled={items.fields.length >= 50}
         onClick={() => items.append(blankItem)}
       >
-        <AddCircleIcon aria-hidden />
+        <AddIcon aria-hidden />
         Add item
       </Button>
       <FormError message={form.formState.errors.root?.["server"]?.message} />

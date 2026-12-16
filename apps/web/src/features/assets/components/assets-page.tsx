@@ -2,7 +2,7 @@
 
 import { LaptopMinimalisticIcon } from "@solar-icons/react/linear/laptop-minimalistic";
 import { AddIcon } from "@solar-icons/react/linear/add";
-import { TrashBinMinimalisticIcon } from "@solar-icons/react/linear/trash-bin-minimalistic";
+import { TrashBinTrashIcon } from "@solar-icons/react/linear/trash-bin-trash";
 import { useState } from "react";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table/data-table";
@@ -227,7 +227,7 @@ export function AssetsPage() {
           onChange: setSelectedIds,
           bulkActions: (
             <Button variant="destructive" onClick={() => setBulkOpen(true)}>
-              <TrashBinMinimalisticIcon aria-hidden />
+              <TrashBinTrashIcon aria-hidden />
               Delete selected ({selectedIds.length})
             </Button>
           ),

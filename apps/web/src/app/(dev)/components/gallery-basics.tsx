@@ -3,10 +3,9 @@
 import { StarIcon } from "@solar-icons/react/linear/star";
 import { DisketteIcon } from "@solar-icons/react/linear/diskette";
 import { DangerTriangleIcon } from "@solar-icons/react/linear/danger-triangle";
-import { CheckCircleIcon } from "@solar-icons/react/linear/check-circle";
-import { AddCircleIcon } from "@solar-icons/react/linear/add-circle";
+import { CheckIcon } from "@solar-icons/react/linear/check";
 import { AddIcon } from "@solar-icons/react/linear/add";
-import { TrashBinMinimalisticIcon } from "@solar-icons/react/linear/trash-bin-minimalistic";
+import { TrashBinTrashIcon } from "@solar-icons/react/linear/trash-bin-trash";
 import { Avatar } from "@/components/shared/avatar";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
@@ -46,7 +45,7 @@ function ButtonsAndBadges() {
           <AddIcon aria-hidden />
         </IconButton>
         <IconButton label="Delete" variant="destructive">
-          <TrashBinMinimalisticIcon aria-hidden />
+          <TrashBinTrashIcon aria-hidden />
         </IconButton>
       </div>
       <div className="flex flex-wrap items-center gap-2">
@@ -54,7 +53,7 @@ function ButtonsAndBadges() {
         <Badge variant="secondary">Annual leave</Badge>
         <Badge variant="outline">Outline</Badge>
         <Button variant="outline" onClick={() => notify.success("Department saved.")}>
-          <CheckCircleIcon aria-hidden />
+          <CheckIcon aria-hidden />
           Success toast
         </Button>
         <Button
@@ -115,7 +114,7 @@ function CardsAndStates() {
           title="No departments yet."
           action={
             <Button>
-              <AddCircleIcon aria-hidden />
+              <AddIcon aria-hidden />
               Add department
             </Button>
           }

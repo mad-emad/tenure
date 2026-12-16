@@ -1,6 +1,6 @@
 "use client";
 
-import { AddCircleIcon } from "@solar-icons/react/linear/add-circle";
+import { AddIcon } from "@solar-icons/react/linear/add";
 import { DocumentTextIcon } from "@solar-icons/react/linear/document-text";
 import Link from "next/link";
 import { useState } from "react";
@@ -91,7 +91,7 @@ export function LeavePoliciesPage() {
         actions={
           <Button asChild>
             <Link href={routes.admin.leavePolicyNew}>
-              <AddCircleIcon aria-hidden />
+              <AddIcon aria-hidden />
               Add policy
             </Link>
           </Button>

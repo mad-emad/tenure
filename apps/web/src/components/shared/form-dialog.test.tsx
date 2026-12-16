@@ -43,6 +43,11 @@ function DepartmentDialog({ save }: { save: (values: Values) => Promise<void> })
 afterEach(cleanup);
 
 describe("FormDialog (UI-45, WEB-26)", () => {
+  it("opens without putting the focus in its first field", () => {
+    render(<DepartmentDialog save={vi.fn(async () => undefined)} />);
+    expect(document.activeElement).not.toBe(screen.getByRole("textbox", { name: /Name/ }));
+  });
+
   it("shows a schema error on the field without calling the server", async () => {
     const save = vi.fn(async () => undefined);
     render(<DepartmentDialog save={save} />);

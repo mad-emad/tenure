@@ -3,8 +3,10 @@
 import Link from "next/link";
 import { useCallback, useState } from "react";
 import { type CustomNodeElementProps, type RawNodeDatum, Tree } from "react-d3-tree";
+import { linkClasses } from "@/components/ui/focus";
+import { cn } from "@/lib/utils";
 import { type OrgNode, reportsText } from "./org-chart-types";
-import { UserCell } from "./user-cell";
+import { Avatar } from "./avatar";
 
 const card = { width: 240, height: 88 };
 
@@ -20,19 +22,33 @@ function index(nodes: OrgNode[], into = new Map<string, OrgNode>()): Map<string,
   return into;
 }
 
+// One person on the tree: the picture, the name, the job title, then the department and how
+// many people report to them. The whole card opens the profile through the name's link.
 function NodeCard({ node }: { node: OrgNode }) {
   const reports = reportsText(node.directReports);
+  const { displayName, pictureUrl, secondary } = node.person;
   return (
-    <div className="flex h-full flex-col justify-center gap-1 rounded-lg bg-card p-3 text-card-foreground">
-      <UserCell person={node.person} size="sm" />
-      <p className="truncate text-xs text-muted-foreground">
-        {[node.department, reports].filter((part) => part !== null).join(" · ")}
-      </p>
-      {node.href === undefined ? null : (
-        <Link href={node.href} className="sr-only focus:not-sr-only">
-          Open profile
-        </Link>
-      )}
+    <div className="relative flex h-full items-center gap-3 rounded-lg bg-background p-3 transition-colors duration-150 ease-out hover:bg-accent">
+      <Avatar name={displayName} pictureUrl={pictureUrl} size={40} decorative />
+      <div className="flex min-w-0 flex-col text-xs text-muted-foreground">
+        {node.href === undefined ? (
+          <span className="truncate text-sm font-medium text-foreground">{displayName}</span>
+        ) : (
+          <Link
+            href={node.href}
+            className={cn(
+              linkClasses,
+              "truncate text-sm text-foreground after:absolute after:inset-0",
+            )}
+          >
+            {displayName}
+          </Link>
+        )}
+        {secondary ? <span className="truncate">{secondary}</span> : null}
+        <span className="truncate">
+          {[node.department, reports].filter((part) => part !== null).join(" · ")}
+        </span>
+      </div>
     </div>
   );
 }
@@ -70,8 +86,10 @@ export function OrgChartTree({
         height={card.height}
       >
         {node === undefined ? (
-          <div className="flex h-full items-center justify-center text-sm font-semibold">
-            {organizationName}
+          <div className="flex h-full items-center justify-center">
+            <span className="max-w-full truncate rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">
+              {organizationName}
+            </span>
           </div>
         ) : (
           <NodeCard node={node} />
@@ -82,7 +100,7 @@ export function OrgChartTree({
   return (
     <div
       ref={measure}
-      className="h-canvas min-h-96 w-full overflow-hidden rounded-xl border [&_.rd3t-link]:stroke-border"
+      className="h-canvas min-h-96 w-full overflow-hidden rounded-xl bg-card [&_.rd3t-link]:stroke-border"
     >
       {width === 0 ? null : (
         <Tree

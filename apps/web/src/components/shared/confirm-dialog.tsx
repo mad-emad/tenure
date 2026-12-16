@@ -9,6 +9,7 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
+  phoneDrawer,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { problemMessage } from "@/lib/api/problem";
@@ -87,6 +88,7 @@ export function ConfirmDialog(props: ConfirmDialogProps) {
   const recordName = props.variant === "typed" ? props.recordName : null;
   const { typed, setTyped, pending, error, change, confirm } = useConfirm(props);
   const cancelRef = useRef<HTMLButtonElement>(null);
+  const fieldRef = useRef<HTMLInputElement>(null);
   const confirmable = recordName === null || typedNameMatches(typed, recordName);
   const destructive = props.destructive ?? recordName !== null;
 
@@ -98,6 +100,10 @@ export function ConfirmDialog(props: ConfirmDialogProps) {
           if (recordName === null) {
             event.preventDefault();
             cancelRef.current?.focus();
+          } else if (!phoneDrawer()) {
+            // On a phone the dialog is a drawer, and no drawer opens with the keyboard up.
+            event.preventDefault();
+            fieldRef.current?.focus();
           }
         }}
       >
@@ -110,6 +116,7 @@ export function ConfirmDialog(props: ConfirmDialogProps) {
             {(control) => (
               <Input
                 {...control}
+                ref={fieldRef}
                 autoComplete="off"
                 value={typed}
                 disabled={pending}

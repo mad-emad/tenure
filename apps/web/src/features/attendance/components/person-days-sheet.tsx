@@ -26,7 +26,7 @@ export function PersonDaysSheet({ employeeId, range, onClose }: PersonDaysSheetP
 
   return (
     <Sheet open onOpenChange={(open) => (open ? undefined : onClose())}>
-      <SheetContent className="w-full sm:max-w-3xl">
+      <SheetContent className="sm:max-w-3xl">
         <SheetHeader>
           <SheetTitle>{data?.name ?? "Attendance"}</SheetTitle>
           <SheetDescription>{data?.employeeNumber ?? "Days of the month"}</SheetDescription>

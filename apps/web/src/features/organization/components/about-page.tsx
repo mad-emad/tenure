@@ -2,7 +2,7 @@
 
 import { PenIcon } from "@solar-icons/react/linear/pen";
 import { GalleryEditIcon } from "@solar-icons/react/linear/gallery-edit";
-import { AddCircleIcon } from "@solar-icons/react/linear/add-circle";
+import { AddIcon } from "@solar-icons/react/linear/add";
 import { NotebookIcon } from "@solar-icons/react/linear/notebook";
 import { FlagIcon } from "@solar-icons/react/linear/flag";
 import { UsersGroupRoundedIcon } from "@solar-icons/react/linear/users-group-rounded";
@@ -107,7 +107,7 @@ function AboutContent({ about, canEdit }: { about: AboutResponse; canEdit: boole
   const add = (label: string, next: Editing) =>
     canEdit ? (
       <Button variant="outline" onClick={() => setEditing(next)}>
-        <AddCircleIcon aria-hidden />
+        <AddIcon aria-hidden />
         {label}
       </Button>
     ) : undefined;

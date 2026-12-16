@@ -1,28 +1,29 @@
 "use client";
 import { HandStarsIcon } from "@solar-icons/react/linear/hand-stars";
-import { FeedPagination } from "@/components/shared/feed-pagination";
-
-import { ArrowRightIcon } from "@solar-icons/react/linear/arrow-right";
 import { MedalRibbonIcon } from "@solar-icons/react/linear/medal-ribbon";
-import { TrashBinMinimalisticIcon } from "@solar-icons/react/linear/trash-bin-minimalistic";
+import { TrashBinTrashIcon } from "@solar-icons/react/linear/trash-bin-trash";
+import Link from "next/link";
 import { useState } from "react";
+import { Avatar } from "@/components/shared/avatar";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
+import { FeedPagination } from "@/components/shared/feed-pagination";
 import { DateText } from "@/components/shared/format";
 import { notify } from "@/components/shared/notify";
 import { CardSkeleton } from "@/components/shared/skeletons";
-import { UserCell } from "@/components/shared/user-cell";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { linkClasses } from "@/components/ui/focus";
 import { IconButton } from "@/components/ui/icon-button";
 import type { PraiseBadge, PraiseItem } from "@/lib/api/generated/model";
 import { useDeletePraise, useListPraise } from "@/lib/api/generated/praise/praise";
 import { problemMessage } from "@/lib/api/problem";
 import { routes } from "@/lib/routes";
+import { cn } from "@/lib/utils";
 import { praiseBadges } from "../badges";
 import { useInvalidatePraise } from "../hooks/use-invalidate-praise";
+import { BadgeMedal } from "./badge-medal";
 
 const pageSize = 10;
 
@@ -93,59 +94,47 @@ export function PraiseFeed({
   );
 }
 
+// One praise, read the way it is said out loud: who is praised and for what, the words, and who
+// said them. The badge's medal leads, so a page of praise can be scanned by colour.
 function PraiseRow({ item, onRemove }: { item: PraiseItem; onRemove: (item: PraiseItem) => void }) {
-  const meta = praiseBadges[item.badge];
-  const Icon = meta.icon;
   return (
-    <li key={item.id}>
+    <li>
       <Card>
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <UserCell
-              person={{
-                displayName: item.giverName,
-                pictureUrl: item.giverPictureUrl,
-                secondary: item.giverJobTitle,
-              }}
-              href={routes.person(item.giverId)}
-              size="sm"
-            />
-            <ArrowRightIcon
-              aria-hidden
-              className="size-4 shrink-0 text-muted-foreground rtl:rotate-180"
-            />
-            <UserCell
-              person={{
-                displayName: item.recipientName,
-                pictureUrl: item.recipientPictureUrl,
-                secondary: item.recipientJobTitle,
-              }}
-              href={routes.person(item.recipientId)}
-              size="sm"
-            />
+        <div className="flex min-w-0 items-center gap-3">
+          <BadgeMedal badge={item.badge} />
+          <div className="flex min-w-0 flex-1 flex-col text-sm">
+            <Link href={routes.person(item.recipientId)} className={cn(linkClasses, "self-start")}>
+              {item.recipientName}
+            </Link>
+            <span className="text-xs text-muted-foreground">
+              {praiseBadges[item.badge].label} · {item.recipientJobTitle}
+            </span>
           </div>
-          <div className="flex items-center gap-2">
-            <Badge variant="secondary" className="gap-1.5">
-              <Icon aria-hidden className="size-3.5" />
-              {meta.label}
-            </Badge>
-            {item.can.delete ? (
-              <IconButton
-                label={`Remove praise for ${item.recipientName}`}
-                variant="ghost"
-                onClick={() => {
-                  onRemove(item);
-                }}
-              >
-                <TrashBinMinimalisticIcon aria-hidden />
-              </IconButton>
-            ) : null}
-          </div>
+          {item.can.delete ? (
+            <IconButton
+              label={`Remove praise for ${item.recipientName}`}
+              className="-me-2.5"
+              onClick={() => {
+                onRemove(item);
+              }}
+            >
+              <TrashBinTrashIcon aria-hidden />
+            </IconButton>
+          ) : null}
         </div>
-        <p className="text-sm break-words whitespace-pre-wrap">{item.message}</p>
-        <span className="text-xs text-muted-foreground">
-          <DateText value={item.createdAt} show="relative" />
-        </span>
+        <p className="rounded-lg bg-background p-4 text-sm break-words whitespace-pre-wrap">
+          {item.message}
+        </p>
+        <div className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
+          <Avatar name={item.giverName} pictureUrl={item.giverPictureUrl} size={24} decorative />
+          <span className="min-w-0">
+            From{" "}
+            <Link href={routes.person(item.giverId)} className={cn(linkClasses, "text-foreground")}>
+              {item.giverName}
+            </Link>{" "}
+            · <DateText value={item.createdAt} show="relative" />
+          </span>
+        </div>
       </Card>
     </li>
   );

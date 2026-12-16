@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircleIcon } from "@solar-icons/react/linear/check-circle";
+import { CheckIcon } from "@solar-icons/react/linear/check";
 import { CopyIcon } from "@solar-icons/react/linear/copy";
 import { DateText } from "@/components/shared/format";
 import { notify } from "@/components/shared/notify";
@@ -69,7 +69,7 @@ export function LinkDeliveryDialog({
         </ul>
         <div className="flex justify-end">
           <Button onClick={onClose}>
-            <CheckCircleIcon aria-hidden />
+            <CheckIcon aria-hidden />
             Done
           </Button>
         </div>

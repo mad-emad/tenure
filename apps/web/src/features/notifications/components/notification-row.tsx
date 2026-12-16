@@ -1,7 +1,7 @@
 "use client";
 
 import { BellIcon } from "@solar-icons/react/linear/bell";
-import { CheckCircleIcon } from "@solar-icons/react/linear/check-circle";
+import { CheckIcon } from "@solar-icons/react/linear/check";
 import Link from "next/link";
 import { Avatar } from "@/components/shared/avatar";
 import { DateText } from "@/components/shared/format";
@@ -79,7 +79,7 @@ export function NotificationRow({
           aria-label="Mark read"
           onClick={() => void onMarkRead(item.id).catch(() => undefined)}
         >
-          <CheckCircleIcon aria-hidden className="size-4" />
+          <CheckIcon aria-hidden className="size-4" />
           <span className="hidden sm:inline">Mark read</span>
         </Button>
       ) : null}

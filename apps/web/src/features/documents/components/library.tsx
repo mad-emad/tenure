@@ -1,5 +1,5 @@
 "use client";
-import { AddCircleIcon } from "@solar-icons/react/linear/add-circle";
+import { AddIcon } from "@solar-icons/react/linear/add";
 import { FolderOpenIcon } from "@solar-icons/react/linear/folder-open";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -15,6 +15,7 @@ import { RecordAttachments } from "@/components/shared/record-attachments";
 import { Page } from "@/components/shared/page";
 import { PageHeader } from "@/components/shared/page-header";
 import { RouteTabs } from "@/components/shared/route-tabs";
+import { PageSection } from "@/components/shared/section-card";
 import { Tabs, useTabParam } from "@/components/shared/url-tabs";
 import { Button } from "@/components/ui/button";
 import {
@@ -31,7 +32,8 @@ import { useInvalidateDocuments } from "../hooks/use-invalidate-documents";
 import { librarySchema, librarySamples } from "../schemas";
 import { DeleteLibraryDocumentDialog } from "./delete-document-dialogs";
 import { DocumentFolders } from "./document-folders";
-import { DocumentsProfileTab, Expiry } from "./documents-profile-tab";
+import { DocumentsProfileTab } from "./documents-profile-tab";
+import { Expiry } from "./upload-dialog";
 import { FileChoice, useFileChoice } from "./file-choice";
 
 function LibraryForm({ item, close }: { item: Item | null; close: () => void }) {
@@ -92,9 +94,13 @@ function LibraryItem({ item, admin }: { item: Item; admin: boolean }) {
   const refresh = useInvalidateDocuments();
   const { id } = item;
   return (
-    <div className="grid gap-2 wrap-anywhere whitespace-normal">
-      <strong>{item.name}</strong>
-      {item.description ? <p>{item.description}</p> : null}
+    <div className="flex flex-col gap-2 wrap-anywhere whitespace-normal">
+      <div className="flex flex-col">
+        <span className="font-medium">{item.name}</span>
+        {item.description ? (
+          <p className="text-sm text-muted-foreground">{item.description}</p>
+        ) : null}
+      </div>
       <RecordAttachments
         files={item.files.map((file) => ({ ...file, fileName: file.name }))}
         editable={admin && item.canManage}
@@ -121,46 +127,55 @@ function Library({ admin = false }: { admin?: boolean }) {
   const query = useListOrganizationDocuments({ ...table.params });
   const [editing, setEditing] = useState<Item | null | undefined>();
   const [deleting, setDeleting] = useState<Item | null>(null);
+  const list = (
+    <DataTable
+      table={table}
+      query={query}
+      columns={columnsFor(admin)}
+      searchLabel="Search organization documents"
+      emptyState={{ icon: FolderOpenIcon, title: "No documents have been shared yet." }}
+      filters={
+        <SelectFilter
+          label="Folder"
+          allLabel="All folders"
+          options={(folders.data ?? []).map((folder) => ({
+            value: folder.id,
+            label: folder.name,
+          }))}
+          value={typeof selected === "string" ? selected : null}
+          onChange={(next) => table.setFilter("documentFolderId", next)}
+        />
+      }
+      {...(admin
+        ? {
+            rowActions: (item: Item) =>
+              item.canManage
+                ? [
+                    { label: "Edit", onSelect: () => setEditing(item) },
+                    { label: "Delete", onSelect: () => setDeleting(item) },
+                  ]
+                : [],
+          }
+        : {})}
+    />
+  );
   return (
     <>
       {admin ? (
-        <div className="flex justify-end">
-          <Button onClick={() => setEditing(null)}>
-            <AddCircleIcon aria-hidden />
-            Add document
-          </Button>
-        </div>
-      ) : null}
-      <DataTable
-        table={table}
-        query={query}
-        columns={columnsFor(admin)}
-        searchLabel="Search organization documents"
-        emptyState={{ icon: FolderOpenIcon, title: "No documents have been shared yet." }}
-        filters={
-          <SelectFilter
-            label="Folder"
-            allLabel="All folders"
-            options={(folders.data ?? []).map((folder) => ({
-              value: folder.id,
-              label: folder.name,
-            }))}
-            value={typeof selected === "string" ? selected : null}
-            onChange={(next) => table.setFilter("documentFolderId", next)}
-          />
-        }
-        {...(admin
-          ? {
-              rowActions: (item: Item) =>
-                item.canManage
-                  ? [
-                      { label: "Edit", onSelect: () => setEditing(item) },
-                      { label: "Delete", onSelect: () => setDeleting(item) },
-                    ]
-                  : [],
-            }
-          : {})}
-      />
+        <PageSection
+          title="Documents"
+          action={
+            <Button onClick={() => setEditing(null)}>
+              <AddIcon aria-hidden />
+              Add document
+            </Button>
+          }
+        >
+          {list}
+        </PageSection>
+      ) : (
+        list
+      )}
       {editing !== undefined ? (
         <LibraryForm item={editing} close={() => setEditing(undefined)} />
       ) : null}
@@ -183,15 +198,19 @@ export function MyDocumentsPage() {
   const [tab, setTab] = useTabParam("tab", "mine");
   return (
     <Page>
-      <PageHeader title="Documents" />
-      <Tabs
-        label="Documents"
-        tabs={[
-          { value: "mine", label: "My documents" },
-          { value: "organization", label: "Organization" },
-        ]}
-        value={tab}
-        onValueChange={setTab}
+      <PageHeader
+        title="Documents"
+        tabs={
+          <Tabs
+            label="Documents"
+            tabs={[
+              { value: "mine", label: "My documents" },
+              { value: "organization", label: "Organization" },
+            ]}
+            value={tab}
+            onValueChange={setTab}
+          />
+        }
       />
       {tab === "organization" ? <Library /> : <DocumentsProfileTab />}
     </Page>
@@ -206,23 +225,33 @@ function columnsFor(admin: boolean): DataTableColumn<Item>[] {
       sortKey: "name",
       cell: (item) => <LibraryItem item={item} admin={admin} />,
     },
-    { id: "folder", header: "Folder", cell: (item) => item.folderName },
     {
+      id: "folder",
+      header: "Folder",
+      card: "line",
+      cell: (item) => <span className="text-muted-foreground">{item.folderName}</span>,
+    },
+    {
+      // The date and, when it is near or past, its status in one cell: one fact, one column.
       id: "expiresOn",
       header: "Expiry",
       sortKey: "expiresOn",
-      cell: (item) => (item.expiresOn ? <DateText value={item.expiresOn} /> : "—"),
-    },
-    {
-      id: "expiry",
-      header: "Status",
-      card: "badge",
-      cell: (item) => <Expiry state={item.expiry} />,
+      card: "line",
+      cell: (item) =>
+        item.expiresOn ? (
+          <span className="flex flex-wrap items-center gap-2">
+            <DateText value={item.expiresOn} />
+            <Expiry state={item.expiry} />
+          </span>
+        ) : (
+          "—"
+        ),
     },
     {
       id: "updatedAt",
       header: "Updated",
       sortKey: "updatedAt",
+      card: "hidden",
       cell: (item) => <DateText value={item.updatedAt} />,
     },
   ];

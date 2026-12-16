@@ -1,6 +1,6 @@
 "use client";
 
-import { AddCircleIcon } from "@solar-icons/react/linear/add-circle";
+import { AddIcon } from "@solar-icons/react/linear/add";
 import Link from "next/link";
 import { Page } from "@/components/shared/page";
 import { PageHeader } from "@/components/shared/page-header";
@@ -19,7 +19,7 @@ export function ExpenseRequestsPage({ organization = false }: { organization?: b
           organization ? undefined : (
             <Button asChild>
               <Link href={routes.expenseNew}>
-                <AddCircleIcon aria-hidden />
+                <AddIcon aria-hidden />
                 New expense request
               </Link>
             </Button>

@@ -1,7 +1,7 @@
 "use client";
 import { TrashBinTrashIcon } from "@solar-icons/react/linear/trash-bin-trash";
 import { ArrowUpIcon } from "@solar-icons/react/linear/arrow-up";
-import { AddCircleIcon } from "@solar-icons/react/linear/add-circle";
+import { AddIcon } from "@solar-icons/react/linear/add";
 import { FolderIcon } from "@solar-icons/react/linear/folder";
 import { ErrorState } from "@/components/shared/error-state";
 import { CardSkeleton } from "@/components/shared/skeletons";
@@ -77,7 +77,7 @@ function CustomFields({ control }: { control: Control<z.infer<typeof typeSchema>
           append({ name: "", fieldType: "text", isMandatory: false, documentTypeFieldId: null })
         }
       >
-        <AddCircleIcon aria-hidden />
+        <AddIcon aria-hidden />
         Add field
       </Button>
     </section>
@@ -183,7 +183,7 @@ export function DocumentTypesPage() {
         tabs={<RouteTabs />}
         actions={
           <Button onClick={() => setEditing(null)}>
-            <AddCircleIcon aria-hidden />
+            <AddIcon aria-hidden />
             Add type
           </Button>
         }

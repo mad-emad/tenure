@@ -1,5 +1,5 @@
 "use client";
-import { AddCircleIcon } from "@solar-icons/react/linear/add-circle";
+import { AddIcon } from "@solar-icons/react/linear/add";
 import { CaseRoundIcon } from "@solar-icons/react/linear/case-round";
 import { useState } from "react";
 import { Page } from "@/components/shared/page";
@@ -45,7 +45,7 @@ export function HiringPage() {
         title="Hiring"
         actions={
           <Button onClick={() => setCreating(true)}>
-            <AddCircleIcon aria-hidden />
+            <AddIcon aria-hidden />
             Add candidate
           </Button>
         }
@@ -61,7 +61,7 @@ export function HiringPage() {
           title: "No candidates yet.",
           action: (
             <Button onClick={() => setCreating(true)}>
-              <AddCircleIcon aria-hidden />
+              <AddIcon aria-hidden />
               Add candidate
             </Button>
           ),

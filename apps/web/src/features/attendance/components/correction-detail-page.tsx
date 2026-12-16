@@ -2,7 +2,7 @@
 
 import { UndoLeftIcon } from "@solar-icons/react/linear/undo-left";
 import { CloseIcon } from "@solar-icons/react/linear/close";
-import { CheckCircleIcon } from "@solar-icons/react/linear/check-circle";
+import { CheckIcon } from "@solar-icons/react/linear/check";
 import { useRouter } from "next/navigation";
 import { type ReactNode, useState } from "react";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
@@ -125,7 +125,7 @@ function CorrectionActions({
       ) : null}
       {can.approve ? (
         <Button onClick={() => onSelect("approve")}>
-          <CheckCircleIcon aria-hidden />
+          <CheckIcon aria-hidden />
           Approve
         </Button>
       ) : null}

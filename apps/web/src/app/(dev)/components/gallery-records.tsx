@@ -9,7 +9,7 @@ import { useTableState } from "@/components/shared/data-table/use-table-state";
 import { DocumentDetails } from "@/components/shared/document-details";
 import { FileList } from "@/components/shared/file-upload";
 import { DateText, Duration, Money } from "@/components/shared/format";
-import { OrgChart } from "@/components/shared/org-chart";
+import { OrgChart, OrgViewToggle, useOrgView } from "@/components/shared/org-chart";
 import { PrintLayout } from "@/components/shared/print-layout";
 import { StatCard } from "@/components/shared/stat-card";
 import { Tabs } from "@/components/shared/url-tabs";
@@ -153,6 +153,16 @@ function Threads() {
   );
 }
 
+function OrgSample() {
+  const [view, setView] = useOrgView();
+  return (
+    <div className="flex flex-col gap-4">
+      <OrgViewToggle view={view} onChange={setView} className="self-end" />
+      <OrgChart roots={galleryOrg} organizationName="Northwind Studio" view={view} />
+    </div>
+  );
+}
+
 export function RecordsGallery() {
   return (
     <>
@@ -166,7 +176,7 @@ export function RecordsGallery() {
         <Threads />
       </GallerySection>
       <GallerySection title="Org chart">
-        <OrgChart roots={galleryOrg} organizationName="Northwind Studio" />
+        <OrgSample />
       </GallerySection>
       <GallerySection title="Print layout">
         <PrintLayout title="Pay preview">

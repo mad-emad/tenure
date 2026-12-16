@@ -3,7 +3,7 @@
 import { UndoLeftIcon } from "@solar-icons/react/linear/undo-left";
 import { PenIcon } from "@solar-icons/react/linear/pen";
 import { CloseIcon } from "@solar-icons/react/linear/close";
-import { CheckCircleIcon } from "@solar-icons/react/linear/check-circle";
+import { CheckIcon } from "@solar-icons/react/linear/check";
 import { Banknote2Icon } from "@solar-icons/react/linear/banknote-2";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -31,6 +31,7 @@ import { useInvalidateLoans } from "../hooks/use-invalidate-compensation";
 import { loanStatuses } from "../labels";
 import { ApproveLoanDialog, RejectLoanDialog } from "./loan-decision-dialogs";
 import { LoanFormDialog } from "./loan-form-dialog";
+import { LoanTrack } from "./loan-track";
 
 type DialogKind = "edit" | "withdraw" | "approve" | "reject" | "paidOut" | "completed" | null;
 
@@ -90,12 +91,6 @@ function detailRows(loan: LoanResponse): DetailRow[] {
       ),
     });
   }
-  if (loan.paidOutOn !== null) {
-    rows.push({ label: "Paid out on", value: <DateText value={loan.paidOutOn} /> });
-  }
-  if (loan.completedOn !== null) {
-    rows.push({ label: "Completed on", value: <DateText value={loan.completedOn} /> });
-  }
   return rows;
 }
 
@@ -129,7 +124,7 @@ function LoanActions({
       ) : null}
       {can.approve ? (
         <Button onClick={() => onSelect("approve")}>
-          <CheckCircleIcon aria-hidden />
+          <CheckIcon aria-hidden />
           Approve
         </Button>
       ) : null}
@@ -141,7 +136,7 @@ function LoanActions({
       ) : null}
       {can.markCompleted ? (
         <Button onClick={() => onSelect("completed")}>
-          <CheckCircleIcon aria-hidden />
+          <CheckIcon aria-hidden />
           Mark completed
         </Button>
       ) : null}
@@ -256,7 +251,8 @@ export function LoanDetailPage({ id }: { id: string }) {
         description={loan.employee.name}
         actions={<LoanActions loan={loan} onSelect={setDialog} />}
       />
-      <Card>
+      <Card className="gap-6">
+        <LoanTrack loan={loan} />
         <DetailList rows={detailRows(loan)} />
       </Card>
       <LoanDialogs loan={loan} dialog={dialog} onClose={() => setDialog(null)} />

@@ -1,80 +1,68 @@
 "use client";
 
-import { HandMoneyIcon } from "@solar-icons/react/linear/hand-money";
 import { AddIcon } from "@solar-icons/react/linear/add";
+import { HandMoneyIcon } from "@solar-icons/react/linear/hand-money";
 import { useState } from "react";
-import { Combobox } from "@/components/shared/combobox";
-import { DataTable, type DataTableColumn } from "@/components/shared/data-table/data-table";
 import { useTableState } from "@/components/shared/data-table/use-table-state";
-import { DateText, Money } from "@/components/shared/format";
+import { EmptyState } from "@/components/shared/empty-state";
+import { ErrorState } from "@/components/shared/error-state";
+import { FeedPagination } from "@/components/shared/feed-pagination";
+import { Money } from "@/components/shared/format";
 import { Page } from "@/components/shared/page";
 import { PageHeader } from "@/components/shared/page-header";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { Tabs } from "@/components/shared/url-tabs";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
-import {
-  useListLoanTypeOptions,
-  useListMyLoans,
-} from "@/lib/api/generated/compensation/compensation";
+import { Card, CardLink } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useListMyLoans } from "@/lib/api/generated/compensation/compensation";
 import type { LoanListItem } from "@/lib/api/generated/model";
 import { routes } from "@/lib/routes";
 import { loanStatusTabs, loanStatuses } from "../labels";
 import { LoanFormDialog } from "./loan-form-dialog";
+import { LoanTrack } from "./loan-track";
 
-const columns: DataTableColumn<LoanListItem>[] = [
-  { id: "loanType", header: "Loan type", cell: (l) => l.loanTypeName },
-  {
-    id: "status",
-    header: "Status",
-    sortKey: "status",
-    card: "badge",
-    cell: (l) => <StatusBadge status={loanStatuses[l.status]} />,
-  },
-  {
-    id: "amount",
-    header: "Amount",
-    sortKey: "amount",
-    align: "end",
-    card: "line",
-    cell: (l) => <Money amount={l.amount} />,
-  },
-  {
-    id: "submittedAt",
-    header: "Submitted",
-    sortKey: "submittedAt",
-    card: "line",
-    cell: (l) => <DateText value={l.submittedAt} />,
-  },
-  {
-    id: "paidOutOn",
-    header: "Paid out",
-    hideable: true,
-    card: "hidden",
-    cell: (l) => (l.paidOutOn === null ? "—" : <DateText value={l.paidOutOn} />),
-  },
-  {
-    id: "completedOn",
-    header: "Completed",
-    hideable: true,
-    card: "hidden",
-    cell: (l) => (l.completedOn === null ? "—" : <DateText value={l.completedOn} />),
-  },
-];
+/** One loan across on a phone and a tablet, two from `xl`, where a track still has its room. */
+const grid = "grid grid-cols-1 gap-4 xl:grid-cols-2";
 
-// The signed-in person's own loan requests (LOAN-10, LOAN-20).
+// One loan as a card that opens it: what it is and how much, its status, and how far it has come.
+function LoanCard({ loan }: { loan: LoanListItem }) {
+  return (
+    <li className="min-w-0">
+      <CardLink href={routes.loan(loan.id)} className="gap-6">
+        <div className="flex items-start justify-between gap-4">
+          <div className="flex min-w-0 flex-col gap-1">
+            <span className="truncate text-sm text-muted-foreground">{loan.loanTypeName}</span>
+            <span className="text-2xl font-semibold">
+              <Money amount={loan.amount} />
+            </span>
+          </div>
+          <StatusBadge status={loanStatuses[loan.status]} />
+        </div>
+        <LoanTrack loan={loan} />
+      </CardLink>
+    </li>
+  );
+}
+
+function CardsSkeleton() {
+  return (
+    <div aria-hidden className={grid}>
+      {["a", "b"].map((key) => (
+        <Skeleton key={key} className="h-44 rounded-xl" />
+      ))}
+    </div>
+  );
+}
+
+// The signed-in person's own loan requests (LOAN-10, LOAN-20), newest first. A person has a few
+// loans at most, so each is a card that shows its whole course and not a row of a table.
 export function MyLoansPage() {
-  const table = useTableState({
-    defaultSort: "-submittedAt",
-    filters: { status: {}, loanTypeId: {} },
-  });
-  const list = useListMyLoans(table.params);
-  const typesQuery = useListLoanTypeOptions();
+  const table = useTableState({ defaultSort: "-submittedAt", filters: { status: {} } });
+  const loans = useListMyLoans(table.params);
   const [requesting, setRequesting] = useState(false);
-
   const status = table.filters["status"];
-  const loanTypeId =
-    typeof table.filters["loanTypeId"] === "string" ? table.filters["loanTypeId"] : null;
+  const total = loans.data?.total ?? 0;
 
   const requestButton = (
     <Button onClick={() => setRequesting(true)}>
@@ -84,7 +72,7 @@ export function MyLoansPage() {
   );
 
   return (
-    <Page>
+    <Page busy={loans.isPending}>
       <PageHeader title="My loans" actions={requestButton} />
       <div className="flex flex-col gap-4">
         <Tabs
@@ -93,34 +81,38 @@ export function MyLoansPage() {
           value={typeof status === "string" ? status : "all"}
           onValueChange={(value) => table.setFilter("status", value === "all" ? null : value)}
         />
-        <DataTable
-          columns={columns}
-          query={list}
-          table={table}
-          filters={
-            <div className="flex flex-col gap-1">
-              <Label htmlFor="my-loans-type" className="sr-only">
-                Loan type
-              </Label>
-              <Combobox
-                id="my-loans-type"
-                placeholder="All loan types"
-                searchPlaceholder="Search loan types"
-                emptyText="No loan type found."
-                loading={typesQuery.isPending}
-                options={(typesQuery.data ?? []).map((t) => ({ value: t.id, label: t.name }))}
-                value={loanTypeId}
-                onChange={(value) => table.setFilter("loanTypeId", value)}
+        {loans.isPending ? (
+          <CardsSkeleton />
+        ) : loans.isError ? (
+          <ErrorState error={loans.error} onRetry={() => void loans.refetch()} />
+        ) : total === 0 ? (
+          <Card>
+            {table.narrowed ? (
+              <EmptyState
+                variant="no-results"
+                title="No loans have this status."
+                onClearFilters={table.clearFilters}
               />
-            </div>
-          }
-          emptyState={{
-            icon: HandMoneyIcon,
-            title: "You have no loan requests yet.",
-            action: requestButton,
-          }}
-          rowName={(l) => `${l.loanTypeName}, ${l.submittedAt}`}
-          rowHref={(l) => routes.loan(l.id)}
+            ) : (
+              <EmptyState
+                icon={HandMoneyIcon}
+                title="You have no loan requests yet."
+                action={requestButton}
+              />
+            )}
+          </Card>
+        ) : (
+          <ul aria-label="Loans" className={grid}>
+            {loans.data.items.map((loan) => (
+              <LoanCard key={loan.id} loan={loan} />
+            ))}
+          </ul>
+        )}
+        <FeedPagination
+          page={table.page}
+          pageSize={table.pageSize}
+          total={total}
+          onPageChange={table.setPage}
         />
       </div>
       {requesting && <LoanFormDialog onClose={() => setRequesting(false)} />}

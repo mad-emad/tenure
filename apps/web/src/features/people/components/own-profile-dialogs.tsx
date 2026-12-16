@@ -1,7 +1,7 @@
 "use client";
 
 import { GalleryRemoveIcon } from "@solar-icons/react/linear/gallery-remove";
-import { CheckCircleIcon } from "@solar-icons/react/linear/check-circle";
+import { CheckIcon } from "@solar-icons/react/linear/check";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -156,7 +156,7 @@ export function PictureDialog({
             </Button>
           )}
           <Button variant="outline" onClick={onClose}>
-            <CheckCircleIcon aria-hidden />
+            <CheckIcon aria-hidden />
             Done
           </Button>
         </div>

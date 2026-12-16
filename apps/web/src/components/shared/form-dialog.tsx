@@ -83,7 +83,8 @@ export function FormDialog<TIn extends FieldValues, TOut>(
 }
 
 /**
- * A short form that edits one row while the list stays visible (UI-45); full screen below `sm`.
+ * A short form that edits one row while the list stays visible (UI-45); a bottom drawer below
+ * `sm`, like every dialog on a phone.
  * @public
  */
 export function FormSheet<TIn extends FieldValues, TOut>(props: FormContainerProps<TIn, TOut>) {

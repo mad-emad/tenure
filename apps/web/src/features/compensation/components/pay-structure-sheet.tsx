@@ -42,7 +42,7 @@ export function PayStructureSheet({ employeeId, onClose }: PayStructureSheetProp
 
   return (
     <Sheet open onOpenChange={(open) => (open ? undefined : onClose())}>
-      <SheetContent className="w-full sm:max-w-3xl">
+      <SheetContent className="sm:max-w-3xl">
         <SheetHeader>
           <div className="flex flex-wrap items-center justify-between gap-2 pe-8">
             <div className="flex flex-col gap-1">

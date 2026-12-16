@@ -1,6 +1,6 @@
 "use client";
 import { TrashBinTrashIcon } from "@solar-icons/react/linear/trash-bin-trash";
-import { SendSquareIcon } from "@solar-icons/react/linear/send-square";
+import { MapArrowRightIcon } from "@solar-icons/react/linear/map-arrow-right";
 import { PenIcon } from "@solar-icons/react/linear/pen";
 import { DocumentAddIcon } from "@solar-icons/react/linear/document-add";
 import { ClipboardCheckIcon } from "@solar-icons/react/linear/clipboard-check";
@@ -164,7 +164,7 @@ function Actions({
       ) : null}
       {can.release ? (
         <Button onClick={() => setDialog("release")}>
-          <SendSquareIcon aria-hidden />
+          <MapArrowRightIcon aria-hidden className="rtl:rotate-180" />
           Release offer
         </Button>
       ) : null}

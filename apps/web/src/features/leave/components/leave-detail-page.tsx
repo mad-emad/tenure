@@ -1,7 +1,7 @@
 "use client";
 
 import { CloseIcon } from "@solar-icons/react/linear/close";
-import { CheckCircleIcon } from "@solar-icons/react/linear/check-circle";
+import { CheckIcon } from "@solar-icons/react/linear/check";
 import { CalendarXIcon } from "@solar-icons/react/linear/calendar-x";
 import Link from "next/link";
 import { type ReactNode, useState } from "react";
@@ -164,7 +164,7 @@ export function LeaveDetailPage({ id }: { id: string }) {
             )}
             {request.can.approve && (
               <Button onClick={() => setAction("approve")}>
-                <CheckCircleIcon aria-hidden />
+                <CheckIcon aria-hidden />
                 Approve
               </Button>
             )}

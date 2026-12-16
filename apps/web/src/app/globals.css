@@ -188,6 +188,54 @@
   --shadow-overlay: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
   /* The default dialog's width from `md` (UI-15), named so no component writes pixels. */
   --container-dialog: 46.25rem;
+
+  /* A like's answer to the press: the heart dips and springs back past its size while a ring
+     leaves it, and a figure that changed steps in from the side it grew from. Transform and
+     opacity only (UI-18); used under `motion-safe:`. */
+  --animate-heart-pop: heart-pop 450ms var(--ease-out);
+  --animate-heart-ring: heart-ring 500ms var(--ease-out) both;
+  --animate-step-up: step-up 200ms var(--ease-out);
+  --animate-step-down: step-down 200ms var(--ease-out);
+
+  @keyframes heart-pop {
+    0% {
+      transform: scale(1);
+    }
+    25% {
+      transform: scale(0.72);
+    }
+    60% {
+      transform: scale(1.22);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+
+  @keyframes heart-ring {
+    0% {
+      opacity: 0.6;
+      transform: scale(0.5);
+    }
+    100% {
+      opacity: 0;
+      transform: scale(2);
+    }
+  }
+
+  @keyframes step-up {
+    from {
+      opacity: 0;
+      transform: translateY(60%);
+    }
+  }
+
+  @keyframes step-down {
+    from {
+      opacity: 0;
+      transform: translateY(-60%);
+    }
+  }
 }
 
 @theme inline {

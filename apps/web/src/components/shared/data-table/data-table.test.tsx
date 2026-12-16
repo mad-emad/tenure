@@ -181,6 +181,11 @@ describe("DataTable states (UI-42)", () => {
 });
 
 describe("DataTable layouts (UI-40, UI-57)", () => {
+  it("offers no column menu for a table of a few columns", () => {
+    renderTable(listQuery(page2));
+    expect(screen.queryByRole("button", { name: "Columns" })).toBeNull();
+  });
+
   it("renders table markup with a link on the primary cell and a labelled action menu", () => {
     renderTable(listQuery(page2));
     const table = screen.getByRole("table");

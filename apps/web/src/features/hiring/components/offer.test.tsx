@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { CandidateDetailResponse, JobOfferResponse } from "@/lib/api/generated/model";
 import { ApiError } from "@/lib/api/problem";
+import { TooltipProvider } from "@/components/ui/tooltip";
 import { Offer, releaseRefusal } from "./offer";
 
 const release = vi.fn();
@@ -83,14 +84,22 @@ const invalidDate = new ApiError(400, {
 
 describe("Offer (HIRE-23, X-43, UI-28)", () => {
   it("explains why a draft cannot be released instead of offering Release", () => {
-    render(<Offer candidate={candidateWith({ release: false })} />);
+    render(
+      <TooltipProvider>
+        <Offer candidate={candidateWith({ release: false })} />
+      </TooltipProvider>,
+    );
     expect(screen.queryByRole("button", { name: "Release offer" })).toBeNull();
     expect(screen.getByText(/To release this offer, its validity date must be today/)).toBeTruthy();
   });
 
   it("names the candidate and shows which date stopped a release", async () => {
     release.mockRejectedValueOnce(invalidDate);
-    render(<Offer candidate={candidateWith()} />);
+    render(
+      <TooltipProvider>
+        <Offer candidate={candidateWith()} />
+      </TooltipProvider>,
+    );
 
     await userEvent.click(screen.getByRole("button", { name: "Release offer" }));
     const dialog = screen.getByRole("dialog", { name: "Release the offer to Sebastián Herrera?" });
@@ -106,7 +115,11 @@ describe("Offer (HIRE-23, X-43, UI-28)", () => {
     detach.mockRejectedValueOnce(
       new ApiError(409, { status: 409, code: "common.state_changed", title: "Changed." }),
     );
-    render(<Offer candidate={candidateWith()} />);
+    render(
+      <TooltipProvider>
+        <Offer candidate={candidateWith()} />
+      </TooltipProvider>,
+    );
 
     await userEvent.click(screen.getByRole("button", { name: "Remove offer.pdf" }));
     const dialog = screen.getByRole("dialog", { name: "Remove offer.pdf?" });

@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircleIcon } from "@solar-icons/react/linear/check-circle";
+import { CheckIcon } from "@solar-icons/react/linear/check";
 import { Login2Icon } from "@solar-icons/react/linear/login-2";
 import { useId, useState } from "react";
 import { notify } from "@/components/shared/notify";
@@ -45,7 +45,7 @@ function PersonRadio({
           {person.jobTitle}
         </span>
       </span>
-      {checked ? <CheckCircleIcon aria-hidden className="size-5 shrink-0" /> : null}
+      {checked ? <CheckIcon aria-hidden className="size-5 shrink-0" /> : null}
     </label>
   );
 }

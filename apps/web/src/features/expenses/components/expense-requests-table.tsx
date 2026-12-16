@@ -1,9 +1,9 @@
 "use client";
 
 import { BillListIcon } from "@solar-icons/react/linear/bill-list";
-import { useId, useState } from "react";
+import { useState } from "react";
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table/data-table";
-import { SelectFilter } from "@/components/shared/data-table/select-filter";
+import { FilterFrame, SelectFilter } from "@/components/shared/data-table/select-filter";
 import { useTableState } from "@/components/shared/data-table/use-table-state";
 import { DatePicker } from "@/components/shared/date-fields";
 import { DateText, Money } from "@/components/shared/format";
@@ -18,6 +18,7 @@ import {
 } from "@/lib/api/generated/expenses/expenses";
 import { type ExpenseRequestListItem, ExpenseRequestStatus } from "@/lib/api/generated/model";
 import { routes } from "@/lib/routes";
+import { ExpenseFigures } from "./expense-figures";
 
 const columns: DataTableColumn<ExpenseRequestListItem>[] = [
   {
@@ -40,6 +41,29 @@ const columns: DataTableColumn<ExpenseRequestListItem>[] = [
     ),
   },
   {
+    id: "categories",
+    header: "Categories",
+    card: "hidden",
+    cell: (row) => (
+      <span className="text-muted-foreground">
+        {row.categories.map((category) => category.name).join(", ")}
+      </span>
+    ),
+  },
+  {
+    id: "submitted",
+    header: "Submitted",
+    sortKey: "submittedAt",
+    card: "line",
+    cell: (row) => <DateText value={row.submittedOn} />,
+  },
+  {
+    id: "paid",
+    header: "Paid on",
+    card: "hidden",
+    cell: (row) => (row.paidOn ? <DateText value={row.paidOn} /> : "—"),
+  },
+  {
     id: "status",
     header: "Status",
     sortKey: "status",
@@ -54,24 +78,6 @@ const columns: DataTableColumn<ExpenseRequestListItem>[] = [
     card: "line",
     cell: (row) => <Money amount={row.total} />,
   },
-  {
-    id: "submitted",
-    header: "Submitted",
-    sortKey: "submittedAt",
-    cell: (row) => <DateText value={row.submittedOn} />,
-  },
-  {
-    id: "categories",
-    header: "Categories",
-    hideable: true,
-    cell: (row) => row.categories.map((category) => category.name).join(", "),
-  },
-  {
-    id: "paid",
-    header: "Paid on",
-    hideable: true,
-    cell: (row) => (row.paidOn ? <DateText value={row.paidOn} /> : "—"),
-  },
 ];
 
 const ownColumns = columns.filter((column) => column.id !== "employee");
@@ -85,7 +91,6 @@ function filterValue(table: Table, name: string) {
 }
 
 function PersonFilter({ table, scope }: { table: Table; scope: "team" | "organization" }) {
-  const labelId = useId();
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState<PersonOption | null>(null);
   const params = { q: search, pageSize: 15 };
@@ -99,22 +104,24 @@ function PersonFilter({ table, scope }: { table: Table; scope: "team" | "organiz
   }));
   const id = filterValue(table, "employeeId");
   return (
-    <div className="grid gap-2 text-sm">
-      <span id={labelId}>Person</span>
-      <PersonPicker
-        aria-labelledby={labelId}
-        value={
-          selected?.id === id ? selected : (options.find((person) => person.id === id) ?? null)
-        }
-        people={options}
-        loading={people.isPending}
-        onSearch={setSearch}
-        onChange={(person) => {
-          setSelected(person);
-          table.setFilter("employeeId", person?.id ?? null);
-        }}
-      />
-    </div>
+    <FilterFrame label="Person">
+      {(control) => (
+        <PersonPicker
+          {...control}
+          placeholder="Anyone"
+          value={
+            selected?.id === id ? selected : (options.find((person) => person.id === id) ?? null)
+          }
+          people={options}
+          loading={people.isPending}
+          onSearch={setSearch}
+          onChange={(person) => {
+            setSelected(person);
+            table.setFilter("employeeId", person?.id ?? null);
+          }}
+        />
+      )}
+    </FilterFrame>
   );
 }
 
@@ -129,7 +136,7 @@ function ExpenseFilters({
 }) {
   const categories = useListExpenseCategoryOptions();
   return (
-    <div className="grid gap-3 sm:grid-cols-2">
+    <>
       <SelectFilter
         label="Status"
         value={filterValue(table, "status")}
@@ -162,7 +169,7 @@ function ExpenseFilters({
         />
       ))}
       {scope !== "mine" && !fixedPerson && <PersonFilter table={table} scope={scope} />}
-    </div>
+    </>
   );
 }
 
@@ -189,7 +196,7 @@ export function ExpenseRequestsTable({ scope, employeeId }: { scope: Scope; empl
     query: { enabled: scope === "organization" },
   });
   const query = scope === "mine" ? mine : scope === "team" ? team : organization;
-  return (
+  const list = (
     <DataTable
       columns={scope === "mine" || employeeId ? ownColumns : columns}
       query={query}
@@ -202,5 +209,18 @@ export function ExpenseRequestsTable({ scope, employeeId }: { scope: Scope; empl
         <ExpenseFilters table={table} scope={scope} fixedPerson={employeeId !== undefined} />
       }
     />
+  );
+  // The figures open the viewer's own page; a profile tab shows the list alone.
+  if (scope !== "mine" || employeeId !== undefined) {
+    return list;
+  }
+  return (
+    <>
+      <ExpenseFigures
+        status={filterValue(table, "status")}
+        onStatus={(next) => table.setFilter("status", next)}
+      />
+      {list}
+    </>
   );
 }

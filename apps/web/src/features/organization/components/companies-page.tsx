@@ -1,6 +1,6 @@
 "use client";
 
-import { AddCircleIcon } from "@solar-icons/react/linear/add-circle";
+import { AddIcon } from "@solar-icons/react/linear/add";
 import { BuildingsIcon } from "@solar-icons/react/linear/buildings";
 import { DownloadMinimalisticIcon } from "@solar-icons/react/linear/download-minimalistic";
 import Link from "next/link";
@@ -61,7 +61,7 @@ export function CompaniesPage() {
   const addButton = (
     <Button asChild>
       <Link href={routes.admin.companyNew}>
-        <AddCircleIcon aria-hidden />
+        <AddIcon aria-hidden />
         Add company
       </Link>
     </Button>

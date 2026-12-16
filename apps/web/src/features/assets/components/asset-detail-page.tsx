@@ -6,7 +6,7 @@ import { TrashBinTrashIcon } from "@solar-icons/react/linear/trash-bin-trash";
 import { SettingsMinimalisticIcon } from "@solar-icons/react/linear/settings-minimalistic";
 import { QuestionCircleIcon } from "@solar-icons/react/linear/question-circle";
 import { PenIcon } from "@solar-icons/react/linear/pen";
-import { CheckCircleIcon } from "@solar-icons/react/linear/check-circle";
+import { CheckIcon } from "@solar-icons/react/linear/check";
 import { BoxIcon } from "@solar-icons/react/linear/box";
 import { ArrowLeftIcon } from "@solar-icons/react/linear/arrow-left";
 import { HistoryIcon } from "@solar-icons/react/linear/history";
@@ -57,7 +57,7 @@ function AssetHeaderActions({
       )}
       {asset.can.backFromMaintenance && (
         <Button onClick={() => onAction("backFromMaintenance")}>
-          <CheckCircleIcon aria-hidden />
+          <CheckIcon aria-hidden />
           Back from maintenance
         </Button>
       )}

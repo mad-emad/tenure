@@ -3,7 +3,7 @@
 import { TrashBinTrashIcon } from "@solar-icons/react/linear/trash-bin-trash";
 import { ArrowUpIcon } from "@solar-icons/react/linear/arrow-up";
 import { ArrowDownIcon } from "@solar-icons/react/linear/arrow-down";
-import { AddCircleIcon } from "@solar-icons/react/linear/add-circle";
+import { AddIcon } from "@solar-icons/react/linear/add";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { type Control, useFieldArray, useForm } from "react-hook-form";
 import { ErrorState } from "@/components/shared/error-state";
@@ -94,7 +94,7 @@ function CategoryCustomFields({ control }: { control: Control<CategoryFormValues
           fields.append({ name: "", fieldType: CustomFieldType.text, isMandatory: false })
         }
       >
-        <AddCircleIcon aria-hidden />
+        <AddIcon aria-hidden />
         Add custom field
       </Button>
     </>

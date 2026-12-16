@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { AnnouncementDetail } from "@/features/announcements/components/announcements-page";
+import { AnnouncementDetail } from "@/features/announcements/components/announcement-detail-page";
 
 export const metadata: Metadata = { title: "Announcement" };
 

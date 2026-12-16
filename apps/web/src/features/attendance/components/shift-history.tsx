@@ -2,7 +2,7 @@
 
 import { RoundTransferHorizontalIcon } from "@solar-icons/react/linear/round-transfer-horizontal";
 import { ClockCircleIcon } from "@solar-icons/react/linear/clock-circle";
-import { TrashBinMinimalisticIcon } from "@solar-icons/react/linear/trash-bin-minimalistic";
+import { TrashBinTrashIcon } from "@solar-icons/react/linear/trash-bin-trash";
 import { useState } from "react";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -70,7 +70,7 @@ function Periods({ employeeId }: { employeeId: string }) {
                 label={`Delete the change from ${p.startsOn}`}
                 onClick={() => setDeleting(p)}
               >
-                <TrashBinMinimalisticIcon aria-hidden />
+                <TrashBinTrashIcon aria-hidden />
               </IconButton>
             </li>
           ))}

@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ExitDetailResponse } from "@/lib/api/generated/model";
 import { ApiError } from "@/lib/api/problem";
+import { TooltipProvider } from "@/components/ui/tooltip";
 import { ExitDetail } from "./exit-detail";
 
 const withdraw = vi.fn();
@@ -80,7 +81,11 @@ const record: ExitDetailResponse = {
 describe("ExitDetail (X-43, UI-28)", () => {
   it("names the person when withdrawing and reloads a request decided meanwhile", async () => {
     withdraw.mockRejectedValueOnce(decided);
-    render(<ExitDetail record={record} />);
+    render(
+      <TooltipProvider>
+        <ExitDetail record={record} />
+      </TooltipProvider>,
+    );
 
     await userEvent.click(screen.getByRole("button", { name: "Withdraw" }));
     const dialog = screen.getByRole("dialog", { name: "Withdraw the resignation of Bogdan Ilie?" });
@@ -92,7 +97,11 @@ describe("ExitDetail (X-43, UI-28)", () => {
 
   it("reloads the request when removing a file is refused because it was decided", async () => {
     detach.mockRejectedValueOnce(decided);
-    render(<ExitDetail record={record} />);
+    render(
+      <TooltipProvider>
+        <ExitDetail record={record} />
+      </TooltipProvider>,
+    );
 
     await userEvent.click(screen.getByRole("button", { name: "Remove letter.pdf" }));
     const dialog = screen.getByRole("dialog", { name: "Remove letter.pdf?" });

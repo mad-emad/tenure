@@ -101,9 +101,16 @@ function selectAllOf<T extends RowData>(
   return { checked, toggle: (value) => table.toggleAllPageRowsSelected(value) };
 }
 
+// A table of a few columns fits any screen, so a menu to hide some of them is only one more
+// control to read: the column menu is offered from this many columns up.
+const columnMenuFrom = 7;
+
 function toggleableColumns<T extends RowData>(table: ListTable<T>): ToggleableColumn[] {
-  return table
-    .getAllLeafColumns()
+  const columns = table.getAllLeafColumns();
+  if (columns.length < columnMenuFrom) {
+    return [];
+  }
+  return columns
     .filter((column) => column.getCanHide())
     .map((column) => ({
       id: column.id,

@@ -86,6 +86,15 @@ export function DataToolbar({
   selectedCount?: number;
   bulkActions?: ReactNode;
 }) {
+  // A list with nothing to search, filter or choose has no toolbar, and no gap where one would be.
+  if (
+    searchLabel === undefined &&
+    filters === undefined &&
+    columns.length === 0 &&
+    selectedCount === 0
+  ) {
+    return null;
+  }
   return (
     // Filters carry their label above the field, so the row lines up on the fields' foot.
     <div data-print="hide" className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-end">

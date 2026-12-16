@@ -47,6 +47,18 @@ export const tagMarks: Record<TagColor, string> = {
   pink: "text-tag-pink",
 };
 
+/** The colour as a tint: the colour itself for an icon, on a tenth of it as the surface behind. */
+export const tagTints: Record<TagColor, string> = {
+  red: "bg-tag-red/10 text-tag-red",
+  orange: "bg-tag-orange/10 text-tag-orange",
+  amber: "bg-tag-amber/10 text-tag-amber",
+  emerald: "bg-tag-emerald/10 text-tag-emerald",
+  cyan: "bg-tag-cyan/10 text-tag-cyan",
+  blue: "bg-tag-blue/10 text-tag-blue",
+  violet: "bg-tag-violet/10 text-tag-violet",
+  pink: "bg-tag-pink/10 text-tag-pink",
+};
+
 // The colour mark of a shift, policy, category or asset type (UI-07): an 8 px dot, or a 3 px bar
 // at the start edge of a row or calendar cell. Decorative: the name is always written beside it.
 export function TagDot({

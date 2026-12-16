@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Comments, type CommentItem } from "@/components/shared/comments";
 import { FeedPagination } from "@/components/shared/feed-pagination";
 import { ErrorState } from "@/components/shared/error-state";
-import { CardSkeleton } from "@/components/shared/skeletons";
+import { RowsSkeleton } from "@/components/shared/section-card";
 import { notify } from "@/components/shared/notify";
 import { problemMessage } from "@/lib/api/problem";
 import { routes } from "@/lib/routes";
@@ -23,7 +23,7 @@ import { useCommentTarget } from "../hooks/use-comment-target";
 import { useInvalidateAnnouncements } from "../hooks/use-invalidate-announcements";
 import { mentionNames } from "../schemas";
 import { AnnouncementFiles } from "./announcement-files";
-import { Likes } from "./likes";
+import { LikesDialog } from "./likes";
 
 function itemFor(
   id: string,
@@ -42,18 +42,15 @@ function itemFor(
     },
     authorHref: routes.person(comment.authorId),
     can: comment.can,
-    likes: { count: comment.likeCount, liked: comment.likedByMe },
-    attachments: (
-      <>
+    attachments:
+      comment.attachments.length === 0 && !comment.can.edit ? undefined : (
         <AnnouncementFiles
           id={id}
           commentId={comment.id}
           files={comment.attachments}
           editable={comment.can.edit}
         />
-        <Likes id={id} commentId={comment.id} count={comment.likeCount} />
-      </>
-    ),
+      ),
   };
 }
 function useThreadActions(id: string) {
@@ -63,17 +60,24 @@ function useThreadActions(id: string) {
     remove = useDeleteAnnouncementComment();
   const like = useLikeAnnouncementComment(),
     unlike = useUnlikeAnnouncementComment();
+  // The viewer's press shows at once: the comment it is on and what it turned the like into,
+  // until the thread has been read again (or the press failed and the heart goes back).
+  const [pressed, setPressed] = useState<{ commentId: string; liked: boolean } | null>(null);
   async function toggle(commentId: string, liked: boolean) {
     if (like.isPending || unlike.isPending) return;
+    setPressed({ commentId, liked: !liked });
     try {
       await (liked ? unlike : like).mutateAsync({ id, commentId });
       await refresh(commentId);
     } catch (error) {
       notify.error(problemMessage(error));
+    } finally {
+      setPressed(null);
     }
   }
   return {
     toggle,
+    pressed,
     onAdd: async (body: string, parentCommentId: string | null) => {
       await create.mutateAsync({ id, data: { body, parentCommentId } });
       await refresh();
@@ -118,15 +122,33 @@ function useCommentsPage(id: string) {
   return { query, setPage: (next: number) => setChosen({ target, page: next }) };
 }
 
+/** The like of a comment as the viewer sees it: the API's, with their own press on top. */
+function likesOf(
+  comment: AnnouncementCommentResponse | AnnouncementCommentReply,
+  pressed: { commentId: string; liked: boolean } | null,
+) {
+  if (pressed === null || pressed.commentId !== comment.id || pressed.liked === comment.likedByMe) {
+    return { count: comment.likeCount, liked: comment.likedByMe };
+  }
+  return { count: comment.likeCount + (pressed.liked ? 1 : -1), liked: pressed.liked };
+}
+
+// The thread of one post (ANN-10 to ANN-14): comments oldest first with one level of replies,
+// the composer under them, and the pager. It has no frame of its own: the feed opens it inside
+// the post's card or in a drawer, and the post's page puts it in a card.
 export function AnnouncementComments({ id }: { id: string }) {
   const [search, setSearch] = useState("");
+  const [likers, setLikers] = useState<string | null>(null);
   const suggestions = useListAnnouncementMentionable(id, { q: search });
   const { query, setPage } = useCommentsPage(id);
-  const { toggle, ...actions } = useThreadActions(id);
-  if (query.isPending) return <CardSkeleton />;
+  const { toggle, pressed, ...actions } = useThreadActions(id);
+  if (query.isPending) return <RowsSkeleton rows={2} shape="stacked" />;
   if (query.isError) return <ErrorState error={query.error} onRetry={() => void query.refetch()} />;
   const entries = query.data.items.flatMap((item) => [item, ...item.replies]);
-  const comments = entries.map((item) => itemFor(id, item));
+  const comments = entries.map((item) => ({
+    ...itemFor(id, item),
+    likes: likesOf(item, pressed),
+  }));
   const people = (suggestions.data ?? []).map((person) => ({
     id: person.id,
     displayName: person.name,
@@ -134,8 +156,7 @@ export function AnnouncementComments({ id }: { id: string }) {
     secondary: person.jobTitle,
   }));
   return (
-    <section className="grid min-w-0 gap-4">
-      <h2 className="font-semibold">Comments</h2>
+    <div className="flex min-w-0 flex-col gap-4">
       <Comments
         comments={comments}
         names={mentionNames(entries.flatMap((item) => item.mentions))}
@@ -146,6 +167,7 @@ export function AnnouncementComments({ id }: { id: string }) {
         onLike={(commentId) =>
           void toggle(commentId, Boolean(entries.find((item) => item.id === commentId)?.likedByMe))
         }
+        onShowLikes={setLikers}
       />
       <FeedPagination
         page={query.data.page}
@@ -153,6 +175,9 @@ export function AnnouncementComments({ id }: { id: string }) {
         total={query.data.total}
         onPageChange={setPage}
       />
-    </section>
+      {likers === null ? null : (
+        <LikesDialog id={id} commentId={likers} onClose={() => setLikers(null)} />
+      )}
+    </div>
   );
 }

@@ -339,8 +339,18 @@
   translate: -64px -5px;
 }
 
-/* Stacked on a narrow screen, the column starts at the gutter, in line with the wordmark. */
 @media (width < 48rem) {
+  /* Stacked on a narrow screen, the header keeps to the column under it: the wordmark starts on
+     the edge the heading, the text and the button start on, and the toggle ends where they end,
+     on a wide phone too, where the column is narrower than the screen and centred. */
+  .stage-header {
+    padding-inline: max(var(--mist-gutter), (100% - var(--mist-column)) / 2);
+  }
+  /* The text takes the height it needs and the panel takes the rest of the screen, so the space
+     between them is the same on every screen, whatever a screen holds. */
+  .stage {
+    grid-template-rows: auto 1fr;
+  }
   /* On a phone the front card takes most of the width; the cards behind peek out at the end. */
   .deck-card {
     left: calc(50% - var(--aside) * 1.5rem);

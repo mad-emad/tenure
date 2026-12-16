@@ -3,7 +3,7 @@
 import { UndoLeftIcon } from "@solar-icons/react/linear/undo-left";
 import { PenIcon } from "@solar-icons/react/linear/pen";
 import { CloseIcon } from "@solar-icons/react/linear/close";
-import { CheckCircleIcon } from "@solar-icons/react/linear/check-circle";
+import { CheckIcon } from "@solar-icons/react/linear/check";
 import { Banknote2Icon } from "@solar-icons/react/linear/banknote-2";
 import { useRouter } from "next/navigation";
 import { type ReactNode, useState } from "react";
@@ -145,7 +145,7 @@ function RequestActions({
       )}
       {request.can.approve && (
         <Button onClick={() => onAction("approve")}>
-          <CheckCircleIcon aria-hidden />
+          <CheckIcon aria-hidden />
           Approve
         </Button>
       )}

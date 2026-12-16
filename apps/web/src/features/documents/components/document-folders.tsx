@@ -1,11 +1,14 @@
 "use client";
 import { TrashBinTrashIcon } from "@solar-icons/react/linear/trash-bin-trash";
 import { PenIcon } from "@solar-icons/react/linear/pen";
-import { AddCircleIcon } from "@solar-icons/react/linear/add-circle";
+import { AddIcon } from "@solar-icons/react/linear/add";
+import { FolderIcon } from "@solar-icons/react/linear/folder";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { PageSection } from "@/components/shared/section-card";
 import { Button } from "@/components/ui/button";
+import { IconButton } from "@/components/ui/icon-button";
 import { Field } from "@/components/shared/field";
 import { FormDialog } from "@/components/shared/form-dialog";
 import { ErrorState } from "@/components/shared/error-state";
@@ -69,46 +72,46 @@ export function DocumentFolders({ kind }: FolderProps) {
   const [deleting, setDeleting] = useState<ListDocumentFoldersItem | null>(null);
   const query = useListDocumentFolders({ kind, page, pageSize: 10 });
   return (
-    <section className="grid gap-3">
-      <div className="flex items-center justify-between">
-        <h2 className="font-semibold">Folders</h2>
+    <PageSection
+      title="Folders"
+      action={
         <Button variant="outline" onClick={() => setEditing(null)}>
-          <AddCircleIcon aria-hidden />
+          <AddIcon aria-hidden />
           Add folder
         </Button>
-      </div>
+      }
+    >
       {query.isError ? (
         <ErrorState variant="inline" error={query.error} onRetry={() => void query.refetch()} />
       ) : null}
-      {query.data?.items.map((folder) => (
-        <div
-          key={folder.id}
-          className="flex flex-wrap items-center justify-between gap-2 border-b pb-2"
-        >
-          <div className="min-w-0 wrap-anywhere">
-            {folder.name} ({folder.itemCount})
-            <p className="text-sm text-muted-foreground">{folder.description}</p>
-          </div>
-          <div>
-            <Button
-              variant="ghost"
-              aria-label={"Edit " + folder.name}
-              onClick={() => setEditing(folder)}
-            >
-              <PenIcon aria-hidden />
-              Edit
-            </Button>
-            <Button
-              variant="ghost"
-              aria-label={"Delete " + folder.name}
-              onClick={() => setDeleting(folder)}
-            >
-              <TrashBinTrashIcon aria-hidden />
-              Delete
-            </Button>
-          </div>
-        </div>
-      ))}
+      {query.data === undefined || query.data.items.length === 0 ? null : (
+        <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3">
+          {query.data.items.map((folder) => (
+            <li key={folder.id} className="flex min-w-0 items-center gap-3 rounded-xl bg-card p-4">
+              <FolderIcon aria-hidden className="size-5 shrink-0 text-muted-foreground" />
+              <div className="flex min-w-0 flex-1 flex-col wrap-anywhere">
+                <span className="flex items-baseline gap-2 text-sm font-medium">
+                  {folder.name}
+                  <span className="font-normal text-muted-foreground tabular-nums">
+                    {folder.itemCount}
+                  </span>
+                </span>
+                {folder.description ? (
+                  <p className="text-sm text-muted-foreground">{folder.description}</p>
+                ) : null}
+              </div>
+              <div className="-me-2 flex shrink-0">
+                <IconButton label={"Edit " + folder.name} onClick={() => setEditing(folder)}>
+                  <PenIcon aria-hidden />
+                </IconButton>
+                <IconButton label={"Delete " + folder.name} onClick={() => setDeleting(folder)}>
+                  <TrashBinTrashIcon aria-hidden />
+                </IconButton>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
       <FeedPagination
         page={page}
         pageSize={10}
@@ -119,6 +122,6 @@ export function DocumentFolders({ kind }: FolderProps) {
         <FolderForm kind={kind} item={editing} close={() => setEditing(undefined)} />
       ) : null}
       {deleting ? <DeleteFolderDialog record={deleting} onClose={() => setDeleting(null)} /> : null}
-    </section>
+    </PageSection>
   );
 }

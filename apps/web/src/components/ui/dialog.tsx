@@ -51,8 +51,22 @@ export type DialogContentProps = Omit<ComponentProps<typeof DialogPrimitive.Cont
 
 const still = "data-[state=closed]:animate-none data-[state=open]:animate-none";
 
-// Below `sm` (Tailwind's 40rem) a dialog is a drawer and can be dragged down to close.
-const phoneDrawer = () => window.matchMedia("(width < 40rem)").matches;
+/** Below `sm` (Tailwind's 40rem) a dialog or an end sheet is a drawer, dragged down to close. */
+export const phoneDrawer = () => window.matchMedia("(width < 40rem)").matches;
+
+// A dialog or a sheet opens with the focus on its own frame, not in its first field: a focused
+// field brings the phone's keyboard up over a form nobody has read yet, and on any screen a lit
+// field reads as a prompt to type. Tab goes on to the first control. A caller that places the
+// focus itself (a confirmation's "Cancel") prevents the default first and is left alone.
+export function focusFrame(event: Event) {
+  if (event.defaultPrevented) {
+    return;
+  }
+  event.preventDefault();
+  if (event.currentTarget instanceof HTMLElement) {
+    event.currentTarget.focus();
+  }
+}
 
 // A drawer below `sm`, floating 8 px from the screen's sides and bottom over the backdrop, with a
 // grab handle, that follows the finger down and closes past a quarter of its height or on a
@@ -66,6 +80,7 @@ export function DialogContent({
   instant = false,
   closeButton = true,
   onPointerDown,
+  onOpenAutoFocus,
   ...props
 }: DialogContentProps) {
   const drawer = useDrawerDrag(phoneDrawer);
@@ -77,6 +92,13 @@ export function DialogContent({
         onPointerDown={(event) => {
           onPointerDown?.(event);
           drawer.onPointerDown(event);
+        }}
+        onOpenAutoFocus={(event) => {
+          onOpenAutoFocus?.(event);
+          // The command search is one field and opens ready to type.
+          if (size !== "command") {
+            focusFrame(event);
+          }
         }}
         data-slot="dialog-content"
         className={cn(

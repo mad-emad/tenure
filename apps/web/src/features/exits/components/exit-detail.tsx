@@ -2,7 +2,7 @@
 import { UndoLeftIcon } from "@solar-icons/react/linear/undo-left";
 import { PenIcon } from "@solar-icons/react/linear/pen";
 import { CloseIcon } from "@solar-icons/react/linear/close";
-import { CheckCircleIcon } from "@solar-icons/react/linear/check-circle";
+import { CheckIcon } from "@solar-icons/react/linear/check";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -172,7 +172,7 @@ function Actions({ record, admin }: Detail & { admin: boolean }) {
       ) : null}
       {can.approve ? (
         <Button onClick={() => setAction("approve")}>
-          <CheckCircleIcon aria-hidden />
+          <CheckIcon aria-hidden />
           Approve
         </Button>
       ) : null}

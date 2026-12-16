@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AddIcon } from "@solar-icons/react/linear/add";
-import { TrashBinMinimalisticIcon } from "@solar-icons/react/linear/trash-bin-minimalistic";
+import { TrashBinTrashIcon } from "@solar-icons/react/linear/trash-bin-trash";
 import { useFieldArray, useForm } from "react-hook-form";
 import type { z } from "zod";
 import { DateField } from "@/components/shared/date-fields";
@@ -90,7 +90,7 @@ export function EditDayDialog({ employeeId, name, day, onClose }: EditDayDialogP
               label={`Remove punch ${String(index + 1)}`}
               onClick={() => punches.remove(index)}
             >
-              <TrashBinMinimalisticIcon aria-hidden />
+              <TrashBinTrashIcon aria-hidden />
             </IconButton>
           </li>
         ))}

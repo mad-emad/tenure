@@ -2,7 +2,7 @@
 
 import { LetterIcon } from "@solar-icons/react/linear/letter";
 import { ImportIcon } from "@solar-icons/react/linear/import";
-import { AddCircleIcon } from "@solar-icons/react/linear/add-circle";
+import { AddIcon } from "@solar-icons/react/linear/add";
 import { UsersGroupTwoRoundedIcon } from "@solar-icons/react/linear/users-group-two-rounded";
 import { DownloadMinimalisticIcon } from "@solar-icons/react/linear/download-minimalistic";
 import Link from "next/link";
@@ -199,7 +199,7 @@ function AddPersonButton() {
   return (
     <Button asChild>
       <Link href={routes.admin.employeeNew}>
-        <AddCircleIcon aria-hidden />
+        <AddIcon aria-hidden />
         Add person
       </Link>
     </Button>

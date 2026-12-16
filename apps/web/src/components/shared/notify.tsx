@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircleIcon } from "@solar-icons/react/linear/check-circle";
+import { CheckIcon } from "@solar-icons/react/linear/check";
 import { CloseIcon } from "@solar-icons/react/linear/close";
 import { DangerCircleIcon } from "@solar-icons/react/linear/danger-circle";
 import { DangerTriangleIcon } from "@solar-icons/react/linear/danger-triangle";
@@ -11,7 +11,7 @@ import { ApiError } from "@/lib/api/problem";
 type Tone = "success" | "error" | "info" | "warning";
 
 const toneIcons: Record<Tone, { icon: typeof InfoCircleIcon; className: string }> = {
-  success: { icon: CheckCircleIcon, className: "text-success-foreground" },
+  success: { icon: CheckIcon, className: "text-success-foreground" },
   error: { icon: DangerCircleIcon, className: "text-danger-foreground" },
   info: { icon: InfoCircleIcon, className: "text-info-foreground" },
   warning: { icon: DangerTriangleIcon, className: "text-warning-foreground" },

@@ -1,9 +1,8 @@
 "use client";
 
-import { DocumentTextIcon } from "@solar-icons/react/linear/document-text";
 import { DangerTriangleIcon } from "@solar-icons/react/linear/danger-triangle";
+import { DocumentTextIcon } from "@solar-icons/react/linear/document-text";
 import { InfoCircleIcon } from "@solar-icons/react/linear/info-circle";
-import { DetailList } from "@/components/shared/detail-list";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Money } from "@/components/shared/format";
 import { PrintLayout } from "@/components/shared/print-layout";
@@ -24,14 +23,14 @@ function lineLabel(line: PayLine): string {
 
 function LinesSection({
   title,
-  subtitle,
+  note,
   lines,
   emptyText,
   totalLabel,
   totalAmount,
 }: {
   title: string;
-  subtitle?: string;
+  note?: string;
   lines: PayLine[];
   emptyText: string;
   totalLabel: string;
@@ -39,23 +38,21 @@ function LinesSection({
 }) {
   return (
     <section className="flex flex-col gap-2">
-      <div className="flex flex-wrap items-baseline justify-between gap-2 border-b pb-2">
+      <div className="flex flex-col gap-1">
         <h3 className="text-sm font-semibold">{title}</h3>
-        {subtitle === undefined ? null : (
-          <span className="text-xs text-muted-foreground">{subtitle}</span>
-        )}
+        {note === undefined ? null : <p className="text-xs text-muted-foreground">{note}</p>}
       </div>
       {lines.length === 0 ? (
-        <p className="py-1 text-sm text-muted-foreground">{emptyText}</p>
+        <p className="py-2 text-sm text-muted-foreground">{emptyText}</p>
       ) : (
-        <ul className="divide-y text-sm">
+        <ul className="text-sm">
           {lines.map((line, index) => (
             <li
               // oxlint-disable-next-line react/no-array-index-key -- static lines can share a name
               key={`${index}-${line.name}`}
-              className="flex items-center justify-between gap-4 py-2"
+              className="flex items-baseline justify-between gap-4 py-2"
             >
-              <span className="min-w-0 break-words">{lineLabel(line)}</span>
+              <span className="min-w-0 break-words text-muted-foreground">{lineLabel(line)}</span>
               <span className="shrink-0">
                 <Money amount={line.amount} />
               </span>
@@ -63,7 +60,7 @@ function LinesSection({
           ))}
         </ul>
       )}
-      <div className="flex items-center justify-between gap-4 border-t pt-2 text-sm font-semibold">
+      <div className="flex items-baseline justify-between gap-4 border-t pt-3 text-sm font-semibold">
         <span>{totalLabel}</span>
         <Money amount={totalAmount} />
       </div>
@@ -71,16 +68,24 @@ function LinesSection({
   );
 }
 
+// The sheet's own notes, in one quiet panel: what a preview is (COMP-30) and, in a part month,
+// that nothing is prorated (COMP-34).
+function PreviewNotes({ partialMonth }: { partialMonth: boolean }) {
+  return (
+    <div className="flex items-start gap-3 rounded-lg bg-background p-4 text-sm text-muted-foreground">
+      <InfoCircleIcon aria-hidden className="size-5 shrink-0" />
+      <div className="flex flex-col gap-1">
+        <p>Preview computed from the current pay structure. This is not a payslip of record.</p>
+        {partialMonth ? <p>No proration is applied.</p> : null}
+      </div>
+    </div>
+  );
+}
+
 function PreviewFigures({ figures }: { figures: PayslipPreviewResponsePreview }) {
   return (
-    <div className="flex flex-col gap-6">
-      {figures.partialMonth ? (
-        <p className="rounded-md border border-info-line bg-info-subtle px-3 py-2 text-sm text-info-foreground">
-          No proration is applied.
-        </p>
-      ) : null}
-
-      <div className="grid gap-6 md:grid-cols-2">
+    <>
+      <div className="grid gap-6 md:grid-cols-2 md:gap-10">
         <LinesSection
           title="Earnings"
           lines={figures.earnings}
@@ -97,10 +102,12 @@ function PreviewFigures({ figures }: { figures: PayslipPreviewResponsePreview })
         />
       </div>
 
-      <div className="flex flex-col gap-2 rounded-lg border bg-muted/40 p-4">
-        <div className="flex items-center justify-between gap-4 text-base font-semibold">
-          <span>Net pay</span>
-          <Money amount={figures.netPay} />
+      <div className="flex flex-col gap-2 rounded-lg bg-background p-4 md:p-6">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <span className="text-sm font-medium">Net pay</span>
+          <span className="text-2xl font-semibold">
+            <Money amount={figures.netPay} />
+          </span>
         </div>
         {figures.deductionsExceedGross ? (
           <output className="flex items-center gap-2 text-sm text-warning-foreground">
@@ -112,21 +119,28 @@ function PreviewFigures({ figures }: { figures: PayslipPreviewResponsePreview })
 
       <LinesSection
         title="Benefits"
-        subtitle="Shown for reference; not included in gross or net pay."
+        note="Shown for reference; not included in gross or net pay."
         lines={figures.benefits}
         emptyText="No benefits assigned."
         totalLabel="Total benefits"
         totalAmount={figures.totalBenefits}
       />
-    </div>
+    </>
   );
 }
 
 /**
  * The current month's payslip preview (COMP-30 to COMP-36): computed live from the pay structure,
- * never stored, with a single-page A4 print layout.
+ * never stored, with a single-page A4 print layout. `printButton` is off where the page's header
+ * carries the Print button.
  */
-export function PayslipPreviewCard({ preview }: { preview: PayslipPreviewResponse }) {
+export function PayslipPreviewCard({
+  preview,
+  printButton = true,
+}: {
+  preview: PayslipPreviewResponse;
+  printButton?: boolean;
+}) {
   const monthLabel = formatMonthYear(preview.month);
   const { employee, figures } = preview;
 
@@ -140,7 +154,7 @@ export function PayslipPreviewCard({ preview }: { preview: PayslipPreviewRespons
     );
   }
 
-  const rows = [
+  const facts = [
     { label: "Employee", value: employee.name },
     { label: "Employee number", value: employee.employeeNumber },
     { label: "Job title", value: employee.jobTitle === "" ? "—" : employee.jobTitle },
@@ -150,23 +164,25 @@ export function PayslipPreviewCard({ preview }: { preview: PayslipPreviewRespons
   ];
 
   return (
-    <PrintLayout title={`Payslip preview for ${employee.name}, ${monthLabel}`}>
-      <div className="flex flex-wrap items-baseline justify-between gap-2 border-b pb-4">
-        <div>
-          <p className="text-xs font-medium tracking-wide text-muted-foreground">
-            {preview.organizationName}
-          </p>
+    <PrintLayout title={`Payslip preview for ${employee.name}, ${monthLabel}`} button={printButton}>
+      <div className="flex flex-wrap items-end justify-between gap-2">
+        <div className="flex flex-col gap-1">
+          <p className="text-xs font-medium text-muted-foreground">{preview.organizationName}</p>
           <h2 className="text-lg font-semibold">Payslip preview</h2>
         </div>
         <p className="text-sm font-medium text-muted-foreground">{monthLabel}</p>
       </div>
 
-      <div className="flex items-start gap-2 rounded-md border border-neutral-line bg-neutral-subtle px-3 py-2 text-sm text-neutral-foreground">
-        <InfoCircleIcon aria-hidden className="mt-0.5 size-4 shrink-0" />
-        <p>Preview computed from the current pay structure. This is not a payslip of record.</p>
-      </div>
+      <dl className="grid grid-cols-2 gap-4 border-y py-6 text-sm sm:grid-cols-3">
+        {facts.map((fact) => (
+          <div key={fact.label} className="flex min-w-0 flex-col gap-1">
+            <dt className="text-xs text-muted-foreground">{fact.label}</dt>
+            <dd className="font-medium break-words">{fact.value}</dd>
+          </div>
+        ))}
+      </dl>
 
-      <DetailList rows={rows} />
+      <PreviewNotes partialMonth={figures.partialMonth} />
       <PreviewFigures figures={figures} />
     </PrintLayout>
   );

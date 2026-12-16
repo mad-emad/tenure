@@ -1,10 +1,9 @@
 "use client";
 
-import { AddCircleIcon } from "@solar-icons/react/linear/add-circle";
 import { WalletMoneyIcon } from "@solar-icons/react/linear/wallet-money";
 import { AddIcon } from "@solar-icons/react/linear/add";
 import { PenIcon } from "@solar-icons/react/linear/pen";
-import { TrashBinMinimalisticIcon } from "@solar-icons/react/linear/trash-bin-minimalistic";
+import { TrashBinTrashIcon } from "@solar-icons/react/linear/trash-bin-trash";
 import { useState } from "react";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { DetailList } from "@/components/shared/detail-list";
@@ -93,7 +92,7 @@ function ComponentsTable({
                       <PenIcon aria-hidden />
                     </IconButton>
                     <IconButton label={`Remove ${item.name}`} onClick={() => onRemove(item)}>
-                      <TrashBinMinimalisticIcon aria-hidden />
+                      <TrashBinTrashIcon aria-hidden />
                     </IconButton>
                   </div>
                 </TableCell>
@@ -209,7 +208,7 @@ export function PayStructureView({ structure }: { structure: PayStructureRespons
             action={
               canEdit ? (
                 <Button variant="outline" onClick={() => setDialog({ kind: "add" })}>
-                  <AddCircleIcon aria-hidden />
+                  <AddIcon aria-hidden />
                   Add component
                 </Button>
               ) : undefined
