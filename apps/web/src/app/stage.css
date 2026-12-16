@@ -351,6 +351,13 @@
   .stage {
     grid-template-rows: auto 1fr;
   }
+  /* The deck keeps to the same column, so the front card starts on the edge the wordmark, the
+     heading and the button start on, and the panel shows as a frame around it. */
+  .stage-showcase {
+    padding-inline: calc(
+      max(var(--mist-gutter), (100% - var(--mist-column)) / 2) - var(--mist-inset)
+    );
+  }
   /* On a phone the front card takes most of the width; the cards behind peek out at the end. */
   .deck-card {
     left: calc(50% - var(--aside) * 1.5rem);
