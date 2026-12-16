@@ -30,6 +30,8 @@ export type MentionInputProps = Partial<FieldControlProps> & {
   onSearch: (query: string) => void;
   maxLength?: number;
   rows?: number;
+  /** Starts one line tall and grows with the text, for a box that sits in a row with its button. */
+  compact?: boolean;
   placeholder?: string;
   disabled?: boolean;
 };
@@ -102,6 +104,7 @@ export function MentionInput({
   onSearch,
   maxLength,
   rows = 3,
+  compact = false,
   placeholder,
   disabled,
   ...control
@@ -157,6 +160,7 @@ export function MentionInput({
         aria-controls={open ? listId : undefined}
         aria-activedescendant={open ? activeId : undefined}
         rows={rows}
+        className={compact ? "min-h-10" : undefined}
         maxLength={maxLength}
         placeholder={placeholder}
         disabled={disabled}

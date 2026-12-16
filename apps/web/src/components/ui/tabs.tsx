@@ -6,9 +6,10 @@ import { cn } from "@/lib/utils";
 import { focusRing } from "./focus";
 
 // Tab strip of 10-interface.md: `rounded-lg bg-muted p-1`, triggers `rounded-md`, the active one
-// `bg-background shadow-card`. A strip that does not fit scrolls inside itself (UI-62).
+// `bg-background shadow-card`. A strip that does not fit scrolls inside itself (UI-62), without a
+// scrollbar under it: the cut-off tab already says there is more.
 export const tabListClasses =
-  "inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-lg bg-muted p-1 text-muted-foreground";
+  "inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-lg bg-muted p-1 text-muted-foreground [scrollbar-width:none]";
 
 export const tabTriggerClasses = cn(
   "inline-flex h-8 shrink-0 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium whitespace-nowrap transition-colors duration-150 ease-out hover:text-foreground disabled:pointer-events-none disabled:opacity-50",

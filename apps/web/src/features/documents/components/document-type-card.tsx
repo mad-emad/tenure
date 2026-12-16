@@ -34,6 +34,7 @@ function tileOf(item: ListMyDocumentsItem): keyof typeof tiles {
 /** Earlier uploads past this many fold behind "Show all". */
 const historyShown = 3;
 
+// A single upload's status is the type's own, which the card already shows beside its name.
 function History({ entries }: { entries: ListMyDocumentsItem["history"] }) {
   const [all, setAll] = useState(false);
   const shown = all ? entries : entries.slice(0, historyShown);
@@ -45,7 +46,7 @@ function History({ entries }: { entries: ListMyDocumentsItem["history"] }) {
             <Link href={routes.document(entry.id)} className={cn(linkClasses, "font-normal")}>
               <DateText value={entry.createdAt} show="dateTime" />
             </Link>
-            <StatusBadge status={entry.status} />
+            {entries.length > 1 ? <StatusBadge status={entry.status} /> : null}
           </li>
         ))}
       </RowList>

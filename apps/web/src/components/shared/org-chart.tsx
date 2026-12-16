@@ -75,7 +75,7 @@ function OrgList({ nodes }: { nodes: OrgNode[] }) {
         const reports = reportsText(node.directReports);
         return (
           <li key={node.id} className="flex flex-col gap-3">
-            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+            <div className="flex flex-col gap-1 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-4">
               <UserCell person={node.person} href={node.href} />
               <span className="ps-10 text-xs text-muted-foreground sm:ps-0">
                 {[node.department, reports].filter((part) => part !== null).join(" · ")}

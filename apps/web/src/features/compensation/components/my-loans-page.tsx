@@ -25,6 +25,9 @@ import { LoanTrack } from "./loan-track";
 /** One loan across on a phone and a tablet, two from `xl`, where a track still has its room. */
 const grid = "grid grid-cols-1 gap-4 xl:grid-cols-2";
 
+/** Status tabs earn their place only once the loans no longer read at a glance. */
+const tabsFrom = 4;
+
 // One loan as a card that opens it: what it is and how much, its status, and how far it has come.
 function LoanCard({ loan }: { loan: LoanListItem }) {
   return (
@@ -75,12 +78,14 @@ export function MyLoansPage() {
     <Page busy={loans.isPending}>
       <PageHeader title="My loans" actions={requestButton} />
       <div className="flex flex-col gap-4">
-        <Tabs
-          label="Status"
-          tabs={loanStatusTabs}
-          value={typeof status === "string" ? status : "all"}
-          onValueChange={(value) => table.setFilter("status", value === "all" ? null : value)}
-        />
+        {typeof status === "string" || total >= tabsFrom ? (
+          <Tabs
+            label="Status"
+            tabs={loanStatusTabs}
+            value={typeof status === "string" ? status : "all"}
+            onValueChange={(value) => table.setFilter("status", value === "all" ? null : value)}
+          />
+        ) : null}
         {loans.isPending ? (
           <CardsSkeleton />
         ) : loans.isError ? (

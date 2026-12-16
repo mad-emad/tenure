@@ -8,10 +8,18 @@ import { OptionSelect } from "@/components/ui/select";
 import { pageNumbers, pageSizes, rangeText } from "./table-codecs";
 import type { TableState } from "./use-table-state";
 
-// "Showing 26–50 of 153", the page size and previous, numbered and next buttons (UI-40).
+// "Showing 26–50 of 153", the page size and previous, numbered and next buttons (UI-40). A list
+// that fits the smallest page has nothing to page or resize, so it shows the count alone.
 export function DataTableFooter({ table, total }: { table: TableState; total: number }) {
   const pageCount = Math.max(1, Math.ceil(total / table.pageSize));
   const labelId = useId();
+  if (total <= pageSizes[0] && table.page <= 1) {
+    return (
+      <p data-print="hide" className="text-sm text-muted-foreground tabular-nums">
+        {rangeText(table.page, table.pageSize, total)}
+      </p>
+    );
+  }
   return (
     <div data-print="hide" className="flex flex-wrap items-center justify-between gap-4 text-sm">
       <p className="text-muted-foreground tabular-nums">

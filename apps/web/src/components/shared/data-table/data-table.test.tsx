@@ -181,6 +181,13 @@ describe("DataTable states (UI-42)", () => {
 });
 
 describe("DataTable layouts (UI-40, UI-57)", () => {
+  it("shows the count alone under a list that fits the smallest page", () => {
+    renderTable(listQuery({ items: departments, total: 4, page: 1, pageSize: 25 }));
+    expect(screen.getByText("Showing 1–4 of 4")).toBeTruthy();
+    expect(screen.queryByRole("navigation", { name: "Pages" })).toBeNull();
+    expect(screen.queryByText("Rows per page")).toBeNull();
+  });
+
   it("offers no column menu for a table of a few columns", () => {
     renderTable(listQuery(page2));
     expect(screen.queryByRole("button", { name: "Columns" })).toBeNull();

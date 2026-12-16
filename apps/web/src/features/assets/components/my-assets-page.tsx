@@ -59,15 +59,13 @@ function AssetPhotos({ asset, onClose }: { asset: ListMyAssetsItem; onClose: () 
   );
 }
 
-// The top of an asset's card: its first photo, which opens the rest, or, with no photo, the icon
-// of its type on the type's own colour.
+// The top of an asset's card: its first photo, which opens the rest, or, with no photo, a short
+// band with the icon of its type on the type's own colour.
 function AssetCover({ asset, onView }: { asset: ListMyAssetsItem; onView: () => void }) {
   const cover = asset.photos[0];
   if (cover === undefined) {
     return (
-      <div
-        className={cn("grid aspect-video place-items-center rounded-lg", tagTints[asset.typeColor])}
-      >
+      <div className={cn("grid h-28 place-items-center rounded-lg", tagTints[asset.typeColor])}>
         <AssetTypeIcon name={asset.typeIcon} className="size-10" />
       </div>
     );
@@ -134,7 +132,7 @@ function CardsSkeleton() {
   return (
     <div aria-hidden className={grid}>
       {["a", "b", "c"].map((key) => (
-        <Skeleton key={key} className="h-80 rounded-xl" />
+        <Skeleton key={key} className="h-64 rounded-xl" />
       ))}
     </div>
   );

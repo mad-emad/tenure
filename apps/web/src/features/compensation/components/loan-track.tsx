@@ -66,16 +66,17 @@ function Mark({ state }: { state: Step["state"] }) {
 
 // A loan's four steps in a row (LOAN-15 to LOAN-18): each reached step is ticked and dated, the
 // one it waits for is ringed, and a rejected loan stops at its second step. It says at a glance
-// what a status badge alone leaves to memory: how far the loan is and what comes next.
+// what a status badge alone leaves to memory: how far the loan is and what comes next. The steps
+// share the row's width, so the last one ends where the card does.
 export function LoanTrack({ loan }: { loan: Tracked }) {
   const steps = stepsOf(loan);
   return (
-    <ol aria-label="Progress" className="grid grid-cols-4">
+    <ol aria-label="Progress" className="flex">
       {steps.map((step, index) => (
         <li
           key={step.label}
           aria-current={step.state === "next" ? "step" : undefined}
-          className="flex min-w-0 flex-col gap-2"
+          className={cn("flex min-w-0 flex-col gap-2", index < steps.length - 1 && "flex-1")}
         >
           <div className="flex items-center">
             <Mark state={step.state} />

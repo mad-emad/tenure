@@ -17,7 +17,8 @@ const bodySchema = z.object({
 type BodyValues = z.infer<typeof bodySchema>;
 
 // The box a comment, a reply or an edit is written in: its visible label, the text with
-// mentions, and its buttons at the end.
+// mentions, and its buttons. The box starts one line tall and grows with the text; from `sm` the
+// buttons sit at its end, on its line.
 export function CommentComposer({
   label,
   submitLabel,
@@ -56,38 +57,43 @@ export function CommentComposer({
       className="flex flex-col gap-2"
       onSubmit={(event) => void form.handleSubmit(submit)(event)}
     >
-      <Field
-        variant="custom"
-        control={form.control}
-        name="body"
-        label={label}
-        render={(field, control) => (
-          <MentionInput
-            {...control}
-            value={field.value}
-            onChange={field.onChange}
-            onBlur={field.onBlur}
-            names={names}
-            people={mentions.people}
-            onSearch={mentions.onSearch}
-            maxLength={2000}
-            rows={2}
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
+        <div className="min-w-0 flex-1">
+          <Field
+            variant="custom"
+            control={form.control}
+            name="body"
+            label={label}
+            render={(field, control) => (
+              <MentionInput
+                {...control}
+                value={field.value}
+                onChange={field.onChange}
+                onBlur={field.onBlur}
+                names={names}
+                people={mentions.people}
+                onSearch={mentions.onSearch}
+                maxLength={2000}
+                rows={1}
+                compact
+              />
+            )}
           />
-        )}
-      />
-      <FormError message={form.formState.errors.root?.["server"]?.message} />
-      <div className="flex justify-end gap-2">
-        {onCancel === undefined ? null : (
-          <Button variant="ghost" onClick={onCancel}>
-            <CloseIcon aria-hidden />
-            Cancel
+        </div>
+        <div className="flex justify-end gap-2">
+          {onCancel === undefined ? null : (
+            <Button variant="ghost" onClick={onCancel}>
+              <CloseIcon aria-hidden />
+              Cancel
+            </Button>
+          )}
+          <Button type="submit" pending={form.formState.isSubmitting}>
+            <MapArrowRightIcon aria-hidden className="rtl:rotate-180" />
+            {submitLabel}
           </Button>
-        )}
-        <Button type="submit" pending={form.formState.isSubmitting}>
-          <MapArrowRightIcon aria-hidden className="rtl:rotate-180" />
-          {submitLabel}
-        </Button>
+        </div>
       </div>
+      <FormError message={form.formState.errors.root?.["server"]?.message} />
     </form>
   );
 }
