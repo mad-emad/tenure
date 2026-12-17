@@ -5,6 +5,7 @@ import { Dialog as DialogPrimitive } from "radix-ui";
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 import { IconButton } from "./icon-button";
+import { focusOnOpen } from "./open-focus";
 import { ScrollArea } from "./scroll-area";
 import { useDrawerDrag } from "./use-drawer-drag";
 
@@ -53,20 +54,6 @@ const still = "data-[state=closed]:animate-none data-[state=open]:animate-none";
 /** Below `sm` (Tailwind's 40rem) a dialog or an end sheet is a drawer, dragged down to close. */
 export const phoneDrawer = () => window.matchMedia("(width < 40rem)").matches;
 
-// A dialog or a sheet opens with the focus on its own frame, not in its first field: a focused
-// field brings the phone's keyboard up over a form nobody has read yet, and on any screen a lit
-// field reads as a prompt to type. Tab goes on to the first control. A caller that places the
-// focus itself (a confirmation's "Cancel") prevents the default first and is left alone.
-export function focusFrame(event: Event) {
-  if (event.defaultPrevented) {
-    return;
-  }
-  event.preventDefault();
-  if (event.currentTarget instanceof HTMLElement) {
-    event.currentTarget.focus();
-  }
-}
-
 // A drawer below `sm`, floating 8 px from the screen's sides and bottom over the backdrop, that
 // follows the finger down and closes past a quarter of its height or on a
 // flick; centred from `sm`. Both are capped at 90% of the dynamic height (UI-60). The frame never
@@ -94,10 +81,7 @@ export function DialogContent({
         }}
         onOpenAutoFocus={(event) => {
           onOpenAutoFocus?.(event);
-          // The command search is one field and opens ready to type.
-          if (size !== "command") {
-            focusFrame(event);
-          }
+          focusOnOpen(event);
         }}
         data-slot="dialog-content"
         className={cn(

@@ -115,13 +115,18 @@ export function OrgChartPage() {
           count === 0 ? undefined : `${String(count)} ${count === 1 ? "person" : "people"}`
         }
       />
-      {/* One row: the filters at the start and the view switch at the end, on the fields' foot. */}
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-end" data-print="hide">
+      {/* One row: the filters at the start and the view switch at the end, on the fields' foot.
+          On a phone the two filters share a line, each naming itself in its field, and the view
+          switch spans the line under them, a half under each. */}
+      <div
+        className="grid grid-cols-2 gap-2 sm:flex sm:items-end [&_label]:sr-only"
+        data-print="hide"
+      >
         <ChartFilters filters={filters} onChange={(next) => void setFilters(next)} />
         <OrgViewToggle
           view={view}
           onChange={setView}
-          className="self-start sm:ms-auto sm:self-auto"
+          className="col-span-2 max-sm:w-full max-sm:*:flex-1 sm:ms-auto"
         />
       </div>
       <ChartBody

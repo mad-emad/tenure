@@ -43,9 +43,19 @@ function DepartmentDialog({ save }: { save: (values: Values) => Promise<void> })
 afterEach(cleanup);
 
 describe("FormDialog (UI-45, WEB-26)", () => {
-  it("opens without putting the focus in its first field", () => {
+  it("opens on a touch screen without putting the focus in its first field", () => {
+    vi.stubGlobal(
+      "matchMedia",
+      vi.fn(() => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() })),
+    );
     render(<DepartmentDialog save={vi.fn(async () => undefined)} />);
     expect(document.activeElement).not.toBe(screen.getByRole("textbox", { name: /Name/ }));
+    vi.unstubAllGlobals();
+  });
+
+  it("opens ready to type in its first field where a keyboard is at hand", () => {
+    render(<DepartmentDialog save={vi.fn(async () => undefined)} />);
+    expect(document.activeElement).toBe(screen.getByRole("textbox", { name: /Name/ }));
   });
 
   it("shows a schema error on the field without calling the server", async () => {

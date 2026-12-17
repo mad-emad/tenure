@@ -3,7 +3,8 @@
 import { Dialog as SheetPrimitive } from "radix-ui";
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
-import { DialogOverlay, focusFrame, OverlayClose, phoneDrawer } from "./dialog";
+import { DialogOverlay, OverlayClose, phoneDrawer } from "./dialog";
+import { focusOnOpen } from "./open-focus";
 import { ScrollArea } from "./scroll-area";
 import { useDrawerDrag } from "./use-drawer-drag";
 
@@ -68,7 +69,7 @@ export function SheetContent({
         }}
         onOpenAutoFocus={(event) => {
           onOpenAutoFocus?.(event);
-          focusFrame(event);
+          focusOnOpen(event);
         }}
         data-slot="sheet-content"
         className={cn(
