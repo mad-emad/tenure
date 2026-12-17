@@ -39,6 +39,34 @@ export type CalendarCell =
   | { kind: "requested" }
   | { kind: "holiday"; name: string };
 
+/** A cell's colour: a half day has one of its own; every other cell takes its state's. */
+export type Tone = CalendarCell["kind"] | "half";
+
+export function toneOf(cell: CalendarCell): Tone {
+  return cell.kind === "leave" && cell.portion !== "full" ? "half" : cell.kind;
+}
+
+/** What joins two neighbouring days into one mark: the same state, both whole days. */
+function runKey(cell: CalendarCell | undefined): string | null {
+  if (cell === undefined || toneOf(cell) === "half") {
+    return null;
+  }
+  return cell.kind === "holiday" ? `holiday/${cell.name}` : cell.kind;
+}
+
+/** Whether a day opens and closes its run of joined days: both for a day that stands alone. */
+export function runEnds(
+  cell: CalendarCell,
+  before: CalendarCell | undefined,
+  after: CalendarCell | undefined,
+): { starts: boolean; ends: boolean } {
+  const key = runKey(cell);
+  return {
+    starts: key === null || runKey(before) !== key,
+    ends: key === null || runKey(after) !== key,
+  };
+}
+
 export type CalendarRow = {
   id: string;
   name: string;

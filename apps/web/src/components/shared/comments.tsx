@@ -1,25 +1,17 @@
 "use client";
 
-import { TrashBinTrashIcon } from "@solar-icons/react/linear/trash-bin-trash";
 import { ReplyIcon } from "@solar-icons/react/linear/reply";
-import { PenIcon } from "@solar-icons/react/linear/pen";
 import { ChatRoundLineIcon } from "@solar-icons/react/linear/chat-round-line";
-import { MenuDotsIcon } from "@solar-icons/react/linear/menu-dots";
 import Link from "next/link";
 import type { Route } from "next";
 import { type ReactNode, useState } from "react";
 import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { linkClasses } from "@/components/ui/focus";
 import { IconButton } from "@/components/ui/icon-button";
 import { formatCount } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { Avatar } from "./avatar";
+import { CommentActions } from "./comment-actions";
 import { CommentComposer } from "./comment-composer";
 import { type ThreadComment, type ThreadOrder, replyParentOf, threadOf } from "./comment-thread";
 import { ConfirmDialog } from "./confirm-dialog";
@@ -68,47 +60,10 @@ export type CommentsProps = {
 
 type Mode = { kind: "edit" | "reply"; id: string } | null;
 
-// The comment's own actions behind one quiet menu, so a thread reads as words, not as buttons.
-function OwnActions({
-  comment,
-  setMode,
-  onDelete,
-}: {
-  comment: CommentItem;
-  setMode: (mode: Mode) => void;
-  onDelete: (comment: CommentItem) => void;
-}) {
-  if (!comment.can.edit && !comment.can.delete) {
-    return null;
-  }
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <IconButton label="Comment actions" tooltip={false}>
-          <MenuDotsIcon aria-hidden />
-        </IconButton>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="start">
-        {comment.can.edit ? (
-          <DropdownMenuItem onSelect={() => setMode({ kind: "edit", id: comment.id })}>
-            <PenIcon aria-hidden />
-            Edit
-          </DropdownMenuItem>
-        ) : null}
-        {comment.can.delete ? (
-          <DropdownMenuItem destructive onSelect={() => onDelete(comment)}>
-            <TrashBinTrashIcon aria-hidden />
-            Delete
-          </DropdownMenuItem>
-        ) : null}
-      </DropdownMenuContent>
-    </DropdownMenu>
-  );
-}
-
-// One comment: the picture, then the name with the time beside it, the words, and one row of
-// quiet icons under them (like, reply, the author's own actions). The row starts 10 px before
-// the words, so its first icon, 20 px inside a 40 px button, stands on the words' edge.
+// One comment: the picture, then the name with the time beside it and the viewer's own actions at
+// the far end of that line, the words, and one row of quiet icons under them (like, reply). The
+// row starts 10 px before the words, so its first icon, 20 px inside a 40 px button, stands on
+// the words' edge.
 function CommentView({
   comment,
   props,
@@ -131,30 +86,39 @@ function CommentView({
         decorative
       />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 text-sm">
-          {comment.authorHref === undefined ? (
-            <span className="font-medium">{comment.author.displayName}</span>
-          ) : (
-            <Link href={comment.authorHref} className={linkClasses}>
-              {comment.author.displayName}
-            </Link>
-          )}
-          <span className="text-xs text-muted-foreground">
-            <DateText value={comment.createdAt} show="relative" />
-            {comment.editedAt === null ? null : " · Edited"}
-            {likes === undefined || likes.count === 0 || onShowLikes === undefined ? null : (
-              <>
-                {" · "}
-                <button
-                  type="button"
-                  aria-label={`${formatCount(likes.count, "like", "likes")}. Show who liked it`}
-                  className={cn(linkClasses, "text-xs font-normal text-muted-foreground")}
-                  onClick={() => onShowLikes(comment.id)}
-                >
-                  {formatCount(likes.count, "like", "likes")}
-                </button>
-              </>
+        <div className="flex min-w-0 items-center gap-2">
+          <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2 text-sm">
+            {comment.authorHref === undefined ? (
+              <span className="font-medium">{comment.author.displayName}</span>
+            ) : (
+              <Link href={comment.authorHref} className={linkClasses}>
+                {comment.author.displayName}
+              </Link>
             )}
+            <span className="text-xs text-muted-foreground">
+              <DateText value={comment.createdAt} show="relative" />
+              {comment.editedAt === null ? null : " · Edited"}
+              {likes === undefined || likes.count === 0 || onShowLikes === undefined ? null : (
+                <>
+                  {" · "}
+                  <button
+                    type="button"
+                    aria-label={`${formatCount(likes.count, "like", "likes")}. Show who liked it`}
+                    className={cn(linkClasses, "text-xs font-normal text-muted-foreground")}
+                    onClick={() => onShowLikes(comment.id)}
+                  >
+                    {formatCount(likes.count, "like", "likes")}
+                  </button>
+                </>
+              )}
+            </span>
+          </div>
+          <span data-print="hide" className="contents">
+            <CommentActions
+              can={comment.can}
+              onEdit={() => setMode({ kind: "edit", id: comment.id })}
+              onDelete={() => onDelete(comment)}
+            />
           </span>
         </div>
         <MentionText text={comment.body} names={props.names} />
@@ -175,7 +139,6 @@ function CommentView({
               <ReplyIcon aria-hidden className="size-5 rtl:-scale-x-100" />
             </IconButton>
           ) : null}
-          <OwnActions comment={comment} setMode={setMode} onDelete={onDelete} />
         </div>
       </div>
     </article>

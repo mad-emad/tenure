@@ -79,7 +79,7 @@ function PictureButton({ profile }: { profile: GetEmployeeProfileResponse }) {
         variant="secondary"
         label="Change picture"
         data-print="hide"
-        className="absolute -end-1 -bottom-1 size-7 rounded-full ring-2 ring-background [&_svg]:size-4"
+        className="absolute -end-0.5 -bottom-0.5 size-6 rounded-full ring-2 ring-background [&_svg]:size-3.5"
         onClick={() => setOpen(true)}
       >
         <CameraIcon aria-hidden />
@@ -204,21 +204,25 @@ export function PersonDetailPage({ id, moduleTabs }: { id: string; moduleTabs: M
 
   return (
     <Page>
-      {/* The picture, the name over its line, and the actions, all on one level. */}
+      {/* The picture, then the name with the actions at the far end of its line, and under them
+          the line of facts across the full width, so the title, department and state fit one
+          line on a phone. */}
       <header className="flex items-center gap-4">
         <div className="relative shrink-0">
           <Avatar name={card.name} pictureUrl={card.pictureUrl} size={64} decorative />
           {details?.can.editOwnContact ? <PictureButton profile={details} /> : null}
         </div>
         <div className="flex min-w-0 flex-1 flex-col">
-          <TitleFrame>{card.name}</TitleFrame>
+          <div className="mt-0.5 mb-2 flex items-center gap-2">
+            <TitleFrame className="my-0 min-w-0">{card.name}</TitleFrame>
+            {details === null ? null : (
+              <div data-print="hide" className="ms-auto shrink-0">
+                <PersonActions profile={details} manager={person.reportingManager} />
+              </div>
+            )}
+          </div>
           <Subtitle subtitle={subtitle} profile={details} />
         </div>
-        {details === null ? null : (
-          <div data-print="hide" className="shrink-0">
-            <PersonActions profile={details} manager={person.reportingManager} />
-          </div>
-        )}
       </header>
       {details === null ? (
         <>

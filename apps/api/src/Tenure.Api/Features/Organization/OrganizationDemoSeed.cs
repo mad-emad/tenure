@@ -36,7 +36,7 @@ public sealed class OrganizationDemoSeed(AppDbContext db) : IDemoSeed
         ("department:customer-support", "Customer Support", "Helps customers every working day."),
         (
             "department:people-and-operations",
-            "People and Operations",
+            "People & Operations",
             "Hiring, onboarding, offices and the rest."
         ),
         ("department:finance", "Finance", "Pays the bills and keeps the books."),

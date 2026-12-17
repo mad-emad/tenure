@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 import type { LeaveCalendarCalendarResponse } from "@/lib/api/generated/model";
-import { calendarRows, datesBetween, monthRange, shiftMonth } from "./team-calendar";
+import {
+  type CalendarCell,
+  calendarRows,
+  datesBetween,
+  monthRange,
+  runEnds,
+  shiftMonth,
+  toneOf,
+} from "./team-calendar";
 
 describe("monthRange", () => {
   it("defaults to today's month and ignores a malformed parameter", () => {
@@ -76,5 +84,36 @@ describe("calendarRows (DASH-34)", () => {
     expect(first?.cells.get("2027-03-03")).toEqual({ kind: "requested" });
     expect(second?.cells.get("2027-03-04")).toEqual({ kind: "holiday", name: "Founders' Day" });
     expect(third?.cells.get("2027-03-01")).toEqual({ kind: "leave", portion: "full" });
+  });
+});
+
+describe("the marks of the team calendar", () => {
+  const full: CalendarCell = { kind: "leave", portion: "full" };
+  const morning: CalendarCell = { kind: "leave", portion: "morning" };
+  const requested: CalendarCell = { kind: "requested" };
+
+  it("gives a half day a colour of its own", () => {
+    expect(toneOf(full)).toBe("leave");
+    expect(toneOf(morning)).toBe("half");
+    expect(toneOf(requested)).toBe("requested");
+  });
+
+  it("leaves a single day alone, as a circle", () => {
+    expect(runEnds(full, undefined, undefined)).toEqual({ starts: true, ends: true });
+    expect(runEnds(full, requested, { kind: "holiday", name: "Founders' Day" })).toEqual({
+      starts: true,
+      ends: true,
+    });
+  });
+
+  it("joins days in a row of the same state", () => {
+    expect(runEnds(full, undefined, full)).toEqual({ starts: true, ends: false });
+    expect(runEnds(full, full, full)).toEqual({ starts: false, ends: false });
+    expect(runEnds(full, full, undefined)).toEqual({ starts: false, ends: true });
+  });
+
+  it("never joins a half day to the day beside it", () => {
+    expect(runEnds(morning, full, full)).toEqual({ starts: true, ends: true });
+    expect(runEnds(full, morning, undefined)).toEqual({ starts: true, ends: true });
   });
 });

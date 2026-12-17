@@ -18,11 +18,17 @@ export function Milestones({
   onEdit: (editing: Editing) => void;
 }) {
   return (
-    <ol className="flex flex-col gap-3 border-s ps-4">
+    <ol className="flex flex-col gap-4 border-s ps-4">
       {milestones.map((m) => (
-        <li key={m.id} className="flex flex-col gap-2 sm:flex-row sm:items-start sm:gap-4">
-          <span className="w-12 shrink-0 font-semibold tabular-nums">{m.year}</span>
-          <div className="flex min-w-0 flex-1 flex-col gap-1">
+        // On a phone the year and the Admin's actions share the first line, one at each end, and
+        // the words run under them; from sm up the three stand side by side. The 40 px button
+        // gives up 8 px above and below, so it sits on the year's line without making it taller.
+        <li
+          key={m.id}
+          className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 sm:grid-cols-[3rem_1fr_auto] sm:items-start"
+        >
+          <span className="font-semibold tabular-nums">{m.year}</span>
+          <div className="col-span-2 row-start-2 flex min-w-0 flex-col gap-1 sm:col-span-1 sm:col-start-2 sm:row-start-1">
             <h3 className="font-medium break-words">{m.title}</h3>
             {m.description === "" ? null : (
               <p className="text-sm whitespace-pre-line text-muted-foreground">{m.description}</p>
@@ -38,21 +44,23 @@ export function Milestones({
             )}
           </div>
           {canEdit ? (
-            <RowActions
-              name={m.title}
-              actions={[
-                { label: "Edit", onSelect: () => onEdit({ kind: "milestone", milestone: m }) },
-                {
-                  label: "Change image",
-                  onSelect: () => onEdit({ kind: "milestone-image", milestone: m }),
-                },
-                {
-                  label: "Delete",
-                  destructive: true,
-                  onSelect: () => onEdit({ kind: "delete-milestone", milestone: m }),
-                },
-              ]}
-            />
+            <div className="col-start-2 row-start-1 -my-2 sm:col-start-3">
+              <RowActions
+                name={m.title}
+                actions={[
+                  { label: "Edit", onSelect: () => onEdit({ kind: "milestone", milestone: m }) },
+                  {
+                    label: "Change image",
+                    onSelect: () => onEdit({ kind: "milestone-image", milestone: m }),
+                  },
+                  {
+                    label: "Delete",
+                    destructive: true,
+                    onSelect: () => onEdit({ kind: "delete-milestone", milestone: m }),
+                  },
+                ]}
+              />
+            </div>
           ) : null}
         </li>
       ))}

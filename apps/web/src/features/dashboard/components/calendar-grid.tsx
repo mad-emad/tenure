@@ -1,6 +1,6 @@
 import { Avatar } from "@/components/shared/avatar";
 import { cn } from "@/lib/utils";
-import type { CalendarCell, CalendarRow } from "../team-calendar";
+import { type CalendarCell, type CalendarRow, type Tone, runEnds, toneOf } from "../team-calendar";
 
 const letters = ["S", "M", "T", "W", "T", "F", "S"];
 const names = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
@@ -11,10 +11,11 @@ function weekdayOf(date: string): number {
 
 const weekend = (date: string): boolean => weekdayOf(date) === 0 || weekdayOf(date) === 6;
 
-// One colour per state, the same in both themes: blue for approved leave, a dashed amber outline
-// for leave still waiting, a quiet grey for a holiday.
-const barStyle: Record<CalendarCell["kind"], string> = {
+// One colour per state, the same in both themes: blue for a whole day of approved leave, violet
+// for half a day, a dashed amber outline for leave still waiting, a quiet grey for a holiday.
+const toneStyle: Record<Tone, string> = {
   leave: "bg-tag-blue",
+  half: "bg-tag-violet",
   requested: "border border-dashed border-tag-amber bg-tag-amber/15",
   holiday: "bg-foreground/15",
 };
@@ -35,25 +36,9 @@ function describe(cell: CalendarCell): string {
   }
 }
 
-/** What joins two neighbouring days into one bar: the same state, both whole days. */
-function runKey(cell: CalendarCell | undefined): string | null {
-  if (cell === undefined || (cell.kind === "leave" && cell.portion !== "full")) {
-    return null;
-  }
-  return cell.kind === "holiday" ? `holiday/${cell.name}` : cell.kind;
-}
-
-/** Half a cell for a half day: at the start for the morning, at the end for the afternoon. */
-function halfShape(cell: CalendarCell): string | undefined {
-  if (cell.kind !== "leave" || cell.portion === "full") {
-    return undefined;
-  }
-  return cell.portion === "afternoon" ? "ms-auto w-1/2" : "w-1/2";
-}
-
-// A day's bar: days in a row of the same state join into one pill, rounded only where the run
-// starts and ends; a half day is half a cell, at the start for the morning and at the end for the
-// afternoon.
+// A day's mark is a 20 px circle in the middle of its cell. Days in a row of the same state join
+// into one pill: its first day is rounded where that circle would start, its last where it would
+// end, and the days between fill their cells. A half day never joins.
 function Bar({
   cell,
   before,
@@ -64,20 +49,18 @@ function Bar({
   after: CalendarCell | undefined;
 }) {
   const text = describe(cell);
-  const key = runKey(cell);
-  const starts = key === null || runKey(before) !== key;
-  const ends = key === null || runKey(after) !== key;
+  const { starts, ends } = runEnds(cell, before, after);
   return (
     <span
       title={text}
       className={cn(
         "block h-5",
-        barStyle[cell.kind],
-        starts && "ms-1 rounded-s-full",
-        ends && "me-1 rounded-e-full",
+        toneStyle[toneOf(cell)],
+        starts && ends && "mx-auto w-5 rounded-full",
+        starts && !ends && "ms-[calc(50%-0.625rem)] rounded-s-full",
+        ends && !starts && "me-[calc(50%-0.625rem)] rounded-e-full",
         // A dashed run keeps one outline: the joins inside it are not drawn.
         cell.kind === "requested" && cn(!starts && "border-s-0", !ends && "border-e-0"),
-        halfShape(cell),
       )}
     >
       <span className="sr-only">{text}</span>
@@ -85,11 +68,11 @@ function Bar({
   );
 }
 
-const legend: { label: string; cell: CalendarCell; className?: string }[] = [
-  { label: "On leave", cell: { kind: "leave", portion: "full" } },
-  { label: "Half day", cell: { kind: "leave", portion: "full" }, className: "w-2.5" },
-  { label: "Requested", cell: { kind: "requested" } },
-  { label: "Holiday", cell: { kind: "holiday", name: "" } },
+const legend: { label: string; tone: Tone }[] = [
+  { label: "On leave", tone: "leave" },
+  { label: "Half day", tone: "half" },
+  { label: "Requested", tone: "requested" },
+  { label: "Holiday", tone: "holiday" },
 ];
 
 export function CalendarLegend() {
@@ -100,10 +83,7 @@ export function CalendarLegend() {
     >
       {legend.map((item) => (
         <li key={item.label} className="flex items-center gap-2">
-          <span
-            aria-hidden
-            className={cn("h-2.5 w-5 rounded-full", barStyle[item.cell.kind], item.className)}
-          />
+          <span aria-hidden className={cn("size-3 rounded-full", toneStyle[item.tone])} />
           {item.label}
         </li>
       ))}

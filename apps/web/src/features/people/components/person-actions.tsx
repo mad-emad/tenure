@@ -231,7 +231,7 @@ function ActionsMenu({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <IconButton variant="outline" label={`Actions for ${name}`} tooltip={false}>
+        <IconButton label={`Actions for ${name}`} tooltip={false}>
           <MenuDotsIcon aria-hidden />
         </IconButton>
       </DropdownMenuTrigger>
