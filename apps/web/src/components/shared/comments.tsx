@@ -17,6 +17,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { linkClasses } from "@/components/ui/focus";
 import { IconButton } from "@/components/ui/icon-button";
+import { formatCount } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import { Avatar } from "./avatar";
 import { CommentComposer } from "./comment-composer";
 import { type ThreadComment, type ThreadOrder, replyParentOf, threadOf } from "./comment-thread";
@@ -140,6 +142,19 @@ function CommentView({
           <span className="text-xs text-muted-foreground">
             <DateText value={comment.createdAt} show="relative" />
             {comment.editedAt === null ? null : " · Edited"}
+            {likes === undefined || likes.count === 0 || onShowLikes === undefined ? null : (
+              <>
+                {" · "}
+                <button
+                  type="button"
+                  aria-label={`${formatCount(likes.count, "like", "likes")}. Show who liked it`}
+                  className={cn(linkClasses, "text-xs font-normal text-muted-foreground")}
+                  onClick={() => onShowLikes(comment.id)}
+                >
+                  {formatCount(likes.count, "like", "likes")}
+                </button>
+              </>
+            )}
           </span>
         </div>
         <MentionText text={comment.body} names={props.names} />
@@ -150,7 +165,6 @@ function CommentView({
               liked={likes.liked}
               count={likes.count}
               onToggle={() => onLike(comment.id)}
-              onShowLikes={onShowLikes === undefined ? undefined : () => onShowLikes(comment.id)}
             />
           )}
           {props.canComment && props.replies !== false ? (

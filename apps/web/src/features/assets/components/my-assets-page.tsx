@@ -1,5 +1,6 @@
 "use client";
 
+import { AltArrowRightIcon } from "@solar-icons/react/linear/alt-arrow-right";
 import { GalleryIcon } from "@solar-icons/react/linear/gallery";
 import { LaptopMinimalisticIcon } from "@solar-icons/react/linear/laptop-minimalistic";
 import type { UseQueryResult } from "@tanstack/react-query";
@@ -12,7 +13,7 @@ import { ErrorState } from "@/components/shared/error-state";
 import { DateText } from "@/components/shared/format";
 import { Page } from "@/components/shared/page";
 import { PageHeader } from "@/components/shared/page-header";
-import { tagMarks, tagTints } from "@/components/shared/tag-dot";
+import { tagTints } from "@/components/shared/tag-dot";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { focusRing, linkClasses } from "@/components/ui/focus";
@@ -62,20 +63,13 @@ function AssetPhotos({ asset, onClose }: { asset: ListMyAssetsItem; onClose: () 
 
 // The top of an asset's card, edge to edge: its first photo, which opens the rest, or, with no
 // photo, the icon of its type on the type's own colour. Both have the same shape, so cards with
-// and without a photo line up. The type sits on the picture as a chip.
+// and without a photo line up. Nothing is written on the picture but how many photos there are.
 function AssetCover({ asset, onView }: { asset: ListMyAssetsItem; onView: () => void }) {
   const cover = asset.photos[0];
-  const chip = (
-    <span className="absolute start-3 top-3 flex items-center gap-1.5 rounded-full bg-card px-2.5 py-1 text-xs font-medium">
-      <AssetTypeIcon name={asset.typeIcon} className={cn("size-4", tagMarks[asset.typeColor])} />
-      {asset.typeName}
-    </span>
-  );
   if (cover === undefined) {
     return (
-      <div className={cn("relative grid aspect-3/2 place-items-center", tagTints[asset.typeColor])}>
+      <div className={cn("grid aspect-3/2 place-items-center", tagTints[asset.typeColor])}>
         <AssetTypeIcon name={asset.typeIcon} className="size-12" />
-        {chip}
       </div>
     );
   }
@@ -94,7 +88,6 @@ function AssetCover({ asset, onView }: { asset: ListMyAssetsItem; onView: () => 
         loading="lazy"
         className="size-full object-cover transition-transform duration-300 ease-out motion-safe:group-hover:scale-105"
       />
-      {chip}
       {asset.photos.length > 1 ? (
         <span className="absolute end-3 bottom-3 flex items-center gap-1 rounded-full bg-card px-2 py-1 text-xs font-medium tabular-nums">
           <GalleryIcon aria-hidden className="size-4" />
@@ -106,8 +99,9 @@ function AssetCover({ asset, onView }: { asset: ListMyAssetsItem; onView: () => 
 }
 
 // One asset the viewer holds (AST-40): name, tag, type, condition and assigned since, as a card
-// they can recognise the thing by. The picture leads, the name and its condition share one line,
-// and the two quiet facts close the card on one line, one at each edge.
+// they can recognise the thing by. The picture leads, the name and its condition share one line
+// with where the asset belongs under the name ("Computers > Laptop 14-inch"), and the two quiet
+// facts close the card on one line, one at each edge.
 function AssetCard({ asset, onView }: { asset: ListMyAssetsItem; onView: () => void }) {
   return (
     <li className="flex min-w-0 flex-col overflow-hidden rounded-xl bg-card">
@@ -116,7 +110,12 @@ function AssetCard({ asset, onView }: { asset: ListMyAssetsItem; onView: () => v
         <div className="flex items-start justify-between gap-3">
           <div className="flex min-w-0 flex-col gap-1">
             <h2 className="text-base font-semibold break-words">{asset.name}</h2>
-            <p className="text-sm text-muted-foreground">{asset.categoryName}</p>
+            <p className="flex min-w-0 flex-wrap items-center gap-x-1 text-sm text-muted-foreground">
+              {asset.categoryName}
+              <AltArrowRightIcon aria-hidden className="size-3.5 shrink-0 rtl:-scale-x-100" />
+              <span className="sr-only">, </span>
+              {asset.typeName}
+            </p>
           </div>
           <Badge variant="outline" className="mt-0.5 font-medium">
             {assetConditionLabels[asset.condition]}

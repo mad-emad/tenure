@@ -13,8 +13,9 @@ import { cn } from "@/lib/utils";
 // The one source of every list's search and filters (10-interface.md UI-39, A11Y-07). In a row,
 // from `sm`, a filter is 192 px and names itself in its empty choice ("All statuses"), so its
 // label is kept for screen readers only and the row is one line of fields; the search is the wide
-// one, 288 px. On a phone each is full width with its label above. Its "all" choice is the empty
-// value.
+// one, 288 px. On a phone a `FilterBar` keeps the same line in the same proportion (three parts
+// search, two parts filter), and a filter in the table toolbar's sheet is full width with its
+// label above. Its "all" choice is the empty value.
 const filterWidth = "w-full sm:w-48";
 const searchWidth = "w-full sm:w-72";
 
@@ -35,7 +36,14 @@ export function FilterFrame({
 /** A row of search and filters above a list that is not a `DataTable`, as the table toolbar's. */
 export function FilterBar({ children }: { children: ReactNode }) {
   return (
-    <div data-print="hide" className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+    <div
+      data-print="hide"
+      className={cn(
+        "grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] items-center gap-2 sm:flex sm:flex-wrap",
+        // A field alone on its line takes the whole line, and no label stands above a field here.
+        "[&_label]:sr-only max-sm:[&>:last-child:nth-child(odd)]:col-span-2",
+      )}
+    >
       {children}
     </div>
   );
