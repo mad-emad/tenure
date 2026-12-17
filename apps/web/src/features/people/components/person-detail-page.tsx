@@ -21,11 +21,11 @@ import { PersonActions } from "./person-actions";
 import { CardSection, ContactSection, EmploymentSection, OverviewSection } from "./person-sections";
 import { RecordComments } from "./record-comments";
 
-const dot = (
-  <span aria-hidden className="text-muted-foreground">
-    ·
-  </span>
-);
+// A part of the line under the name. Each carries its dot ahead of it, and the line is pulled back
+// by the dot's width inside a clipping frame, so the dot of a part that opens a line is cut away:
+// on a phone no line begins or ends on a dot.
+const part =
+  "relative ps-3.5 before:absolute before:inset-y-0 before:start-0 before:flex before:w-3.5 before:items-center before:justify-center before:content-['·']";
 
 // Under the name, on one line that wraps: the job title and the department, then, for those who
 // see the private profile, the state as a badge and what is pending (a leaving date, an
@@ -40,32 +40,31 @@ function Subtitle({
   if (subtitle === "" && profile === null) {
     return null;
   }
+  const leavingOn = profile === null || profile.state === "ended" ? null : profile.endDate;
+  const invited = profile?.state === "invited" && invitationText(profile.invitationState) !== null;
   return (
-    <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm text-muted-foreground">
-      {subtitle === "" ? null : <span>{subtitle}</span>}
-      {profile === null ? null : (
-        <>
-          {subtitle === "" ? null : dot}
-          <StatusBadge status={personStatus(profile.state, profile.accessSuspended)} />
-          {profile.state !== "ended" && profile.endDate !== null && (
-            <>
-              {dot}
-              <span>
-                Leaving on <DateText value={profile.endDate} />
-              </span>
-            </>
-          )}
-          {profile.state === "invited" && invitationText(profile.invitationState) !== null && (
-            <>
-              {dot}
-              <InvitationLine
-                state={profile.invitationState}
-                expiresAt={profile.invitationExpiresAt}
-              />
-            </>
-          )}
-        </>
-      )}
+    <div className="overflow-hidden text-sm text-muted-foreground">
+      <div className="-ms-3.5 flex flex-wrap items-center gap-y-1">
+        {subtitle === "" ? null : <span className={part}>{subtitle}</span>}
+        {profile === null ? null : (
+          <span className={part}>
+            <StatusBadge status={personStatus(profile.state, profile.accessSuspended)} />
+          </span>
+        )}
+        {leavingOn === null ? null : (
+          <span className={part}>
+            Leaving on <DateText value={leavingOn} />
+          </span>
+        )}
+        {invited ? (
+          <span className={part}>
+            <InvitationLine
+              state={profile.invitationState}
+              expiresAt={profile.invitationExpiresAt}
+            />
+          </span>
+        ) : null}
+      </div>
     </div>
   );
 }
