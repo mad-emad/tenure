@@ -139,12 +139,15 @@ export function DateRangeFilter({
   onChange,
 }: {
   label: string;
-  from: string | null;
-  to: string | null;
+  from: string | null | undefined;
+  to: string | null | undefined;
   onChange: (from: string | null, to: string | null) => void;
 }) {
-  const start = from ?? to;
-  const end = to ?? from;
+  // A list hands an unset end over as null or as an empty string; both mean "not set".
+  const first = from || null;
+  const last = to || null;
+  const start = first ?? last;
+  const end = last ?? first;
   return (
     <FilterFrame label={label}>
       {(control) => (
