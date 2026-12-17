@@ -18,17 +18,26 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { SidebarMenuButton } from "@/components/ui/sidebar";
 import { useSignOut } from "@/lib/api/generated/identity/identity";
+import { noteDemoSignOut } from "@/lib/demo-return";
 import { routes } from "@/lib/routes";
 import { useSession } from "@/lib/session/session-provider";
 
 // The person at the bottom of the sidebar (10-interface.md UI-52): "My profile", "Account
 // settings" and "Sign out", which is confirmed with a plain ConfirmDialog (UI-29).
 export function UserMenu() {
-  const { user } = useSession();
+  const { user, organization } = useSession();
   const [confirming, setConfirming] = useState(false);
   // A full navigation drops every cached query of the person (WEB-23), so nothing is invalidated.
+  // In the demo the sign-in page then shows who signed out and brings them back (DEMO-03).
   const signOut = useSignOut({
-    mutation: { onSuccess: () => window.location.assign(routes.signIn) },
+    mutation: {
+      onSuccess: () => {
+        if (organization.isDemo) {
+          noteDemoSignOut(organization.demoPerson, user.email);
+        }
+        window.location.assign(organization.isDemo ? `${routes.signIn}?demo=1` : routes.signIn);
+      },
+    },
   });
 
   return (

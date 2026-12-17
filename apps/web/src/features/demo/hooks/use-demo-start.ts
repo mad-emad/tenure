@@ -4,6 +4,7 @@ import { useCallback, useRef, useState } from "react";
 import { startDemo, startOver } from "@/lib/api/generated/demo/demo";
 import type { DemoStartResponse } from "@/lib/api/generated/model";
 import { ApiError } from "@/lib/api/problem";
+import { keepDemoReturn } from "@/lib/demo-return";
 import { forgetStartKey, type StartRequest, startKey } from "../demo-storage";
 
 /** A limit's refusal the page explains (09-demo.md §7). */
@@ -86,6 +87,8 @@ export function useDemoStart() {
     try {
       const started = await send(kind, controller.signal);
       if (current()) {
+        // The key stays in the browser as the way back in after a sign-out (DEMO-03).
+        keepDemoReturn(startKey(), started.expiresAt);
         forgetStartKey();
         setState({ phase: "ready", started });
       }

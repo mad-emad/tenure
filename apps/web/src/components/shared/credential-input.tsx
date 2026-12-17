@@ -2,8 +2,6 @@
 
 import { EyeClosedIcon } from "@solar-icons/react/linear/eye-closed";
 import { EyeIcon } from "@solar-icons/react/linear/eye";
-import { LetterIcon } from "@solar-icons/react/linear/letter";
-import { LockKeyholeMinimalisticIcon } from "@solar-icons/react/linear/lock-keyhole-minimalistic";
 import { type ComponentProps, useState } from "react";
 import { IconButton } from "@/components/ui/icon-button";
 import { Input } from "@/components/ui/input";
@@ -13,29 +11,25 @@ type CredentialProps = ComponentProps<typeof Input> & {
   type: "email" | "password";
 };
 
-// Retain the same input and registration when revealing a password so the browser
-// can keep its value, selection and autocomplete relationship.
+// An email or a password field. It looks like every other field, with no symbol before the
+// text; a password has the eye at its end. Revealing keeps the same input and registration, so
+// the browser keeps its value, selection and autocomplete relationship.
 export function CredentialInput({ label, type, ...props }: CredentialProps) {
   const [visible, setVisible] = useState(false);
-  const canReveal = type === "password";
-  const SymbolIcon = canReveal ? LockKeyholeMinimalisticIcon : LetterIcon;
+  // A locked field has nothing to reveal, so it has no eye.
+  const canReveal = type === "password" && props.disabled !== true;
   return (
     <div className="relative flex items-center">
-      <SymbolIcon
-        aria-hidden
-        className="pointer-events-none absolute start-4 size-5 text-muted-foreground"
-      />
       <Input
         {...props}
         type={canReveal && visible ? "text" : type}
-        className={canReveal ? "ps-11 pe-12" : "ps-11"}
+        className={canReveal ? "pe-12" : undefined}
       />
       {canReveal ? (
         <IconButton
           className="absolute end-1 size-11 text-muted-foreground"
           label={`${visible ? "Hide" : "Show"} ${label.toLowerCase()}`}
           aria-controls={props.id}
-          disabled={props.disabled}
           onClick={() => setVisible(!visible)}
         >
           {visible ? (
