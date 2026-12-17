@@ -1,13 +1,10 @@
 "use client";
 
-import { PenIcon } from "@solar-icons/react/linear/pen";
-import { GalleryEditIcon } from "@solar-icons/react/linear/gallery-edit";
 import { MenuDotsIcon } from "@solar-icons/react/linear/menu-dots";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { notify } from "@/components/shared/notify";
-import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -15,6 +12,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { IconButton } from "@/components/ui/icon-button";
 import type {
   EmployeeCard,
   GetEmployeeProfileResponse,
@@ -35,7 +33,7 @@ import { demoPersonNote } from "../labels";
 import { EditPersonSheet } from "./edit-person-sheet";
 import { AccountKindDialog, EndEmploymentDialog, WorkEmailDialog } from "./lifecycle-dialogs";
 import { type IssuedLink, LinkDeliveryDialog } from "./link-delivery-dialog";
-import { ContactDialog, PictureDialog } from "./own-profile-dialogs";
+import { ContactDialog } from "./own-profile-dialogs";
 import { ReactivateDialog } from "./reactivate-dialog";
 
 type Open =
@@ -49,16 +47,21 @@ type Open =
   | "suspend"
   | "restore"
   | "compensation"
-  | "contact"
-  | "picture";
+  | "contact";
 
 type Item = { key: Open | "invite" | "reset"; label: string; when: boolean };
 
-function menuItems(profile: GetEmployeeProfileResponse): Item[][] {
+type MenuFacts = Pick<
+  GetEmployeeProfileResponse,
+  "can" | "endDate" | "invitationState" | "holdsCompensationPermission"
+>;
+
+export function menuItems(profile: MenuFacts): Item[][] {
   const { can } = profile;
   const ending = profile.endDate !== null;
   const groups: Item[][] = [
     [
+      { key: "contact", label: "Edit contact details", when: can.editOwnContact },
       { key: "edit", label: "Edit", when: can.edit },
       { key: "workEmail", label: "Change work email", when: can.changeWorkEmail },
       { key: "accountKind", label: "Change account kind", when: can.changeAccountKind },
@@ -228,10 +231,9 @@ function ActionsMenu({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="outline" aria-label={`Actions for ${name}`}>
+        <IconButton variant="outline" label={`Actions for ${name}`} tooltip={false}>
           <MenuDotsIcon aria-hidden />
-          Actions
-        </Button>
+        </IconButton>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         {groups.map((group, index) => (
@@ -255,8 +257,9 @@ function ActionsMenu({
   );
 }
 
-// What the viewer may do on a person's private profile, from the API's flags (API-25): their own
-// contact details and picture, and an Admin's actions in one menu.
+// What the viewer may do on a person's private profile, from the API's flags (API-25), in one
+// menu behind one icon: their own contact details first, then an Admin's actions. Their picture
+// is changed on the picture itself (`PictureButton`).
 export function PersonActions({
   profile,
   manager,
@@ -274,18 +277,6 @@ export function PersonActions({
 
   return (
     <>
-      {profile.can.editOwnContact && (
-        <>
-          <Button variant="outline" onClick={() => setOpen("picture")}>
-            <GalleryEditIcon aria-hidden />
-            Change picture
-          </Button>
-          <Button variant="outline" onClick={() => setOpen("contact")}>
-            <PenIcon aria-hidden />
-            Edit contact details
-          </Button>
-        </>
-      )}
       {groups.length > 0 && (
         <ActionsMenu groups={groups} name={profile.name} note={demoNoteOf(profile)} onPick={pick} />
       )}
@@ -297,7 +288,6 @@ export function PersonActions({
         <ReactivateDialog profile={profile} onClose={close} onLink={setLinks} />
       )}
       {open === "contact" && <ContactDialog profile={profile} onClose={close} />}
-      {open === "picture" && <PictureDialog profile={profile} onClose={close} />}
       <Confirmations profile={profile} open={open} onClose={close} />
       {links !== null && (
         <LinkDeliveryDialog title="Link to share" links={[links]} onClose={() => setLinks(null)} />

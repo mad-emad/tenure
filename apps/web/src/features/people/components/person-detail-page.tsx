@@ -1,36 +1,92 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { CameraIcon } from "@solar-icons/react/linear/camera";
+import { type ReactNode, useState } from "react";
 import { Avatar } from "@/components/shared/avatar";
 import { DateText } from "@/components/shared/format";
 import { ErrorState } from "@/components/shared/error-state";
 import { Page } from "@/components/shared/page";
-import { PageHeader } from "@/components/shared/page-header";
 import { PageSkeleton } from "@/components/shared/skeletons";
 import { StatusBadge } from "@/components/shared/status-badge";
+import { TitleFrame } from "@/components/shared/title-frame";
 import { Tabs, useTabParam } from "@/components/shared/url-tabs";
+import { IconButton } from "@/components/ui/icon-button";
 import { TabsContent } from "@/components/ui/tabs";
 import type { GetEmployeeProfileResponse, GetEmployeeResponse } from "@/lib/api/generated/model";
 import { useGetEmployee, useGetEmployeeProfile } from "@/lib/api/generated/people/people";
-import { personStatus } from "../labels";
+import { invitationText, personStatus } from "../labels";
 import { InvitationLine } from "./invitation-line";
+import { PictureDialog } from "./own-profile-dialogs";
 import { PersonActions } from "./person-actions";
 import { CardSection, ContactSection, EmploymentSection, OverviewSection } from "./person-sections";
 import { RecordComments } from "./record-comments";
 
-function StateLine({ profile }: { profile: GetEmployeeProfileResponse }) {
+const dot = (
+  <span aria-hidden className="text-muted-foreground">
+    ·
+  </span>
+);
+
+// Under the name, on one line that wraps: the job title and the department, then, for those who
+// see the private profile, the state as a badge and what is pending (a leaving date, an
+// invitation), each parted from the last by a dot.
+function Subtitle({
+  subtitle,
+  profile,
+}: {
+  subtitle: string;
+  profile: GetEmployeeProfileResponse | null;
+}) {
+  if (subtitle === "" && profile === null) {
+    return null;
+  }
   return (
-    <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-      <StatusBadge status={personStatus(profile.state, profile.accessSuspended)} />
-      {profile.state !== "ended" && profile.endDate !== null && (
-        <span>
-          Leaving on <DateText value={profile.endDate} />
-        </span>
-      )}
-      {profile.state === "invited" && (
-        <InvitationLine state={profile.invitationState} expiresAt={profile.invitationExpiresAt} />
+    <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm text-muted-foreground">
+      {subtitle === "" ? null : <span>{subtitle}</span>}
+      {profile === null ? null : (
+        <>
+          {subtitle === "" ? null : dot}
+          <StatusBadge status={personStatus(profile.state, profile.accessSuspended)} />
+          {profile.state !== "ended" && profile.endDate !== null && (
+            <>
+              {dot}
+              <span>
+                Leaving on <DateText value={profile.endDate} />
+              </span>
+            </>
+          )}
+          {profile.state === "invited" && invitationText(profile.invitationState) !== null && (
+            <>
+              {dot}
+              <InvitationLine
+                state={profile.invitationState}
+                expiresAt={profile.invitationExpiresAt}
+              />
+            </>
+          )}
+        </>
       )}
     </div>
+  );
+}
+
+// The viewer's own picture is changed on the picture: a small round button on its lower end
+// corner, which opens the picture dialog (X-33).
+function PictureButton({ profile }: { profile: GetEmployeeProfileResponse }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <IconButton
+        variant="secondary"
+        label="Change picture"
+        data-print="hide"
+        className="absolute -end-1 -bottom-1 size-7 rounded-full ring-2 ring-background [&_svg]:size-4"
+        onClick={() => setOpen(true)}
+      >
+        <CameraIcon aria-hidden />
+      </IconButton>
+      {open ? <PictureDialog profile={profile} onClose={() => setOpen(false)} /> : null}
+    </>
   );
 }
 
@@ -149,20 +205,22 @@ export function PersonDetailPage({ id, moduleTabs }: { id: string; moduleTabs: M
 
   return (
     <Page>
-      <div className="flex items-center gap-4">
-        <Avatar name={card.name} pictureUrl={card.pictureUrl} size={64} decorative />
-        <div className="min-w-0 flex-1">
-          <PageHeader
-            title={card.name}
-            description={subtitle === "" ? undefined : subtitle}
-            actions={
-              details === null ? undefined : (
-                <PersonActions profile={details} manager={person.reportingManager} />
-              )
-            }
-          />
+      {/* The picture, the name over its line, and the actions, all on one level. */}
+      <header className="flex items-center gap-4">
+        <div className="relative shrink-0">
+          <Avatar name={card.name} pictureUrl={card.pictureUrl} size={64} decorative />
+          {details?.can.editOwnContact ? <PictureButton profile={details} /> : null}
         </div>
-      </div>
+        <div className="flex min-w-0 flex-1 flex-col">
+          <TitleFrame>{card.name}</TitleFrame>
+          <Subtitle subtitle={subtitle} profile={details} />
+        </div>
+        {details === null ? null : (
+          <div data-print="hide" className="shrink-0">
+            <PersonActions profile={details} manager={person.reportingManager} />
+          </div>
+        )}
+      </header>
       {details === null ? (
         <>
           <CardSection person={person} />
@@ -172,10 +230,7 @@ export function PersonDetailPage({ id, moduleTabs }: { id: string; moduleTabs: M
           </section>
         </>
       ) : (
-        <>
-          <StateLine profile={details} />
-          <PrivateProfile person={person} profile={details} moduleTabs={moduleTabs} />
-        </>
+        <PrivateProfile person={person} profile={details} moduleTabs={moduleTabs} />
       )}
     </Page>
   );
