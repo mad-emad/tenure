@@ -127,7 +127,7 @@ function DayHead({ date, today }: { date: string; today: boolean }) {
       <span className="sr-only">{names[weekdayOf(date)]} </span>
       <span
         className={cn(
-          "mx-auto mt-1 flex size-7 items-center justify-center rounded-full font-medium tabular-nums",
+          "mx-auto mt-1 flex size-6 items-center justify-center rounded-full font-medium tabular-nums",
           today ? "bg-foreground text-background" : "text-foreground",
         )}
       >
@@ -191,7 +191,7 @@ export function CalendarGrid({
                   <td
                     key={date}
                     className={cn(
-                      "min-w-9 border-t p-0 group-hover:bg-muted/50",
+                      "min-w-7 border-t p-0 group-hover:bg-muted/50",
                       weekend(date) && "bg-muted/50",
                     )}
                   >

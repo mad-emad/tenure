@@ -12,11 +12,13 @@ export const PopoverAnchor = PopoverPrimitive.Anchor;
 
 // Every popover is a list, a picker or a panel of rows, so it is the glass of menus (UI-52), with
 // no border, shadow or arrow. It is as wide as its content: a calendar keeps its own size beside
-// a wide field, and a list that should match its field says so (`Combobox`).
+// a wide field, and a list that should match its field says so (`Combobox`). It keeps 8 px clear
+// of the window's edges, so a wide one near the end of a row never touches the glass of the screen.
 export function PopoverContent({
   className,
   align = "start",
   sideOffset = 4,
+  collisionPadding = 8,
   ...props
 }: ComponentProps<typeof PopoverPrimitive.Content>) {
   return (
@@ -25,6 +27,7 @@ export function PopoverContent({
         data-slot="popover-content"
         align={align}
         sideOffset={sideOffset}
+        collisionPadding={collisionPadding}
         className={cn(
           glassSurface,
           "z-50 flex max-h-(--radix-popover-content-available-height) max-w-(--radix-popover-content-available-width) flex-col outline-none",

@@ -71,6 +71,21 @@ export function tagColorOf(name: string): TagColor {
   return tagColors[hash % tagColors.length] ?? "blue";
 }
 
+// The order colours are handed out in when a whole set of names is known: neighbours in the list
+// are far apart on the wheel, so two names next to each other never look alike.
+const spread: TagColor[] = ["blue", "emerald", "violet", "amber", "pink", "cyan", "red", "orange"];
+
+/**
+ * One colour per name of a known set, such as the departments of an organization: the names in
+ * alphabetical order take the colours in turn, so no two share one until all eight are in use.
+ */
+export function tagColorsFor(names: readonly string[]): Map<string, TagColor> {
+  const sorted = [...new Set(names.map((name) => name.trim()))].toSorted((a, b) =>
+    a.localeCompare(b),
+  );
+  return new Map(sorted.map((name, index) => [name, spread[index % spread.length] ?? "blue"]));
+}
+
 /** The colour as an outline on a fifth of itself: something asked for and not yet decided. */
 export const tagOutlines: Record<TagColor, string> = {
   red: "border-tag-red bg-tag-red/20",

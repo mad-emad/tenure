@@ -3,6 +3,7 @@
 import { LetterIcon } from "@solar-icons/react/linear/letter";
 import { UserIdIcon } from "@solar-icons/react/linear/user-id";
 import Link from "next/link";
+import { useMemo } from "react";
 import { Avatar } from "@/components/shared/avatar";
 import { DataTableFooter } from "@/components/shared/data-table/data-table-footer";
 import { DataToolbar } from "@/components/shared/data-table/data-toolbar";
@@ -11,11 +12,18 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
 import { Page } from "@/components/shared/page";
 import { PageHeader } from "@/components/shared/page-header";
-import { TagDot, tagColorOf, tagTints } from "@/components/shared/tag-dot";
+import {
+  type TagColor,
+  TagDot,
+  tagColorOf,
+  tagColorsFor,
+  tagTints,
+} from "@/components/shared/tag-dot";
 import { Card } from "@/components/ui/card";
 import { linkClasses } from "@/components/ui/focus";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { EmployeeCard } from "@/lib/api/generated/model";
+import { useListDepartmentOptions } from "@/lib/api/generated/organization/organization";
 import { useListDirectory } from "@/lib/api/generated/people/people";
 import { routes } from "@/lib/routes";
 import { cn } from "@/lib/utils";
@@ -25,9 +33,16 @@ import { CompanyDepartmentFilters } from "./people-filters";
 const grid = "grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4";
 
 // The department on a card: its name on a tint of its own colour, so the eye groups a page of
-// faces by team before reading a word. The colour is worked out from the name (`tagColorOf`).
-function DepartmentBadge({ name, className }: { name: string; className?: string }) {
-  const color = tagColorOf(name);
+// faces by team before reading a word.
+function DepartmentBadge({
+  name,
+  color,
+  className,
+}: {
+  name: string;
+  color: TagColor;
+  className?: string;
+}) {
   return (
     <span
       className={cn(
@@ -47,13 +62,16 @@ function DepartmentBadge({ name, className }: { name: string; className?: string
 // picture, with the department in the card's top corner and the email as its foot. The whole
 // card opens the profile through the name's link, and the email, drawn above that link, writes
 // to the person.
-function PersonCard({ person }: { person: EmployeeCard }) {
+function PersonCard({ person, colors }: { person: EmployeeCard; colors: Map<string, TagColor> }) {
   const department = person.departmentName;
+  // A department the list does not know yet still gets a steady colour, from its name.
+  const color = department === null ? "blue" : (colors.get(department) ?? tagColorOf(department));
   return (
     <li className="relative flex min-w-0 items-center gap-3 rounded-xl bg-card p-4 transition-colors duration-150 ease-out hover:bg-muted sm:flex-col sm:gap-3 sm:px-5 sm:pt-14 sm:pb-4 sm:text-center">
       {department === null ? null : (
         <DepartmentBadge
           name={department}
+          color={color}
           className="absolute start-4 top-4 max-w-[calc(100%-2rem)] max-sm:hidden"
         />
       )}
@@ -83,7 +101,11 @@ function PersonCard({ person }: { person: EmployeeCard }) {
         </a>
       </div>
       {department === null ? null : (
-        <DepartmentBadge name={department} className="max-w-28 shrink-0 self-start sm:hidden" />
+        <DepartmentBadge
+          name={department}
+          color={color}
+          className="max-w-28 shrink-0 self-start sm:hidden"
+        />
       )}
       <a
         href={`mailto:${person.workEmail}`}
@@ -117,6 +139,12 @@ export function DirectoryPage() {
     filters: { companyId: {}, departmentId: {} },
   });
   const people = useListDirectory(table.params);
+  // Every department has a colour of its own, the same on every page of the directory.
+  const departments = useListDepartmentOptions();
+  const colors = useMemo(
+    () => tagColorsFor((departments.data ?? []).map((d) => d.name)),
+    [departments.data],
+  );
   const total = people.data?.total ?? 0;
 
   return (
@@ -148,7 +176,7 @@ export function DirectoryPage() {
         ) : (
           <ul aria-label="People" className={grid}>
             {people.data.items.map((person) => (
-              <PersonCard key={person.id} person={person} />
+              <PersonCard key={person.id} person={person} colors={colors} />
             ))}
           </ul>
         )}
