@@ -72,7 +72,8 @@ export function CommandGroup({
   return (
     <CommandPrimitive.Group
       className={cn(
-        // Headings and rows are the sidebar's: 32 px labels, 40 px rows, 10 px in, 12 px gaps.
+        // Headings and rows are the sidebar's: 32 px labels, 40 px rows, 10 px in, 12 px gaps. A row
+        // of two lines grows past 40 px and keeps 6 px above and below.
         "overflow-hidden px-2 pb-2 text-foreground first:pt-2 [&_[cmdk-group-heading]]:flex [&_[cmdk-group-heading]]:h-8 [&_[cmdk-group-heading]]:items-center [&_[cmdk-group-heading]]:px-2.5 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-muted-foreground",
         className,
       )}
@@ -85,7 +86,7 @@ export function CommandItem({ className, ...props }: ComponentProps<typeof Comma
   return (
     <CommandPrimitive.Item
       className={cn(
-        "relative flex h-10 cursor-default items-center gap-3 rounded-md px-2.5 text-sm outline-none select-none data-[disabled=true]:pointer-events-none data-[disabled=true]:text-muted-foreground data-[selected=true]:bg-accent data-[selected=true]:text-accent-foreground [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-5",
+        "relative flex min-h-10 cursor-default items-center gap-3 rounded-md px-2.5 py-1.5 text-sm outline-none select-none data-[disabled=true]:pointer-events-none data-[disabled=true]:text-muted-foreground data-[selected=true]:bg-accent data-[selected=true]:text-accent-foreground [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-5",
         className,
       )}
       {...props}

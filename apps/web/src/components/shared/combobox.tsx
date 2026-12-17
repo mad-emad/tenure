@@ -62,10 +62,6 @@ function PickerList({
               value={`${option.label} ${option.value}`}
               onSelect={() => onPick(option.value)}
             >
-              <CheckIcon
-                aria-hidden
-                className={cn(selected(option.value) ? "opacity-100" : "opacity-0")}
-              />
               {renderOption === undefined ? (
                 <span className="flex min-w-0 flex-col">
                   <span className="truncate">{option.label}</span>
@@ -78,6 +74,8 @@ function PickerList({
               ) : (
                 renderOption(option)
               )}
+              {/* The mark of the chosen row sits at the end, so every row starts at the edge. */}
+              {selected(option.value) ? <CheckIcon aria-hidden className="ms-auto" /> : null}
             </CommandItem>
           ))}
         </CommandGroup>

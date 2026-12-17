@@ -43,3 +43,13 @@ describe("Combobox: the opening focus of its list", () => {
     expect(search.closest("[data-slot=popover-content]")).toBe(document.activeElement);
   });
 });
+
+describe("Combobox: the mark of the chosen row", () => {
+  it("marks only the chosen row, so the other rows carry no hidden mark", async () => {
+    device("laptop");
+    render(<Combobox aria-label="Company" options={companies} value="2" onChange={vi.fn()} />);
+    await userEvent.click(screen.getByRole("button", { name: "Company" }));
+    expect(screen.getByRole("option", { name: "Northwind" }).querySelector("svg")).toBeNull();
+    expect(screen.getByRole("option", { name: "Southridge" }).querySelector("svg")).not.toBeNull();
+  });
+});
