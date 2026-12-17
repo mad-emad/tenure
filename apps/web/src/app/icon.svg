@@ -1,1 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32"><style>.tile{fill:#18181b}.glyph{fill:#fafafa}@media (prefers-color-scheme:dark){.tile{fill:#fafafa}.glyph{fill:#18181b}}</style><rect class="tile" width="32" height="32" rx="8"/><path class="glyph" d="M9.63 10.41V8H22.37V10.41H17.44V24H14.57V10.41Z"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <style>
+    path { fill: #18181b; }
+    @media (prefers-color-scheme: dark) {
+      path { fill: #fafafa; }
+    }
+  </style>
+  <path transform="translate(2 2) scale(0.1281) translate(-9 -18.69)" d="M118.31 18.69C174.7 18.69 221.11 61.39 226.99 116.22Q217.57 120.65 208.15 124.53C203.46 93.49 176.68 69.7 144.33 69.7C108.69 69.7 79.79 98.6 79.79 134.25C79.79 140.2 80.6 145.97 82.11 151.44Q46.17 152 10.23 144.45C9.42 139.09 9 133.59 9 128C9 67.63 57.94 18.69 118.31 18.69ZM227.41 134.76C223.92 191.98 176.41 237.31 118.31 237.31C70.62 237.31 30.06 206.77 15.13 164.18Q121.27 184.86 227.41 134.76ZM144.33 88.44C168.69 88.44 188.61 107.46 190.06 131.46Q145.78 147.16 101.51 150.55C99.59 145.48 98.53 139.99 98.53 134.25C98.53 108.95 119.04 88.44 144.33 88.44Z" />
+</svg>

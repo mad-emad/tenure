@@ -6,6 +6,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Tenure",
     short_name: "Tenure",
+    description: "Open-source HR for the whole company.",
     start_url: "/",
     display: "browser",
     background_color: "#ffffff",
