@@ -39,7 +39,12 @@ export type CalendarCell =
   | { kind: "requested" }
   | { kind: "holiday"; name: string };
 
-export type CalendarRow = { id: string; name: string; cells: Map<string, CalendarCell> };
+export type CalendarRow = {
+  id: string;
+  name: string;
+  pictureUrl: string | null;
+  cells: Map<string, CalendarCell>;
+};
 
 function portionOf(halves: string[]): "full" | "morning" | "afternoon" {
   if (halves.length !== 1) {
@@ -78,17 +83,26 @@ function leaveCells(data: LeaveCalendarCalendarResponse): Map<string, Map<string
  * holiday over both.
  */
 export function calendarRows(
-  members: { id: string; name: string }[],
+  members: { id: string; name: string; pictureUrl?: string | null }[],
   data: LeaveCalendarCalendarResponse,
 ): CalendarRow[] {
   const cells = leaveCells(data);
-  const people = new Map(members.map((member) => [member.id, member.name]));
+  const people = new Map(
+    members.map((member) => [
+      member.id,
+      { name: member.name, pictureUrl: member.pictureUrl ?? null },
+    ]),
+  );
   for (const entry of [...data.leave, ...data.holidays]) {
     if (!people.has(entry.employee.id)) {
-      people.set(entry.employee.id, entry.employee.name);
+      people.set(entry.employee.id, { name: entry.employee.name, pictureUrl: null });
     }
   }
   return [...people.entries()]
-    .map(([id, name]) => ({ id, name, cells: cells.get(id) ?? new Map<string, CalendarCell>() }))
+    .map(([id, person]) => ({
+      id,
+      ...person,
+      cells: cells.get(id) ?? new Map<string, CalendarCell>(),
+    }))
     .toSorted((a, b) => a.name.localeCompare(b.name));
 }

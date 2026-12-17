@@ -12,7 +12,8 @@ import { ErrorState } from "@/components/shared/error-state";
 import { DateText } from "@/components/shared/format";
 import { Page } from "@/components/shared/page";
 import { PageHeader } from "@/components/shared/page-header";
-import { tagTints } from "@/components/shared/tag-dot";
+import { tagMarks, tagTints } from "@/components/shared/tag-dot";
+import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { focusRing, linkClasses } from "@/components/ui/focus";
 import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
@@ -59,14 +60,22 @@ function AssetPhotos({ asset, onClose }: { asset: ListMyAssetsItem; onClose: () 
   );
 }
 
-// The top of an asset's card: its first photo, which opens the rest, or, with no photo, a short
-// band with the icon of its type on the type's own colour.
+// The top of an asset's card, edge to edge: its first photo, which opens the rest, or, with no
+// photo, the icon of its type on the type's own colour. Both have the same shape, so cards with
+// and without a photo line up. The type sits on the picture as a chip.
 function AssetCover({ asset, onView }: { asset: ListMyAssetsItem; onView: () => void }) {
   const cover = asset.photos[0];
+  const chip = (
+    <span className="absolute start-3 top-3 flex items-center gap-1.5 rounded-full bg-card px-2.5 py-1 text-xs font-medium">
+      <AssetTypeIcon name={asset.typeIcon} className={cn("size-4", tagMarks[asset.typeColor])} />
+      {asset.typeName}
+    </span>
+  );
   if (cover === undefined) {
     return (
-      <div className={cn("grid h-28 place-items-center rounded-lg", tagTints[asset.typeColor])}>
-        <AssetTypeIcon name={asset.typeIcon} className="size-10" />
+      <div className={cn("relative grid aspect-3/2 place-items-center", tagTints[asset.typeColor])}>
+        <AssetTypeIcon name={asset.typeIcon} className="size-12" />
+        {chip}
       </div>
     );
   }
@@ -75,17 +84,19 @@ function AssetCover({ asset, onView }: { asset: ListMyAssetsItem; onView: () => 
       type="button"
       aria-label={`View ${formatCount(asset.photos.length, "photo", "photos")} of ${asset.name}`}
       onClick={onView}
-      className={cn("group relative aspect-video overflow-hidden rounded-lg", focusRing)}
+      className={cn("group relative aspect-3/2 overflow-hidden bg-muted", focusRing)}
     >
       <img
         src={cover.url}
         alt=""
-        width={640}
-        height={360}
-        className="size-full object-cover transition-transform duration-200 ease-out motion-safe:group-hover:scale-105"
+        width={600}
+        height={400}
+        loading="lazy"
+        className="size-full object-cover transition-transform duration-300 ease-out motion-safe:group-hover:scale-105"
       />
+      {chip}
       {asset.photos.length > 1 ? (
-        <span className="absolute end-2 bottom-2 flex items-center gap-1 rounded-full bg-card px-2 py-1 text-xs font-medium tabular-nums">
+        <span className="absolute end-3 bottom-3 flex items-center gap-1 rounded-full bg-card px-2 py-1 text-xs font-medium tabular-nums">
           <GalleryIcon aria-hidden className="size-4" />
           {asset.photos.length}
         </span>
@@ -95,33 +106,31 @@ function AssetCover({ asset, onView }: { asset: ListMyAssetsItem; onView: () => 
 }
 
 // One asset the viewer holds (AST-40): name, tag, type, condition and assigned since, as a card
-// they can recognise the thing by.
+// they can recognise the thing by. The picture leads, the name and its condition share one line,
+// and the two quiet facts close the card on one line, one at each edge.
 function AssetCard({ asset, onView }: { asset: ListMyAssetsItem; onView: () => void }) {
-  const facts = [
-    { label: "Tag", value: <span className="font-mono text-xs">{asset.tag}</span> },
-    { label: "Condition", value: assetConditionLabels[asset.condition] },
-    {
-      label: "Since",
-      value: asset.assignedAt === null ? "—" : <DateText value={asset.assignedAt} />,
-    },
-  ];
   return (
-    <li className="flex min-w-0 flex-col gap-2 rounded-xl bg-card p-2">
+    <li className="flex min-w-0 flex-col overflow-hidden rounded-xl bg-card">
       <AssetCover asset={asset} onView={onView} />
-      <div className="flex flex-col gap-4 p-2 md:p-4">
-        <div className="flex min-w-0 flex-col gap-1">
-          <h2 className="text-base font-semibold break-words">{asset.name}</h2>
-          <p className="text-sm text-muted-foreground">
-            {asset.typeName} · {asset.categoryName}
-          </p>
+      <div className="flex flex-1 flex-col gap-4 p-4 md:p-5">
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex min-w-0 flex-col gap-1">
+            <h2 className="text-base font-semibold break-words">{asset.name}</h2>
+            <p className="text-sm text-muted-foreground">{asset.categoryName}</p>
+          </div>
+          <Badge variant="outline" className="mt-0.5 font-medium">
+            {assetConditionLabels[asset.condition]}
+          </Badge>
         </div>
-        <dl className="grid grid-cols-3 gap-2 text-sm">
-          {facts.map((fact) => (
-            <div key={fact.label} className="flex min-w-0 flex-col gap-1">
-              <dt className="text-xs text-muted-foreground">{fact.label}</dt>
-              <dd className="break-words">{fact.value}</dd>
-            </div>
-          ))}
+        <dl className="mt-auto flex items-end justify-between gap-3 border-t pt-4 text-sm">
+          <div className="flex min-w-0 flex-col gap-1">
+            <dt className="text-xs text-muted-foreground">Tag</dt>
+            <dd className="font-mono text-xs break-all">{asset.tag}</dd>
+          </div>
+          <div className="flex shrink-0 flex-col items-end gap-1">
+            <dt className="text-xs text-muted-foreground">Assigned</dt>
+            <dd>{asset.assignedAt === null ? "—" : <DateText value={asset.assignedAt} />}</dd>
+          </div>
         </dl>
       </div>
     </li>
@@ -132,7 +141,7 @@ function CardsSkeleton() {
   return (
     <div aria-hidden className={grid}>
       {["a", "b", "c"].map((key) => (
-        <Skeleton key={key} className="h-64 rounded-xl" />
+        <Skeleton key={key} className="h-80 rounded-xl" />
       ))}
     </div>
   );

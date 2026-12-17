@@ -1,10 +1,13 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Buildings2Icon } from "@solar-icons/react/linear/buildings-2";
+import { GalleryIcon } from "@solar-icons/react/linear/gallery";
+import { TagIcon } from "@solar-icons/react/linear/tag";
 import { type Control, useForm } from "react-hook-form";
 import { Combobox } from "@/components/shared/combobox";
 import { ErrorState } from "@/components/shared/error-state";
-import { Field, FormSection } from "@/components/shared/field";
+import { Field } from "@/components/shared/field";
 import { FormActions } from "@/components/shared/form-actions";
 import { notify } from "@/components/shared/notify";
 import { Page } from "@/components/shared/page";
@@ -29,7 +32,17 @@ import {
 } from "../schemas";
 import { ImageControl } from "./image-control";
 
-const timeZones = Intl.supportedValuesOf("timeZone").map((zone) => ({ value: zone, label: zone }));
+const zoneNames = Intl.supportedValuesOf("timeZone");
+
+// The list leaves out aliases such as "UTC", so the organization's own zone joins it when it is
+// one of those: the field always shows the zone that is saved.
+function timeZoneOptions(current: string) {
+  const zones = zoneNames.includes(current) ? zoneNames : [current, ...zoneNames];
+  return zones.map((zone) => ({ value: zone, label: zone.replaceAll("_", " ") }));
+}
+
+const fields = "grid gap-4 md:grid-cols-2";
+
 const currencies = currencyCodes.map((code) => ({
   value: code,
   label: `${formatCurrencyName(code)} (${code})`,
@@ -95,45 +108,60 @@ function SettingsForm({ settings }: { settings: OrganizationSettingsResponse }) 
 
   const nextNumber = `${settings.employeeNumberPrefix}${String(settings.nextEmployeeNumber).padStart(4, "0")}`;
 
+  const timeZones = timeZoneOptions(settings.timeZone);
+
   return (
     <form
       noValidate
-      className="flex flex-col gap-6"
+      className="flex flex-col gap-4 md:gap-6"
       onSubmit={(event) => void form.handleSubmit(submit)(event)}
     >
-      <FormSection title="Organization">
-        <Field variant="text" control={form.control} name="name" label="Name" required />
-        <Field
-          variant="custom"
-          control={form.control}
-          name="timeZone"
-          label="Time zone"
-          required
-          hint="Dates and the working day follow it."
-          render={(field, control) => (
-            <Combobox
-              {...control}
-              options={timeZones}
-              value={field.value}
-              onChange={(value) => field.onChange(value ?? "")}
-            />
-          )}
-        />
-        <CurrencyField control={form.control} canChange={settings.canChangeCurrency} />
-      </FormSection>
-      <FormSection
+      <SectionCard
+        icon={Buildings2Icon}
+        title="Organization"
+        description="The name people see, and the zone and currency every record follows."
+      >
+        <div className={fields}>
+          <Field variant="text" control={form.control} name="name" label="Name" required />
+          <Field
+            variant="custom"
+            control={form.control}
+            name="timeZone"
+            label="Time zone"
+            required
+            hint="Dates and the working day follow it."
+            render={(field, control) => (
+              <Combobox
+                {...control}
+                options={timeZones}
+                value={field.value}
+                onChange={(value) => field.onChange(value ?? "")}
+              />
+            )}
+          />
+          <CurrencyField control={form.control} canChange={settings.canChangeCurrency} />
+        </div>
+      </SectionCard>
+      <SectionCard
+        icon={TagIcon}
         title="Employee numbers"
         description="A new prefix applies only to numbers given out after the change."
+        action={
+          <span className="rounded-full bg-muted px-2.5 py-1 text-xs font-medium tabular-nums">
+            Next: {nextNumber}
+          </span>
+        }
       >
-        <Field
-          variant="text"
-          control={form.control}
-          name="employeeNumberPrefix"
-          label="Prefix"
-          required
-          hint={`The next person gets ${nextNumber}.`}
-        />
-      </FormSection>
+        <div className={fields}>
+          <Field
+            variant="text"
+            control={form.control}
+            name="employeeNumberPrefix"
+            label="Prefix"
+            required
+          />
+        </div>
+      </SectionCard>
       <FormActions submitLabel="Save" pending={form.formState.isSubmitting} />
     </form>
   );
@@ -144,7 +172,12 @@ function Logo({ settings }: { settings: OrganizationSettingsResponse }) {
   const replace = useReplaceOrganizationLogo({ mutation: { onSuccess: invalidate } });
   const remove = useRemoveOrganizationLogo({ mutation: { onSuccess: invalidate } });
   return (
-    <SectionCard title="Logo" className="self-start">
+    <SectionCard
+      icon={GalleryIcon}
+      title="Logo"
+      description="One image for the organization."
+      className="self-start"
+    >
       <ImageControl
         label="Logo"
         url={settings.logoUrl}
@@ -167,7 +200,7 @@ export function OrganizationSettingsPage() {
       ) : settings.isError ? (
         <ErrorState variant="page" error={settings.error} onRetry={() => void settings.refetch()} />
       ) : (
-        <div className="grid gap-6 lg:grid-cols-3">
+        <div className="grid gap-4 md:gap-6 lg:grid-cols-3">
           <div className="lg:col-span-2">
             <SettingsForm settings={settings.data} />
           </div>

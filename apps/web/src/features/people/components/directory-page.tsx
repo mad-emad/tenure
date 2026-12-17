@@ -1,5 +1,6 @@
 "use client";
 
+import { LetterIcon } from "@solar-icons/react/linear/letter";
 import { UserIdIcon } from "@solar-icons/react/linear/user-id";
 import Link from "next/link";
 import { Avatar } from "@/components/shared/avatar";
@@ -10,7 +11,7 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
 import { Page } from "@/components/shared/page";
 import { PageHeader } from "@/components/shared/page-header";
-import { Badge } from "@/components/ui/badge";
+import { TagDot, tagColorOf, tagTints } from "@/components/shared/tag-dot";
 import { Card } from "@/components/ui/card";
 import { linkClasses } from "@/components/ui/focus";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -23,13 +24,39 @@ import { CompanyDepartmentFilters } from "./people-filters";
 /** One column of rows on a phone; from `sm` a grid of faces, up to four across. */
 const grid = "grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4";
 
+// The department on a card: its name on a tint of its own colour, so the eye groups a page of
+// faces by team before reading a word. The colour is worked out from the name (`tagColorOf`).
+function DepartmentBadge({ name, className }: { name: string; className?: string }) {
+  const color = tagColorOf(name);
+  return (
+    <span
+      className={cn(
+        "inline-flex h-6 max-w-full min-w-0 items-center gap-1.5 rounded-full px-2 text-xs font-medium",
+        tagTints[color],
+        className,
+      )}
+    >
+      <TagDot color={color} className="size-1.5" />
+      <span className="truncate text-foreground">{name}</span>
+    </span>
+  );
+}
+
 // The directory card (PPL-60): the picture, the name, the job title, the department and the work
 // email. On a phone it is a row, so a screen holds many people; from `sm` it stands up around the
-// picture. The whole card opens the profile through the name's link, and the email, drawn above
-// that link, writes to the person.
+// picture, with the department in the card's top corner and the email as its foot. The whole
+// card opens the profile through the name's link, and the email, drawn above that link, writes
+// to the person.
 function PersonCard({ person }: { person: EmployeeCard }) {
+  const department = person.departmentName;
   return (
-    <li className="relative flex min-w-0 items-center gap-3 rounded-xl bg-card p-4 transition-colors duration-150 ease-out hover:bg-muted sm:flex-col sm:gap-4 sm:p-6 sm:text-center">
+    <li className="relative flex min-w-0 items-center gap-3 rounded-xl bg-card p-4 transition-colors duration-150 ease-out hover:bg-muted sm:flex-col sm:gap-3 sm:px-5 sm:pt-14 sm:pb-4 sm:text-center">
+      {department === null ? null : (
+        <DepartmentBadge
+          name={department}
+          className="absolute start-4 top-4 max-w-[calc(100%-2rem)] max-sm:hidden"
+        />
+      )}
       <Avatar
         name={person.name}
         pictureUrl={person.pictureUrl}
@@ -37,34 +64,37 @@ function PersonCard({ person }: { person: EmployeeCard }) {
         decorative
         className="max-sm:size-10 max-sm:text-sm"
       />
-      <div className="flex min-w-0 flex-1 flex-col text-sm sm:w-full sm:items-center sm:gap-1">
+      <div className="flex min-w-0 flex-1 flex-col text-sm sm:w-full sm:flex-none sm:items-center">
         <Link
           href={routes.person(person.id)}
           className={cn(linkClasses, "max-w-full truncate after:absolute after:inset-0")}
         >
           {person.name}
         </Link>
-        <span className="max-w-full truncate text-muted-foreground">
-          {person.jobTitle}
-          {person.departmentName === null ? null : (
-            <span className="sm:hidden"> · {person.departmentName}</span>
-          )}
-        </span>
-        {person.departmentName === null ? null : (
-          <Badge variant="secondary" className="max-w-full max-sm:hidden sm:mt-1">
-            <span className="truncate">{person.departmentName}</span>
-          </Badge>
-        )}
+        <span className="max-w-full truncate text-muted-foreground">{person.jobTitle}</span>
         <a
           href={`mailto:${person.workEmail}`}
           className={cn(
             linkClasses,
-            "relative z-10 max-w-full self-start truncate text-xs font-normal text-muted-foreground hover:text-foreground sm:mt-2 sm:self-center",
+            "relative z-10 max-w-full self-start truncate text-xs font-normal text-muted-foreground hover:text-foreground sm:hidden",
           )}
         >
           {person.workEmail}
         </a>
       </div>
+      {department === null ? null : (
+        <DepartmentBadge name={department} className="max-w-28 shrink-0 self-start sm:hidden" />
+      )}
+      <a
+        href={`mailto:${person.workEmail}`}
+        className={cn(
+          linkClasses,
+          "relative z-10 mt-auto flex w-full min-w-0 items-center justify-center gap-1.5 border-t pt-3 text-xs font-normal text-muted-foreground hover:text-foreground max-sm:hidden",
+        )}
+      >
+        <LetterIcon aria-hidden className="size-4 shrink-0" />
+        <span className="truncate">{person.workEmail}</span>
+      </a>
     </li>
   );
 }
@@ -73,7 +103,7 @@ function CardsSkeleton() {
   return (
     <div aria-hidden className={grid}>
       {["a", "b", "c", "d", "e", "f", "g", "h"].map((key) => (
-        <Skeleton key={key} className="h-20 rounded-xl sm:h-56" />
+        <Skeleton key={key} className="h-20 rounded-xl sm:h-60" />
       ))}
     </div>
   );

@@ -3,14 +3,16 @@ import { DocumentTextIcon } from "@solar-icons/react/linear/document-text";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
 import { FigureStrip } from "@/components/shared/figure-strip";
+import { SectionCard } from "@/components/shared/section-card";
 import { CardSkeleton } from "@/components/shared/skeletons";
+import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import {
   useListDocumentTypeOptions,
   useListMyDocuments,
 } from "@/lib/api/generated/documents/documents";
 import type { ListMyDocumentsItem } from "@/lib/api/generated/model";
-import { TypeCard } from "./document-type-card";
+import { TypeRow } from "./document-type-card";
 import type { Owner } from "./upload-dialog";
 
 // Where the person's documents stand, counted from the same list the cards are drawn from. Only
@@ -59,19 +61,40 @@ export function DocumentsProfileTab({ employeeId }: Owner) {
     );
   const byId = new Map(types.data.map((type) => [type.id, type]));
   const items = query.data.toSorted((first, second) => rank(first) - rank(second));
+  const groups = [
+    {
+      title: "To upload",
+      description: "Nothing is on file for these yet.",
+      items: items.filter((item) => item.state === "missing"),
+    },
+    {
+      title: "On file",
+      description: "What you uploaded, and where each one stands.",
+      items: items.filter((item) => item.state !== "missing"),
+    },
+  ].filter((group) => group.items.length > 0);
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-4 md:gap-6">
       <Standing items={query.data} />
-      <div className="grid items-start gap-4 lg:grid-cols-2">
-        {items.map((item) => (
-          <TypeCard
-            key={item.documentTypeId}
-            employeeId={employeeId}
-            item={item}
-            type={byId.get(item.documentTypeId)}
-          />
-        ))}
-      </div>
+      {groups.map((group) => (
+        <SectionCard
+          key={group.title}
+          title={group.title}
+          description={group.description}
+          action={<Badge variant="secondary">{group.items.length}</Badge>}
+        >
+          <ul aria-label={group.title} className="flex flex-col divide-y">
+            {group.items.map((item) => (
+              <TypeRow
+                key={item.documentTypeId}
+                employeeId={employeeId}
+                item={item}
+                type={byId.get(item.documentTypeId)}
+              />
+            ))}
+          </ul>
+        </SectionCard>
+      ))}
     </div>
   );
 }

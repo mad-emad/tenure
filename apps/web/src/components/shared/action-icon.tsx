@@ -46,12 +46,28 @@ const verbIcons: Record<string, SolarIcon> = {
   upload: UploadIcon,
   sign: Logout2Icon,
   start: RestartIcon,
+  restart: RestartIcon,
 };
 
 /** The icon for an action's label, from its first word; a check for any other verb. */
 function actionIcon(label: string): SolarIcon {
   const verb = label.trim().split(/\s+/)[0]?.toLocaleLowerCase("en-US") ?? "";
   return verbIcons[verb] ?? CheckIcon;
+}
+
+// A dialog's or a form's main button sits beside "Cancel" and reads as short as it does: the
+// verb alone ("Submit", "Delete", "Save"), since the title above already names the record. The
+// whole label stays the button's accessible name. A verb that says nothing alone keeps its words
+// ("Mark paid", "Sign out", "Cancel invitation").
+const wholeVerbs = new Set(["mark", "sign", "cancel"]);
+const wholeLabels = new Set(["save draft"]);
+
+/** The word a main button shows for its label: its verb, or the label when the verb needs it. */
+export function actionWord(label: string): string {
+  const text = label.trim();
+  const verb = text.split(/\s+/)[0] ?? text;
+  const lower = text.toLocaleLowerCase("en-US");
+  return wholeVerbs.has(verb.toLocaleLowerCase("en-US")) || wholeLabels.has(lower) ? text : verb;
 }
 
 /** The leading icon of a button whose label the caller supplies. */

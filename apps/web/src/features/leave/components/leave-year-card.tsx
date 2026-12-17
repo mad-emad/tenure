@@ -4,7 +4,7 @@ import { AltArrowLeftIcon } from "@solar-icons/react/linear/alt-arrow-left";
 import { AltArrowRightIcon } from "@solar-icons/react/linear/alt-arrow-right";
 import { type ReactNode, useState } from "react";
 import { SectionCard } from "@/components/shared/section-card";
-import { TagDot, tagBackgrounds } from "@/components/shared/tag-dot";
+import { TagDot, tagBackgrounds, tagOutlines } from "@/components/shared/tag-dot";
 import { IconButton } from "@/components/ui/icon-button";
 import { useGetMyShift } from "@/lib/api/generated/attendance/attendance";
 import type { RequestListItem } from "@/lib/api/generated/model";
@@ -12,22 +12,38 @@ import { formatDateRange } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { requestsOfYear, type YearDay, type YearMonth, yearMonths } from "../leave-year";
 
-/** The dot of a day without leave: today, a holiday, then past and coming work days. */
+// The marks of a day without leave. Each state has its own shape as well as its own tone, so
+// none is told by colour alone: today is a filled dot inside a halo, a holiday an amber ring, a
+// work day a plain dot (darker once it has passed) and a day off a faint speck.
+const todayMark = "size-2 bg-foreground ring-2 ring-foreground/25 @2xl/year:size-2.5";
+const holidayMark = "size-2.5 border-2 border-tag-amber @2xl/year:size-3";
 function dotClasses(day: YearDay): string {
   if (day.today) {
-    return "size-2 bg-foreground @2xl/year:size-2.5";
+    return todayMark;
   }
   if (day.holiday !== null) {
-    return "size-2 border border-foreground/60 @2xl/year:size-2.5";
+    return holidayMark;
   }
   if (!day.working) {
-    return "size-1 bg-foreground/10 @2xl/year:size-1.5";
+    return "size-1 bg-foreground/15 @2xl/year:size-1.5";
   }
-  return cn("size-1 @2xl/year:size-1.5", day.past ? "bg-foreground/45" : "bg-foreground/25");
+  return cn("size-1.5 @2xl/year:size-2", day.past ? "bg-foreground/60" : "bg-foreground/25");
 }
 
-// One day: a small dot, or a part of a request's run, which reads as one capsule along the week.
-// `highlighted` is the request pointed at in the list; the others step back.
+/** A run's part in one day: a lone pill, a rounded start or end, or a plain middle. */
+function runShape(starts: boolean, ends: boolean): string {
+  if (starts && ends) {
+    return "mx-auto w-3/5 rounded-full";
+  }
+  if (starts) {
+    return "ms-auto w-4/5 rounded-s-full";
+  }
+  return ends ? "w-4/5 rounded-e-full" : "w-full";
+}
+
+// One day: a dot, or a part of a request's run, which reads as one capsule along the week:
+// filled with the policy's colour once approved, outlined in it while it waits. `highlighted` is
+// the request pointed at in the list; the others step back.
 function Day({ day, highlighted }: { day: YearDay; highlighted: string | null }) {
   if (day.leave === null) {
     return (
@@ -41,12 +57,16 @@ function Day({ day, highlighted }: { day: YearDay; highlighted: string | null })
     <span className="flex aspect-square items-center">
       <span
         className={cn(
-          "h-1/2 transition-opacity duration-150 ease-out",
-          starts && ends ? "mx-auto w-1/2" : starts ? "ms-auto w-3/4" : ends ? "w-3/4" : "w-full",
-          starts && "rounded-s-full",
-          ends && "rounded-e-full",
-          tagBackgrounds[request.policy.color],
-          request.status === "waiting" && "opacity-40",
+          "h-3/5 transition-opacity duration-150 ease-out",
+          runShape(starts, ends),
+          request.status === "waiting"
+            ? cn(
+                "border-y",
+                starts && "border-s",
+                ends && "border-e",
+                tagOutlines[request.policy.color],
+              )
+            : tagBackgrounds[request.policy.color],
           highlighted !== null && highlighted !== request.id && "opacity-15",
         )}
       />
@@ -61,7 +81,7 @@ function Month({ month, highlighted }: { month: YearMonth; highlighted: string |
       <p className={cn("text-xs", current ? "font-semibold" : "text-muted-foreground")}>
         {month.name}
       </p>
-      <div className="grid grid-cols-7 gap-y-0.5">
+      <div className="grid grid-cols-7 gap-y-1">
         {month.days.map((day, index) => (
           <div
             key={day.date}
@@ -94,24 +114,37 @@ function Legend({ live, months }: { live: RequestListItem[]; months: YearMonth[]
   const policies = [...new Map(live.map((item) => [item.policy.id, item.policy])).values()];
   const days = months.flatMap((month) => month.days);
   return (
-    <ul aria-hidden className="flex flex-wrap gap-x-4 gap-y-2 text-xs text-muted-foreground">
+    <ul
+      aria-hidden
+      className="flex flex-wrap gap-x-4 gap-y-2 border-t pt-4 text-xs text-muted-foreground"
+    >
       {policies.map((policy) => (
         <LegendItem key={policy.id} mark={<TagDot color={policy.color} />}>
           {policy.name}
         </LegendItem>
       ))}
       {live.some((request) => request.status === "waiting") ? (
-        <LegendItem mark={<span className="size-2 rounded-full bg-foreground/35" />}>
-          Fainter while waiting
+        <LegendItem
+          mark={
+            <span className="h-2 w-3.5 rounded-full border border-foreground/60 bg-foreground/15" />
+          }
+        >
+          Outlined while waiting
         </LegendItem>
       ) : null}
       {days.some((day) => day.holiday !== null) ? (
-        <LegendItem mark={<span className="size-2 rounded-full border border-foreground/60" />}>
+        <LegendItem mark={<span className="size-2.5 rounded-full border-2 border-tag-amber" />}>
           Holiday
         </LegendItem>
       ) : null}
       {days.some((day) => day.today) ? (
-        <LegendItem mark={<span className="size-2 rounded-full bg-foreground" />}>Today</LegendItem>
+        <LegendItem
+          mark={
+            <span className="mx-0.5 size-2 rounded-full bg-foreground ring-2 ring-foreground/25" />
+          }
+        >
+          Today
+        </LegendItem>
       ) : null}
     </ul>
   );
@@ -173,7 +206,7 @@ export function LeaveYearCard({
       </p>
       <div
         aria-hidden
-        className="grid grid-cols-3 gap-6 rounded-lg bg-background p-4 @lg/year:grid-cols-4 @2xl/year:grid-cols-6"
+        className="grid grid-cols-3 gap-x-6 gap-y-5 @lg/year:grid-cols-4 @2xl/year:grid-cols-6"
       >
         {months.map((month) => (
           <Month key={month.name} month={month} highlighted={highlighted} />

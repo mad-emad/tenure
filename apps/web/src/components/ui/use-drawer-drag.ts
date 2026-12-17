@@ -38,7 +38,6 @@ type Drag = {
   base: number;
   offset: number;
   height: number;
-  fromHandle: boolean;
   active: boolean;
   samples: DragSample[];
 };
@@ -162,7 +161,7 @@ function activate(context: Context, drag: Drag, event: PointerEvent): boolean {
   if (Math.abs(dx) < slop && Math.abs(dy) < slop) {
     return false;
   }
-  if (Math.abs(dx) > Math.abs(dy) || (!drag.fromHandle && dy < 0)) {
+  if (Math.abs(dx) > Math.abs(dy) || dy < 0) {
     stop(context);
     return false;
   }
@@ -264,8 +263,7 @@ function grab(context: Context, event: ReactPointerEvent<HTMLDivElement>) {
   if (content === null || !(target instanceof Element) || target.closest(noDrag) !== null) {
     return;
   }
-  const fromHandle = target.closest("[data-drawer-handle]") !== null;
-  if (!fromHandle && insideScrolled(target, content)) {
+  if (insideScrolled(target, content)) {
     return;
   }
   window.clearTimeout(context.timer.current);
@@ -280,7 +278,6 @@ function grab(context: Context, event: ReactPointerEvent<HTMLDivElement>) {
     base,
     offset: base,
     height,
-    fromHandle,
     active: false,
     samples: [{ time: event.timeStamp, y: event.clientY }],
   };
@@ -295,7 +292,7 @@ function holdTouch(context: Context, event: TouchEvent) {
   if (drag === null || touch === undefined) {
     return;
   }
-  if (drag.active || drag.fromHandle || touch.clientY > drag.startY) {
+  if (drag.active || touch.clientY > drag.startY) {
     event.preventDefault();
   }
 }

@@ -13,7 +13,8 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { problemMessage } from "@/lib/api/problem";
-import { ActionIcon } from "./action-icon";
+import { ActionIcon, actionWord } from "./action-icon";
+import { actionWidth } from "./form-actions";
 import { FieldFrame } from "./field-frame";
 
 type Base = {
@@ -134,6 +135,7 @@ export function ConfirmDialog(props: ConfirmDialogProps) {
           <Button
             ref={cancelRef}
             variant="outline"
+            className={actionWidth}
             disabled={pending}
             onClick={() => change(false)}
           >
@@ -142,12 +144,14 @@ export function ConfirmDialog(props: ConfirmDialogProps) {
           </Button>
           <Button
             variant={destructive ? "destructive" : "default"}
+            className={actionWidth}
+            aria-label={props.confirmLabel}
             pending={pending}
             disabled={!confirmable}
             onClick={() => void confirm()}
           >
             <ActionIcon label={props.confirmLabel} />
-            {props.confirmLabel}
+            {actionWord(props.confirmLabel)}
           </Button>
         </div>
       </DialogContent>

@@ -3,9 +3,8 @@
 import { Sun2Icon } from "@solar-icons/react/linear/sun-2";
 import { useId, useState } from "react";
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table/data-table";
-import { SelectFilter } from "@/components/shared/data-table/select-filter";
+import { DateRangeFilter, SelectFilter } from "@/components/shared/data-table/select-filter";
 import { useTableState } from "@/components/shared/data-table/use-table-state";
-import { DatePicker } from "@/components/shared/date-fields";
 import { DateText, Duration } from "@/components/shared/format";
 import { PersonPicker, type PersonOption } from "@/components/shared/person-picker";
 import { StatusBadge } from "@/components/shared/status-badge";
@@ -166,14 +165,15 @@ function OrganizationFilters({ table, singlePerson }: { table: Table; singlePers
           <PersonFilter table={table} />
         </>
       )}
-      {(["from", "to"] as const).map((key) => (
-        <DatePicker
-          key={key}
-          label={key === "from" ? "From" : "Through"}
-          value={value(table, key)}
-          onChange={(next) => table.setFilter(key, next)}
-        />
-      ))}
+      <DateRangeFilter
+        label="Dates"
+        from={value(table, "from")}
+        to={value(table, "to")}
+        onChange={(from, to) => {
+          table.setFilter("from", from);
+          table.setFilter("to", to);
+        }}
+      />
     </>
   );
 }

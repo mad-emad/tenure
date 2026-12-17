@@ -111,9 +111,10 @@ export function PostBody({ item, clamp = false }: { item: PostItem; clamp?: bool
   );
 }
 
-// The row under a post, as every feed has it: a heart and a speech bubble with their counts,
-// and no words. The row starts 10 px before the text, so the heart, 20 px inside its 40 px
-// button, stands on the text's edge.
+// The row under a post, as every feed has it: a hairline, then the reactions at the start (the
+// heart, and its count, which opens who reacted) and the speech bubble with its count at the
+// end, with no words. The row reaches 10 px past the text on both sides, so the heart and the
+// last count, each 10 px inside its button, stand on the text's two edges.
 export function PostActions({
   item,
   comments,
@@ -128,24 +129,30 @@ export function PostActions({
   const [likers, setLikers] = useState(false);
   const noun = item.commentCount === 1 ? "comment" : "comments";
   return (
-    <div className="-mx-2.5 -my-2 flex flex-wrap items-center gap-x-2" data-print="hide">
-      <LikeButton
-        liked={liked}
-        count={count}
-        onToggle={() => void toggle()}
-        onShowLikes={() => setLikers(true)}
-      />
-      <Button
-        variant="ghost"
-        className="gap-1.5 px-2.5 text-muted-foreground"
-        aria-expanded={comments.expanded}
-        aria-label={item.commentCount === 0 ? "Comments" : `${String(item.commentCount)} ${noun}`}
-        onClick={comments.onPress}
-      >
-        <ChatRoundLineIcon aria-hidden className="size-5 text-foreground" />
-        {item.commentCount === 0 ? null : <StepCount value={item.commentCount} />}
-      </Button>
-      {children}
+    <div className="-mb-2 border-t pt-2" data-print="hide">
+      <div className="-mx-2.5 flex flex-wrap items-center gap-x-2">
+        <LikeButton
+          liked={liked}
+          count={count}
+          onToggle={() => void toggle()}
+          onShowLikes={() => setLikers(true)}
+        />
+        <div className="ms-auto flex items-center gap-x-2">
+          {children}
+          <Button
+            variant="ghost"
+            className="gap-1.5 px-2.5 text-muted-foreground"
+            aria-expanded={comments.expanded}
+            aria-label={
+              item.commentCount === 0 ? "Comments" : `${String(item.commentCount)} ${noun}`
+            }
+            onClick={comments.onPress}
+          >
+            <ChatRoundLineIcon aria-hidden className="size-5 text-foreground" />
+            {item.commentCount === 0 ? null : <StepCount value={item.commentCount} />}
+          </Button>
+        </div>
+      </div>
       {likers ? <LikesDialog id={item.id} onClose={() => setLikers(false)} /> : null}
     </div>
   );

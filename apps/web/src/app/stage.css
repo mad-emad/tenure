@@ -351,17 +351,24 @@
   .stage {
     grid-template-rows: auto 1fr;
   }
-  /* The deck keeps to the same column, so the front card starts on the edge the wordmark, the
-     heading and the button start on, and the panel shows as a frame around it. */
+  /* The panel keeps to the same column: it starts on the edge the wordmark, the heading and the
+     button start on and ends where they end, with the same space under it as beside it. */
   .stage-showcase {
-    padding-inline: calc(
-      max(var(--mist-gutter), (100% - var(--mist-column)) / 2) - var(--mist-inset)
-    );
+    margin-inline: max(var(--mist-gutter), (100% - var(--mist-column)) / 2);
+    margin-block-end: var(--mist-gutter);
+    padding-inline: 0.75rem;
   }
   /* On a phone the front card takes most of the width; the cards behind peek out at the end. */
   .deck-card {
-    left: calc(50% - var(--aside) * 1.5rem);
-    inline-size: min(26rem, 100% - 3rem);
+    left: calc(50% - var(--aside) * 0.875rem);
+    inline-size: min(26rem, 100% - 1.75rem);
+  }
+  /* Every screen of `/demo` holds the height of its tallest one (the three people), so the deck
+     under it stays where it is while the screens change. */
+  .stage-hold {
+    display: flex;
+    flex-direction: column;
+    min-block-size: 29.5rem;
   }
 }
 
@@ -416,6 +423,9 @@
   }
   .stage-showcase {
     display: none;
+  }
+  .stage-hold {
+    min-block-size: 0;
   }
 }
 

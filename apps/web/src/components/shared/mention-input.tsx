@@ -30,7 +30,10 @@ export type MentionInputProps = Partial<FieldControlProps> & {
   onSearch: (query: string) => void;
   maxLength?: number;
   rows?: number;
-  /** Starts one line tall and grows with the text, for a box that sits in a row with its button. */
+  /**
+   * The comment box: one line tall, growing as the text wraps, with no resize corner, rounded
+   * like a speech bubble, and room at its end for the send button that sits inside it.
+   */
   compact?: boolean;
   placeholder?: string;
   disabled?: boolean;
@@ -160,7 +163,9 @@ export function MentionInput({
         aria-controls={open ? listId : undefined}
         aria-activedescendant={open ? activeId : undefined}
         rows={rows}
-        className={compact ? "min-h-10" : undefined}
+        className={
+          compact ? "max-h-40 min-h-10 resize-none rounded-xl py-2.25 ps-4 pe-11" : undefined
+        }
         maxLength={maxLength}
         placeholder={placeholder}
         disabled={disabled}

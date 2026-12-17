@@ -35,7 +35,8 @@ export function StepCount({ value, className }: { value: number; className?: str
 // The like of a post or a comment (ANN-13): a heart that fills when pressed, with its count
 // beside it and no word, as people know it from every feed. The press is answered at once: the
 // heart springs and a ring leaves it, and the count steps up. The count opens who liked it when
-// the caller can show them.
+// the caller can show them. The count starts 6 px after the heart and the group ends 10 px after
+// the count, the same measures as the comments button beside it (`gap-1.5 px-2.5`).
 export function LikeButton({
   liked,
   count,
@@ -82,14 +83,14 @@ export function LikeButton({
         </span>
       </IconButton>
       {count === 0 ? null : onShowLikes === undefined ? (
-        <StepCount value={count} className="pe-2 text-sm text-muted-foreground" />
+        <StepCount value={count} className="-ms-1 pe-2.5 text-sm text-muted-foreground" />
       ) : (
         <button
           type="button"
           aria-label={`${String(count)} ${count === 1 ? "like" : "likes"}. Show who liked it`}
           className={cn(
             focusRing,
-            "relative -ms-1 rounded-sm px-1 text-sm text-muted-foreground transition-colors duration-150 ease-out after:absolute after:inset-x-0 after:-inset-y-3 hover:text-foreground",
+            "relative -ms-2 me-1.5 rounded-sm px-1 text-sm text-muted-foreground transition-colors duration-150 ease-out after:absolute after:inset-x-0 after:-inset-y-3 hover:text-foreground",
           )}
           onClick={onShowLikes}
         >

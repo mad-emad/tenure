@@ -3,9 +3,12 @@
 import { BillListIcon } from "@solar-icons/react/linear/bill-list";
 import { useState } from "react";
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table/data-table";
-import { FilterFrame, SelectFilter } from "@/components/shared/data-table/select-filter";
+import {
+  DateRangeFilter,
+  FilterFrame,
+  SelectFilter,
+} from "@/components/shared/data-table/select-filter";
 import { useTableState } from "@/components/shared/data-table/use-table-state";
-import { DatePicker } from "@/components/shared/date-fields";
 import { DateText, Money } from "@/components/shared/format";
 import { PersonPicker, type PersonOption } from "@/components/shared/person-picker";
 import { StatusBadge } from "@/components/shared/status-badge";
@@ -108,7 +111,7 @@ function PersonFilter({ table, scope }: { table: Table; scope: "team" | "organiz
       {(control) => (
         <PersonPicker
           {...control}
-          placeholder="Anyone"
+          placeholder="Any person"
           value={
             selected?.id === id ? selected : (options.find((person) => person.id === id) ?? null)
           }
@@ -160,14 +163,15 @@ function ExpenseFilters({
           label: category.name,
         }))}
       />
-      {(["from", "to"] as const).map((key) => (
-        <DatePicker
-          key={key}
-          label={key === "from" ? "Submitted from" : "Submitted through"}
-          value={filterValue(table, key)}
-          onChange={(next) => table.setFilter(key, next)}
-        />
-      ))}
+      <DateRangeFilter
+        label="Submitted"
+        from={filterValue(table, "from")}
+        to={filterValue(table, "to")}
+        onChange={(from, to) => {
+          table.setFilter("from", from);
+          table.setFilter("to", to);
+        }}
+      />
       {scope !== "mine" && !fixedPerson && <PersonFilter table={table} scope={scope} />}
     </>
   );

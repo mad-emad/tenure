@@ -4,7 +4,6 @@ import { Dialog as SheetPrimitive } from "radix-ui";
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 import { DialogOverlay, focusFrame, OverlayClose, phoneDrawer } from "./dialog";
-import { DrawerHandle } from "./drawer-handle";
 import { ScrollArea } from "./scroll-area";
 import { useDrawerDrag } from "./use-drawer-drag";
 
@@ -20,7 +19,7 @@ const drawerFrame = "inset-x-2 bottom-2 max-h-overlay rounded-xl border";
 // Sides are logical: `start` and `end` follow the document direction (UI-66).
 const sides = {
   // A panel at the end edge from `sm`. Below it there is one way a surface arrives on a phone:
-  // from the bottom, as the same drawer the dialogs are, with the handle and the drag.
+  // from the bottom, as the same drawer the dialogs are, with the drag.
   end: cn(
     "max-sm:inset-x-2 max-sm:bottom-2 max-sm:max-h-overlay max-sm:rounded-xl max-sm:border",
     "max-sm:data-[state=closed]:slide-out-to-bottom max-sm:data-[state=open]:slide-in-from-bottom",
@@ -80,8 +79,6 @@ export function SheetContent({
         )}
         {...props}
       >
-        {side === "bottom" ? <DrawerHandle /> : null}
-        {side === "end" ? <DrawerHandle className="sm:hidden" /> : null}
         {scroll ? (
           <ScrollArea className="max-h-[inherit]">
             {/* The close button sits in the scrolled body, so content never slides under it. */}
@@ -104,7 +101,7 @@ export function SheetContent({
 // The header sits 16 px above the body, the content's own gap, as in the centred dialog; its end
 // padding keeps the title clear of the close button.
 export function SheetHeader({ className, ...props }: ComponentProps<"div">) {
-  return <div className={cn("flex flex-col gap-2 p-6 pe-14 pb-0", className)} {...props} />;
+  return <div className={cn("flex flex-col gap-2 p-6 pe-15 pb-0", className)} {...props} />;
 }
 
 /** The sheet's content under its header, 24 px in from the sides and the foot (UI-15). */

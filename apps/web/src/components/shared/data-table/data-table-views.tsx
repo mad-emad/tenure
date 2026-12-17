@@ -206,8 +206,9 @@ function cardSlots<T>(columns: DataTableColumn<T>[]) {
   return { primary, badges, lines };
 }
 
-// Below `md`: one card per row with the primary line, up to two label-and-value lines and the
-// actions; the labels stay in the text because the header row is gone (UI-57).
+// Below `md`: one card per row. The primary line sits at the start with its badges at the end,
+// then up to two lines with the label at the start and the value at the end, so a card fills its
+// width; the labels stay in the text because the header row is gone (UI-57).
 export function CardList<T>({ columns, rows, selectAll, hasActions }: ViewProps<T>) {
   const { primary, badges, lines } = cardSlots(columns);
   return (
@@ -237,22 +238,28 @@ export function CardList<T>({ columns, rows, selectAll, hasActions }: ViewProps<
               />
             )}
             <div className="flex min-w-0 flex-1 flex-col gap-2">
-              <div className="flex min-w-0 flex-wrap items-center gap-2 wrap-anywhere">
+              <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 wrap-anywhere">
                 {primary === undefined ? null : (
-                  <div className="max-w-full min-w-0">
+                  <div className="max-w-full min-w-0 font-medium">
                     <Primary href={row.href}>{primary.cell(row.original)}</Primary>
                   </div>
                 )}
-                {badges.map((column) => (
-                  <span key={column.id}>{column.cell(row.original)}</span>
-                ))}
+                {badges.length === 0 ? null : (
+                  <div className="flex flex-wrap items-center justify-end gap-1.5">
+                    {badges.map((column) => (
+                      <span key={column.id}>{column.cell(row.original)}</span>
+                    ))}
+                  </div>
+                )}
               </div>
               {lines.length === 0 ? null : (
-                <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
+                <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
                   {lines.map((column) => (
                     <div key={column.id} className="contents">
                       <dt className="text-muted-foreground">{column.header}</dt>
-                      <dd className="min-w-0 truncate">{column.cell(row.original)}</dd>
+                      <dd className="min-w-0 truncate text-end tabular-nums">
+                        {column.cell(row.original)}
+                      </dd>
                     </div>
                   ))}
                 </dl>

@@ -1,80 +1,147 @@
+import { Avatar } from "@/components/shared/avatar";
 import { cn } from "@/lib/utils";
 import type { CalendarCell, CalendarRow } from "../team-calendar";
 
-const weekdays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const letters = ["S", "M", "T", "W", "T", "F", "S"];
+const names = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
-function weekdayOf(date: string): string {
-  return weekdays[new Date(`${date}T00:00:00Z`).getUTCDay()] ?? "";
+function weekdayOf(date: string): number {
+  return new Date(`${date}T00:00:00Z`).getUTCDay();
 }
 
-const cellStyle: Record<CalendarCell["kind"], string> = {
-  leave: "bg-info-subtle text-info-foreground",
-  requested: "border border-dashed border-warning-line text-warning-foreground",
-  holiday: "bg-neutral-subtle text-neutral-foreground",
+const weekend = (date: string): boolean => weekdayOf(date) === 0 || weekdayOf(date) === 6;
+
+// One colour per state, the same in both themes: blue for approved leave, a dashed amber outline
+// for leave still waiting, a quiet grey for a holiday.
+const barStyle: Record<CalendarCell["kind"], string> = {
+  leave: "bg-tag-blue",
+  requested: "border border-dashed border-tag-amber bg-tag-amber/15",
+  holiday: "bg-foreground/15",
 };
 
-/** The mark in the cell and its full meaning for screen readers and the tooltip. */
-function describe(cell: CalendarCell): { mark: string; text: string } {
+/** A cell's meaning, for screen readers and the tooltip. */
+function describe(cell: CalendarCell): string {
   switch (cell.kind) {
     case "leave":
       if (cell.portion === "full") {
-        return { mark: "L", text: "On leave" };
+        return "On leave";
       }
-      return cell.portion === "morning"
-        ? { mark: "AM", text: "On leave, morning" }
-        : { mark: "PM", text: "On leave, afternoon" };
+      return cell.portion === "morning" ? "On leave, morning" : "On leave, afternoon";
     case "requested":
-      return { mark: "R", text: "Leave requested" };
+      return "Leave requested";
     case "holiday":
     default:
-      return { mark: "H", text: `Holiday: ${cell.name}` };
+      return `Holiday: ${cell.name}`;
   }
 }
 
-function Mark({ cell }: { cell: CalendarCell }) {
-  const { mark, text } = describe(cell);
+/** What joins two neighbouring days into one bar: the same state, both whole days. */
+function runKey(cell: CalendarCell | undefined): string | null {
+  if (cell === undefined || (cell.kind === "leave" && cell.portion !== "full")) {
+    return null;
+  }
+  return cell.kind === "holiday" ? `holiday/${cell.name}` : cell.kind;
+}
+
+/** Half a cell for a half day: at the start for the morning, at the end for the afternoon. */
+function halfShape(cell: CalendarCell): string | undefined {
+  if (cell.kind !== "leave" || cell.portion === "full") {
+    return undefined;
+  }
+  return cell.portion === "afternoon" ? "ms-auto w-1/2" : "w-1/2";
+}
+
+// A day's bar: days in a row of the same state join into one pill, rounded only where the run
+// starts and ends; a half day is half a cell, at the start for the morning and at the end for the
+// afternoon.
+function Bar({
+  cell,
+  before,
+  after,
+}: {
+  cell: CalendarCell;
+  before: CalendarCell | undefined;
+  after: CalendarCell | undefined;
+}) {
+  const text = describe(cell);
+  const key = runKey(cell);
+  const starts = key === null || runKey(before) !== key;
+  const ends = key === null || runKey(after) !== key;
   return (
     <span
       title={text}
       className={cn(
-        "inline-flex size-8 items-center justify-center rounded-sm text-xs font-semibold",
-        cellStyle[cell.kind],
+        "block h-5",
+        barStyle[cell.kind],
+        starts && "ms-1 rounded-s-full",
+        ends && "me-1 rounded-e-full",
+        // A dashed run keeps one outline: the joins inside it are not drawn.
+        cell.kind === "requested" && cn(!starts && "border-s-0", !ends && "border-e-0"),
+        halfShape(cell),
       )}
     >
-      <span aria-hidden>{mark}</span>
       <span className="sr-only">{text}</span>
     </span>
   );
 }
 
+const legend: { label: string; cell: CalendarCell; className?: string }[] = [
+  { label: "On leave", cell: { kind: "leave", portion: "full" } },
+  { label: "Half day", cell: { kind: "leave", portion: "full" }, className: "w-2.5" },
+  { label: "Requested", cell: { kind: "requested" } },
+  { label: "Holiday", cell: { kind: "holiday", name: "" } },
+];
+
 export function CalendarLegend() {
-  const items: CalendarCell[] = [
-    { kind: "leave", portion: "full" },
-    { kind: "leave", portion: "morning" },
-    { kind: "requested" },
-    { kind: "holiday", name: "" },
-  ];
-  const labels = ["Approved leave", "Half day (AM or PM)", "Requested", "Holiday"];
   return (
     <ul
       aria-label="Legend"
-      className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground"
+      className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted-foreground"
     >
-      {items.map((cell, index) => (
-        <li key={labels[index]} className="flex items-center gap-2">
-          <span aria-hidden>
-            <Mark cell={cell} />
-          </span>
-          {labels[index]}
+      {legend.map((item) => (
+        <li key={item.label} className="flex items-center gap-2">
+          <span
+            aria-hidden
+            className={cn("h-2.5 w-5 rounded-full", barStyle[item.cell.kind], item.className)}
+          />
+          {item.label}
         </li>
       ))}
     </ul>
   );
 }
 
-// A dense grid that stays tabular on phones (UI-57): it scrolls sideways inside its own
-// bordered region with the names fixed at the start edge; the page never scrolls sideways.
-// `relative` keeps the cells' screen-reader text inside that region, or it widens the page.
+// A day's column head: the weekday's letter over the number, today's number in a filled circle.
+function DayHead({ date, today }: { date: string; today: boolean }) {
+  return (
+    <th
+      scope="col"
+      className={cn(
+        "px-0 pb-2 text-center text-xs font-normal text-muted-foreground",
+        weekend(date) && "bg-muted/50",
+      )}
+    >
+      <span aria-hidden className="block">
+        {letters[weekdayOf(date)]}
+      </span>
+      <span className="sr-only">{names[weekdayOf(date)]} </span>
+      <span
+        className={cn(
+          "mx-auto mt-1 flex size-7 items-center justify-center rounded-full font-medium tabular-nums",
+          today ? "bg-foreground text-background" : "text-foreground",
+        )}
+      >
+        {Number(date.slice(8))}
+      </span>
+    </th>
+  );
+}
+
+// The month as a timeline (UI-57): one row per person, one equal column per day with the weekday's
+// letter over its number, the weekend tinted and today's number in a filled circle. It stays a
+// real table and scrolls sideways inside its own region with the names fixed at the start edge;
+// the page never scrolls sideways. `relative` keeps the cells' screen-reader text inside that
+// region, or it widens the page.
 export function CalendarGrid({
   label,
   dates,
@@ -89,7 +156,7 @@ export function CalendarGrid({
   return (
     <section
       aria-label={label}
-      className="relative overflow-x-auto rounded-xl bg-card outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="relative overflow-x-auto outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <table className="w-full border-separate border-spacing-0 text-sm">
         <caption className="sr-only">{label}</caption>
@@ -97,42 +164,44 @@ export function CalendarGrid({
           <tr>
             <th
               scope="col"
-              className="sticky start-0 z-10 border-e border-b bg-card px-4 py-2 text-start font-medium text-muted-foreground"
+              className="sticky start-0 z-10 bg-card px-4 pb-2 text-start text-xs font-medium text-muted-foreground md:px-6"
             >
               Person
             </th>
             {dates.map((date) => (
-              <th
-                key={date}
-                scope="col"
-                className={cn(
-                  "border-b px-1 py-2 text-center text-xs font-medium text-muted-foreground",
-                  date === today && "bg-muted text-foreground",
-                )}
-              >
-                <span className="block">{weekdayOf(date)}</span>
-                <span className="block tabular-nums">{Number(date.slice(8))}</span>
-              </th>
+              <DayHead key={date} date={date} today={date === today} />
             ))}
           </tr>
         </thead>
         <tbody>
           {rows.map((row) => (
-            <tr key={row.id}>
+            <tr key={row.id} className="group">
               <th
                 scope="row"
-                className="sticky start-0 z-10 max-w-48 truncate border-e border-b bg-card px-4 py-2 text-start font-medium"
+                className="sticky start-0 z-10 border-t bg-card px-4 py-2 text-start font-medium md:px-6"
               >
-                {row.name}
+                <span className="flex max-w-32 items-center gap-2 sm:max-w-48">
+                  <Avatar name={row.name} pictureUrl={row.pictureUrl} size={24} decorative />
+                  <span className="truncate">{row.name}</span>
+                </span>
               </th>
-              {dates.map((date) => {
+              {dates.map((date, index) => {
                 const cell = row.cells.get(date);
                 return (
                   <td
                     key={date}
-                    className={cn("border-b px-1 py-1 text-center", date === today && "bg-muted")}
+                    className={cn(
+                      "min-w-9 border-t p-0 group-hover:bg-muted/50",
+                      weekend(date) && "bg-muted/50",
+                    )}
                   >
-                    {cell === undefined ? null : <Mark cell={cell} />}
+                    {cell === undefined ? null : (
+                      <Bar
+                        cell={cell}
+                        before={row.cells.get(dates[index - 1] ?? "")}
+                        after={row.cells.get(dates[index + 1] ?? "")}
+                      />
+                    )}
                   </td>
                 );
               })}

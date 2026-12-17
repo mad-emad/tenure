@@ -14,6 +14,7 @@ import {
 } from "@/lib/api/generated/people/people";
 import { routes } from "@/lib/routes";
 import { useInvalidateCompanyComments } from "../hooks/use-invalidate-company-comments";
+import { useSession } from "@/lib/session/session-provider";
 
 // Comments come 20 at a time (PPL-73); "More comments" asks for a longer first page, up to the
 // API's page limit of 100.
@@ -54,6 +55,8 @@ export function CompanyComments({ companyId }: { companyId: string }) {
   const update = useUpdateRecordComment(mutation);
   const remove = useDeleteRecordComment(mutation);
 
+  const { user: viewer } = useSession();
+
   if (comments.isPending) {
     return <CardSkeleton />;
   }
@@ -67,6 +70,7 @@ export function CompanyComments({ companyId }: { companyId: string }) {
 
   return (
     <Comments
+      viewer={viewer}
       comments={items.map(toItem)}
       names={names}
       mentions={{

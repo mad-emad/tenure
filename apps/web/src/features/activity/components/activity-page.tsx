@@ -3,9 +3,8 @@ import { HistoryIcon } from "@solar-icons/react/linear/history";
 import { EmployeeFilter } from "@/components/shared/data-table/employee-filter";
 import { Page } from "@/components/shared/page";
 import { PageHeader } from "@/components/shared/page-header";
-import { DatePicker } from "@/components/shared/date-fields";
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table/data-table";
-import { SelectFilter } from "@/components/shared/data-table/select-filter";
+import { DateRangeFilter, SelectFilter } from "@/components/shared/data-table/select-filter";
 import { useTableState, type TableState } from "@/components/shared/data-table/use-table-state";
 import { useListActivity, useListActivityFilters } from "@/lib/api/generated/activity/activity";
 import type { ListActivityItem } from "@/lib/api/generated/model";
@@ -36,7 +35,7 @@ function ActivityFilters({ table }: { table: TableState }) {
   if (query.isError)
     return <ErrorState variant="inline" error={query.error} onRetry={() => void query.refetch()} />;
   return (
-    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    <>
       <SelectFilter
         label="Record type"
         allLabel="All types"
@@ -52,17 +51,16 @@ function ActivityFilters({ table }: { table: TableState }) {
         onChange={(next) => table.setFilter("action", next)}
       />
       <EmployeeFilter label="Actor" name="actor" table={table} search={actors} />
-      <DatePicker
-        label="From"
-        value={filterText(table, "from") || null}
-        onChange={(next) => table.setFilter("from", next)}
+      <DateRangeFilter
+        label="Dates"
+        from={filterText(table, "from") || null}
+        to={filterText(table, "to") || null}
+        onChange={(from, to) => {
+          table.setFilter("from", from);
+          table.setFilter("to", to);
+        }}
       />
-      <DatePicker
-        label="To"
-        value={filterText(table, "to") || null}
-        onChange={(next) => table.setFilter("to", next)}
-      />
-    </div>
+    </>
   );
 }
 

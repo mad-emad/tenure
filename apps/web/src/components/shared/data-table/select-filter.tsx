@@ -1,13 +1,23 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { EraserIcon } from "@solar-icons/react/linear/eraser";
+import type { ComponentProps, ReactNode } from "react";
 import { Combobox, type ComboboxOption } from "@/components/shared/combobox";
+import { DateRangeControl } from "@/components/shared/date-picker-shell";
 import { type FieldControlProps, FieldFrame } from "@/components/shared/field-frame";
+import { Button } from "@/components/ui/button";
+import { SearchInput } from "@/components/ui/input";
 import { OptionSelect } from "@/components/ui/select";
+import { cn } from "@/lib/utils";
 
-// Every filter of a list (10-interface.md UI-39, A11Y-07): a visible label over its control, the
-// same 224 px from `sm` (full width in the phone's filter sheet), so a toolbar of filters reads as
-// one row. Its "all" choice is the empty value.
+// The one source of every list's search and filters (10-interface.md UI-39, A11Y-07). In a row,
+// from `sm`, a filter is 192 px and names itself in its empty choice ("All statuses"), so its
+// label is kept for screen readers only and the row is one line of fields; the search is the wide
+// one, 288 px. On a phone each is full width with its label above. Its "all" choice is the empty
+// value.
+const filterWidth = "w-full sm:w-48";
+const searchWidth = "w-full sm:w-72";
+
 export function FilterFrame({
   label,
   children,
@@ -16,18 +26,45 @@ export function FilterFrame({
   children: (control: FieldControlProps) => ReactNode;
 }) {
   return (
-    <FieldFrame label={label} className="w-full sm:w-56">
+    <FieldFrame label={label} className={cn(filterWidth, "sm:[&>label]:sr-only")}>
       {children}
     </FieldFrame>
   );
 }
 
-/** A row of filters above a list that is not a `DataTable`, lined up as the table toolbar's. */
+/** A row of search and filters above a list that is not a `DataTable`, as the table toolbar's. */
 export function FilterBar({ children }: { children: ReactNode }) {
   return (
-    <div data-print="hide" className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-end">
+    <div data-print="hide" className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
       {children}
     </div>
+  );
+}
+
+/** The search of a list: no label above it, its words in the field, wider than a filter. */
+export function SearchFilter({
+  label,
+  className,
+  ...props
+}: { label: string } & Omit<ComponentProps<typeof SearchInput>, "aria-label">) {
+  return (
+    <SearchInput
+      aria-label={label}
+      placeholder={label}
+      maxLength={100}
+      className={cn(searchWidth, className)}
+      {...props}
+    />
+  );
+}
+
+/** Empties the search and every filter; shown only while something narrows the list. */
+export function ClearFilters({ onClear }: { onClear: () => void }) {
+  return (
+    <Button variant="ghost" onClick={onClear}>
+      <EraserIcon aria-hidden />
+      Clear
+    </Button>
   );
 }
 
@@ -39,7 +76,7 @@ export function SelectFilter({
   value,
   onChange,
   options,
-  allLabel = "All",
+  allLabel = `${label}: all`,
 }: {
   label: string;
   value: string | null;
@@ -85,6 +122,38 @@ export function ComboboxFilter({
           {...combobox}
           placeholder={allLabel}
           searchPlaceholder={searchPlaceholder}
+        />
+      )}
+    </FilterFrame>
+  );
+}
+
+/**
+ * A filter on a span of dates, one field for both ends, so the first day can never come after the
+ * last (the lists refuse such a span). One day alone is a span of that day.
+ */
+export function DateRangeFilter({
+  label,
+  from,
+  to,
+  onChange,
+}: {
+  label: string;
+  from: string | null;
+  to: string | null;
+  onChange: (from: string | null, to: string | null) => void;
+}) {
+  const start = from ?? to;
+  const end = to ?? from;
+  return (
+    <FilterFrame label={label}>
+      {(control) => (
+        <DateRangeControl
+          label={label}
+          control={control}
+          placeholder={label}
+          value={start === null || end === null ? null : { start, end }}
+          onChange={(range) => onChange(range?.start ?? null, range?.end ?? null)}
         />
       )}
     </FilterFrame>

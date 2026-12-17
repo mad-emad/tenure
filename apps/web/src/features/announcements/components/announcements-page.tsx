@@ -15,7 +15,7 @@ import { CardSkeleton } from "@/components/shared/skeletons";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { linkClasses } from "@/components/ui/focus";
-import { SearchInput } from "@/components/ui/input";
+import { SearchFilter } from "@/components/shared/data-table/select-filter";
 import { Sheet, SheetBody, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { useIsMobile } from "@/components/ui/use-is-mobile";
 import { useListAnnouncements } from "@/lib/api/generated/announcements/announcements";
@@ -130,10 +130,8 @@ export function AnnouncementFeed() {
       />
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
         <div className="flex min-w-0 flex-col gap-4 xl:col-span-2">
-          <SearchInput
-            className="w-full sm:w-72"
-            aria-label="Search announcements"
-            placeholder="Search announcements"
+          <SearchFilter
+            label="Search announcements"
             value={state.q}
             onChange={(event) =>
               void setState(

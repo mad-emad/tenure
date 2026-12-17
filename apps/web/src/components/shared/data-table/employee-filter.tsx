@@ -38,7 +38,7 @@ export function EmployeeFilter({
       {(control) => (
         <PersonPicker
           {...control}
-          placeholder="Anyone"
+          placeholder={`Any ${label.toLowerCase()}`}
           value={value}
           people={search.people}
           loading={search.loading}

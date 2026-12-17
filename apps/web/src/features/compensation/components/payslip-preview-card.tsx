@@ -72,7 +72,7 @@ function LinesSection({
 // that nothing is prorated (COMP-34).
 function PreviewNotes({ partialMonth }: { partialMonth: boolean }) {
   return (
-    <div className="flex items-start gap-3 rounded-lg bg-background p-4 text-sm text-muted-foreground">
+    <div className="flex items-start gap-3 rounded-lg bg-background p-3 text-sm text-muted-foreground md:p-4">
       <InfoCircleIcon aria-hidden className="size-5 shrink-0" />
       <div className="flex flex-col gap-1">
         <p>Preview computed from the current pay structure. This is not a payslip of record.</p>
@@ -173,7 +173,7 @@ export function PayslipPreviewCard({
         <p className="text-sm font-medium text-muted-foreground">{monthLabel}</p>
       </div>
 
-      <dl className="grid grid-cols-2 gap-4 border-y py-6 text-sm sm:grid-cols-3">
+      <dl className="grid grid-cols-2 gap-4 border-y py-4 text-sm sm:grid-cols-3 md:py-6">
         {facts.map((fact) => (
           <div key={fact.label} className="flex min-w-0 flex-col gap-1">
             <dt className="text-xs text-muted-foreground">{fact.label}</dt>

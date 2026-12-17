@@ -7,8 +7,11 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
 import { CardSkeleton } from "@/components/shared/skeletons";
 import { FeedPagination } from "@/components/shared/feed-pagination";
-import { FilterBar, FilterFrame, SelectFilter } from "@/components/shared/data-table/select-filter";
-import { SearchInput } from "@/components/ui/input";
+import {
+  FilterBar,
+  SearchFilter,
+  SelectFilter,
+} from "@/components/shared/data-table/select-filter";
 import { useListMyFeedbackRequests } from "@/lib/api/generated/hiring/hiring";
 import { CandidateTaskStatus } from "@/lib/api/generated/model";
 import { options } from "../schemas";
@@ -32,21 +35,16 @@ export function FeedbackPage() {
     <Page>
       <PageHeader title="Feedback requests" />
       <FilterBar>
-        <FilterFrame label="Search feedback requests">
-          {(control) => (
-            <SearchInput
-              {...control}
-              placeholder="Task, candidate or job"
-              value={state.q}
-              onChange={(event) =>
-                void setState(
-                  { q: event.target.value || null, page: null },
-                  { history: "replace", limitUrlUpdates: debounce(300) },
-                )
-              }
-            />
-          )}
-        </FilterFrame>
+        <SearchFilter
+          label="Search feedback requests"
+          value={state.q}
+          onChange={(event) =>
+            void setState(
+              { q: event.target.value || null, page: null },
+              { history: "replace", limitUrlUpdates: debounce(300) },
+            )
+          }
+        />
         <SelectFilter
           label="Task status"
           value={status ?? null}

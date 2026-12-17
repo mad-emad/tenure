@@ -48,6 +48,8 @@ export type CommentsProps = {
   /** The mention suggestions, bound by the feature to the employee search. */
   mentions: { people: PersonOption[]; onSearch: (query: string) => void };
   canComment: boolean;
+  /** The person reading; their picture stands before the box they write in. */
+  viewer?: UserCellPerson;
   onAdd: (body: string, parentId: string | null) => Promise<unknown>;
   onEdit: (id: string, body: string) => Promise<unknown>;
   onDelete: (id: string) => Promise<unknown>;
@@ -205,6 +207,7 @@ export function Comments(props: CommentsProps) {
       submitLabel="Comment"
       names={props.names}
       mentions={props.mentions}
+      viewer={props.viewer}
       onSubmit={(body) => props.onAdd(body, null)}
     />
   ) : null;
@@ -227,6 +230,7 @@ export function Comments(props: CommentsProps) {
                       submitLabel="Reply"
                       names={props.names}
                       mentions={props.mentions}
+                      viewer={props.viewer}
                       onSubmit={(body) => props.onAdd(body, comment.id)}
                       onCancel={() => setMode(null)}
                     />

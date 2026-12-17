@@ -24,6 +24,7 @@ import { useInvalidateAnnouncements } from "../hooks/use-invalidate-announcement
 import { mentionNames } from "../schemas";
 import { AnnouncementFiles } from "./announcement-files";
 import { LikesDialog } from "./likes";
+import { useSession } from "@/lib/session/session-provider";
 
 function itemFor(
   id: string,
@@ -142,6 +143,7 @@ export function AnnouncementComments({ id }: { id: string }) {
   const suggestions = useListAnnouncementMentionable(id, { q: search });
   const { query, setPage } = useCommentsPage(id);
   const { toggle, pressed, ...actions } = useThreadActions(id);
+  const { user: viewer } = useSession();
   if (query.isPending) return <RowsSkeleton rows={2} shape="stacked" />;
   if (query.isError) return <ErrorState error={query.error} onRetry={() => void query.refetch()} />;
   const entries = query.data.items.flatMap((item) => [item, ...item.replies]);
@@ -158,6 +160,7 @@ export function AnnouncementComments({ id }: { id: string }) {
   return (
     <div className="flex min-w-0 flex-col gap-4">
       <Comments
+        viewer={viewer}
         comments={comments}
         names={mentionNames(entries.flatMap((item) => item.mentions))}
         mentions={{ people, onSearch: setSearch }}

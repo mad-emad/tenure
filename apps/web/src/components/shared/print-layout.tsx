@@ -6,7 +6,9 @@ import { Button } from "@/components/ui/button";
 
 // A view made to be printed, such as the payslip preview (10-interface.md UI-55, D45): the
 // "Print" button, and one sheet that prints without its frame on a single portrait A4 or US
-// Letter page. Every other page prints through the global print stylesheet alone.
+// Letter page. On screen the sheet is a card like any other: it fills its column and has the
+// card's own padding, so its edge and its words line up with the cards around it. Every other
+// page prints through the global print stylesheet alone.
 /** The button that prints the page's sheet; a page with a header puts it among its actions. */
 export function PrintButton() {
   return (
@@ -37,7 +39,7 @@ export function PrintLayout({
       <article
         aria-label={title}
         data-print="sheet"
-        className="mx-auto flex w-full max-w-3xl flex-col gap-6 rounded-xl bg-card p-6 text-card-foreground md:p-10"
+        className="flex w-full min-w-0 flex-col gap-4 rounded-xl bg-card p-4 text-card-foreground md:gap-6 md:p-6"
       >
         {children}
       </article>

@@ -1,9 +1,8 @@
 "use client";
 
-import { CalendarSearchIcon } from "@solar-icons/react/linear/calendar-search";
 import { WalletIcon } from "@solar-icons/react/linear/wallet";
 import { useState } from "react";
-import { DatePicker } from "@/components/shared/date-fields";
+import { DateRangeFilter, FilterBar } from "@/components/shared/data-table/select-filter";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
 import { DateText, Money } from "@/components/shared/format";
@@ -13,7 +12,6 @@ import { RouteTabs } from "@/components/shared/route-tabs";
 import { CardSkeleton } from "@/components/shared/skeletons";
 import { StatCard } from "@/components/shared/stat-card";
 import { StatusBadge } from "@/components/shared/status-badge";
-import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useGetExpenseSummary } from "@/lib/api/generated/expenses/expenses";
 import type { GetExpenseSummaryParams, GetExpenseSummaryResponse } from "@/lib/api/generated/model";
@@ -88,8 +86,6 @@ function Summary({ data }: { data: GetExpenseSummaryResponse }) {
 export function ExpenseSummaryPage() {
   const { organization } = useSession();
   const [range, setRange] = useState<GetExpenseSummaryParams>({});
-  const [from, setFrom] = useState<string | null>(null);
-  const [to, setTo] = useState<string | null>(null);
   const summary = useGetExpenseSummary(range);
   return (
     <Page>
@@ -98,20 +94,14 @@ export function ExpenseSummaryPage() {
         description={`All amounts in ${organization.currency}.`}
         tabs={<RouteTabs of={routes.admin.expenses} />}
       />
-      <form
-        className="flex flex-wrap items-end gap-3"
-        onSubmit={(event) => {
-          event.preventDefault();
-          setRange({ from: from ?? undefined, to: to ?? undefined });
-        }}
-      >
-        <DatePicker label="From" value={from} onChange={setFrom} />
-        <DatePicker label="Through" value={to} onChange={setTo} />
-        <Button type="submit" variant="outline">
-          <CalendarSearchIcon aria-hidden />
-          Apply dates
-        </Button>
-      </form>
+      <FilterBar>
+        <DateRangeFilter
+          label="Dates"
+          from={range.from ?? null}
+          to={range.to ?? null}
+          onChange={(from, to) => setRange({ from: from ?? undefined, to: to ?? undefined })}
+        />
+      </FilterBar>
       {summary.isPending ? (
         <CardSkeleton />
       ) : summary.isError ? (

@@ -27,7 +27,7 @@ function useDemoControls() {
       onOpenChange={setConfirming}
       title="Start over?"
       description="This deletes your workspace and everything you changed, and creates a fresh one."
-      confirmLabel="Start over"
+      confirmLabel="Restart demo"
       destructive
       onConfirm={async () => {
         // `/demo` sends the start-over with a new key and shows the provisioning screen (§4.3).

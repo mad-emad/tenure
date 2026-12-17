@@ -5,7 +5,6 @@ import { Dialog as DialogPrimitive } from "radix-ui";
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 import { IconButton } from "./icon-button";
-import { DrawerHandle } from "./drawer-handle";
 import { ScrollArea } from "./scroll-area";
 import { useDrawerDrag } from "./use-drawer-drag";
 
@@ -68,8 +67,8 @@ export function focusFrame(event: Event) {
   }
 }
 
-// A drawer below `sm`, floating 8 px from the screen's sides and bottom over the backdrop, with a
-// grab handle, that follows the finger down and closes past a quarter of its height or on a
+// A drawer below `sm`, floating 8 px from the screen's sides and bottom over the backdrop, that
+// follows the finger down and closes past a quarter of its height or on a
 // flick; centred from `sm`. Both are capped at 90% of the dynamic height (UI-60). The frame never
 // scrolls: its body is a scroll area whose bar floats inside the dialog (UI-51), so a long form
 // neither shifts the layout nor draws the browser's bar across the rounded edge.
@@ -113,7 +112,6 @@ export function DialogContent({
         )}
         {...props}
       >
-        <DrawerHandle className="sm:hidden" />
         {size === "command" ? (
           <>
             {children}
@@ -133,17 +131,18 @@ export function DialogContent({
   );
 }
 
-// The close button of dialogs and sheets, 16 px from the end edge and centred on the first line of
-// the title beside it (UI-60): the title starts 24 px down and its `text-lg leading-none` line is
-// 18 px tall, so the 40 px button's top is 24 + 18 / 2 − 20 = 13 px, whatever the title's length.
-// The header keeps its end padding clear of it, so a long title wraps before reaching it.
+// The close button of dialogs and sheets: a 36 px circle whose centre is on the first line of the
+// title beside it, as far from the end edge as from the top one. The title starts 24 px down and
+// 24 px in and its `text-lg leading-none` line is 18 px tall, so the button's inset is
+// 24 + 18 / 2 − 18 = 15 px on both edges, whatever the title's length. The header keeps its end
+// padding clear of it, so a long title wraps before reaching it.
 export function OverlayClose() {
   return (
     <DialogPrimitive.Close asChild>
       <IconButton
         label="Close"
         tooltip={false}
-        className="absolute end-4 top-[calc(--spacing(6)+var(--text-lg)/2-var(--spacing)*5)]"
+        className="absolute end-[calc(--spacing(6)+var(--text-lg)/2-var(--spacing)*4.5)] top-[calc(--spacing(6)+var(--text-lg)/2-var(--spacing)*4.5)] size-9 rounded-full"
       >
         <CloseIcon aria-hidden />
       </IconButton>
@@ -152,7 +151,7 @@ export function OverlayClose() {
 }
 
 export function DialogHeader({ className, ...props }: ComponentProps<"div">) {
-  return <div className={cn("flex flex-col gap-2 pe-8 text-start", className)} {...props} />;
+  return <div className={cn("flex flex-col gap-2 pe-9 text-start", className)} {...props} />;
 }
 
 export function DialogTitle({ className, ...props }: ComponentProps<typeof DialogPrimitive.Title>) {

@@ -1,5 +1,6 @@
 "use client";
 
+import { GalleryIcon } from "@solar-icons/react/linear/gallery";
 import { TrashBinTrashIcon } from "@solar-icons/react/linear/trash-bin-trash";
 import { useState } from "react";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
@@ -29,7 +30,10 @@ export function ImageControl({ label, url, onUpload, onRemove }: ImageControlPro
   return (
     <div className="flex flex-col gap-3">
       {url === null ? (
-        <p className="text-sm text-muted-foreground">No {noun} yet.</p>
+        <div className="flex h-28 flex-col items-center justify-center gap-2 rounded-lg border border-dashed text-sm text-muted-foreground">
+          <GalleryIcon aria-hidden className="size-6" />
+          No {noun} yet.
+        </div>
       ) : (
         <img
           src={url}

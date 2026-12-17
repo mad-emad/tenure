@@ -59,6 +59,30 @@ export const tagTints: Record<TagColor, string> = {
   pink: "bg-tag-pink/10 text-tag-pink",
 };
 
+/**
+ * A steady colour for a name that has none stored, such as a department: the same name gets the
+ * same colour on every page and every visit.
+ */
+export function tagColorOf(name: string): TagColor {
+  let hash = 0;
+  for (const letter of name.trim().toLowerCase()) {
+    hash = (hash * 31 + (letter.codePointAt(0) ?? 0)) % 9973;
+  }
+  return tagColors[hash % tagColors.length] ?? "blue";
+}
+
+/** The colour as an outline on a fifth of itself: something asked for and not yet decided. */
+export const tagOutlines: Record<TagColor, string> = {
+  red: "border-tag-red bg-tag-red/20",
+  orange: "border-tag-orange bg-tag-orange/20",
+  amber: "border-tag-amber bg-tag-amber/20",
+  emerald: "border-tag-emerald bg-tag-emerald/20",
+  cyan: "border-tag-cyan bg-tag-cyan/20",
+  blue: "border-tag-blue bg-tag-blue/20",
+  violet: "border-tag-violet bg-tag-violet/20",
+  pink: "border-tag-pink bg-tag-pink/20",
+};
+
 // The colour mark of a shift, policy, category or asset type (UI-07): an 8 px dot, or a 3 px bar
 // at the start edge of a row or calendar cell. Decorative: the name is always written beside it.
 export function TagDot({

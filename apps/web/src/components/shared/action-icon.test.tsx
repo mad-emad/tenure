@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import { ActionIcon } from "./action-icon";
+import { ActionIcon, actionWord } from "./action-icon";
 
 afterEach(cleanup);
 
@@ -27,5 +27,20 @@ describe("ActionIcon", () => {
 
   it("is hidden from a screen reader, which has the label", () => {
     expect(drawn("Delete")?.getAttribute("aria-hidden")).toBe("true");
+  });
+});
+
+// A main button shows one word, so it sits level with "Cancel" beside it; the caller's whole
+// label stays its accessible name.
+describe("actionWord", () => {
+  it("keeps the verb of a longer label", () => {
+    expect(actionWord("Submit request")).toBe("Submit");
+    expect(actionWord("Add department")).toBe("Add");
+    expect(actionWord("  Delete folder ")).toBe("Delete");
+  });
+
+  it("leaves a one-word label and a label that needs its second word as they are", () => {
+    expect(actionWord("Save")).toBe("Save");
+    expect(actionWord("Save draft")).toBe("Save draft");
   });
 });

@@ -4,13 +4,16 @@ import { HandStarsIcon } from "@solar-icons/react/linear/hand-stars";
 import { MedalRibbonIcon } from "@solar-icons/react/linear/medal-ribbon";
 import { debounce, parseAsInteger, parseAsString, useQueryStates } from "nuqs";
 import { useState } from "react";
-import { FilterBar, FilterFrame, SelectFilter } from "@/components/shared/data-table/select-filter";
+import {
+  FilterBar,
+  SearchFilter,
+  SelectFilter,
+} from "@/components/shared/data-table/select-filter";
 import { Page } from "@/components/shared/page";
 import { PageHeader } from "@/components/shared/page-header";
 import { SectionCard } from "@/components/shared/section-card";
 import { Button } from "@/components/ui/button";
 import { focusRing } from "@/components/ui/focus";
-import { SearchInput } from "@/components/ui/input";
 import { PraiseBadge } from "@/lib/api/generated/model";
 import { cn } from "@/lib/utils";
 import { praiseBadgeOptions } from "../badges";
@@ -84,21 +87,16 @@ export function PraisePage() {
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
         <div className="flex min-w-0 flex-col gap-4 xl:col-span-2">
           <FilterBar>
-            <FilterFrame label="Search praise">
-              {(control) => (
-                <SearchInput
-                  {...control}
-                  placeholder="Person or message"
-                  value={state.q}
-                  onChange={(event) =>
-                    void setState(
-                      { q: event.target.value || null, page: null },
-                      { history: "replace", limitUrlUpdates: debounce(300) },
-                    )
-                  }
-                />
-              )}
-            </FilterFrame>
+            <SearchFilter
+              label="Search praise"
+              value={state.q}
+              onChange={(event) =>
+                void setState(
+                  { q: event.target.value || null, page: null },
+                  { history: "replace", limitUrlUpdates: debounce(300) },
+                )
+              }
+            />
             {/* From `xl` the rail's list of badges is the filter, so the select steps aside. */}
             <div className="xl:hidden">
               <SelectFilter
