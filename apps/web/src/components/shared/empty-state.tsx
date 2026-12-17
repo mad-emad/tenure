@@ -1,4 +1,4 @@
-import { CloseIcon } from "@solar-icons/react/linear/close";
+import { EraserIcon } from "@solar-icons/react/linear/eraser";
 import { InboxIcon } from "@solar-icons/react/linear/inbox";
 import { MagnifierXIcon } from "@solar-icons/react/linear/magnifier-x";
 import type { Icon as SolarIcon } from "@solar-icons/react/lib/types";
@@ -63,7 +63,7 @@ export function EmptyState({
       <p className="text-sm font-medium text-pretty">{title}</p>
       {variant === "no-results" && onClearFilters !== undefined ? (
         <Button variant="outline" onClick={onClearFilters}>
-          <CloseIcon aria-hidden />
+          <EraserIcon aria-hidden />
           Clear filters
         </Button>
       ) : (

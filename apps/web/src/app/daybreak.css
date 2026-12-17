@@ -337,6 +337,22 @@
   margin-block-start: -0.75rem;
 }
 
+/* Stacked, the page keeps the application's own page gutter (10-interface.md: 16 px, 24 px from
+   `sm`), so a sign-in or demo screen stands as far from the screen's edge as the pages behind it;
+   on a phone the column fills that width instead of sitting narrower in the middle. */
+@media (width < 48rem) {
+  .daybreak-auth {
+    --mist-gutter: 1.5rem;
+  }
+}
+
+@media (width < 40rem) {
+  .daybreak-auth {
+    --mist-gutter: 1rem;
+    --mist-column: 100%;
+  }
+}
+
 @media (width >= 48rem) {
   .daybreak-auth {
     --mist-gutter: clamp(1.5rem, 3.4vw, 4rem);

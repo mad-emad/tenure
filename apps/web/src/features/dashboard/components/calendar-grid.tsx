@@ -111,10 +111,17 @@ export function CalendarLegend() {
   );
 }
 
+// Where the month is wider than its region (a phone), the region opens with today in the middle
+// instead of the 1st; on a wide screen nothing scrolls, so nothing moves.
+const centreToday = (node: HTMLElement | null) => {
+  node?.scrollIntoView({ inline: "center", block: "nearest" });
+};
+
 // A day's column head: the weekday's letter over the number, today's number in a filled circle.
 function DayHead({ date, today }: { date: string; today: boolean }) {
   return (
     <th
+      ref={today ? centreToday : undefined}
       scope="col"
       className={cn(
         "px-0 pb-2 text-center text-xs font-normal text-muted-foreground",

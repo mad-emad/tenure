@@ -4,6 +4,7 @@ import { AddIcon } from "@solar-icons/react/linear/add";
 import { CheckIcon } from "@solar-icons/react/linear/check";
 import { CloseIcon } from "@solar-icons/react/linear/close";
 import { DisketteIcon } from "@solar-icons/react/linear/diskette";
+import { EraserIcon } from "@solar-icons/react/linear/eraser";
 import { KeyIcon } from "@solar-icons/react/linear/key";
 import { Logout2Icon } from "@solar-icons/react/linear/logout-2";
 import { MapArrowRightIcon } from "@solar-icons/react/linear/map-arrow-right";
@@ -28,7 +29,7 @@ const verbIcons: Record<string, SolarIcon> = {
   delete: TrashBinTrashIcon,
   remove: TrashBinTrashIcon,
   discard: TrashBinTrashIcon,
-  clear: CloseIcon,
+  clear: EraserIcon,
   reject: CloseIcon,
   cancel: CloseIcon,
   revoke: CloseIcon,
