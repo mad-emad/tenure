@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
 using Tenure.Api.Common.Contracts;
+using Tenure.Api.Common.Files;
 using Tenure.Api.Common.Persistence;
 using Tenure.Api.Common.Tenancy;
 using Tenure.Api.Features.Assets.Domain;
@@ -55,6 +56,45 @@ public sealed class AssetsDemoSeedTests
         Assert.Equal(1, assets.Count(a => a.Status == AssetStatus.Lost));
 
         await AssertDemoHoldersAndTimestampsAsync(db, assets, now, ct);
+        await AssertEveryAssetHasItsPhotoAsync(db, assets, ct);
+    }
+
+    private static readonly Dictionary<string, string> PhotoOfType = new(StringComparer.Ordinal)
+    {
+        ["Laptop 14-inch"] = "sample/asset-laptop-14-inch.jpg",
+        ["Laptop 16-inch"] = "sample/asset-laptop-16-inch.jpg",
+        ["Monitor 27-inch"] = "sample/asset-monitor.jpg",
+        ["Monitor 32-inch"] = "sample/asset-monitor.jpg",
+        ["Phone"] = "sample/asset-phone.jpg",
+        ["Tablet"] = "sample/asset-tablet.jpg",
+        ["Headset"] = "sample/asset-headset.jpg",
+        ["Docking station"] = "sample/asset-docking-station.jpg",
+    };
+
+    // No demo asset is without a picture: each has one photo, the built-in sample of its type.
+    private static async Task AssertEveryAssetHasItsPhotoAsync(
+        AppDbContext db,
+        List<Asset> assets,
+        CancellationToken ct
+    )
+    {
+        var photos = await db.Set<StoredFile>()
+            .AsNoTracking()
+            .Where(f => f.OwnerKind == FileOwnerKind.AssetImage)
+            .ToListAsync(ct);
+        var typeNames = await db.Set<AssetType>().ToDictionaryAsync(t => t.Id, t => t.Name, ct);
+
+        Assert.Equal(assets.Count, photos.Count);
+        Assert.Equal(assets.Count, photos.Select(f => f.OwnerId).Distinct().Count());
+        var byAsset = photos.ToDictionary(f => f.OwnerId);
+        Assert.All(assets, asset =>
+        {
+            var photo = byAsset[asset.Id];
+            Assert.True(photo.IsSample);
+            Assert.Equal(FileContent.Jpeg, photo.ContentType);
+            Assert.InRange(photo.SizeBytes, 1, 200 * 1024);
+            Assert.Equal(PhotoOfType[typeNames[asset.AssetTypeId]], photo.StorageKey);
+        });
     }
 
     private static async Task AssertDemoHoldersAndTimestampsAsync(

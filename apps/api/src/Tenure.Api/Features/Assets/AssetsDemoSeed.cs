@@ -1,6 +1,7 @@
 using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 using Tenure.Api.Common.Contracts;
+using Tenure.Api.Common.Files;
 using Tenure.Api.Common.Persistence;
 using Tenure.Api.Common.Time;
 using Tenure.Api.Features.Assets.Domain;
@@ -12,7 +13,8 @@ namespace Tenure.Api.Features.Assets;
 /// <summary>
 /// Assets' part of the demo story (09-demo.md §5.9, SEED-45 to SEED-47): 3 categories, 8 types
 /// and 70 assets (63 Assigned, 3 Available, 2 UnderMaintenance, 1 Disposed, 1 Lost) with full
-/// history entries dated relative to T.
+/// history entries dated relative to T. Every asset carries one photo, the built-in sample of its
+/// type, so no asset of the demo is without a picture.
 /// </summary>
 public sealed class AssetsDemoSeed(AppDbContext db, OrgClock clock) : IDemoSeed
 {
@@ -123,8 +125,23 @@ public sealed class AssetsDemoSeed(AppDbContext db, OrgClock clock) : IDemoSeed
                 note: ""
             )
         );
+        db.Add(Photo(typeKey, asset.Id));
         state.Seeded.Add((asset, createdAt));
         return asset;
+    }
+
+    /// <summary>The sample photo of an asset type: <c>asset-phone.jpg</c>; both monitors share one.</summary>
+    private static string PhotoFile(string typeKey) =>
+        typeKey.StartsWith("monitor", StringComparison.Ordinal)
+            ? "asset-monitor.jpg"
+            : $"asset-{typeKey}.jpg";
+
+    private static StoredFile Photo(string typeKey, Guid assetId)
+    {
+        var name = PhotoFile(typeKey);
+        var sample = SampleFiles.Find(DiskFileStore.SamplePrefix + name)
+            ?? throw new InvalidOperationException($"Missing sample {name}.");
+        return StoredFile.Sample(FileOwnerKind.AssetImage, assetId, sample);
     }
 
     // SEED-46: One laptop for every Active person (54 people: #1–#56 excluding #28 Invited and #52 Ended).
