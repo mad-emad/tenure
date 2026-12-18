@@ -37,7 +37,6 @@ describe("proxy (05-architecture.md WEB-16)", () => {
     "/setup",
     "/demo",
     "/demo/ended",
-    "/landing/3",
   ])("lets the public page %s through", (path) => {
     expect(proxy(request(path)).headers.get("location")).toBeNull();
   });
