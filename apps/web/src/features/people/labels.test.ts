@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { TimeType } from "@/lib/api/generated/model";
-import { invitationText, optionsOf, personStatus, timeTypeLabels, toPersonOption } from "./labels";
+import {
+  invitationText,
+  listStatus,
+  optionsOf,
+  personStatus,
+  timeTypeLabels,
+  toPersonOption,
+} from "./labels";
 
 describe("personStatus", () => {
   it("PPL-45 shows suspended access over Active", () => {
@@ -11,6 +18,24 @@ describe("personStatus", () => {
   it("PPL-44 keeps Invited and Ended as they are", () => {
     expect(personStatus("invited", false)).toBe("invited");
     expect(personStatus("ended", true)).toBe("ended");
+  });
+});
+
+describe("listStatus", () => {
+  const active = { state: "active", accessSuspended: false, leavingOn: null } as const;
+
+  it("shows an Active person with a last day ahead as Leaving", () => {
+    expect(listStatus({ ...active, leavingOn: "2026-12-24" })).toBe("leaving");
+    expect(listStatus(active)).toBe("active");
+  });
+
+  it("keeps suspended access and Ended over Leaving", () => {
+    expect(listStatus({ ...active, accessSuspended: true, leavingOn: "2026-12-24" })).toBe(
+      "accessSuspended",
+    );
+    expect(listStatus({ state: "ended", accessSuspended: false, leavingOn: "2026-11-01" })).toBe(
+      "ended",
+    );
   });
 });
 

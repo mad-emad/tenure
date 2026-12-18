@@ -87,6 +87,19 @@ export function personStatus(state: LifecycleState, accessSuspended: boolean): S
   return state;
 }
 
+/**
+ * The status of a row of the people list: as `personStatus`, and an Active person with a last day
+ * ahead reads "Leaving", so the list tells who is on the way out without opening each profile.
+ */
+export function listStatus(person: {
+  state: LifecycleState;
+  accessSuspended: boolean;
+  leavingOn: string | null;
+}): Status {
+  const status = personStatus(person.state, person.accessSuspended);
+  return status === "active" && person.leavingOn !== null ? "leaving" : status;
+}
+
 /** The invitation line of an Invited person (PPL-24). */
 export function invitationText(state: NullableOfInvitationState): string | null {
   if (state === null) {

@@ -10,6 +10,7 @@ const expected: Record<StatusTone, string[]> = {
     "Incomplete",
     "Checked in",
     "Released",
+    "Leaving",
   ],
   success: ["Approved", "Verified", "Active", "Completed", "Accepted", "Available", "Present"],
   info: [

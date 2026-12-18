@@ -1,10 +1,9 @@
 "use client";
 
 import { LetterIcon } from "@solar-icons/react/linear/letter";
-import { ImportIcon } from "@solar-icons/react/linear/import";
+import { UploadMinimalisticIcon } from "@solar-icons/react/linear/upload-minimalistic";
 import { AddIcon } from "@solar-icons/react/linear/add";
 import { UsersGroupTwoRoundedIcon } from "@solar-icons/react/linear/users-group-two-rounded";
-import { DownloadMinimalisticIcon } from "@solar-icons/react/linear/download-minimalistic";
 import Link from "next/link";
 import { useState } from "react";
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table/data-table";
@@ -12,16 +11,16 @@ import { useTableState } from "@/components/shared/data-table/use-table-state";
 import { DateText } from "@/components/shared/format";
 import { notify } from "@/components/shared/notify";
 import { Page } from "@/components/shared/page";
-import { PageHeader } from "@/components/shared/page-header";
+import { ExportMenu } from "@/components/shared/export-menu";
+import {
+  ActionLabel,
+  PageHeader,
+  primaryActionClasses,
+  quietActionClasses,
+} from "@/components/shared/page-header";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { UserCell } from "@/components/shared/user-cell";
 import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { FilterFrame } from "@/components/shared/data-table/select-filter";
 import { OptionSelect } from "@/components/ui/select";
 import {
@@ -37,7 +36,7 @@ import {
 } from "@/lib/api/generated/people/people";
 import { routes } from "@/lib/routes";
 import { useInvalidatePeople } from "../hooks/use-invalidate-people";
-import { accountKindLabels, personStatus } from "../labels";
+import { accountKindLabels, listStatus } from "../labels";
 import { InvitationLine } from "./invitation-line";
 import { AccountKindFilter, CompanyDepartmentFilters } from "./people-filters";
 import { type IssuedLink, LinkDeliveryDialog } from "./link-delivery-dialog";
@@ -62,52 +61,49 @@ const columns: DataTableColumn<ListEmployeesItem>[] = [
     id: "state",
     header: "State",
     card: "badge",
-    cell: (p) => (
-      <span className="flex flex-col gap-1">
-        <StatusBadge status={personStatus(p.state, p.accessSuspended)} />
-        {p.leavingOn !== null && (
-          <span className="text-xs text-muted-foreground">
-            Leaving on <DateText value={p.leavingOn} />
-          </span>
-        )}
-        {p.state === "invited" && (
-          <span className="text-xs text-muted-foreground">
-            <InvitationLine state={p.invitationState} expiresAt={p.invitationExpiresAt} />
-          </span>
-        )}
-      </span>
-    ),
+    cell: (p) => <StatusBadge status={listStatus(p)} />,
+    note: (p) => {
+      if (p.state === "invited") {
+        return <InvitationLine state={p.invitationState} expiresAt={p.invitationExpiresAt} />;
+      }
+      if (p.leavingOn !== null) {
+        return (
+          <>
+            Last day <DateText value={p.leavingOn} />
+          </>
+        );
+      }
+      return null;
+    },
   },
   {
     id: "number",
     header: "Employee number",
     sortKey: "employeeNumber",
-    cell: (p) => p.employeeNumber,
+    cell: (p) => <span className="tabular-nums">{p.employeeNumber}</span>,
   },
   {
-    id: "company",
-    header: "Company",
-    sortKey: "company",
-    hideable: true,
-    cell: (p) => p.companyName,
-  },
-  {
+    // The department with its company under it: one place for "where they work", and one column
+    // fewer to scan.
     id: "department",
     header: "Department",
     sortKey: "department",
-    hideable: true,
-    cell: (p) => p.departmentName ?? "None",
+    cell: (p) => (
+      <span className="flex min-w-0 flex-col">
+        <span>{p.departmentName ?? "No department"}</span>
+        <span className="text-xs text-muted-foreground">{p.companyName}</span>
+      </span>
+    ),
   },
   {
     id: "accountKind",
     header: "Account kind",
-    hideable: true,
+    card: "hidden",
     cell: (p) => accountKindLabels[p.accountKind],
   },
   {
     id: "manager",
     header: "Reporting manager",
-    hideable: true,
     card: "hidden",
     cell: (p) => p.reportingManagerName ?? "None",
   },
@@ -138,11 +134,14 @@ export function PeoplePage() {
   };
   const actions = (
     <>
-      <ExportMenu params={exportParams} />
-      <Button variant="outline" asChild>
+      <ExportMenu
+        csvHref={getExportEmployeesUrl({ ...exportParams, format: ExportEmployeesFormat.csv })}
+        excelHref={getExportEmployeesUrl({ ...exportParams, format: ExportEmployeesFormat.xlsx })}
+      />
+      <Button variant="outline" asChild className={quietActionClasses}>
         <Link href={routes.admin.employeeImport}>
-          <ImportIcon aria-hidden />
-          Import
+          <UploadMinimalisticIcon aria-hidden />
+          <ActionLabel>Import</ActionLabel>
         </Link>
       </Button>
       <AddPersonButton />
@@ -197,7 +196,7 @@ export function PeoplePage() {
 
 function AddPersonButton() {
   return (
-    <Button asChild>
+    <Button asChild className={primaryActionClasses}>
       <Link href={routes.admin.employeeNew}>
         <AddIcon aria-hidden />
         Add person
@@ -246,37 +245,5 @@ function StateFilter({ value, onChange }: { value: string; onChange: (value: str
         <OptionSelect {...control} options={stateFilters} value={value} onValueChange={onChange} />
       )}
     </FilterFrame>
-  );
-}
-
-// The export takes the list's filters (API-64); the browser downloads it as a plain link.
-function ExportMenu({ params }: { params: ExportEmployeesParams }) {
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button variant="outline">
-          <DownloadMinimalisticIcon aria-hidden />
-          Export
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
-        <DropdownMenuItem asChild>
-          <a
-            href={getExportEmployeesUrl({ ...params, format: ExportEmployeesFormat.csv })}
-            download
-          >
-            CSV
-          </a>
-        </DropdownMenuItem>
-        <DropdownMenuItem asChild>
-          <a
-            href={getExportEmployeesUrl({ ...params, format: ExportEmployeesFormat.xlsx })}
-            download
-          >
-            Excel
-          </a>
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
   );
 }

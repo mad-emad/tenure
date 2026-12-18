@@ -2,7 +2,6 @@
 
 import { AddIcon } from "@solar-icons/react/linear/add";
 import { BuildingsIcon } from "@solar-icons/react/linear/buildings";
-import { DownloadMinimalisticIcon } from "@solar-icons/react/linear/download-minimalistic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -10,7 +9,8 @@ import { ComboboxFilter } from "@/components/shared/data-table/select-filter";
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table/data-table";
 import { useTableState } from "@/components/shared/data-table/use-table-state";
 import { Page } from "@/components/shared/page";
-import { PageHeader } from "@/components/shared/page-header";
+import { ExportMenu } from "@/components/shared/export-menu";
+import { PageHeader, primaryActionClasses } from "@/components/shared/page-header";
 import { Button } from "@/components/ui/button";
 import type { ListCompaniesItem } from "@/lib/api/generated/model";
 import { ExportCompaniesFormat } from "@/lib/api/generated/model/exportCompaniesFormat";
@@ -21,24 +21,34 @@ import {
 } from "@/lib/api/generated/organization/organization";
 import { routes } from "@/lib/routes";
 import { DeleteCompanyDialog } from "./delete-company-dialog";
+import { PeopleCount } from "./people-count";
 
 const columns: DataTableColumn<ListCompaniesItem>[] = [
-  { id: "name", header: "Name", sortKey: "name", cell: (c) => c.name },
-  { id: "legalName", header: "Legal name", sortKey: "legalName", cell: (c) => c.legalName },
   {
-    id: "registrationNumber",
-    header: "Identification number",
-    hideable: true,
-    card: "hidden",
-    cell: (c) => c.registrationNumber,
+    // The name people use, with the name on its papers under it when the two differ.
+    id: "name",
+    header: "Name",
+    sortKey: "name",
+    cell: (c) => c.name,
+    note: (c) => (c.legalName === c.name ? null : c.legalName),
+  },
+  {
+    id: "people",
+    header: "People",
+    card: "badge",
+    align: "end",
+    cell: (c) => <PeopleCount count={c.peopleCount} />,
   },
   {
     id: "parent",
     header: "Parent company",
-    hideable: true,
-    cell: (c) => c.parentCompany?.name ?? "",
+    cell: (c) => c.parentCompany?.name ?? <span className="text-muted-foreground">None</span>,
   },
-  { id: "people", header: "People", align: "end", cell: (c) => c.peopleCount },
+  {
+    id: "registrationNumber",
+    header: "Identification number",
+    cell: (c) => <span className="tabular-nums">{c.registrationNumber}</span>,
+  },
 ];
 
 // The companies of the organization (02-rules/organization.md ORG-10 to ORG-16): searched,
@@ -59,7 +69,7 @@ export function CompaniesPage() {
   };
 
   const addButton = (
-    <Button asChild>
+    <Button asChild className={primaryActionClasses}>
       <Link href={routes.admin.companyNew}>
         <AddIcon aria-hidden />
         Add company
@@ -73,15 +83,16 @@ export function CompaniesPage() {
         title="Companies"
         actions={
           <>
-            {[ExportCompaniesFormat.csv, ExportCompaniesFormat.xlsx].map((format) => (
-              <Button key={format} variant="outline" asChild>
-                {/* A plain link: the browser downloads the file through the one origin (API-64). */}
-                <a href={getExportCompaniesUrl({ format, ...exportParams })} download>
-                  <DownloadMinimalisticIcon aria-hidden />
-                  {format === ExportCompaniesFormat.csv ? "Export CSV" : "Export Excel"}
-                </a>
-              </Button>
-            ))}
+            <ExportMenu
+              csvHref={getExportCompaniesUrl({
+                format: ExportCompaniesFormat.csv,
+                ...exportParams,
+              })}
+              excelHref={getExportCompaniesUrl({
+                format: ExportCompaniesFormat.xlsx,
+                ...exportParams,
+              })}
+            />
             {addButton}
           </>
         }

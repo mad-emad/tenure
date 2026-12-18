@@ -36,23 +36,14 @@ const columns: DataTableColumn<ListAssetsItem>[] = [
     header: "Asset",
     sortKey: "name",
     cell: (row) => (
-      <div className="flex items-center gap-2">
-        <TagDot color={row.typeColor} />
-        <div className="flex min-w-0 flex-col">
-          <span className="font-medium break-words">{row.name}</span>
-          <span className="text-xs text-muted-foreground">
-            {row.categoryName} · {row.typeName}
-          </span>
-        </div>
-      </div>
+      <span className="flex min-w-0 flex-col">
+        <span className="font-medium break-words">{row.name}</span>
+        <span className="flex items-center gap-1.5 text-xs font-normal text-muted-foreground">
+          <TagDot color={row.typeColor} />
+          {row.categoryName} &gt; {row.typeName}
+        </span>
+      </span>
     ),
-  },
-  {
-    id: "tag",
-    header: "Tag",
-    sortKey: "tag",
-    card: "line",
-    cell: (row) => <span className="font-mono text-xs">{row.tag}</span>,
   },
   {
     id: "status",
@@ -62,42 +53,36 @@ const columns: DataTableColumn<ListAssetsItem>[] = [
     cell: (row) => <StatusBadge status={row.status} />,
   },
   {
+    id: "tag",
+    header: "Tag",
+    sortKey: "tag",
+    card: "line",
+    cell: (row) => <span className="font-mono text-xs">{row.tag}</span>,
+  },
+  {
     id: "holder",
     header: "Holder",
     card: "line",
     cell: (row) =>
-      row.holder === null ? (
-        <span className="text-muted-foreground">—</span>
-      ) : (
-        <div className="flex flex-col break-words">
-          <span>{row.holder.name}</span>
-          {row.holder.endDate !== null && (
-            <span className="text-xs text-danger-foreground">
-              {row.holder.employmentEnded ? (
-                <>
-                  Employment ended on <DateText value={row.holder.endDate} />
-                </>
-              ) : (
-                <>
-                  Employment ends on <DateText value={row.holder.endDate} />
-                </>
-              )}
-            </span>
-          )}
-        </div>
+      row.holder === null ? <span className="text-muted-foreground">Nobody</span> : row.holder.name,
+    // The asset to recover: its holder is leaving or has left.
+    note: (row) =>
+      row.holder === null || row.holder.endDate === null ? null : (
+        <span className="text-danger-foreground">
+          {row.holder.name}'s employment {row.holder.employmentEnded ? "ended" : "ends"} on{" "}
+          <DateText value={row.holder.endDate} />
+        </span>
       ),
   },
   {
     id: "condition",
     header: "Condition",
-    hideable: true,
     cell: (row) => assetConditionLabels[row.condition],
   },
   {
     id: "purchasedOn",
     header: "Purchased",
     sortKey: "purchasedOn",
-    hideable: true,
     cell: (row) => <DateText value={row.purchasedOn} />,
   },
 ];
@@ -209,7 +194,10 @@ export function AssetsPage() {
   return (
     <Page>
       <PageHeader title="Assets" actions={addButton} tabs={<RouteTabs />} />
-      <AssetsSummary />
+      <AssetsSummary
+        status={statuses.find((v) => v === table.filters["status"]) ?? null}
+        onStatus={(status) => table.setFilter("status", status)}
+      />
       <DataTable
         columns={columns}
         query={query}

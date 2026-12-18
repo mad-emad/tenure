@@ -20,6 +20,12 @@ export type DataTableColumn<T> = {
    * columns after the primary one are the lines.
    */
   card?: "badge" | "line" | "hidden";
+  /**
+   * A quiet remark about this row's value ("Leaving on 5 January"), or null. The table sets it
+   * under the cell; a card gives it a line of its own under the name, so the badges beside the
+   * name stay level with it.
+   */
+  note?: (row: T) => ReactNode;
 };
 
 /** One entry of a row's action menu (UI-41). */

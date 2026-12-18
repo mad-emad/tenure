@@ -128,7 +128,7 @@ function ColumnMenu({ columns }: { columns: ToggleableColumn[] }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="outline" className="sm:ms-auto">
+        <Button variant="outline" className="ms-auto max-md:hidden">
           <Columns3Icon aria-hidden />
           Columns
         </Button>

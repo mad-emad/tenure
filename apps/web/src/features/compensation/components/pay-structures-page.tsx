@@ -1,7 +1,7 @@
 "use client";
 
 import { WalletMoneyIcon } from "@solar-icons/react/linear/wallet-money";
-import { useRouter } from "next/navigation";
+import type { Route } from "next";
 import { parseAsString, useQueryState } from "nuqs";
 import { Combobox } from "@/components/shared/combobox";
 import { DataTable, type DataTableColumn } from "@/components/shared/data-table/data-table";
@@ -21,21 +21,29 @@ import { routes } from "@/lib/routes";
 import { PayStructureSheet } from "./pay-structure-sheet";
 
 const columns: DataTableColumn<ListPayStructuresItem>[] = [
-  { id: "name", header: "Name", sortKey: "name", cell: (p) => p.name },
   {
-    id: "employeeNumber",
-    header: "Employee number",
-    hideable: true,
-    card: "hidden",
-    cell: (p) => p.employeeNumber,
+    id: "name",
+    header: "Name",
+    sortKey: "name",
+    cell: (p) => (
+      <span className="flex min-w-0 flex-col">
+        <span className="font-medium">{p.name}</span>
+        <span className="text-xs font-normal text-muted-foreground tabular-nums">
+          {p.employeeNumber}
+        </span>
+      </span>
+    ),
   },
-  { id: "company", header: "Company", hideable: true, card: "hidden", cell: (p) => p.companyName },
   {
     id: "department",
     header: "Department",
-    hideable: true,
     card: "hidden",
-    cell: (p) => p.departmentName ?? "—",
+    cell: (p) => (
+      <span className="flex min-w-0 flex-col">
+        <span>{p.departmentName ?? "No department"}</span>
+        <span className="text-xs text-muted-foreground">{p.companyName}</span>
+      </span>
+    ),
   },
   {
     id: "basicSalary",
@@ -49,17 +57,21 @@ const columns: DataTableColumn<ListPayStructuresItem>[] = [
     id: "grossPay",
     header: "Gross pay",
     align: "end",
-    hideable: true,
     card: "hidden",
     cell: (p) => <Money amount={p.grossPay} />,
   },
   {
+    // What reaches the person: the figure the eye should land on.
     id: "netPay",
     header: "Net pay",
     sortKey: "netPay",
     align: "end",
     card: "line",
-    cell: (p) => <Money amount={p.netPay} />,
+    cell: (p) => (
+      <span className="font-medium">
+        <Money amount={p.netPay} />
+      </span>
+    ),
   },
 ];
 
@@ -107,10 +119,14 @@ function OrgFilters({ table }: { table: TableState }) {
   );
 }
 
+/** A row opens that person's pay in the sheet: the page's address with the person in it. */
+function payHref(id: string): Route {
+  return `${routes.admin.compensation}?person=${id}` as Route;
+}
+
 // Every employee's pay structure (COMP-26): filtered by company and department, searched by name
 // or employee number, sorted by name, basic salary or net pay.
 export function PayStructuresPage() {
-  const router = useRouter();
   const table = useTableState({
     defaultSort: "name",
     filters: { companyId: {}, departmentId: {} },
@@ -131,13 +147,7 @@ export function PayStructuresPage() {
         searchLabel="Search people by name or employee number"
         filters={<OrgFilters table={table} />}
         emptyState={{ icon: WalletMoneyIcon, title: "No pay structures yet." }}
-        rowActions={(p) => [
-          {
-            label: p.can.edit ? "Manage pay & preview" : "View pay & preview",
-            onSelect: () => void setPerson(p.id),
-          },
-          { label: "Open profile", onSelect: () => router.push(routes.person(p.id)) },
-        ]}
+        rowHref={(p) => payHref(p.id)}
       />
       {person !== null && (
         <PayStructureSheet employeeId={person} onClose={() => void setPerson(null)} />

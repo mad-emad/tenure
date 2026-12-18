@@ -13,7 +13,13 @@ type Department = { id: string; name: string; head: string; people: number };
 
 const columns: DataTableColumn<Department>[] = [
   { id: "name", header: "Name", sortKey: "name", cell: (row) => row.name },
-  { id: "head", header: "Head", cell: (row) => row.head, hideable: true },
+  {
+    id: "head",
+    header: "Head",
+    cell: (row) => row.head,
+    hideable: true,
+    note: (row) => (row.people > 10 ? "A large team" : null),
+  },
   { id: "people", header: "People", sortKey: "people", align: "end", cell: (row) => row.people },
 ];
 
@@ -49,7 +55,14 @@ function Departments({ query }: { query: ListQuery<Department> }) {
         table={table}
         searchLabel="Search departments"
         emptyState={{ title: "No departments yet." }}
-        rowActions={(row) => [{ label: `Edit ${row.name}`, onSelect: () => undefined }]}
+        rowActions={(row) =>
+          row.people > 10
+            ? [
+                { label: `Edit ${row.name}`, onSelect: () => undefined },
+                { label: "Delete", onSelect: () => undefined, destructive: true },
+              ]
+            : [{ label: "Edit", onSelect: () => undefined }]
+        }
         rowHref={(row) => routes.expense(row.id)}
       />
     </>
@@ -203,6 +216,17 @@ describe("DataTable layouts (UI-40, UI-57)", () => {
     expect(within(row).getByRole("button", { name: "Actions for Operations" })).toBeTruthy();
   });
 
+  it("shows a lone row action as its own button and a column's remark under its cell", () => {
+    renderTable(listQuery(page2));
+    const table = screen.getByRole("table");
+    const finance = within(table).getByRole("row", { name: /Finance/ });
+    expect(within(finance).getByRole("button", { name: "Edit: Finance" })).toBeTruthy();
+    expect(within(finance).queryByRole("button", { name: "Actions for Finance" })).toBeNull();
+    expect(within(finance).queryByText("A large team")).toBeNull();
+    const operations = within(table).getByRole("row", { name: /Operations/ });
+    expect(within(operations).getByText("A large team")).toBeTruthy();
+  });
+
   it("renders cards that keep the column labels below md", () => {
     setViewportWidth(360);
     const name = "A".repeat(150);
@@ -218,6 +242,7 @@ describe("DataTable layouts (UI-40, UI-57)", () => {
     expect(link.closest(".wrap-anywhere")).not.toBeNull();
     expect(within(card).getByText("Head")).toBeTruthy();
     expect(within(card).getByText("Mira Holt")).toBeTruthy();
+    expect(within(card).getByText("A large team")).toBeTruthy();
     expect(within(card).getByRole("button", { name: `Actions for ${name}` })).toBeTruthy();
   });
 });

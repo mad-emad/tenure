@@ -66,6 +66,11 @@ public sealed class PeopleDemoSeed(AppDbContext db, TimeProvider clock) : IDemoS
                 account.Activate(now.AddDays(Math.Min(0, joined.DayNumber - today.DayNumber)));
             }
 
+            if (DemoRoster.SuspendedNumbers.Contains(person.Number))
+            {
+                account.SuspendAccess(now.AddDays(-2));
+            }
+
             var pay = new PayStructure(id);
             pay.SetBasicSalary(person.BasicSalary);
             db.AddRange(employee, account, pay, Picture(person, id));
@@ -176,6 +181,12 @@ public sealed record DemoPerson(
 public static class DemoRoster
 {
     public const int InvitedNumber = 28;
+
+    /// <summary>
+    /// Active people whose sign-in is suspended, so that the people list shows more than one
+    /// state. None of them leads a team or decides a request of the demo story.
+    /// </summary>
+    public static readonly IReadOnlySet<int> SuspendedNumbers = new HashSet<int> { 30, 38, 55 };
     public const int AnniversaryNumber = 19;
 
     private const string Eng = "engineering";

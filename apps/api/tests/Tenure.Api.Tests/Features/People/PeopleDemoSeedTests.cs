@@ -69,6 +69,13 @@ public sealed class PeopleDemoSeedTests(TestHost host)
         Assert.Equal(AccountKind.Admin, accounts[byNumber["NSL-1002"].Id].Kind);
         Assert.Null(accounts[byNumber["NSL-1028"].Id].ActivatedAt);
         Assert.Equal(
+            ["NSL-1030", "NSL-1038", "NSL-1055"],
+            people
+                .Where(p => accounts[p.Id].AccessSuspendedAt is not null)
+                .Select(p => p.EmployeeNumber)
+                .Order(StringComparer.Ordinal)
+        );
+        Assert.Equal(
             LifecycleState.Ended,
             PeopleRules.StateOf(byNumber["NSL-1052"].EndDate, true, today)
         );

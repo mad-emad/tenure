@@ -55,6 +55,14 @@ function Primary({ href, children }: { href: Route | undefined; children: ReactN
   );
 }
 
+// A column's remark under its cell.
+function CellNote({ children }: { children: ReactNode }) {
+  if (children === null || children === undefined || children === false) {
+    return null;
+  }
+  return <div className="mt-0.5 text-xs text-muted-foreground">{children}</div>;
+}
+
 function sortIcon(active: boolean, descending: boolean) {
   if (!active) {
     return <SortVerticalIcon aria-hidden className="size-4 text-muted-foreground" />;
@@ -180,6 +188,7 @@ export function DesktopTable<T>({
                 ) : (
                   column.cell(row.original)
                 )}
+                <CellNote>{column.note?.(row.original)}</CellNote>
               </TableCell>
             ))}
             {hasActions ? (
@@ -206,15 +215,52 @@ function cardSlots<T>(columns: DataTableColumn<T>[]) {
   return { primary, badges, lines };
 }
 
-// Below `md`: one card per row. The primary line sits at the start with its badges at the end,
-// then up to two lines with the label at the start and the value at the end, so a card fills its
-// width; the labels stay in the text because the header row is gone (UI-57).
+/** The remarks of a row's columns, in column order. */
+function rowNotes<T>(columns: DataTableColumn<T>[], row: T): { id: string; note: ReactNode }[] {
+  return columns
+    .map((column) => ({ id: column.id, note: column.note?.(row) ?? null }))
+    .filter((entry) => entry.note !== null && entry.note !== false);
+}
+
+function CardDetails<T>({ columns, row }: { columns: DataTableColumn<T>[]; row: T }) {
+  const { lines } = cardSlots(columns);
+  const notes = rowNotes(columns, row);
+  if (lines.length === 0 && notes.length === 0) {
+    return null;
+  }
+  return (
+    <div className="flex min-w-0 flex-col gap-2">
+      {notes.map((entry) => (
+        <div key={entry.id} className="text-xs text-muted-foreground">
+          {entry.note}
+        </div>
+      ))}
+      {lines.length === 0 ? null : (
+        <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 text-sm">
+          {lines.map((column) => (
+            <div key={column.id} className="contents">
+              <dt className="text-muted-foreground">{column.header}</dt>
+              <dd className="line-clamp-2 min-w-0 text-end wrap-anywhere tabular-nums">
+                {column.cell(row)}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      )}
+    </div>
+  );
+}
+
+// Below `md`: one card per row. Its first line holds the tick box, the primary cell, the badges
+// and the row's actions, all centred on one level; under it come the remarks and up to two lines
+// with the label at the start and the value at the end, so a card fills its width. The labels
+// stay in the text because the header row is gone (UI-57).
 export function CardList<T>({ columns, rows, selectAll, hasActions }: ViewProps<T>) {
-  const { primary, badges, lines } = cardSlots(columns);
+  const { primary, badges } = cardSlots(columns);
   return (
     <div className="flex flex-col">
       {selectAll === undefined ? null : (
-        <div className="flex items-center gap-2 border-b p-4 text-sm text-muted-foreground">
+        <div className="flex items-center gap-3 border-b px-4 py-3 text-sm text-muted-foreground">
           <SelectBox
             label="Select all rows on this page"
             checked={selectAll.checked}
@@ -228,46 +274,33 @@ export function CardList<T>({ columns, rows, selectAll, hasActions }: ViewProps<
           <li
             key={row.id}
             data-state={row.selected ? "selected" : undefined}
-            className="relative flex items-start gap-3 p-4 data-[state=selected]:bg-muted"
+            className="relative flex flex-col gap-2 p-4 data-[state=selected]:bg-muted"
           >
-            {selectAll === undefined ? null : (
-              <SelectBox
-                label={`Select ${row.name}`}
-                checked={row.selected}
-                onChange={row.toggleSelected}
-              />
-            )}
-            <div className="flex min-w-0 flex-1 flex-col gap-2">
-              <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 wrap-anywhere">
-                {primary === undefined ? null : (
-                  <div className="max-w-full min-w-0 font-medium">
-                    <Primary href={row.href}>{primary.cell(row.original)}</Primary>
-                  </div>
-                )}
-                {badges.length === 0 ? null : (
-                  <div className="flex flex-wrap items-center justify-end gap-1.5">
-                    {badges.map((column) => (
-                      <span key={column.id}>{column.cell(row.original)}</span>
-                    ))}
-                  </div>
-                )}
-              </div>
-              {lines.length === 0 ? null : (
-                <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
-                  {lines.map((column) => (
-                    <div key={column.id} className="contents">
-                      <dt className="text-muted-foreground">{column.header}</dt>
-                      <dd className="min-w-0 truncate text-end tabular-nums">
-                        {column.cell(row.original)}
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
+            <div className="flex min-h-8 min-w-0 items-center gap-3">
+              {selectAll === undefined ? null : (
+                <SelectBox
+                  label={`Select ${row.name}`}
+                  checked={row.selected}
+                  onChange={row.toggleSelected}
+                />
               )}
+              {primary === undefined ? null : (
+                <div className="min-w-0 flex-1 font-medium wrap-anywhere">
+                  <Primary href={row.href}>{primary.cell(row.original)}</Primary>
+                </div>
+              )}
+              {badges.map((column) => (
+                <span key={column.id} className="shrink-0">
+                  {column.cell(row.original)}
+                </span>
+              ))}
+              {hasActions ? (
+                <div className="relative z-10 -my-0.5 -me-2 flex shrink-0 items-center gap-1">
+                  {row.actions}
+                </div>
+              ) : null}
             </div>
-            {hasActions ? (
-              <div className="relative z-10 flex items-center gap-1">{row.actions}</div>
-            ) : null}
+            <CardDetails columns={columns} row={row.original} />
           </li>
         ))}
       </ul>

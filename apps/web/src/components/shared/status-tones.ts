@@ -12,6 +12,7 @@ export const statuses = {
   incomplete: { label: "Incomplete", tone: "warning" },
   checkedIn: { label: "Checked in", tone: "warning" },
   released: { label: "Released", tone: "warning" },
+  leaving: { label: "Leaving", tone: "warning" },
   approved: { label: "Approved", tone: "success" },
   verified: { label: "Verified", tone: "success" },
   active: { label: "Active", tone: "success" },

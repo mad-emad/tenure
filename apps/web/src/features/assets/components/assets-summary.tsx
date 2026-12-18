@@ -1,50 +1,59 @@
 "use client";
 
 import { ErrorState } from "@/components/shared/error-state";
-import { CardSkeleton } from "@/components/shared/skeletons";
-import { StatCard } from "@/components/shared/stat-card";
-import { Badge } from "@/components/ui/badge";
+import { FigureStrip } from "@/components/shared/figure-strip";
 import { useGetAssetSummary } from "@/lib/api/generated/assets/assets";
+import type { AssetStatus } from "@/lib/api/generated/model";
 import { assetConditionLabels } from "../labels";
 
-export function AssetsSummary() {
+// What the organization owns, in one band above the list: how many there are, how many are with
+// someone and how many are free. "Assigned" and "Available" narrow the list to that status, and
+// a second press shows everything again.
+export function AssetsSummary({
+  status,
+  onStatus,
+}: {
+  status: AssetStatus | null;
+  onStatus: (status: AssetStatus | null) => void;
+}) {
   const query = useGetAssetSummary();
-
-  if (query.isPending) {
-    return (
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <CardSkeleton />
-        <CardSkeleton />
-        <CardSkeleton />
-        <CardSkeleton />
-      </div>
-    );
-  }
   if (query.isError) {
     return <ErrorState error={query.error} onRetry={() => void query.refetch()} />;
   }
-
   const summary = query.data;
+  const toggle = (value: AssetStatus) => () => onStatus(status === value ? null : value);
   return (
     <section aria-label="Asset summary" className="flex flex-col gap-3">
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard caption="Total active assets" value={summary.total} trend="Excludes disposed" />
-        <StatCard caption="Available" value={summary.available} />
-        <StatCard caption="Assigned" value={summary.assigned} />
-        <StatCard
-          caption="Unavailable"
-          value={summary.unavailable}
-          trend="Under maintenance or lost"
-        />
-      </div>
-      <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-        <span>By condition:</span>
-        {summary.byCondition.map((item) => (
-          <Badge key={item.condition} variant="secondary" className="tabular-nums">
-            {assetConditionLabels[item.condition]}: {item.count}
-          </Badge>
-        ))}
-      </div>
+      <FigureStrip
+        label="Assets by status"
+        figures={[
+          { label: "In use or ready", value: summary?.total, note: "without disposed" },
+          {
+            label: "Assigned",
+            value: summary?.assigned,
+            onPress: toggle("assigned"),
+            pressed: status === "assigned",
+          },
+          {
+            label: "Available",
+            value: summary?.available,
+            onPress: toggle("available"),
+            pressed: status === "available",
+          },
+          { label: "Unavailable", value: summary?.unavailable, note: "in repair or lost" },
+        ]}
+      />
+      {summary === undefined ? null : (
+        <dl className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+          <dt className="text-muted-foreground">Condition</dt>
+          {summary.byCondition.map((item) => (
+            <dd key={item.condition} className="flex items-baseline gap-1.5">
+              <span className="font-medium tabular-nums">{item.count}</span>
+              <span className="text-muted-foreground">{assetConditionLabels[item.condition]}</span>
+            </dd>
+          ))}
+        </dl>
+      )}
     </section>
   );
 }

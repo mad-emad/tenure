@@ -11,6 +11,19 @@ export type PageHeaderProps = {
   tabs?: ReactNode;
 };
 
+/**
+ * A page with several header actions keeps them on one line on a phone: the secondary ones take
+ * these classes and show their icon alone, and the primary one takes `primaryActionClasses` and
+ * fills the rest of the line.
+ */
+export const quietActionClasses = "max-sm:w-10 max-sm:shrink-0 max-sm:px-0";
+export const primaryActionClasses = "max-sm:flex-1";
+
+/** The words of a secondary header action: read out everywhere, drawn from `sm` up. */
+export function ActionLabel({ children }: { children: ReactNode }) {
+  return <span className="max-sm:sr-only">{children}</span>;
+}
+
 // The top of every signed-in page: one `h1` in the title frame, an optional description, the
 // actions at the end edge (wrapping under the title on phones, UI-59, where a lone action takes the
 // full width like the other single buttons of a phone screen) and optional tabs.
