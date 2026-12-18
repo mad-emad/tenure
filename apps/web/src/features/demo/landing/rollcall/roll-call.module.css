@@ -1,0 +1,395 @@
+/* Landing design 1, "Roll call". A soft green-grey page, ink type, and the company's portraits as
+   the only colour. The shared controls read the tokens set here. */
+.page {
+  --rc-page: #f3f6f0;
+  --rc-ink: #0f1a14;
+  --rc-soft: #56635a;
+  --rc-line: #0f1a1424;
+  --rc-chip: #ffffffe6;
+  --rc-in: #12805a;
+  --rc-leave: #2563d9;
+  --rc-sick: #c2410c;
+  --rc-cheer: #b4277a;
+  --rc-ask: #a16207;
+  --rc-new: #6d3fd4;
+  --background: 90 25% 95%;
+  --foreground: 147 27% 8%;
+  --accent: 147 27% 8% / 0.08;
+  --accent-foreground: 147 27% 8%;
+  --muted: 147 27% 8% / 0.08;
+  --ring: 147 27% 8%;
+
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-block-size: 100dvh;
+  overflow: hidden;
+  background: var(--rc-page);
+  color: var(--rc-ink);
+}
+
+:global(.dark) .page {
+  --rc-page: #0c130f;
+  --rc-ink: #edf3ec;
+  --rc-soft: #9aa89e;
+  --rc-line: #edf3ec2e;
+  --rc-chip: #0c130fd9;
+  --rc-in: #4fd6a0;
+  --rc-leave: #86b1ff;
+  --rc-sick: #ff9d6b;
+  --rc-cheer: #ff8cc8;
+  --rc-ask: #f2c14e;
+  --rc-new: #b79bff;
+  --background: 146 23% 6%;
+  --foreground: 111 23% 94%;
+  --accent: 111 23% 94% / 0.1;
+  --accent-foreground: 111 23% 94%;
+  --muted: 111 23% 94% / 0.1;
+  --ring: 111 23% 94%;
+}
+
+.text {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  padding-inline: 1rem;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: max(1rem, env(safe-area-inset-top)) 0;
+}
+
+.pitch {
+  display: flex;
+  flex-direction: column;
+  padding-block: 2.5rem 2rem;
+}
+
+.title {
+  font-family: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  font-size: clamp(3.5rem, 17vw, 5rem);
+  font-weight: 700;
+  line-height: 0.9;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+
+.lead {
+  max-inline-size: 30rem;
+  margin-block-start: 1.5rem;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  color: var(--rc-soft);
+  text-wrap: pretty;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-block-start: 2rem;
+}
+
+.primary,
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
+  block-size: 3.5rem;
+  padding-inline: 1.75rem;
+  border-radius: 999px;
+  font-size: 1rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 150ms var(--ease-out),
+    color 150ms var(--ease-out),
+    border-color 150ms var(--ease-out),
+    scale 150ms var(--ease-out);
+}
+
+.primary svg,
+.secondary svg {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+}
+
+.primary {
+  background: var(--rc-ink);
+  color: var(--rc-page);
+}
+
+.primary:hover {
+  background: var(--rc-in);
+  color: var(--rc-page);
+}
+
+.secondary {
+  border: 1.5px solid var(--rc-line);
+}
+
+.secondary:hover {
+  border-color: var(--rc-ink);
+}
+
+.primary:active,
+.secondary:active {
+  scale: 0.97;
+}
+
+.primary:focus-visible,
+.secondary:focus-visible {
+  outline: 2px solid var(--rc-ink);
+  outline-offset: 3px;
+}
+
+.note {
+  margin-block-start: 1rem;
+  font-size: 0.875rem;
+  color: var(--rc-soft);
+}
+
+.credit {
+  display: none;
+  font-size: 0.8125rem;
+  color: var(--rc-soft);
+}
+
+/* The wall. On a phone: three rows that slide sideways under the text. */
+.wall {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  margin-block: auto 0;
+  padding-block-end: 4.5rem;
+  rotate: -3deg;
+  scale: 1.04;
+}
+
+.column {
+  display: flex;
+  gap: 0.625rem;
+  inline-size: max-content;
+  animation: rc-slide 110s linear infinite;
+}
+
+.column:nth-child(even) {
+  animation-direction: reverse;
+}
+
+.column:nth-child(4) {
+  display: none;
+}
+
+.tile {
+  position: relative;
+  flex: none;
+  inline-size: 6.5rem;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 1.25rem;
+  background: var(--rc-line);
+}
+
+.face {
+  position: absolute;
+  inset: 0;
+  background-image: url("../assets/people.webp");
+  background-size: 800% 700%;
+  transition: scale 500ms var(--ease-out);
+}
+
+.status {
+  position: absolute;
+  inset-block-start: 0.375rem;
+  inset-inline-start: 0.375rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3125rem;
+  padding: 0.1875rem 0.5rem 0.1875rem 0.4375rem;
+  border-radius: 999px;
+  background: var(--rc-chip);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--rc-ink);
+  white-space: nowrap;
+  backdrop-filter: blur(8px);
+}
+
+.status::before {
+  inline-size: 0.375rem;
+  block-size: 0.375rem;
+  border-radius: 50%;
+  background: var(--tone);
+  content: "";
+}
+
+.status[data-tone="in"] {
+  --tone: var(--rc-in);
+}
+
+.status[data-tone="leave"] {
+  --tone: var(--rc-leave);
+}
+
+.status[data-tone="sick"] {
+  --tone: var(--rc-sick);
+}
+
+.status[data-tone="cheer"] {
+  --tone: var(--rc-cheer);
+}
+
+.status[data-tone="ask"] {
+  --tone: var(--rc-ask);
+}
+
+.status[data-tone="new"] {
+  --tone: var(--rc-new);
+}
+
+.caption {
+  position: absolute;
+  inset: auto 0 0;
+  display: none;
+  flex-direction: column;
+  gap: 0.0625rem;
+  padding: 2.5rem 0.875rem 0.75rem;
+  background: linear-gradient(to top, #000000c7, #0000008a 45%, transparent);
+  font-size: 0.75rem;
+  line-height: 1.35;
+  color: #ffffffd9;
+  opacity: 0;
+  transition: opacity 200ms var(--ease-out);
+}
+
+.name {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #fff;
+}
+
+.tenure {
+  color: #ffffffa6;
+}
+
+@keyframes rc-slide {
+  to {
+    translate: calc(-50% - 0.3125rem) 0;
+  }
+}
+
+@keyframes rc-rise {
+  to {
+    translate: 0 calc(-50% - 0.5rem);
+  }
+}
+
+@media (min-width: 40rem) {
+  .text {
+    padding-inline: 2rem;
+  }
+
+  .title {
+    font-size: clamp(5rem, 13vw, 7rem);
+  }
+
+  .tile {
+    inline-size: 8.5rem;
+    border-radius: 1.5rem;
+  }
+}
+
+/* On a wide screen: the text beside four columns that climb and fall, tilted off the page. */
+@media (min-width: 64rem) {
+  .text {
+    inline-size: 46%;
+    min-block-size: 100dvh;
+    padding-inline: clamp(2.5rem, 4vw, 4.5rem) 0;
+  }
+
+  .header {
+    padding-block-start: 1.75rem;
+  }
+
+  .pitch {
+    margin-block: auto;
+    padding-block: 2rem;
+  }
+
+  .title {
+    font-size: clamp(4.5rem, 7.4vw, 8rem);
+  }
+
+  .lead {
+    font-size: 1.1875rem;
+  }
+
+  .credit {
+    display: block;
+    padding-block-end: 4.75rem;
+  }
+
+  .wall {
+    position: absolute;
+    inset-block: -14%;
+    inset-inline-end: -5%;
+    flex-direction: row;
+    gap: 1rem;
+    inline-size: 55%;
+    margin: 0;
+    padding: 0;
+    rotate: -7deg;
+    scale: 1;
+    mask-image: linear-gradient(to bottom, transparent 4%, #000 20%, #000 80%, transparent 96%);
+  }
+
+  .column {
+    flex: 1;
+    flex-direction: column;
+    gap: 1rem;
+    inline-size: auto;
+    block-size: max-content;
+    animation-name: rc-rise;
+    animation-duration: 120s;
+  }
+
+  .column:nth-child(4) {
+    display: flex;
+  }
+
+  .tile {
+    inline-size: auto;
+    border-radius: 1.75rem;
+  }
+
+  .caption {
+    display: flex;
+  }
+
+  .wall:hover .column {
+    animation-play-state: paused;
+  }
+
+  .tile:hover .face {
+    scale: 1.06;
+  }
+
+  .tile:hover .caption {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .column {
+    animation: none;
+  }
+}

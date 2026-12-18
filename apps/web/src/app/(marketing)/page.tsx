@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { StageText } from "@/features/demo/components/stage-parts";
 import { StartDemoButton } from "@/features/demo/components/start-demo-button";
+import { LandingSwitcher } from "@/features/demo/landing/landing-switcher";
 import { homeFor, routes } from "@/lib/routes";
 import { getInstance } from "@/lib/session/get-instance";
 import { getSession } from "@/lib/session/get-session";
@@ -26,27 +27,30 @@ export default async function LandingPage() {
   }
   const current = session?.organization.isDemo === true ? session : null;
   return (
-    <StageText
-      title="Open-source HR for the whole company"
-      lead="Leave, attendance, pay, hiring and approvals, on a server you run."
-      action={
-        <>
-          {current === null ? (
-            <StartDemoButton>Try demo</StartDemoButton>
-          ) : (
-            <StartDemoButton kind="startOver">Start new demo</StartDemoButton>
-          )}
-          {current === null ? null : (
-            <Button asChild variant="outline" className="stage-action-second">
-              <Link href={homeFor(current)}>
-                <ArrowRightIcon aria-hidden className="rtl:rotate-180" />
-                Continue current demo
-              </Link>
-            </Button>
-          )}
-        </>
-      }
-      note={`No sign-up. Deleted after ${String(instance.demoLifetimeHours)} hours.`}
-    />
+    <>
+      <LandingSwitcher active="current" />
+      <StageText
+        title="Open-source HR for the whole company"
+        lead="Leave, attendance, pay, hiring and approvals, on a server you run."
+        action={
+          <>
+            {current === null ? (
+              <StartDemoButton>Try demo</StartDemoButton>
+            ) : (
+              <StartDemoButton kind="startOver">Start new demo</StartDemoButton>
+            )}
+            {current === null ? null : (
+              <Button asChild variant="outline" className="stage-action-second">
+                <Link href={homeFor(current)}>
+                  <ArrowRightIcon aria-hidden className="rtl:rotate-180" />
+                  Continue current demo
+                </Link>
+              </Button>
+            )}
+          </>
+        }
+        note={`No sign-up. Deleted after ${String(instance.demoLifetimeHours)} hours.`}
+      />
+    </>
   );
 }

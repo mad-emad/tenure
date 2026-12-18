@@ -1,0 +1,364 @@
+/* Landing design 4, "Cover". Two inks on yolk yellow, and a red sticker. In the dark the inks
+   swap: yellow type and a yellow portrait on near-black. The portrait is a halftone drawn ahead
+   of time from the demo's picture of person 33, used as a mask so it takes the ink's colour. The
+   shared controls read the tokens set here. */
+.page {
+  --c-page: #ffcb3d;
+  --c-ink: #17130c;
+  --c-text: #17130c;
+  --c-soft: #17130cb8;
+  --c-sticker: #e5341a;
+  --c-sticker-ink: #fff4dc;
+  --background: 44 100% 62%;
+  --foreground: 38 31% 7%;
+  --accent: 38 31% 7% / 0.1;
+  --accent-foreground: 38 31% 7%;
+  --muted: 38 31% 7% / 0.1;
+  --ring: 38 31% 7%;
+
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-block-size: 100dvh;
+  overflow: hidden;
+  padding-inline: 1rem;
+  padding-block-end: 5.5rem;
+  background: var(--c-page);
+  color: var(--c-text);
+}
+
+:global(.dark) .page {
+  --c-page: #15120c;
+  --c-ink: #ffcb3d;
+  --c-text: #f8eed6;
+  --c-soft: #f8eed6b3;
+  --c-sticker: #e5341a;
+  --c-sticker-ink: #fff4dc;
+  --background: 40 27% 6%;
+  --foreground: 42 71% 91%;
+  --accent: 42 71% 91% / 0.12;
+  --accent-foreground: 42 71% 91%;
+  --muted: 42 71% 91% / 0.12;
+  --ring: 42 71% 91%;
+}
+
+.strip {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-block-start: max(0.75rem, env(safe-area-inset-top));
+}
+
+.kicker {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.kicker svg {
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+}
+
+.masthead {
+  position: relative;
+  z-index: 1;
+  margin-block-start: 0.5rem;
+  font-family: var(--font-bodoni), ui-serif, Georgia, serif;
+  font-size: 31.5vw;
+  font-weight: 800;
+  line-height: 0.82;
+  letter-spacing: -0.035em;
+  color: var(--c-ink);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.star {
+  position: relative;
+  z-index: 2;
+  align-self: center;
+  inline-size: min(118vw, 34rem);
+  aspect-ratio: 1;
+  margin-block-start: -13vw;
+  background: var(--c-ink);
+  -webkit-mask: url("../assets/cover-star.webp") center / contain no-repeat;
+  mask: url("../assets/cover-star.webp") center / contain no-repeat;
+}
+
+.cta {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.75rem;
+  margin-block-start: -7.5rem;
+}
+
+.sticker {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  inline-size: 8.75rem;
+  aspect-ratio: 1;
+  padding: 1rem;
+  border-radius: 50%;
+  background: var(--c-sticker);
+  color: var(--c-sticker-ink);
+  box-shadow:
+    inset 0 0 0 0.375rem var(--c-sticker),
+    inset 0 0 0 0.4375rem #fff4dc80,
+    0 0.75rem 1.5rem -0.75rem #17130c99;
+  font-family: var(--font-bodoni), ui-serif, Georgia, serif;
+  font-size: 1.5rem;
+  font-style: italic;
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
+  rotate: -12deg;
+  cursor: pointer;
+  transition:
+    rotate 260ms var(--ease-out),
+    scale 260ms var(--ease-out);
+  animation: c-slap 520ms cubic-bezier(0.2, 1.5, 0.4, 1) 500ms backwards;
+}
+
+.sticker svg {
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+}
+
+@keyframes c-slap {
+  from {
+    opacity: 0;
+    scale: 1.9;
+    rotate: 14deg;
+  }
+}
+
+.sticker:active {
+  scale: 0.95;
+}
+
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  block-size: 2.75rem;
+  padding-inline: 1rem;
+  border-radius: 999px;
+  background: var(--c-text);
+  color: var(--c-page);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.secondary svg {
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+}
+
+.sticker:focus-visible,
+.secondary:focus-visible {
+  outline: 2px solid var(--c-text);
+  outline-offset: 4px;
+}
+
+.lead {
+  position: relative;
+  z-index: 3;
+  margin-block-start: 1.5rem;
+}
+
+.title {
+  max-inline-size: 9ch;
+  font-family: var(--font-bodoni), ui-serif, Georgia, serif;
+  font-size: clamp(2.75rem, 13vw, 3.75rem);
+  font-style: italic;
+  font-weight: 500;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+}
+
+.sub {
+  max-inline-size: 22rem;
+  margin-block-start: 1rem;
+  font-size: 1.0625rem;
+  font-weight: 500;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.lines {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  gap: 1.25rem;
+  margin-block-start: 2.5rem;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+.lines li {
+  max-inline-size: 17rem;
+  padding-block-start: 0.75rem;
+  border-block-start: 2px solid var(--c-text);
+}
+
+.lines strong {
+  display: block;
+  font-family: var(--font-bodoni), ui-serif, Georgia, serif;
+  font-size: 1.625rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.foot {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  margin-block-start: 2.5rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.price {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.barcode {
+  inline-size: 7.5rem;
+  block-size: 2.25rem;
+}
+
+.credit {
+  max-inline-size: 16rem;
+  color: var(--c-soft);
+}
+
+@media (hover: hover) {
+  .sticker:hover {
+    rotate: 0deg;
+    scale: 1.06;
+  }
+}
+
+@media (min-width: 40rem) {
+  .star {
+    inline-size: 36rem;
+    margin-block-start: -9rem;
+  }
+
+  .masthead {
+    font-size: 31vw;
+  }
+}
+
+/* A wide screen is the whole cover at once: the star stands on the bottom edge with her head
+   over the masthead, and the lines sit either side of her. */
+@media (min-width: 64rem) {
+  .page {
+    block-size: 100dvh;
+    min-block-size: 42rem;
+    padding-inline: 2.5rem;
+    padding-block-end: 0;
+  }
+
+  .masthead {
+    margin-block-start: 0;
+    font-size: min(30.5vw, 58dvh);
+  }
+
+  .star {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-start: 50%;
+    inline-size: auto;
+    block-size: min(80dvh, 62vw);
+    margin: 0;
+    translate: -50% 0;
+  }
+
+  :global([dir="rtl"]) .star {
+    translate: 50% 0;
+  }
+
+  .cta {
+    position: absolute;
+    inset-block-end: 14dvh;
+    inset-inline-start: calc(50% + min(15dvh, 12vw));
+    align-items: center;
+    margin: 0;
+  }
+
+  .sticker {
+    inline-size: 10.5rem;
+    font-size: 1.875rem;
+  }
+
+  .sticker svg {
+    inline-size: 1.75rem;
+    block-size: 1.75rem;
+  }
+
+  .lead {
+    position: absolute;
+    inset-block-end: 6.5rem;
+    inset-inline-start: 2.5rem;
+    inline-size: min(22rem, 24vw);
+    margin: 0;
+  }
+
+  .title {
+    font-size: clamp(3rem, 4.6vw, 4.5rem);
+  }
+
+  .lines {
+    position: absolute;
+    inset-block-start: 47%;
+    inset-inline-end: 2.5rem;
+    inline-size: min(17rem, 19vw);
+    margin: 0;
+    gap: 1rem;
+  }
+
+  .foot {
+    position: absolute;
+    inset-block-end: 1.5rem;
+    inset-inline: 2.5rem;
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin: 0;
+  }
+
+  .price {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.875rem;
+  }
+
+  .credit {
+    text-align: end;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sticker {
+    animation: none;
+    transition: none;
+  }
+}

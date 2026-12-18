@@ -9,6 +9,7 @@ import { hasSessionCookie, nonceHeader, pathHeader } from "@/lib/session/cookie"
 
 const publicPaths: string[] = [
   routes.landing,
+  routes.landingDesign("id"),
   routes.demo,
   routes.demoEnded,
   routes.signIn,
