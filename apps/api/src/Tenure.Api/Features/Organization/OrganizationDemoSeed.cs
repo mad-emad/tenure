@@ -29,7 +29,7 @@ public sealed class OrganizationDemoSeed(AppDbContext db) : IDemoSeed
         ("department:engineering", "Engineering", "Builds and runs the Northstar platform."),
         (
             "department:product-and-design",
-            "Product and Design",
+            "Product & Design",
             "Decides what we build and how it looks."
         ),
         ("department:sales", "Sales", "Finds and signs new customers."),

@@ -103,24 +103,28 @@ function PraiseRow({ item, onRemove }: { item: PraiseItem; onRemove: (item: Prai
         <div className="flex min-w-0 items-center gap-3">
           <BadgeMedal badge={item.badge} />
           <div className="flex min-w-0 flex-1 flex-col text-sm">
-            <Link href={routes.person(item.recipientId)} className={cn(linkClasses, "self-start")}>
-              {item.recipientName}
-            </Link>
+            {/* The remove button sits on the name's own line, as far from the card's top as from
+                its end. */}
+            <div className="flex min-w-0 items-center gap-2">
+              <Link href={routes.person(item.recipientId)} className={cn(linkClasses, "min-w-0")}>
+                {item.recipientName}
+              </Link>
+              {item.can.delete ? (
+                <IconButton
+                  label={`Remove praise for ${item.recipientName}`}
+                  className="-my-1.5 ms-auto -me-1 size-8 shrink-0"
+                  onClick={() => {
+                    onRemove(item);
+                  }}
+                >
+                  <TrashBinTrashIcon aria-hidden />
+                </IconButton>
+              ) : null}
+            </div>
             <span className="text-xs text-muted-foreground">
               {praiseBadges[item.badge].label} · {item.recipientJobTitle}
             </span>
           </div>
-          {item.can.delete ? (
-            <IconButton
-              label={`Remove praise for ${item.recipientName}`}
-              className="-me-2.5"
-              onClick={() => {
-                onRemove(item);
-              }}
-            >
-              <TrashBinTrashIcon aria-hidden />
-            </IconButton>
-          ) : null}
         </div>
         <p className="rounded-lg bg-background p-4 text-sm break-words whitespace-pre-wrap">
           {item.message}

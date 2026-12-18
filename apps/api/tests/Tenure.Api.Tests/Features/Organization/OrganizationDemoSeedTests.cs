@@ -35,7 +35,7 @@ public sealed class OrganizationDemoSeedTests(TestHost host)
                 "Engineering",
                 "Finance",
                 "People & Operations",
-                "Product and Design",
+                "Product & Design",
                 "Sales",
             ],
             names

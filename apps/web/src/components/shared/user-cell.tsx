@@ -32,14 +32,25 @@ export function UserCell({
         {person.displayName}
       </Link>
     );
+  const picture = (
+    <Avatar
+      name={person.displayName}
+      pictureUrl={person.pictureUrl}
+      size={size === "sm" ? 24 : 32}
+      decorative
+    />
+  );
   return (
     <span className={cn("flex min-w-0 items-center gap-2 text-sm", className)}>
-      <Avatar
-        name={person.displayName}
-        pictureUrl={person.pictureUrl}
-        size={size === "sm" ? 24 : 32}
-        decorative
-      />
+      {/* The picture opens the profile too. The name beside it is the link a keyboard and a
+          screen reader meet, so the picture stays out of their way. */}
+      {href === undefined ? (
+        picture
+      ) : (
+        <Link href={href} tabIndex={-1} aria-hidden className="shrink-0 rounded-full">
+          {picture}
+        </Link>
+      )}
       <span className="flex min-w-0 flex-col">
         {name}
         {secondary === null || size === "sm" ? null : (

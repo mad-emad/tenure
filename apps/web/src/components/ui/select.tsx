@@ -3,7 +3,7 @@
 import { AltArrowDownIcon } from "@solar-icons/react/linear/alt-arrow-down";
 import { CheckIcon } from "@solar-icons/react/linear/check";
 import { Select as SelectPrimitive } from "radix-ui";
-import type { ComponentProps } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { FieldAffordance, pickerClasses } from "./input";
 import { glassItem, glassSurface, overlayMotion } from "./surface";
@@ -83,7 +83,8 @@ function SelectItem({
   );
 }
 
-export type SelectOption = { value: string; label: string };
+/** An option; `icon` is a small mark drawn before the label, in the list and in the trigger. */
+export type SelectOption = { value: string; label: string; icon?: ReactNode };
 
 /**
  * A select of plain options, the one way to write one: `Field variant="select"`, the table
@@ -132,7 +133,14 @@ export function OptionSelect({
       <SelectContent>
         {options.map((option) => (
           <SelectItem key={option.value} value={option.value}>
-            {option.label}
+            {option.icon ? (
+              <span className="flex min-w-0 items-center gap-2">
+                {option.icon}
+                <span className="truncate">{option.label}</span>
+              </span>
+            ) : (
+              option.label
+            )}
           </SelectItem>
         ))}
       </SelectContent>

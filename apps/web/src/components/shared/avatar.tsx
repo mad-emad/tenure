@@ -11,7 +11,7 @@ const sizeClasses: Record<AvatarSize, string> = {
 };
 
 /** Up to two initials of a name: "Maya Lindqvist" gives "ML". */
-function initialsOf(name: string): string {
+export function initialsOf(name: string): string {
   const words = name
     .trim()
     .split(/\s+/)

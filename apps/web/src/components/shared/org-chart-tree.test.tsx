@@ -1,13 +1,25 @@
 // @vitest-environment happy-dom
 import { act, cleanup, render, screen } from "@testing-library/react";
+import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { OrgChartTree } from "./org-chart-tree";
 import type { OrgNode } from "./org-chart-types";
 
-// The tree library draws with d3 and measures nothing here; the test reads the centre it is given.
+// The tree library draws with d3 and measures nothing here; the test reads the centre it is given
+// and has it draw the first person, inside an `svg` as the library does.
 vi.mock("react-d3-tree", () => ({
-  Tree: ({ translate }: { translate: { x: number; y: number } }) => (
-    <div data-testid="tree" data-x={translate.x} />
+  Tree: ({
+    translate,
+    data,
+    renderCustomNodeElement,
+  }: {
+    translate: { x: number; y: number };
+    data: { children: { name: string }[] };
+    renderCustomNodeElement: (props: { nodeDatum: { name: string } }) => ReactNode;
+  }) => (
+    <div data-testid="tree" data-x={translate.x}>
+      <svg>{data.children.map((child) => renderCustomNodeElement({ nodeDatum: child }))}</svg>
+    </div>
   ),
 }));
 
@@ -76,5 +88,25 @@ describe("OrgChartTree", () => {
 
     expect(observers.length).toBeGreaterThan(0);
     expect(observers.every((observer) => observer.disconnected)).toBe(true);
+  });
+
+  // Safari on the iPhone loses HTML inside a `foreignObject` when the tree is panned or zoomed.
+  it("draws a person with SVG shapes and text, with no HTML inside the tree", () => {
+    const { container } = render(
+      <OrgChartTree
+        roots={[
+          {
+            ...root,
+            person: { displayName: "Mira Holt", pictureUrl: null, secondary: "Studio Lead" },
+          },
+        ]}
+        organizationName="Northwind Studio"
+      />,
+    );
+    resizeTo(800);
+
+    expect(container.querySelector("foreignObject")).toBeNull();
+    const texts = [...container.querySelectorAll("svg text")].map((text) => text.textContent);
+    expect(texts).toEqual(["MH", "Mira Holt", "Studio Lead", "Studio"]);
   });
 });

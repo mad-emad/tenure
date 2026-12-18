@@ -7,7 +7,7 @@ import { Field } from "@/components/shared/field";
 import { FormDialog } from "@/components/shared/form-dialog";
 import { notify } from "@/components/shared/notify";
 import { type PersonOption, PersonPicker } from "@/components/shared/person-picker";
-import { RadioGroup, RadioTile } from "@/components/ui/radio-group";
+import { OptionSelect } from "@/components/ui/select";
 import { PraiseBadge } from "@/lib/api/generated/model";
 import { useListDirectory } from "@/lib/api/generated/people/people";
 import { useGivePraise } from "@/lib/api/generated/praise/praise";
@@ -21,6 +21,12 @@ import {
   givePraiseSchema,
 } from "../schemas";
 import { BadgeMedal } from "./badge-medal";
+
+// Each badge with its medal, so the choice reads the same in the list and once it is made.
+const badgeChoices = praiseBadgeOptions.map((option) => ({
+  ...option,
+  icon: <BadgeMedal badge={option.value} size={24} />,
+}));
 
 export function PraiseFormDialog({
   open,
@@ -68,22 +74,15 @@ export function PraiseFormDialog({
         label="Badge"
         required
         render={(field, control) => (
-          // The field's label cannot name a group through `htmlFor`, so the group carries it.
-          <RadioGroup
+          <OptionSelect
             {...control}
-            aria-label="Badge"
+            ref={field.ref}
+            onBlur={field.onBlur}
             name={field.name}
-            value={field.value}
+            options={badgeChoices}
+            value={field.value ?? ""}
             onValueChange={field.onChange}
-            className="grid-cols-3 gap-2"
-          >
-            {praiseBadgeOptions.map((option) => (
-              <RadioTile key={option.value} value={option.value}>
-                <BadgeMedal badge={option.value} size={32} />
-                {option.label}
-              </RadioTile>
-            ))}
-          </RadioGroup>
+          />
         )}
       />
       <Field

@@ -20,3 +20,11 @@ export function reportsText(count: number): string | null {
   }
   return `${String(count)} direct ${count === 1 ? "report" : "reports"}`;
 }
+
+/**
+ * A line of the tree's card cut to `max` characters, with an ellipsis when it is cut. The tree
+ * draws with SVG text, which cannot truncate by itself.
+ */
+export function fitLine(text: string, max: number): string {
+  return text.length <= max ? text : `${text.slice(0, max - 1).trimEnd()}…`;
+}

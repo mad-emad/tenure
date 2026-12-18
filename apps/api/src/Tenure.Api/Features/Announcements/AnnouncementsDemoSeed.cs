@@ -316,7 +316,7 @@ public sealed class AnnouncementsDemoSeed(AppDbContext db, OrgClock clock) : IDe
                 "a8",
                 1,
                 "Planning week dates",
-                "Product and Design planning week starts on the first Monday of next month. Please add your discovery notes before Friday afternoon.",
+                "Product & Design planning week starts on the first Monday of next month. Please add your discovery notes before Friday afternoon.",
                 AudienceScope.Department,
                 [context.Get("department:product-and-design")],
                 a8Time,
