@@ -2,9 +2,9 @@ import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { markPath } from "@/components/shared/wordmark";
 import { cn } from "@/lib/utils";
 import { GitHubLink } from "../../components/github-link";
-import type { LandingProps } from "../designs";
+import { demoNote, type LandingProps } from "../designs";
 import { bodoni } from "../fonts";
-import { demoNote, LandingActions } from "../landing-actions";
+import { LandingActions } from "../landing-actions";
 import styles from "./cover.module.css";
 
 // Landing design 4, "Cover": the landing page as the cover of a magazine. The name is the

@@ -1,5 +1,5 @@
-import type { LandingProps } from "../designs";
-import { demoNote, LandingActions } from "../landing-actions";
+import { demoNote, type LandingProps } from "../designs";
+import { LandingActions } from "../landing-actions";
 import { LandingHeader } from "../landing-header";
 import { YearCanvas } from "./year-canvas";
 import styles from "./year.module.css";

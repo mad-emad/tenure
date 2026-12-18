@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
-import type { LandingProps } from "../designs";
+import { demoNote, type LandingProps } from "../designs";
 import { martian } from "../fonts";
-import { demoNote, LandingActions } from "../landing-actions";
+import { LandingActions } from "../landing-actions";
 import { LandingHeader } from "../landing-header";
 import styles from "./blueprint.module.css";
 import { Drawing } from "./drawing";

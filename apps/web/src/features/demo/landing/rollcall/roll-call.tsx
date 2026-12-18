@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
-import type { LandingProps } from "../designs";
+import { demoNote, type LandingProps } from "../designs";
 import { bricolage } from "../fonts";
-import { demoNote, LandingActions } from "../landing-actions";
+import { LandingActions } from "../landing-actions";
 import { LandingHeader } from "../landing-header";
 import { type RosterPerson, roster, tenureOf } from "../roster";
 import styles from "./roll-call.module.css";

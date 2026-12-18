@@ -44,8 +44,3 @@ export function LandingActions({
     </>
   );
 }
-
-/** The quiet line under the actions. */
-export function demoNote(hours: number): string {
-  return `No sign-up. Deleted after ${String(hours)} hours.`;
-}

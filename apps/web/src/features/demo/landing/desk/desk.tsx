@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
-import type { LandingProps } from "../designs";
+import { demoNote, type LandingProps } from "../designs";
 import { fraunces, shantell } from "../fonts";
-import { demoNote, LandingActions } from "../landing-actions";
+import { LandingActions } from "../landing-actions";
 import { LandingHeader } from "../landing-header";
 import { DeskObjects } from "./desk-objects";
 import styles from "./desk.module.css";

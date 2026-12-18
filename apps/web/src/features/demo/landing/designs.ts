@@ -18,3 +18,8 @@ export function isLandingDesign(value: string): value is LandingDesignId {
 
 /** What every design is given: the demo's lifetime, and the home of a visitor in a live demo. */
 export type LandingProps = { hours: number; continueHref: Route | null };
+
+/** The quiet line under a design's actions. */
+export function demoNote(hours: number): string {
+  return `No sign-up. Deleted after ${String(hours)} hours.`;
+}
