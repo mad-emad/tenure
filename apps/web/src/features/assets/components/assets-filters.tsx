@@ -22,7 +22,8 @@ export function AssetsFilters({ table }: { table: TableState }) {
   const types = useListAssetTypeOptions(categoryId ? { assetCategoryId: categoryId } : undefined);
 
   return (
-    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    // A fragment, so each filter sits in the toolbar's own line and wraps from its start edge.
+    <>
       <SelectFilter
         label="Status"
         value={filterText(table, "status")}
@@ -62,6 +63,6 @@ export function AssetsFilters({ table }: { table: TableState }) {
         options={[{ value: "true", label: "To recover (employment ended)" }]}
       />
       <EmployeeFilter label="Holder" name="holderId" table={table} search={holders} />
-    </div>
+    </>
   );
 }
