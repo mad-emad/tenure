@@ -67,14 +67,7 @@ public sealed class PeopleDemoSeedTests(TestHost host)
         Assert.Equal(byNumber["NSL-1014"].Id, organization.DemoTeamLeadId);
         Assert.Equal(byNumber["NSL-1015"].Id, organization.DemoContributorId);
         Assert.Equal(AccountKind.Admin, accounts[byNumber["NSL-1002"].Id].Kind);
-        Assert.Null(accounts[byNumber["NSL-1028"].Id].ActivatedAt);
-        Assert.Equal(
-            ["NSL-1030", "NSL-1038", "NSL-1055"],
-            people
-                .Where(p => accounts[p.Id].AccessSuspendedAt is not null)
-                .Select(p => p.EmployeeNumber)
-                .Order(StringComparer.Ordinal)
-        );
+        AssertTheAccess(people, accounts);
         Assert.Equal(
             LifecycleState.Ended,
             PeopleRules.StateOf(byNumber["NSL-1052"].EndDate, true, today)
@@ -132,6 +125,25 @@ public sealed class PeopleDemoSeedTests(TestHost host)
             // NSL-1007 has sample/person-07.jpg.
             Assert.Equal($"sample/person-{numbers[f.OwnerId][^2..]}.jpg", f.StorageKey);
         });
+    }
+
+    // One person has not activated their account yet and three have their access suspended, so
+    // the lists show more than one status.
+    private static void AssertTheAccess(List<Employee> people, Dictionary<Guid, Account> accounts)
+    {
+        Assert.Null(
+            accounts[
+                people.Single(p => p.EmployeeNumber.Equals("NSL-1028", StringComparison.Ordinal)).Id
+            ].ActivatedAt
+        );
+        Assert.Equal(
+            ["NSL-1030", "NSL-1038", "NSL-1055"],
+            people
+                .Where(p => accounts[p.Id].AccessSuspendedAt is not null)
+                .Select(p => p.EmployeeNumber)
+                .Order(StringComparer.Ordinal),
+            StringComparer.Ordinal
+        );
     }
 
     // 09-demo.md §5.12: two comments on #47 by #2, and one on the company INTL by #1.
