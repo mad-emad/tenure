@@ -14,7 +14,7 @@ import {
 import type { DemoPersonKey, GetDemoResponse } from "@/lib/api/generated/model";
 import { cn } from "@/lib/utils";
 import { clockText, firstName, roleLabels, timeLeft } from "../demo-text";
-import { useNow } from "../hooks/use-now";
+import { useNow } from "@/lib/use-now";
 import art from "./demo-bar.module.css";
 
 export type DemoBarViewProps = {
