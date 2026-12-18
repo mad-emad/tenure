@@ -146,20 +146,20 @@ function Filters({ table }: { table: TableState }) {
   const companies = useListCompanyOptions();
   const departments = useListDepartmentOptions();
   const filters = [
-    { key: "documentFolderId", label: "Folder", data: folders.data },
-    { key: "documentTypeId", label: "Type", data: types.data },
-    { key: "companyId", label: "Company", data: companies.data },
-    { key: "departmentId", label: "Department", data: departments.data },
+    { key: "documentFolderId", label: "Folder", all: "All folders", data: folders.data },
+    { key: "documentTypeId", label: "Type", all: "All types", data: types.data },
+    { key: "companyId", label: "Company", all: "All companies", data: companies.data },
+    { key: "departmentId", label: "Department", all: "All departments", data: departments.data },
   ];
   return (
     <>
-      {filters.map(({ key, label, data }) => {
+      {filters.map(({ key, label, all, data }) => {
         const selected = table.filters[key];
         return (
           <SelectFilter
             key={key}
             label={label}
-            allLabel="All"
+            allLabel={all}
             value={typeof selected === "string" ? selected : null}
             onChange={(next) => table.setFilter(key, next)}
             options={(data ?? []).map((item) => ({ value: item.id, label: item.name }))}

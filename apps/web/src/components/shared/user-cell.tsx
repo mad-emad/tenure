@@ -47,7 +47,7 @@ export function UserCell({
       {href === undefined ? (
         picture
       ) : (
-        <Link href={href} tabIndex={-1} aria-hidden className="shrink-0 rounded-full">
+        <Link href={href} tabIndex={-1} aria-hidden className="flex shrink-0 rounded-full">
           {picture}
         </Link>
       )}

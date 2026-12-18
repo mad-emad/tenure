@@ -64,7 +64,7 @@ const occasionWords: Record<Occasion["kind"], string> = {
 };
 
 /** "Birthday, tomorrow" or "Holiday, in 12 days": the occasion and how far off it is. */
-function occasionText(entry: Occasion): string {
+export function occasionText(entry: Occasion): string {
   return `${occasionWords[entry.kind]}, ${whenText(entry.days)}`;
 }
 

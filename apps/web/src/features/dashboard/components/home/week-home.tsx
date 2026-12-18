@@ -12,7 +12,7 @@ import { formatCount, formatHours } from "@/lib/format";
 import { routes } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 import { longDate } from "../../dashboard-display";
-import { occasions, whenText, workedMinutesAt } from "../../home-model";
+import { occasions, shortList, whenText, workedMinutesAt } from "../../home-model";
 import { type EarlierEntry, earlierEntries, weekDays, weekTotal } from "../../home-week";
 import { dayFigure, dayLine } from "../../home-words";
 import type { HomeData, HomeDesignProps } from "./home-data";
@@ -212,7 +212,7 @@ function AheadLane({ data, marks }: { data: HomeData; marks: ReturnType<typeof o
       {marks.length === 0 ? (
         <Quiet>No holidays or celebrations ahead.</Quiet>
       ) : (
-        <OccasionRows items={marks.slice(0, 5)} leaf="bg-card" />
+        <OccasionRows items={shortList(marks, 6)} leaf="bg-card" />
       )}
       {data.balances.length === 0 ? null : (
         <div className="flex flex-col gap-4 border-t pt-4">

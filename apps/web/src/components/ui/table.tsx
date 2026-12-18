@@ -36,7 +36,7 @@ export function TableHead({ className, scope = "col", ...props }: ComponentProps
     <th
       scope={scope}
       className={cn(
-        "h-12 px-4 text-start align-middle font-medium text-muted-foreground",
+        "h-12 px-4 text-start align-middle font-medium whitespace-nowrap text-muted-foreground",
         className,
       )}
       {...props}

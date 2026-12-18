@@ -1,5 +1,6 @@
 "use client";
 
+import { BillListIcon } from "@solar-icons/react/linear/bill-list";
 import { CalendarIcon } from "@solar-icons/react/linear/calendar";
 import { ConfettiIcon } from "@solar-icons/react/linear/confetti";
 import { InboxIcon } from "@solar-icons/react/linear/inbox";
@@ -16,10 +17,10 @@ import { tagBackgrounds } from "@/components/shared/tag-dot";
 import { focusRing } from "@/components/ui/focus";
 import { routes } from "@/lib/routes";
 import { cn } from "@/lib/utils";
-import { celebrationText, longDate } from "../../dashboard-display";
-import { nextHoliday } from "../../home-model";
+import { longDate } from "../../dashboard-display";
+import { nextHoliday, occasions } from "../../home-model";
 import type { HomeData, HomeDesignProps } from "./home-data";
-import { RequestRows } from "./home-rows";
+import { occasionText, RequestRows } from "./home-rows";
 import { DayMarks, NewsTile, TodayTile } from "./mosaic-tiles";
 
 // Design 2, "Mosaic": the home as tiles of different sizes, each one figure or one small
@@ -28,8 +29,8 @@ import { DayMarks, NewsTile, TodayTile } from "./mosaic-tiles";
 export function MosaicHome({ data, checkIn: CheckIn }: HomeDesignProps) {
   return (
     <Page>
-      <div className="grid auto-rows-[minmax(8.5rem,auto)] grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-6">
-        <header className="col-span-2 flex flex-col justify-end gap-1 p-1 md:pe-6 xl:col-span-2">
+      <div className="grid grid-cols-2 gap-3 md:auto-rows-[minmax(8.5rem,auto)] md:grid-cols-4 xl:grid-cols-6">
+        <header className="col-span-2 flex flex-col justify-end gap-1 p-1 max-md:pb-2 md:pe-6 xl:col-span-2">
           <p className="text-sm text-muted-foreground">{longDate(data.home.today)}</p>
           <h1 className="text-3xl font-semibold tracking-tight text-balance md:text-4xl">
             {data.greeting}, {data.first}
@@ -52,7 +53,7 @@ export function MosaicHome({ data, checkIn: CheckIn }: HomeDesignProps) {
 }
 
 const tileLink = cn(
-  "flex flex-col justify-between gap-3 rounded-xl p-4 transition-opacity duration-150 ease-out hover:opacity-85 md:p-5",
+  "flex min-h-34 flex-col justify-between gap-3 rounded-xl p-4 transition-opacity duration-150 ease-out hover:opacity-85 md:p-5",
   focusRing,
 );
 
@@ -82,7 +83,7 @@ function FigureTile({
 }
 
 const figure = "text-4xl leading-none font-semibold tracking-tight tabular-nums";
-const words = "truncate text-sm text-muted-foreground";
+const words = "line-clamp-2 text-sm text-pretty text-muted-foreground";
 
 // For a person with reports, what waits for their decision (DASH-25); for everyone else, how
 // many of their own requests wait (DASH-22).
@@ -183,9 +184,13 @@ function MonthTile({ data: { attendance } }: { data: HomeData }) {
   );
 }
 
-// Celebrations (DASH-26): the faces first, then the nearest one in words.
+// Celebrations (DASH-26): the faces first, then the nearest one in words. Today's and the
+// coming ones lead; last week's show only when nothing is ahead.
 function PeopleTile({ data: { home } }: { data: HomeData }) {
-  const [first] = home.celebrations;
+  const all = occasions(home.today, [], home.celebrations);
+  const ahead = all.filter((entry) => entry.days >= 0);
+  const shown = ahead.length === 0 ? all.toReversed() : ahead;
+  const [first] = shown;
   return (
     <FigureTile
       href={routes.people}
@@ -198,30 +203,36 @@ function PeopleTile({ data: { home } }: { data: HomeData }) {
       ) : (
         <>
           <span className="flex">
-            {home.celebrations.slice(0, 4).map((entry) => (
+            {shown.slice(0, 4).map((entry) => (
               <Avatar
-                key={`${entry.employeeId}-${entry.kind}`}
-                name={entry.name}
-                pictureUrl={entry.pictureUrl}
+                key={entry.key}
+                name={entry.title}
+                pictureUrl={entry.person?.pictureUrl ?? null}
                 size={32}
                 decorative
                 className="-me-2 ring-2 ring-background"
               />
             ))}
           </span>
-          <span className="mt-2 truncate text-sm font-medium">{first.name}</span>
-          <span className={words}>{celebrationText(first.kind, first.month, first.day)}</span>
+          <span className="mt-2 truncate text-sm font-medium">{first.title}</span>
+          <span className={words}>{occasionText(first)}</span>
         </>
       )}
     </FigureTile>
   );
 }
 
+const newRequest = cn(
+  "flex h-9 items-center gap-2 rounded-full bg-background px-3.5 text-sm font-medium transition-colors duration-150 ease-out hover:bg-muted",
+  focusRing,
+);
+
+// What the person sent that still waits (DASH-22), and the two requests they send most often.
 function RequestsTile({ data: { home } }: { data: HomeData }) {
   return (
     <section
       aria-label="My requests"
-      className="col-span-2 row-span-2 flex flex-col gap-4 rounded-xl bg-card p-5 md:p-6 xl:col-span-3"
+      className="col-span-2 flex flex-col gap-4 rounded-xl bg-card p-5 md:row-span-2 md:p-6 xl:col-span-3"
     >
       <h2 className="flex items-baseline justify-between gap-4 text-sm font-medium">
         My requests
@@ -234,6 +245,16 @@ function RequestsTile({ data: { home } }: { data: HomeData }) {
       ) : (
         <RequestRows requests={home.myRequests} />
       )}
+      <p className="mt-auto flex flex-wrap gap-2 border-t pt-4">
+        <Link href={routes.leave} className={newRequest}>
+          <SuitcaseIcon aria-hidden className="size-4 text-tag-emerald" />
+          Request leave
+        </Link>
+        <Link href={routes.expenseNew} className={newRequest}>
+          <BillListIcon aria-hidden className="size-4 text-tag-blue" />
+          Add an expense
+        </Link>
+      </p>
     </section>
   );
 }

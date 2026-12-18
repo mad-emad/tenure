@@ -11,6 +11,7 @@ import {
   homeDesignOf,
   nextHoliday,
   occasions,
+  shortList,
   weekDates,
   whenText,
   workedMinutesAt,
@@ -182,5 +183,38 @@ describe("occasions", () => {
       ["Winter break", 7],
       ["New Year's Day", 14],
     ]);
+  });
+});
+
+const person = (day: number) => ({
+  employeeId: `e${String(day)}`,
+  name: `Person ${String(day)}`,
+  pictureUrl: null,
+  kind: "birthday" as const,
+  month: 12,
+  day,
+});
+
+describe("shortList", () => {
+  it("keeps every holiday and fills the rest with the nearest celebrations (DASH-24)", () => {
+    const list = occasions(
+      "2026-12-18",
+      [
+        { date: "2026-12-22", name: "Community Day", multiplier: 1 },
+        { date: "2027-01-01", name: "New Year's Day", multiplier: 1 },
+      ],
+      [person(18), person(19), person(20), person(21), person(23)],
+    );
+    expect(shortList(list, 4).map((entry) => entry.title)).toEqual([
+      "Person 18",
+      "Person 19",
+      "Community Day",
+      "New Year's Day",
+    ]);
+  });
+
+  it("leaves a short list as it is", () => {
+    const list = occasions("2026-12-18", [], [person(19)]);
+    expect(shortList(list, 6)).toEqual(list);
   });
 });

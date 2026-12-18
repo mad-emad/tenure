@@ -15,7 +15,14 @@ import { formatTime } from "@/lib/format";
 import { routes } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 import { longDate } from "../../dashboard-display";
-import { clockMinutes, dayProgress, daySpan, occasions, workedSpans } from "../../home-model";
+import {
+  clockMinutes,
+  dayProgress,
+  daySpan,
+  occasions,
+  shortList,
+  workedSpans,
+} from "../../home-model";
 import { dayFigure, dayLine } from "../../home-words";
 import { DayArc, arcPoint } from "./day-arc";
 import type { HomeData, HomeDesignProps } from "./home-data";
@@ -198,7 +205,7 @@ function ComingUp({ data }: { data: HomeData }) {
       {items.length === 0 ? (
         <Quiet>No holidays or celebrations ahead.</Quiet>
       ) : (
-        <OccasionRows items={items.slice(0, 5)} leaf="bg-card" />
+        <OccasionRows items={shortList(items, 6)} leaf="bg-card" />
       )}
     </Column>
   );

@@ -109,7 +109,7 @@ function Narrowing({
       {searchLabel === undefined ? null : <SearchBox label={searchLabel} table={table} />}
       {filters === undefined ? null : (
         <>
-          <div className="hidden flex-wrap items-center gap-2 sm:flex">{filters}</div>
+          <div className="hidden sm:contents">{filters}</div>
           <FilterSheet count={table.activeFilterCount} onClear={table.clearFilters}>
             {filters}
           </FilterSheet>

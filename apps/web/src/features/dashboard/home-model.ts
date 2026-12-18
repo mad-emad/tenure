@@ -281,3 +281,16 @@ export function occasions(
     (a, b) => a.date.localeCompare(b.date) || a.title.localeCompare(b.title),
   );
 }
+
+/**
+ * The occasions to list where room is short: every holiday stays, since the home always shows
+ * the next ones (DASH-24), and the nearest celebrations take what is left, in date order.
+ */
+export function shortList(items: Occasion[], limit: number): Occasion[] {
+  const holidays = items.filter((entry) => entry.kind === "holiday");
+  const people = items
+    .filter((entry) => entry.kind !== "holiday")
+    .slice(0, Math.max(0, limit - holidays.length));
+  const keep = new Set([...holidays, ...people]);
+  return items.filter((entry) => keep.has(entry));
+}

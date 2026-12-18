@@ -58,7 +58,10 @@ function Around({ items }: { items: Occasion[] }) {
     return null;
   }
   return (
-    <section aria-label="Around you" className="order-2 -mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+    <section
+      aria-label="Around you"
+      className="order-2 -mx-4 [scrollbar-width:none] overflow-x-auto px-4 sm:mx-0 sm:px-0"
+    >
       <ul className="flex gap-4 py-1 sm:gap-5">
         {items.map((entry) => (
           <li key={entry.key} className="w-20 shrink-0">

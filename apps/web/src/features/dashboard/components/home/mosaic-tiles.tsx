@@ -36,7 +36,7 @@ export function TodayTile({ data, action }: { data: HomeData; action: ReactNode 
   return (
     <section
       aria-label="Today"
-      className="col-span-2 row-span-2 flex flex-col justify-between gap-6 rounded-xl bg-foreground p-5 text-background md:p-6"
+      className="col-span-2 flex flex-col justify-between gap-6 rounded-xl bg-foreground p-5 text-background md:row-span-2 md:p-6"
     >
       <div className="flex items-center gap-5">
         <span className="relative shrink-0">
@@ -120,7 +120,7 @@ export function NewsTile({ items }: { items: ListAnnouncementsItem[] }) {
   return (
     <section
       aria-label="Announcements"
-      className="col-span-2 row-span-2 flex flex-col gap-4 rounded-xl bg-card p-5 md:p-6 xl:col-span-3"
+      className="col-span-2 flex flex-col gap-4 rounded-xl bg-card p-5 md:row-span-2 md:p-6 xl:col-span-3"
     >
       {lead === undefined ? (
         <p className="text-sm text-muted-foreground">No announcements yet.</p>
