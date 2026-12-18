@@ -67,7 +67,6 @@ const columns: DataTableColumn<ListTeamWaitingItem>[] = [
     cell: (row) => (
       <UserCell
         size="sm"
-        className="inline-flex"
         person={{ displayName: row.employee.name, pictureUrl: row.employee.pictureUrl }}
       />
     ),
