@@ -9,7 +9,7 @@ import { routes } from "@/lib/routes";
 import { useSession } from "@/lib/session/session-provider";
 import { requestStart } from "../demo-storage";
 import { useEnterAs } from "../hooks/use-enter-as";
-import { useNow } from "@/lib/use-now";
+import { useNow } from "../hooks/use-now";
 import { DemoBarPlaceholder, DemoBarView, DemoSwitch } from "./demo-bar-view";
 
 // What the band and the phone header's switcher share: the demo, switching people (announced to

@@ -1,12 +1,17 @@
 "use client";
 
+import { Login2Icon } from "@solar-icons/react/linear/login-2";
+import { Logout2Icon } from "@solar-icons/react/linear/logout-2";
 import { DateText } from "@/components/shared/format";
+import { notify } from "@/components/shared/notify";
+import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { useRecordCheckIn } from "@/lib/api/generated/attendance/attendance";
 import type { TodayResponse } from "@/lib/api/generated/model";
 import { formatHours, formatTime } from "@/lib/format";
 import { useSession } from "@/lib/session/session-provider";
 import { todayText } from "../attendance-display";
-import { CheckInButton } from "./check-in-button";
+import { useInvalidateAttendance } from "../hooks/use-invalidate-attendance";
 import { Sessions } from "./sessions";
 
 const notes: Partial<Record<TodayResponse["state"], string>> = {
@@ -18,10 +23,25 @@ const notes: Partial<Record<TodayResponse["state"], string>> = {
 
 // Today's check-in (ATT-61): the state as the headline, the time worked under it, the next
 // action as the one button, and the day's punches as sessions, check-in to check-out, each with
-// its length.
+// its length. The button shows the API's next action, and the server's clock records the time
+// (ATT-01), so the page sends only which punch it is.
 export function CheckInCard({ today }: { today: TodayResponse }) {
   const { organization } = useSession();
+  const invalidate = useInvalidateAttendance();
+  const record = useRecordCheckIn({ mutation: { onSuccess: invalidate } });
+  const action = today.nextAction;
   const time = (instant: string) => formatTime(instant, organization.timeZone);
+
+  async function punch(kind: "checkIn" | "checkOut") {
+    try {
+      const result = await record.mutateAsync({ data: { kind } });
+      const last = result.punches.at(-1);
+      const at = last === undefined ? "" : ` at ${time(last.occurredAt)}`;
+      notify.success(kind === "checkIn" ? `Checked in${at}.` : `Checked out${at}.`);
+    } catch (error) {
+      notify.problem(error);
+    }
+  }
 
   return (
     <Card>
@@ -38,7 +58,16 @@ export function CheckInCard({ today }: { today: TodayResponse }) {
           </p>
           <Detail today={today} time={time} />
         </div>
-        <CheckInButton today={today} className="w-full md:w-auto" />
+        {action === "none" ? null : (
+          <Button
+            className="w-full md:w-auto"
+            pending={record.isPending}
+            onClick={() => void punch(action)}
+          >
+            {action === "checkIn" ? <Login2Icon aria-hidden /> : <Logout2Icon aria-hidden />}
+            {action === "checkIn" ? "Check in" : "Check out"}
+          </Button>
+        )}
       </div>
       {today.punches.length === 0 ? null : (
         <Sessions punches={today.punches} label="Today's sessions" live />

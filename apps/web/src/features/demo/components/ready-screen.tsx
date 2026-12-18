@@ -8,7 +8,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import type { DemoPersonCard, DemoPersonKey } from "@/lib/api/generated/model";
 import { deletionLine, firstName } from "../demo-text";
-import { useNow } from "@/lib/use-now";
+import { useNow } from "../hooks/use-now";
 import { StageText } from "./stage-parts";
 
 // One of the three as a radio: the picture, the name and what the person is at the company.

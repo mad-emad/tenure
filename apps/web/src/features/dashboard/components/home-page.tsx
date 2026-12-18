@@ -22,10 +22,6 @@ import {
   MyRequestsCard,
 } from "./home-cards";
 import { LineSkeleton } from "@/components/shared/section-card";
-import { DesignSwitcher } from "./home/design-switcher";
-import { DesignedHome } from "./home/designed-home";
-import type { CheckInButton } from "./home/home-data";
-import { useHomeDesign } from "./home/use-home-design";
 
 // The employee home (02-rules/dashboard-and-activity.md DASH-20 to DASH-26). The check-in card
 // belongs to Attendance, so the route passes it in as `checkInCard` (a feature never imports
@@ -37,29 +33,7 @@ import { useHomeDesign } from "./home/use-home-design";
 // still has room for a name and a date on one line.
 type CheckInCard = ComponentType<{ today: TodayResponse }>;
 
-// While a home design is being chosen, the page shows the one picked in the row above it: the
-// page as it was, or one of the five new designs, each drawing the same reads.
-export function HomePage({
-  checkInCard,
-  checkInButton,
-}: {
-  checkInCard: CheckInCard;
-  checkInButton: CheckInButton;
-}) {
-  const [design, choose] = useHomeDesign();
-  return (
-    <>
-      <DesignSwitcher design={design} onChoose={choose} />
-      {design === "current" ? (
-        <CurrentHome checkInCard={checkInCard} />
-      ) : (
-        <DesignedHome design={design} checkIn={checkInButton} />
-      )}
-    </>
-  );
-}
-
-function CurrentHome({ checkInCard }: { checkInCard: CheckInCard }) {
+export function HomePage({ checkInCard }: { checkInCard: CheckInCard }) {
   const { user, organization } = useSession();
   const home = useGetMyHome();
   // Read once when the page opens: the greeting need not change while it stays open.
