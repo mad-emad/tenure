@@ -196,6 +196,19 @@
   inline-size: 62rem;
 }
 
+/* A strip that scrolls shows where the keyboard is, and gives a mouse a bar to pull. */
+.pan:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: -2px;
+}
+
+@media (pointer: fine) {
+  .pan {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--foreground) / 0.25) transparent;
+  }
+}
+
 /* ---- The rule ------------------------------------------------------------------------------- */
 .rule {
   position: relative;

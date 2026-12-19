@@ -49,6 +49,26 @@ export function useScrollProgress(
 }
 
 /**
+ * Whether an element's content is wider than its box, kept current as the box changes size. A
+ * strip that scrolls sideways is a stop for the keyboard only while this is true.
+ */
+export function useOverflows(ref: RefObject<HTMLElement | null>): boolean {
+  const [overflows, setOverflows] = useState(false);
+  useEffect(() => {
+    const element = ref.current;
+    if (element === null) return undefined;
+    const observer = new ResizeObserver(() => {
+      setOverflows(element.scrollWidth > element.clientWidth + 1);
+    });
+    observer.observe(element);
+    return () => {
+      observer.disconnect();
+    };
+  }, [ref]);
+  return overflows;
+}
+
+/**
  * Whether an element has been on screen yet: false until it first comes into view, true from then
  * on. A design's CSS plays an entrance once on it; scrolling back never replays it.
  */

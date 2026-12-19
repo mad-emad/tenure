@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
 import { Face } from "../face";
 import { amara, mateo } from "./people";
-import { SeenStage } from "./scroll-stage";
+import { Pan, SeenStage } from "./scroll-stage";
 import { Crop } from "./shot";
 import type { Region } from "./shots";
 import base from "./design-1.module.css";
@@ -52,9 +52,9 @@ export function Handoff() {
           </figcaption>
         </figure>
         <figure>
-          <div className={styles.pan}>
+          <Pan className={styles.pan} label="Mateo's approvals">
             <Crop name="mateo-approvals" region={hisApprovals} mark={requestInTable} />
-          </div>
+          </Pan>
           <figcaption>
             <Face number={mateo.number} className={styles.avatar} />
             <span>

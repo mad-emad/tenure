@@ -10,7 +10,7 @@ import { Face } from "../face";
 import { type ModuleGroup, modules, story } from "../facts";
 import { roster } from "../roster";
 import type { Icon } from "./icon";
-import { SeenStage } from "./scroll-stage";
+import { Pan, SeenStage } from "./scroll-stage";
 import { Crop } from "./shot";
 import type { Region } from "./shots";
 import base from "./design-1.module.css";
@@ -43,13 +43,13 @@ export function Organization() {
           </figcaption>
         </figure>
         <figure>
-          <div className={styles.pan}>
+          <Pan className={styles.pan} label="Lina's dashboard">
             <Crop name="lina-dashboard" region={dashboard}>
               <span className={styles.stop} />
               <span className={styles.stop} />
               <span className={styles.stop} />
             </Crop>
-          </div>
+          </Pan>
           <figcaption className={styles.caption}>
             Lina&rsquo;s dashboard: head count, the decisions waiting by kind, and who is joining or
             leaving.
@@ -137,16 +137,21 @@ export function Company({ hours }: { hours: number }) {
         </p>
       </div>
       <SeenStage className={styles.wall}>
-        <ul className={styles.mosaic} aria-label={`The ${String(story.people)} people of the demo`}>
-          {roster.map(({ number, name, title }, index) => (
-            <li key={number} className={styles.tile} style={order(index)}>
-              <Face number={number} className={undefined} />
-              <span className="sr-only">
-                {name}, {title}
-              </span>
-            </li>
-          ))}
-        </ul>
+        <Pan className={styles.strip} label="The demo's people">
+          <ul
+            className={styles.mosaic}
+            aria-label={`The ${String(story.people)} people of the demo`}
+          >
+            {roster.map(({ number, name, title }, index) => (
+              <li key={number} className={styles.tile} style={order(index)}>
+                <Face number={number} className={undefined} />
+                <span className="sr-only">
+                  {name}, {title}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </Pan>
       </SeenStage>
       <dl className={cn(base.wrap, styles.figures)}>
         {figures.map(({ count, of }) => (

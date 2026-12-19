@@ -1,7 +1,7 @@
 "use client";
 
 import { type ReactNode, useRef } from "react";
-import { useScrollProgress, useSeen } from "../motion-hooks";
+import { useOverflows, useScrollProgress, useSeen } from "../motion-hooks";
 
 /**
  * A box that tells its CSS how far it has travelled through the viewport (`--progress`, 0 to 1,
@@ -38,6 +38,29 @@ export function SeenStage({
   const seen = useSeen(ref, "0px 0px -25% 0px");
   return (
     <div ref={ref} className={className} data-seen={seen ? "true" : undefined}>
+      {children}
+    </div>
+  );
+}
+
+/**
+ * A strip that may be wider than its box and then scrolls sideways inside itself. While it does,
+ * it is a named stop for the keyboard, so the arrow keys move it; while it fits, it is neither.
+ */
+export function Pan({
+  className,
+  label,
+  children,
+}: {
+  className: string | undefined;
+  label: string;
+  children: ReactNode;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const overflows = useOverflows(ref);
+  const stop = overflows ? { role: "group", "aria-label": label, tabIndex: 0 } : {};
+  return (
+    <div ref={ref} className={className} {...stop}>
       {children}
     </div>
   );

@@ -63,8 +63,8 @@
 }
 
 /* ---- Modules -------------------------------------------------------------------------------- */
-/* A ruled grid: every cell hangs from a hairline at its start edge, and each row is closed by one
-   at its end. */
+/* A ruled grid: every cell hangs from a hairline at its start edge. Nothing closes a row at its
+   end, here or in the other ruled grids. */
 .groups {
   display: grid;
   gap: 3.5rem 0;
@@ -147,6 +147,43 @@
   aspect-ratio: 1;
 }
 
+/* On a phone the forty stand in a strip of larger portraits, ten across: it starts at the page's
+   edge, runs off the end of the screen and is dragged sideways. Five and a bit show at a time, so
+   the cut portrait says there are more. The pictures are cut square, with no rounded corner. */
+@media (width < 48rem) {
+  .strip {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    padding-inline: var(--gutter);
+    scroll-padding-inline: var(--gutter);
+    scrollbar-width: none;
+  }
+
+  .mosaic {
+    --tile: min((100vw - var(--gutter)) / 5.4, 5rem);
+    grid-template-columns: repeat(10, var(--tile));
+    inline-size: max-content;
+    margin-inline: 0;
+    overflow: visible;
+    border-radius: 0;
+  }
+}
+
+/* A strip that scrolls shows where the keyboard is, and gives a mouse a bar to pull. */
+.strip:focus-visible,
+.pan:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: -2px;
+}
+
+@media (pointer: fine) {
+  .strip,
+  .pan {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--foreground) / 0.25) transparent;
+  }
+}
+
 .tile > span:first-child {
   position: absolute;
   inset: 0;
@@ -163,25 +200,6 @@
 .figures > div {
   padding-inline: 1rem 0.5rem;
   border-inline-start: 1px solid var(--rule);
-}
-
-/* Each row of counts is closed at its end, like a row of modules. */
-@media (width < 48rem) {
-  .figures > div:nth-child(2n) {
-    border-inline-end: 1px solid var(--rule);
-  }
-}
-
-@media (width >= 48rem) and (width < 80rem) {
-  .figures > div:nth-child(4n) {
-    border-inline-end: 1px solid var(--rule);
-  }
-}
-
-@media (width >= 80rem) {
-  .figures > div:nth-child(8n) {
-    border-inline-end: 1px solid var(--rule);
-  }
 }
 
 .figures dt {
@@ -303,10 +321,6 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .group:nth-child(2n) {
-    border-inline-end: 1px solid var(--rule);
-  }
-
   .mosaic {
     grid-template-columns: repeat(10, 1fr);
     gap: 0.25rem;
@@ -318,10 +332,6 @@
 
   .craft {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .craft > div:nth-child(2n) {
-    border-inline-end: 1px solid var(--rule);
   }
 }
 
@@ -352,14 +362,6 @@
   .craft {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-
-  .craft > div:nth-child(2n) {
-    border-inline-end: 0;
-  }
-
-  .craft > div:nth-child(3n) {
-    border-inline-end: 1px solid var(--rule);
-  }
 }
 
 /* Three columns of modules need room for the two-line measure in each. */
@@ -370,14 +372,6 @@
 
   .groups {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .group:nth-child(2n) {
-    border-inline-end: 0;
-  }
-
-  .group:nth-child(3n) {
-    border-inline-end: 1px solid var(--rule);
   }
 }
 
