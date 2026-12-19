@@ -565,7 +565,7 @@ Every error code and status in this chapter is an entry of the catalogue in [05-
 
 ## 9. The landing page
 
-The landing page stands on the same stage as the demo pages ([10-interface.md](10-interface.md) UI-76): a heading, one sentence on what the product covers, "Try demo", and "No sign-up. Deleted after ‹n› hours." A visitor whose session is in a live demo gets "Start new demo" (start over, 2.1) and "Continue current demo" to their home instead of "Try demo"; anyone else sees only "Try demo".
+The landing page is a page of its own ([10-interface.md](10-interface.md) UI-78, D84): it opens with a heading, one sentence on what the product covers, "Try demo" and "No sign-up. Deleted after ‹n› hours.", shows the product's real screens and what the demo holds, and ends with "Try demo" again. A visitor whose session is in a live demo gets "Start new demo" (start over, 2.1) and "Continue current demo" to their home instead of "Try demo"; anyone else sees only "Try demo".
 
 | ID | Requirement |
 |---|---|

@@ -2,7 +2,7 @@ import { Wordmark } from "@/components/shared/wordmark";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { GitHubLink } from "../../components/github-link";
-import { demoNote, type LandingProps } from "../designs";
+import { demoNote, type LandingProps } from "../landing-props";
 import { Face } from "../face";
 import { craft, sourceUrl, stack } from "../facts";
 import { LandingActions } from "../landing-actions";

@@ -959,9 +959,9 @@ src/app/
 ├── global-error.tsx              # last-resort error page
 ├── health/route.ts               # GET /health for the container health check
 ├── api/v1/[...path]/route.ts     # forwards /api/v1/* to the API (WEB-15)
-├── (marketing)/                  # public pages, no shell
+├── (landing)/page.tsx            # /           (WEB-10, 10-interface.md UI-78)
+├── (marketing)/                  # the demo pages, no shell
 │   ├── layout.tsx                # the stage they share (10-interface.md UI-76)
-│   ├── page.tsx                  # /           (WEB-10)
 │   ├── demo/page.tsx             # /demo       (09-demo.md)
 │   └── demo/ended/page.tsx       # /demo/ended (09-demo.md DEMO-27)
 ├── (auth)/                       # sign-in screens: grey borderless card, no shell
@@ -986,7 +986,7 @@ src/app/
 
 | ID | Requirement |
 |---|---|
-| WEB-01 | The route groups are exactly `(marketing)`, `(auth)` and `(app)`, plus `(dev)`, which holds only the component gallery of `10-interface.md` and calls `notFound()` when built for production. Inside `(app)`, Me pages are top-level folders, My team pages are under `team/` and Organization pages under `admin/`. A page's folder decides its area and its guard; no page checks access in its own code. |
+| WEB-01 | The route groups are exactly `(landing)` (the page at `/` alone, which has no shared layout), `(marketing)` (the demo pages), `(auth)` and `(app)`, plus `(dev)`, which holds only the component gallery of `10-interface.md` and calls `notFound()` when built for production. Inside `(app)`, Me pages are top-level folders, My team pages are under `team/` and Organization pages under `admin/`. A page's folder decides its area and its guard; no page checks access in its own code. |
 | WEB-02 | `(app)/layout.tsx` calls `getSession()` (WEB-21); with no session it redirects to `/sign-in?next=<path>`. `team/layout.tsx` calls `notFound()` unless `capabilities.isManager`; `admin/layout.tsx` calls `notFound()` unless `capabilities.isAdmin`; `admin/compensation/layout.tsx` calls `notFound()` unless `capabilities.hasCompensationPermission`. A person who opens an area they cannot use sees "page not found", which reveals nothing. These guards are for navigation only: the API enforces every rule again on every request. |
 | WEB-03 | A `page.tsx` is thin: it exports `metadata` (the page title) and renders one component from its module's `features/` folder. It contains no data fetching, no state and no business markup. Layouts other than the ones listed in this section are not added without the integrator. |
 | WEB-04 | A record that people reach from a notification or a link has one canonical page, the same for everyone allowed to see it: `/leave/requests/[id]` is opened by the requester, their manager and an Admin alike. The page sits in the Me area because anyone signed in may open the URL; the API answers 403 to a person of the organization who may not see it, and the page shows the shared "no access" state (WEB-41); a record of another organization answers 404. |
@@ -1097,7 +1097,7 @@ Every page of the product. "Who may open" uses the access words of the specifica
 | WEB-07 | Tokens in reset and invitation links travel in the URL fragment (`/activate#token=…`, `/reset-password#token=…`, `04-security.md` SEC-22), so they never reach the web server. The page reads the fragment on the client, removes it from the address bar with `history.replaceState`, and sends the token to the API in the request body. When the browser holds a session of a demo organization (`GET /api/v1/session` answers with `organization.isDemo`), the page shows at once that passwords are not set in the demo (SEC-41), with "Back to the demo". Otherwise the form is shown; if the API answers 403 `demo.feature_disabled` (to the invitation preview or to the submit), the page replaces the form with that explanation. Token format, lifetime and single use are in `04-security.md`. |
 | WEB-08 | Printing (for example the payslip preview) uses print styles on the normal page (`10-interface.md`); there are no print routes and no PDF generation. |
 | WEB-09 | The command search, opened from the sidebar footer (`10-interface.md` UI-52, `01-product.md`), searches page names from `lib/routes.ts` and people through the employee list endpoint with `q`. It has no route of its own. |
-| WEB-10 | `/` is a server component that reads `GET /api/v1/instance` and the session: when the demo is enabled it renders the landing page for everyone (`10-interface.md` UI-76: a heading, one sentence, the "Try demo" action leading to `/demo`, and, for a session in a live demo organization, "Start new demo" in its place and a "Continue current demo" action to `homeFor(session)`); otherwise, when setup is required, it redirects to `/setup` (setup is never open while the demo is enabled, `08-self-hosting.md`); otherwise to the person's home when signed in, or to `/sign-in`. |
+| WEB-10 | `/` is a server component that reads `GET /api/v1/instance` and the session: when the demo is enabled it renders the landing page for everyone (`10-interface.md` UI-78: a page of its own with the "Try demo" action leading to `/demo`, and, for a session in a live demo organization, "Start new demo" in its place and a "Continue current demo" action to `homeFor(session)`); otherwise, when setup is required, it redirects to `/setup` (setup is never open while the demo is enabled, `08-self-hosting.md`); otherwise to the person's home when signed in, or to `/sign-in`. |
 | WEB-11 | `/setup` renders only while `setupRequired` is true and otherwise calls `notFound()`. Every `(auth)` page redirects to `/setup` while setup is required, so a fresh installation always leads there (`08-self-hosting.md`). |
 | WEB-12 | `/demo` and `/demo/ended` call `notFound()` when the demo is not enabled. Their states and behaviour are in `09-demo.md`. |
 
@@ -1562,4 +1562,4 @@ Most of the code is owned by one work package at a time ([`11-work-packages.md`]
 ## 10. Open points
 
 1. **Exact Orval option names.** The Orval configuration in §5.6 is an outline built from a verified run of the generator under TypeScript 7; option names such as `includeHttpResponseReturnType` and the mutation variable shapes (`{ id, data }`) must be confirmed against the pinned version by the foundation package. Recommendation: the foundation package records the confirmed file and a sample of the generated Departments client in `docs/development.md`, and corrects §5.6 through the integrator if anything differs.
-2. **The landing page's design.** Who sees `/` and where it leads are settled (WEB-05, WEB-10); its present design is `10-interface.md` UI-76. Recommendation: keep the route and the "Try demo" and "Continue current demo" actions stable when it changes.
+2. **The landing page's design.** Who sees `/` and where it leads are settled (WEB-05, WEB-10); its present design is `10-interface.md` UI-78 (D84). Recommendation: keep the route and the "Try demo" and "Continue current demo" actions stable when it changes.

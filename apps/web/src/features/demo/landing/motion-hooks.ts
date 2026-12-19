@@ -3,7 +3,7 @@
 import { type RefObject, useEffect, useEffectEvent, useState } from "react";
 import { pinned, travel } from "./scroll-math";
 
-// The landing designs' motion is CSS (10-interface.md PERF-07); these hooks only tell the CSS
+// The landing page's motion is CSS (10-interface.md PERF-07); these hooks only tell the CSS
 // where the page is. They write to the DOM directly, so scrolling never re-renders React.
 
 /**

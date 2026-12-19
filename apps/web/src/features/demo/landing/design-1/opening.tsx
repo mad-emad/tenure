@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
-import { demoNote, type LandingProps } from "../designs";
+import { demoNote, type LandingProps } from "../landing-props";
 import { LandingActions } from "../landing-actions";
 import { PeopleWindow } from "./people-window";
 import { ScrollStage } from "./scroll-stage";

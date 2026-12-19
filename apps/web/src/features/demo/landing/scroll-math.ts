@@ -1,4 +1,4 @@
-// The arithmetic behind the landing designs' scroll effects, kept apart from the DOM so it can be
+// The arithmetic behind the landing page's scroll effects, kept apart from the DOM so it can be
 // tested. Every result is clamped to 0..1.
 
 const clamp = (value: number) => Math.min(1, Math.max(0, value));

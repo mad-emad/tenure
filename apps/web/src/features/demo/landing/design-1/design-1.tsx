@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
-import type { LandingProps } from "../designs";
+import type { LandingProps } from "../landing-props";
 import { LandingHeader } from "../landing-header";
 import { Close, Craft, Footer, SelfHost } from "./ending";
 import { Handoff, Rule } from "./handoff";

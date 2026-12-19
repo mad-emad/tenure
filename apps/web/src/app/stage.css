@@ -1,4 +1,4 @@
-/* The landing page and the demo pages (09-demo.md, 10-interface.md UI-76): the auth pages' column
+/* The demo pages (09-demo.md, 10-interface.md UI-76): the auth pages' column
    and measures (daybreak.css), beside a plain panel with a deck of feature cards. */
 .stage {
   grid-template-rows: auto auto;

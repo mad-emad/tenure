@@ -1,5 +1,5 @@
 // The demo's made-up company (09-demo.md roster, `DemoRoster` in the API): number, name, job
-// title, department and how many days ago the person joined. The landing designs draw it, so a
+// title, department and how many days ago the person joined. The landing page draws it, so a
 // visitor meets the same 40 current people the demo holds (#52, who left, is not drawn). The
 // list's order is also the pictures' order in `assets/people.webp`: eight across and five down,
 // each cell 192 x 192 px holding the whole drawn portrait (not the product's head-and-shoulders

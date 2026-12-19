@@ -4,7 +4,7 @@ import { FeatureDeck } from "./feature-deck";
 import { GitHubLink } from "./github-link";
 import { StageProgressProvider, StageWordmark } from "./stage-progress";
 
-// The layout of the landing page and the demo pages (stage.css, 10-interface.md UI-76): the auth
+// The layout of the demo pages (stage.css, 10-interface.md UI-76): the auth
 // pages' column, with the features beside it. It is the layout of these routes, so the deck keeps
 // going while the screens change, and the wordmark can fill while a demo is set up.
 export function DemoStage({ children }: { children: ReactNode }) {

@@ -1,4 +1,4 @@
-// What the landing designs may say about Tenure, in one place, so three pages tell the same true
+// What the landing page may say about Tenure, in one place, so every section tells the same true
 // story (09-demo.md DEMO-72: no promise of pay runs, payroll processing, loan disbursement or
 // expense settlement; those are recorded as workflow steps only). The numbers are the demo's fixed
 // dataset (09-demo.md section 2.2, DEMO-08) and the people are its three demo people (section 3).
@@ -20,26 +20,7 @@ export const story = {
   praise: 30,
 } as const;
 
-export type AreaName = "Me" | "My team" | "Organization";
-
-/** The application's three areas and who each is for (01-product.md PROD-09). */
-export const areas: readonly { name: AreaName; audience: string; holds: string }[] = [
-  {
-    name: "Me",
-    audience: "Everyone",
-    holds: "Check-in, attendance, leave, expenses, loans, documents, assets and your own pay.",
-  },
-  {
-    name: "My team",
-    audience: "Anyone with a direct report",
-    holds: "Requests waiting for you, who is away, the team calendar and the team's days.",
-  },
-  {
-    name: "Organization",
-    audience: "Admins",
-    holds: "People, structure, policies, shifts, compensation, hiring, exits and the audit trail.",
-  },
-];
+type AreaName = "Me" | "My team" | "Organization";
 
 export type Persona = {
   /** The person's roster number, which is also their picture's place on the sheet. */
