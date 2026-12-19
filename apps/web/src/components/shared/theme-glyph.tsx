@@ -1,6 +1,6 @@
-// Solar's linear Sun and Moon. The moon's outline is Solar's own; the
-// sun's disc is redrawn as the same eight cubic segments, so SVG can interpolate one edge into
-// the other instead of swapping icons.
+// Solar's linear Sun and Moon (CC BY 4.0, credited in theme-glyph-license.txt). The moon's outline
+// is Solar's own; the sun's disc is redrawn as the same eight cubic segments, so SVG can
+// interpolate one edge into the other instead of swapping icons.
 const sun =
   "M12 18C15.31 18 18 15.31 18 12C18 11.58 17.96 11.16 17.87 10.75C17.72 10.07 17.46 9.41 17.09 8.82C16.61 8.05 15.95 7.39 15.18 6.91C14.53 6.5 13.8 6.22 13.04 6.09C12.7 6.03 12.35 6 12 6C8.69 6 6 8.69 6 12C6 15.31 8.69 18 12 18Z";
 const moon =
