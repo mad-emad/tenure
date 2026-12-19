@@ -1,6 +1,6 @@
 # 01 Product
 
-This chapter is the map of Tenure. It says what the product is and who it is for, what is in and out of scope, how access works (the two account kinds, the derived manager, the three areas, approval routing, the compensation permission and the employee lifecycle), which modules exist and what each one does, and how the navigation follows from the three areas. Every implementer reads it first, before the chapters for their work package, so that any feature can be placed in the product. The business rules of each module are in `02-rules/`; this chapter names modules and access, it does not restate their rules.
+This chapter is the map of Tenure. It says what the product is and who it is for, what is in and out of scope, how access works (the two account kinds, the derived manager, the three areas, approval routing, the compensation permission and the employee lifecycle), which modules exist and what each one does, and how the navigation follows from the three areas. Read it first, before the chapters for the area you are changing, so that any feature can be placed in the product. The business rules of each module are in `02-rules/`; this chapter names modules and access, it does not restate their rules.
 
 Requirement IDs in this file use the prefix `PROD`.
 
@@ -204,7 +204,7 @@ Access suspension is a separate yes/no on an Active person: **access suspended**
 
 ### 4.2 Module register
 
-The `#` column is a stable module number used by `11-work-packages.md` and by other chapters.
+The `#` column is a stable module number used by other chapters.
 
 | # | Module | Status | Area | Notes for the build |
 |---|---|---|---|---|

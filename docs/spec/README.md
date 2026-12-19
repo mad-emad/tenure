@@ -2,9 +2,9 @@
 
 Tenure is an open-source, self-hostable HR system for one organization: people and the reporting line, attendance, shifts and holidays, leave, compensation, loans, expenses, assets, documents, hiring, exits, announcements and praise. It is a single repository with two applications: an ASP.NET Core API (`apps/api`) and a Next.js web app (`apps/web`), backed by PostgreSQL. A public demo gives every visitor a private, seeded organization in one click.
 
-This specification is everything an implementer needs to build Tenure. It is written for engineers and AI coding agents who build parts of the system in parallel, without access to the people who wrote it. If two chapters seem to disagree, or a case is not covered, do not guess: record it as described in [Gaps and disagreements](#gaps-and-disagreements).
+This specification describes Tenure as it is built: every rule, table, endpoint convention and screen rule the code follows. It is written for engineers and AI coding agents who change the system without access to the people who wrote it. If two chapters seem to disagree, or a case is not covered, do not guess: raise it as described in [Gaps and disagreements](#gaps-and-disagreements).
 
-Status: **draft 2**, under review. Requirement IDs are stable from this draft on.
+Status: the specification matches the code on `main`; a change of behaviour changes the specification in the same pull request. Requirement IDs are stable.
 
 ## Reading order
 
@@ -17,9 +17,8 @@ Everyone reads, in this order:
 5. [04 Security](04-security.md): isolation between organizations and authorization. It applies to every endpoint, entity, page guard and background job.
 6. [05 Architecture](05-architecture.md): where every file goes and how a feature is built, with a complete worked example.
 7. [06 Tooling](06-tooling.md) and [07 Testing](07-testing.md): the tools, the hooks, `pnpm verify`, and the tests every change must carry.
-8. [11 Work packages](11-work-packages.md): find your package; it names the further chapters you need.
 
-Then, depending on the package: the rules chapter of your module, [03 Data model](03-data-model.md), [10 Interface](10-interface.md), [08 Self-hosting](08-self-hosting.md) or [09 Demo](09-demo.md).
+Then, depending on the change: the rules chapter of your module, [03 Data model](03-data-model.md), [10 Interface](10-interface.md), [08 Self-hosting](08-self-hosting.md) or [09 Demo](09-demo.md).
 
 ## Chapters
 
@@ -35,8 +34,7 @@ Then, depending on the package: the rules chapter of your module, [03 Data model
 | [08 Self-hosting](08-self-hosting.md) | Images, Compose, configuration, migrations and database roles, first-run setup, storage, email, health, backup, upgrades | `HOST`, `CFG` |
 | [09 Demo](09-demo.md) | Provisioning a demo organization, the three demo people, the seeded story, lifetime, limits, what is disabled | `DEMO`, `SEED` |
 | [10 Interface](10-interface.md) | Visual identity tokens, shared components, page rules, responsive and right-to-left rules, accessibility, frontend performance | `UI`, `A11Y`, `PERF` |
-| [11 Work packages](11-work-packages.md) | The parallel build plan: packages, owned paths, dependencies, merge order | `WP` |
-| [Decisions](decisions.md) | The owner's goals (G1-G13) and decisions (D1-D84), with their reasons | `G`, `D` |
+| [Decisions](decisions.md) | The goals (G1-G13) and decisions (D1-D85), with their reasons | `G`, `D` |
 
 ### Rules chapters
 
@@ -68,20 +66,12 @@ Then, depending on the package: the rules chapter of your module, [03 Data model
 
 ## Gaps and disagreements
 
-If two chapters disagree, or you need a decision the specification does not make, stop and record it in your work package's handover note (see [11 Work packages](11-work-packages.md)) with the requirement IDs involved. Do not pick silently. The owner settles it and the specification is amended, so the next implementer does not meet the same question.
+If two chapters disagree, or you need a decision the specification does not make, stop and open an issue (or say so in your pull request) with the requirement IDs involved. Do not pick silently. The maintainers settle it and the specification is amended, so the next reader does not meet the same question.
 
 ## Open points
 
-Every chapter lists its own open points with the rule that applies until it is settled; implementers follow that interim rule. This is the full list for draft 2.
-
-The owner's review points of draft 1 are settled (D69).
-
-**To verify while building** (each names the package that proves it):
+Every chapter lists its own open points with the rule that applies until it is settled. This is the full list:
 
 | Point | Where |
 |---|---|
-| Exact Orval option names under TypeScript 7 | [05 Architecture](05-architecture.md) |
-| Availability of each Oxlint rule, `next typegen`, and the time of typed lint in pre-commit | [06 Tooling](06-tooling.md) |
-| A first-load JavaScript budget, set after the reference slice is measured | [10 Interface](10-interface.md) PERF-13 |
-
-**Settled by default unless the owner objects:** separate `accounts` and `employees` tables (03); `en-US` formatting (10 UI-34); the two darkened colours (10, viewable on the UI-69 development page); the landing route's minimal content until the Figma design exists (05); keeping WP-11 whole and starting WP-20 after the modules (11).
+| A first-load JavaScript budget, set from the route sizes the production build reports | [10 Interface](10-interface.md) PERF-13 |

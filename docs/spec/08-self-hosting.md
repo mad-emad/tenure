@@ -265,7 +265,7 @@ volumes:
 
 | ID | Requirement |
 |---|---|
-| HOST-37 | A fresh clone on a clean machine, with only the three passwords set, reaches step 6 with no other action. This exact sequence is run by hand as part of WP-19's acceptance ([11-work-packages.md](11-work-packages.md)) and before every release, because there is no CI to catch a broken Compose file (see [07-testing.md](07-testing.md)). |
+| HOST-37 | A fresh clone on a clean machine, with only the three passwords set, reaches step 6 with no other action. This exact sequence is run by hand before every release, because there is no CI to catch a broken Compose file (see [07-testing.md](07-testing.md)). |
 | HOST-38 | If `migrate` fails, `api` and `web` do not start (`service_completed_successfully`). `docker compose ps -a` shows `migrate` exited non-zero and `docker compose logs migrate` names the failing migration. |
 
 ## 5. Database roles and migrations
@@ -385,7 +385,7 @@ Users of a demo organization never upload; wherever a file is needed they choose
 
 | ID | Requirement |
 |---|---|
-| HOST-66 | Sample files live in `apps/api/src/Samples/` (owned by WP-21, [11-work-packages.md](11-work-packages.md)) and are copied to the publish output. Each file has one name, used as its key after the `sample/` prefix. The storage service resolves keys starting with `sample/` (for example `sample/receipt-hotel.png`) from that read-only folder and refuses to save or delete such keys. Every sample is created for this project: no real document, person, signature or logo, and each visibly marked "SAMPLE", except the demo roster's 40 pictures `person-NN.jpg` ([09-demo.md](09-demo.md) SEED-13), which show invented, drawn faces and carry no mark. Each is under 200 KB. |
+| HOST-66 | Sample files live in `apps/api/src/Tenure.Api/Samples/` and are copied to the publish output. Each file has one name, used as its key after the `sample/` prefix. The storage service resolves keys starting with `sample/` (for example `sample/receipt-hotel.png`) from that read-only folder and refuses to save or delete such keys. Every sample is created for this project: no real document, person, signature or logo, and each visibly marked "SAMPLE", except the demo roster's 40 pictures `person-NN.jpg` ([09-demo.md](09-demo.md) SEED-13), which show invented, drawn faces and carry no mark. Each is under 200 KB. |
 
 ## 8. Email
 
@@ -435,6 +435,8 @@ A backup is two files: a database dump and an archive of the `files` volume. The
 3. `git fetch --tags && git checkout <tag>`.
 4. `docker compose up -d --build`. `migrate` applies the new migrations first; if it fails, `api` does not start and the data is unchanged.
 5. Check `docker compose ps` shows `api` and `web` healthy.
+
+Until the first release is tagged, there are no tags or release notes yet: an instance runs `main`, and step 3 is `git pull` on `main`.
 
 | ID | Requirement |
 |---|---|

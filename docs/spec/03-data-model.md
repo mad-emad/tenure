@@ -1,8 +1,8 @@
 # 03 Data model
 
-This chapter is the complete database schema of Tenure: the conventions every table follows, every table with its columns, relations, keys, indexes and checks, a relationship diagram per module group, what Tenure deliberately does not store, and which rules the database guarantees on its own. It is written so that one implementer (the schema work package, see [11-work-packages.md](11-work-packages.md)) can create every entity, every EF Core configuration and the single initial migration before any feature work starts.
+This chapter is the complete database schema of Tenure: the conventions every table follows, every table with its columns, relations, keys, indexes and checks, a relationship diagram per module group, what Tenure deliberately does not store, and which rules the database guarantees on its own. The migration `Initial` creates all of it; later changes are additional migrations (DM-171).
 
-Read it if you build the schema package, if you write a feature that reads or writes these tables, or if you review a migration. Feature packages never add a table, a column or an index; a missing one is a change to this chapter and to the schema package, made by the integrator.
+Read it if you write a feature that reads or writes these tables, or if you write or review a migration. A missing table, column or index is a change to this chapter first, then to the entity, its configuration and a new migration, in one commit.
 
 The business rules that use these tables are in [02-rules/](02-rules/). Organization isolation, sessions and authorization mechanics are in [04-security.md](04-security.md). Project layout, the EF Core context, the API contract and the naming of C# types are in [05-architecture.md](05-architecture.md). Database roles, grants, backups and how the migration is applied are in [08-self-hosting.md](08-self-hosting.md). The demo story is in [09-demo.md](09-demo.md).
 
@@ -1409,11 +1409,11 @@ The database cannot express these cheaply. Each one is enforced in one place in 
 
 ### 5.3 Migration
 
-- **DM-170.** The whole schema of this chapter is created by one EF Core migration named `Initial`, generated from the model by the schema work package. It uses only what EF Core and Npgsql generate from the model: no hand-written SQL, no PostgreSQL extension (no `btree_gist`, no `citext`), no triggers, no views, no stored functions. Every constraint in this chapter is expressible that way (filtered unique indexes, check constraints, composite and alternate keys). Grants for the runtime role (DM-103) belong to the deployment setup of [08-self-hosting.md](08-self-hosting.md), not to the migration.
-- **DM-171.** After the schema package is merged, only the integrator regenerates `Initial`; `pnpm verify` runs EF Core's pending-model-changes check, so a model change made without regenerating the migration fails the check ([06-tooling.md](06-tooling.md)).
+- **DM-170.** The whole schema of this chapter is created by one EF Core migration named `Initial`, generated from the model. It, and every migration after it, uses only what EF Core and Npgsql generate from the model: no hand-written SQL, no PostgreSQL extension (no `btree_gist`, no `citext`), no triggers, no views, no stored functions. Every constraint in this chapter is expressible that way (filtered unique indexes, check constraints, composite and alternate keys). Grants for the runtime role (DM-103) belong to the deployment setup of [08-self-hosting.md](08-self-hosting.md), not to the migration.
+- **DM-171.** `Initial` is frozen: it is never edited or regenerated. A schema change is an additional migration, committed with the entity change that needs it, and a migration that is already in `main` is never edited ([05-architecture.md](05-architecture.md) API-32). `pnpm verify` runs EF Core's pending-model-changes check, so a model change made without its migration fails the check ([06-tooling.md](06-tooling.md)).
 - **DM-172.** A model test lists every entity type and fails when one is organization-owned and lacks `organization_id` with a cascading foreign key, when a foreign key uses `RESTRICT` or `SET NULL`, or when a table has a soft-delete column. The allow-list of tables outside the organization filter is exactly: `organizations`, `data_protection_keys` and the Identity framework tables of DM-62.
 
 ## 6. Open points
 
-1. **Account split.** The schema keeps the Identity user (`accounts`) separate from the employee record (`employees`), one to one by shared key. If [04-security.md](04-security.md) chooses a different Identity integration (for example a single entity), only DM-34, DM-35 and DM-62 change. Recommendation: keep the split; it keeps pay and private data out of the sign-in path and gives the authentication and people work packages separate tables.
+1. Settled: the Identity user (`accounts`) is kept separate from the employee record (`employees`), one to one by shared key, which keeps pay and private data out of the sign-in path (DM-34, DM-35, DM-62).
 2. Settled: a loan's terms are its type, amount and reason, with no extra column (D69).

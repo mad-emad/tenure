@@ -1,10 +1,10 @@
 # 07 · Testing
 
-This chapter fixes how Tenure is tested: what is tested at which level, with which tools, how the database is provided, which structural tests guard organization isolation and authorization, what every module must cover at a minimum, the frontend tests, the few end-to-end journeys, the time budget of each, and the exact commands an agent runs after each change. Every implementer reads it before writing their first test; the foundation package builds the test infrastructure it describes. Tool versions are in [`06-tooling.md`](06-tooling.md); the rules being tested are in [`02-rules/`](02-rules/) and [`04-security.md`](04-security.md).
+This chapter fixes how Tenure is tested: what is tested at which level, with which tools, how the database is provided, which structural tests guard organization isolation and authorization, what every module must cover at a minimum, the frontend tests, the few end-to-end journeys, the time budget of each, and the exact commands an agent runs after each change. Every implementer reads it before writing their first test. Tool versions are in [`06-tooling.md`](06-tooling.md); the rules being tested are in [`02-rules/`](02-rules/) and [`04-security.md`](04-security.md).
 
 Requirement prefix: `TEST`.
 
-The owner's priority (goal G10) is that agents are never slowed down by tests. Every choice below is weighed against speed and states its expected time. All times are estimates until the foundation package measures them (TEST-45); the budgets are limits, and when a measurement exceeds one, the suite is made faster, not smaller.
+The priority (goal G10) is that nobody, person or agent, is slowed down by tests. Every choice below is weighed against speed and states its expected time. The times are budgets: they are limits, and when a measurement exceeds one, the suite is made faster, not smaller.
 
 ## 1. Principles
 
@@ -25,7 +25,7 @@ The owner's priority (goal G10) is that agents are never slowed down by tests. E
 | **Web unit** | Formatters, zod schemas, permission and navigation helpers, the route table against the `app` folder, ProblemDetails mapping, URL-state codecs, status-label mapping, the area guards and the colour-contrast check (TEST-46). | Vitest, `environment: node` | none | under 5 s | `pnpm check` (related tests), `pnpm verify` |
 | **Web component** | Only components with logic (section 7). | Vitest with `happy-dom` opted in per file, Testing Library | none | under 5 s | `pnpm check` (related tests), `pnpm verify` |
 | **Lint self-test** | Every custom and plugin lint rule still reports its fixture (TOOL-41 in [`06-tooling.md`](06-tooling.md)). | Vitest running Oxlint | none | 2–4 s | `pnpm verify` |
-| **End-to-end** | Nine journeys through the real stack, in a demo-on and a demo-off pass (section 8). | Playwright, Chromium only, `@axe-core/playwright` | the Compose stack's own, fresh per pass | 60–90 s | `pnpm e2e` only: before a release tag and by packages that touch a journey |
+| **End-to-end** | Nine journeys through the real stack, in a demo-on and a demo-off pass (section 8). | Playwright, Chromium only, with an axe scan for journey 7 | the Compose stack's own, fresh per pass | 60–90 s | `pnpm e2e` only, before a release tag; specified, not written yet |
 | **Packaging** | A fresh Compose stack builds, migrates, starts and reports healthy. | owned by [`08-self-hosting.md`](08-self-hosting.md) | bundled | minutes | before a release tag |
 
 **TEST-06.** End-to-end and packaging tests are not part of `pnpm verify` and no hook runs them (see [`06-tooling.md`](06-tooling.md) 4.2), because they need the full stack and a browser. Everything else is.
@@ -42,7 +42,7 @@ The owner's priority (goal G10) is that agents are never slowed down by tests. E
 | `Architecture/` | the structural tests of section 4 and their allow-list files |
 | `Features/<Module>/` | `<Module>RulesTests.cs` (unit) and `<Aggregate>EndpointsTests.cs` (integration), split by use case (`ListDepartmentsTests.cs`) when a file passes 300 lines |
 
-**TEST-08.** Namespaces follow folders (`Tenure.Api.Tests.Features.Leave`), so one module's tests are selected with `--filter-namespace`. Unit test classes carry `[Trait("Kind", "Unit")]` and integration test classes `[Trait("Kind", "Integration")]`, so either kind can be selected with `--filter-trait`. The exact filter syntax is confirmed by the foundation package on the pinned SDK and written into `docs/development.md` (TEST-45).
+**TEST-08.** Namespaces follow folders (`Tenure.Api.Tests.Features.Leave`), so one module's tests are selected with `--filter-namespace`. Unit test classes carry `[Trait("Kind", "Unit")]` and integration test classes `[Trait("Kind", "Integration")]`, so either kind can be selected with `--filter-trait`. The filter syntax is in `CONTRIBUTING.md`.
 
 **TEST-09.** Test classes run in parallel (xUnit v3's default: one collection per class). A class that must not run in parallel (section 3.4) declares its own collection with parallelization disabled; there should be at most two such classes in the whole suite.
 
@@ -83,7 +83,7 @@ Because every test creates its own non-demo organization (TEST-14), the shared t
 
 ## 4. Structural guards: isolation and authorization by construction
 
-The worst failures a multi-organization HR system can have are one organization reading another's data and a person doing what their access does not allow. These tests are written once, in the foundation package, and then cover every module that is added later without anyone remembering to extend them. The mechanisms they check are defined in [`04-security.md`](04-security.md).
+The worst failures a multi-organization HR system can have are one organization reading another's data and a person doing what their access does not allow. These tests are written once and cover every module that is added later without anyone remembering to extend them. The mechanisms they check are defined in [`04-security.md`](04-security.md).
 
 | ID | Guard | Level | Fails when |
 |---|---|---|---|
@@ -153,7 +153,9 @@ The worst failures a multi-organization HR system can have are one organization 
 
 ## 8. End-to-end tests
 
-**TEST-38.** Playwright, Chromium only, against the production images. The stack is `compose.yaml` plus `compose.e2e.yaml` at the repository root (in the tree of [`05-architecture.md`](05-architecture.md), owned by WP-22), which adds Mailpit, points SMTP at it, and uses a fresh volume per run. It runs in two passes, because setup is closed whenever the demo is enabled ([`08-self-hosting.md`](08-self-hosting.md)):
+Status: the journeys below are specified, not written yet. The Playwright configuration (`apps/web/playwright.config.ts`) and the `pnpm e2e` command exist; `compose.e2e.yaml`, `apps/web/e2e/` and the axe scan come with the first journey.
+
+**TEST-38.** Playwright, Chromium only, against the production images. The stack is `compose.yaml` plus `compose.e2e.yaml` at the repository root (in the tree of [`05-architecture.md`](05-architecture.md)), which adds Mailpit, points SMTP at it, and uses a fresh volume per run. It runs in two passes, because setup is closed whenever the demo is enabled ([`08-self-hosting.md`](08-self-hosting.md)):
 
 - **Demo on** (`TENURE_DEMO_ENABLED=true`): journeys 1, 2, 3, 5, 6, 7 and 8.
 - **Demo off** (`TENURE_DEMO_ENABLED=false`, a fresh volume): journey 4, then journey 9.
@@ -224,23 +226,11 @@ pnpm typecheck
 pnpm test:web -- related --run apps/web/src/features/leave/leave-form.tsx
 ```
 
-These are the commands as specified; the foundation package confirms the Microsoft Testing Platform filter syntax on the pinned SDK and corrects this block and `scripts/check.mjs` together if it differs.
+The filter syntax is the Microsoft Testing Platform's: `--filter-namespace` takes a wildcard or an exact namespace, several of them give the union, and combined with `--filter-trait` they give the intersection (`CONTRIBUTING.md`). This block and `scripts/check.mjs` change together.
 
-**TEST-44.** Before reporting any work as done, the agent runs `pnpm verify` (see [`06-tooling.md`](06-tooling.md) 4.4), and `pnpm e2e` if the change touched a screen in a journey of section 8.
+**TEST-44.** Before reporting any work as done, run `pnpm verify` (see [`06-tooling.md`](06-tooling.md) 4.4); once the journeys of section 8 exist, also `pnpm e2e` if the change touched a screen in one of them.
 
 What keeps the loop fast, in one place: the test server is already running and on `tmpfs` (TEST-10); nothing is reset between tests (TEST-04); unit and structural tests never wait for the database (TEST-13); the test project runs on Microsoft Testing Platform with no separate test host; sign-in is cheap in tests (TEST-16); Vitest uses the Node environment unless a file asks for a DOM (TEST-34); Oxlint and `tsc` 7 are native and incremental; end-to-end tests are out of the loop (TEST-06).
-
-## 11. What the foundation package measures
-
-**TEST-45.** Before parallel work starts, the foundation package measures and writes into `docs/development.md`:
-
-1. Cold and warm times of: one module's filtered API tests, the full API suite, `pnpm typecheck`, the Vitest suite, `pnpm check` for a one-file change on each side, `pnpm verify`, and `pnpm e2e`.
-2. The exact Microsoft Testing Platform filter syntax for namespace and trait on the pinned SDK (TEST-08, TEST-43).
-3. The time to create a minimal test organization (TEST-14).
-4. That container reuse works on the owner's Windows machine, and that the `TENURE_TEST_DB` path works without any container engine.
-5. That two worktrees on different schema versions run their suites at the same time against one test server without interfering (TEST-11).
-
-If any measurement exceeds its ceiling in section 9, the foundation is not done.
 
 ## Open points
 

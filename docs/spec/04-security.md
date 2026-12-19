@@ -1,6 +1,6 @@
 # 04 Security
 
-This chapter specifies how Tenure keeps people out of data that is not theirs: authentication and sessions, isolation between organizations, authorization, what each response may expose, files and user input, secrets, transport, and the audit trail. It is normative for every work package that adds an endpoint, an entity, a page guard or a background job. Read it in full before writing any of those; read sections 3 and 4 again before adding a module.
+This chapter specifies how Tenure keeps people out of data that is not theirs: authentication and sessions, isolation between organizations, authorization, what each response may expose, files and user input, secrets, transport, and the audit trail. It is normative for every change that adds an endpoint, an entity, a page guard or a background job. Read it in full before writing any of those; read sections 3 and 4 again before adding a module.
 
 Requirement IDs: `SEC` for authentication, sessions, secrets, transport, input and audit; `ISO` for isolation between organizations; `AUTHZ` for authorization and data exposure. IDs are stable and never reused.
 
@@ -347,7 +347,7 @@ A "decision" is any transition of a request that someone other than the requeste
 ### 4.6 Permission matrix
 
 - **AUTHZ-18** This matrix is normative. Each row is one action; a mark in a column means that access word allows it, subject to the notes. Where a row allows several words, any one of them suffices. "Self" includes "only on one's own record"; an empty cell means that word does not allow the action. Admins and holders of the compensation permission are also employees and have every "self" right on their own records. Anonymous endpoints are listed in AUTHZ-02, and the demo endpoints in [`09-demo.md`](09-demo.md).
-- **AUTHZ-19** An action that a rules chapter adds and this matrix does not list is Admin-only until this matrix is amended. An implementer who finds such an action records it in the work package's notes for the owner.
+- **AUTHZ-19** An action that a rules chapter adds and this matrix does not list is Admin-only until this matrix is amended. Whoever finds such an action raises it with the maintainers, citing the rule.
 
 Legend: **Any** = anyone signed in, **Self**, **Mgr** = manager of the person, **Admin**, **Comp** = compensation permission.
 
@@ -623,7 +623,7 @@ Legend: **Any** = anyone signed in, **Self**, **Mgr** = manager of the person, *
 - **SEC-76** **The browser and the web container hold no credentials.** No service credential, API key or secret is read by the web app, and the web app has no `NEXT_PUBLIC_*` variable. Tenure calls no third-party service at run time: no error telemetry, no analytics, no session replay, no external font, image or script host, no mail API. The API's only outbound connections are the database and, when configured, the SMTP server.
 - **SEC-77** **The secret scanner** (gitleaks, in the pre-commit hook, [`06-tooling.md`](06-tooling.md)) scans every staged change with its default rule set plus rules for: private keys, connection strings with a password segment, JWT-shaped strings, and assignments of a non-placeholder value to a key whose name contains `password`, `secret`, `token` or `apikey`. It is never bypassed; a false positive is fixed with an allow-list entry in `.gitleaks.toml` that names the file and the reason.
 - **SEC-78** **The brand deny-list.** The pre-commit hook also refuses a staged change that contains any string from a private deny-list of names and domains that must never appear in this repository. Because the strings themselves must not be published, the list is never committed: the hook reads it from `.denylist.local` at the repository root (gitignored, SEC-75), or from the path in the environment variable `TENURE_DENYLIST_FILE` when that is set, and skips this check with a one-line notice when neither file exists (contributors other than the owner do not have the list). The check is a case-insensitive substring match over the added lines of the staged diff.
-- **SEC-79** Before the repository is first made public, and before each tagged release, the owner runs the secret scanner over the whole history and the deny-list over the whole tree; both must report nothing ([`06-tooling.md`](06-tooling.md) gives the commands).
+- **SEC-79** Before the repository is first made public, and before each tagged release, the maintainer runs the secret scanner over the whole history and the deny-list over the whole tree; both must report nothing ([`06-tooling.md`](06-tooling.md) gives the commands).
 
 ## 8. Transport and headers
 

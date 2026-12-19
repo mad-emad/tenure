@@ -10,7 +10,7 @@ Requirement prefixes: `ARCH` for the repository and cross-cutting structure, `AP
 
 These four sentences explain most of the rules below. When a case is not covered, apply them.
 
-1. **One obvious place for each piece of code.** Several people and agents build Tenure in parallel. A structure with one place per kind of code is one where two changes rarely touch the same file, and where a reviewer can tell from the path alone whether a file is where it belongs.
+1. **One obvious place for each piece of code.** Tenure is changed by several people and coding agents at once. A structure with one place per kind of code is one where two changes rarely touch the same file, and where a reviewer can tell from the path alone whether a file is where it belongs.
 2. **Discovery instead of registration.** Shared lists that every module would edit (a list of endpoints, a list of entity sets, a list of error codes) are replaced by conventions the code discovers at start-up. A file that every module edits is a file every module collides in.
 3. **The API is the authority.** Business rules and access decisions live in the API. The web app renders what the API returns, including flags that say which actions the current person may take; it never decides on its own what is allowed.
 4. **Demo-grade proportion.** Tenure is a demonstration product that a small team must be able to read in an afternoon. No layer, library or option is added unless a requirement needs it. "One way to do it" beats "the most flexible way".
@@ -48,7 +48,7 @@ tenure/
 ├── commitlint.config.mjs          # commit message rules (06-tooling.md)
 ├── .oxfmtrc.json                  # formatter settings for every non-C# file
 ├── compose.yaml                   # self-hosting: postgres, migrate, api, web (08-self-hosting.md)
-├── compose.e2e.yaml               # override for the end-to-end run that enables the demo (07-testing.md)
+├── compose.e2e.yaml               # planned, not written yet: override for the end-to-end run (07-testing.md)
 ├── compose.dev.yaml               # local development: postgres, test-db (port 5433) and a mail catcher
 ├── .env.example                   # every variable the Compose file reads, no working values
 ├── deploy/                        # database init script, backup and restore scripts (08-self-hosting.md)
@@ -59,21 +59,20 @@ tenure/
 │   ├── spec/                      # this specification: README.md and the numbered chapters
 │   │   └── 02-rules/              # business rules, one file per module
 │   ├── adr/                       # architecture decision records, NNNN-title.md
-│   ├── development.md             # measured command times, local set-up notes
 │   └── self-hosting.md            # the operator's guide (08-self-hosting.md)
 ├── apps/
 │   ├── api/
 │   │   ├── AGENTS.md              # API-specific rules for agents
 │   │   ├── CLAUDE.md              # one line that imports the AGENTS.md beside it
 │   │   ├── Dockerfile             # (08-self-hosting.md)
-│   │   ├── src/Samples/           # built-in sample files for demo organizations, copied to the publish output (08, 09)
 │   │   ├── src/Tenure.Api/        # the one API project (§3)
 │   │   │   ├── Tenure.Api.csproj  packages.lock.json
-│   │   │   ├── Program.cs         # composition root; nobody edits it after the foundation
+│   │   │   ├── Program.cs         # composition root; modules never edit it (API-02)
 │   │   │   ├── appsettings.json   # non-secret defaults only
 │   │   │   ├── appsettings.Development.json
 │   │   │   ├── Common/            # cross-cutting code with no business rules (§3.2)
-│   │   │   └── Features/          # one folder per module (§3.3)
+│   │   │   ├── Features/          # one folder per module (§3.3)
+│   │   │   └── Samples/           # built-in sample files for demo organizations, copied to the publish output (08, 09)
 │   │   └── tests/Tenure.Api.Tests/
 │   │       ├── Tenure.Api.Tests.csproj  packages.lock.json
 │   │       ├── Support/           # ApiFactory (test host), TestOrganization builder, AuthedClient (07-testing.md)
@@ -91,7 +90,7 @@ tenure/
 │       ├── orval.config.ts        # client generator settings (§5.6)
 │       ├── vitest.config.ts  playwright.config.ts  knip.json  postcss.config.mjs
 │       ├── tools/lint/            # small local lint plugins (06-tooling.md)
-│       ├── e2e/                   # end-to-end journeys (07-testing.md)
+│       ├── e2e/                   # planned, not written yet: end-to-end journeys (07-testing.md)
 │       └── src/
 │           ├── proxy.ts           # CSP nonce for every page; sign-in redirect without the session cookie (WEB-16)
 │           ├── app/               # routes only: pages, layouts, error and loading files (§6.1)
@@ -114,11 +113,11 @@ tenure/
 |---|---|
 | ARCH-01 | The repository is one pnpm workspace with exactly one JavaScript package (`apps/web`) and one .NET solution (`Tenure.slnx`) at the root. There is no task runner (no Turborepo, no Nx) and no `packages/` folder: with one JavaScript package there is no task graph to cache and no second consumer to share code with. |
 | ARCH-02 | The .NET solution files (`Tenure.slnx`, `global.json`, `Directory.Build.props`, `Directory.Packages.props`, `BannedSymbols.txt`) live at the repository root, so that `dotnet` and `pnpm` commands both run from the root and the build settings apply to every project by position. |
-| ARCH-03 | The API is one production project, `apps/api/src/Tenure.Api`, and one test project, `apps/api/tests/Tenure.Api.Tests`. No Domain, Application or Infrastructure projects: a project boundary cuts across every module, so each module agent would write into three projects at once. The one boundary that matters (a module never calls another module's use cases) is enforced by an architecture test (API-07). |
+| ARCH-03 | The API is one production project, `apps/api/src/Tenure.Api`, and one test project, `apps/api/tests/Tenure.Api.Tests`. No Domain, Application or Infrastructure projects: a project boundary cuts across every module, so every change to a module would touch three projects at once. The one boundary that matters (a module never calls another module's use cases) is enforced by an architecture test (API-07). |
 | ARCH-04 | No new top-level folder, project, workspace package or layer is added without a new ADR in `docs/adr/`. |
 | ARCH-05 | `contracts/openapi.json` is the only file in `contracts/`. It is produced by the API build (API-65) and read by the client generator (API-71). |
-| ARCH-06 | Hosting-specific files for any particular server (deployment descriptors, host names, resource caps of one installation) are not kept in this repository. The repository carries only what any self-hoster uses: `compose.yaml`, the two Dockerfiles, `.env.example` and `deploy/` (the database init script and the backup and restore scripts); `08-self-hosting.md` specifies them. `compose.dev.yaml` and `compose.e2e.yaml` serve local development and the end-to-end run only. |
-| ARCH-07 | Documentation lives under `docs/`: the specification in `docs/spec/`, decision records in `docs/adr/` (numbered `NNNN-short-title.md`, never renumbered), `docs/development.md` for measured command times and local set-up, and `docs/self-hosting.md` for operators. The glossary stays at the root as `GLOSSARY.md`. |
+| ARCH-06 | Hosting-specific files for any particular server (deployment descriptors, host names, resource caps of one installation) are not kept in this repository. The repository carries only what any self-hoster uses: `compose.yaml`, the two Dockerfiles, `.env.example` and `deploy/` (the database init script and the backup and restore scripts); `08-self-hosting.md` specifies them. `compose.dev.yaml` serves local development only, and the planned `compose.e2e.yaml` the end-to-end run. |
+| ARCH-07 | Documentation lives under `docs/`: the specification in `docs/spec/`, decision records in `docs/adr/` (numbered `NNNN-short-title.md`, never renumbered), and `docs/self-hosting.md` for operators. Set-up and commands for contributors are in `CONTRIBUTING.md`. The glossary stays at the root as `GLOSSARY.md`. |
 
 ### 2.2 Module names
 
@@ -157,12 +156,12 @@ A module is one area of the product with its own rules chapter. Its name is iden
 | ID | Requirement |
 |---|---|
 | API-01 | The API is an ASP.NET Core application using Minimal APIs with typed results (`TypedResults`, `Results<…>`). There are no controllers, no mediator library, no repository classes and no object-mapping library. A use case is a static class with a `Map` method and a `Handle` method that uses the database context directly; mapping between entities and response records is an explicit `From` method or a LINQ projection. |
-| API-02 | `Program.cs` is written once by the foundation and calls three things: the platform registration in `Common` (services), the platform pipeline in `Common` (middleware), and endpoint discovery (API-05). No module edits it. When it is started with an argument, it runs that console command instead of the web server, with only the services the command needs: no web-only option validation (`Tenure:PublicUrl`, storage, email, demo), no storage probe (`08-self-hosting.md` HOST-65) and no pending-migration check (HOST-43). It exits with code 0 on success or a non-zero code on failure. The arguments are exactly: `migrate` (applies pending migrations through `ConnectionStrings:Tenure`, which Compose points at the schema-owning role for the `migrate` service only; in `Common/Persistence/`), `reset-link --email <address>` (prints a one-time password-reset link, `08-self-hosting.md` HOST-59; in `Features/Identity/`), and `seed` (provisions a demo organization for local development through `IOrganizationFactory`; in `Features/Demo/`; refused with exit code 2 unless `ASPNETCORE_ENVIRONMENT=Development`). Each command is a class implementing `IConsoleCommand` (`Common/Hosting/`), found by its name; an unknown argument exits with code 2. A command's output goes through `ConsoleOutput` (`Common/Hosting/ConsoleOutput.cs`), never through the logger. The file ends with `public partial class Program;` so the test host can reference it. |
+| API-02 | `Program.cs` calls three things: the platform registration in `Common` (services), the platform pipeline in `Common` (middleware), and endpoint discovery (API-05). No module edits it. When it is started with an argument, it runs that console command instead of the web server, with only the services the command needs: no web-only option validation (`Tenure:PublicUrl`, storage, email, demo), no storage probe (`08-self-hosting.md` HOST-65) and no pending-migration check (HOST-43). It exits with code 0 on success or a non-zero code on failure. The arguments are exactly: `migrate` (applies pending migrations through `ConnectionStrings:Tenure`, which Compose points at the schema-owning role for the `migrate` service only; in `Common/Persistence/`), `reset-link --email <address>` (prints a one-time password-reset link, `08-self-hosting.md` HOST-59; in `Features/Identity/`), and `seed` (provisions a demo organization for local development through `IOrganizationFactory`; in `Features/Demo/`; refused with exit code 2 unless `ASPNETCORE_ENVIRONMENT=Development`). Each command is a class implementing `IConsoleCommand` (`Common/Hosting/`), found by its name; an unknown argument exits with code 2. A command's output goes through `ConsoleOutput` (`Common/Hosting/ConsoleOutput.cs`), never through the logger. The file ends with `public partial class Program;` so the test host can reference it. |
 | API-03 | The API project targets .NET 11 with nullable reference types on and warnings as errors (`06-tooling.md` owns the full property list). |
 
 ### 3.2 `Common/`: the cross-cutting code
 
-`Common/` holds code every module uses and that carries no business rule. It is written by the API platform package and afterwards changed only through the integrator ([`11-work-packages.md`](11-work-packages.md)).
+`Common/` holds code every module uses and that carries no business rule. Because every module depends on it, a change to it says why in its commit and is reviewed with care.
 
 | Folder | Purpose |
 |---|---|
@@ -211,15 +210,15 @@ Features/<Module>/
 | API-05 | Each module has exactly one `<Module>Endpoints.cs`, a `sealed` class implementing `IEndpointGroup`. Its `Map` method creates the module's route groups with `MapApiGroup` and calls each use case's `Map`. At start-up `Program.cs` finds every non-abstract `IEndpointGroup` in the assembly and calls it; there is no list of modules anywhere. |
 | API-06 | One use case is one file named verb plus noun (`ApproveLeaveRequest.cs`) containing one `static` class of the same name. The class holds its nested `Request` and `Response` records (when they are not shared), a `public static RouteHandlerBuilder Map(RouteGroupBuilder group)` and an `internal static async Task<…> Handle(…)`. `Map` names the operation with `.WithName(nameof(<UseCase>))` and declares its policy (API-21). A use-case file stays under 300 lines; when it would not, its calculation moves to `<Module>Rules.cs`. |
 | API-07 | A module may read any module's entities through `AppDbContext`. It may not reference another module's use-case classes, `<Module>Rules`, `<Module>Errors` or response records. An architecture test fails when a type in `Tenure.Api.Features.<A>` references a type in `Tenure.Api.Features.<B>` outside `Tenure.Api.Features.<B>.Domain`. Writing to another module's entities is allowed only through an interface in `Common/Contracts/` (API-08); the one exception is `IOrganizationFactory`, which creates a new organization's first rows (§3.4); the second is People's person-lifecycle code (add, cancel invitation, reactivate, and `IEmployeeDirectory`), which creates and deletes a person's shift assignments and pay-structure row directly (`02-rules/people.md` PPL-30, PPL-43, PPL-85; `02-rules/exits.md` EXIT-23), referencing only the other modules' `Domain` types. |
-| API-08 | Behaviour that crosses modules goes through an interface in `Common/Contracts/`, implemented by the module that owns the data and registered by that module's `<Module>Endpoints` class in its `AddServices(IServiceCollection services)` method. `IEndpointGroup` declares `AddServices` with an empty default body and `Map`; discovery calls every group's `AddServices` while services are registered and its `Map` after the application is built. The interfaces at launch are listed in §3.4. A new interface is added by the integrator. |
+| API-08 | Behaviour that crosses modules goes through an interface in `Common/Contracts/`, implemented by the module that owns the data and registered by that module's `<Module>Endpoints` class in its `AddServices(IServiceCollection services)` method. `IEndpointGroup` declares `AddServices` with an empty default body and `Map`; discovery calls every group's `AddServices` while services are registered and its `Map` after the application is built. The interfaces are listed in §3.4; a new one is added there and in `Common/Contracts/` together. |
 | API-09 | Anything with arithmetic or branching on data (leave days, balances, a day's attendance status, the payslip preview, an expiry date) is a `public static` pure function in `<Module>Rules.cs`: it takes plain values (including the current date or instant as a parameter) and returns a value. It does not read the database or the clock. Each one is unit-tested with the worked examples of its rules chapter. |
 | API-10 | State changes are methods on the entity (`request.Approve(actorEmployeeId, now)`). The method checks that the transition is allowed from the current state and throws `DomainException.StateChanged(Status)` (409 `common.state_changed`) when it is not, or the module's code for a module rule. A handler never assigns a status field directly. Rules about who may act (for example "nobody approves their own request") are enforced both by `Access` in the handler and inside the transition method, so that no handler can forget them. |
-| API-11 | `Domain/` holds the module's entities, enums and their `IEntityTypeConfiguration<T>` classes, one configuration per entity, named `<Entity>Configuration.cs`, beside the entity. Entities are `sealed` classes with private setters, a private parameterless constructor for EF Core, and a public constructor or factory method that creates a valid instance. The columns, keys, indexes and constraints are defined by [`03-data-model.md`](03-data-model.md); after the schema package has landed, a module may add methods to its entities but may not change their mapped shape (ARCH-23). |
+| API-11 | `Domain/` holds the module's entities, enums and their `IEntityTypeConfiguration<T>` classes, one configuration per entity, named `<Entity>Configuration.cs`, beside the entity. Entities are `sealed` classes with private setters, a private parameterless constructor for EF Core, and a public constructor or factory method that creates a valid instance. The columns, keys, indexes and constraints are defined by [`03-data-model.md`](03-data-model.md); a change to an entity's mapped shape comes with a new migration (API-32). |
 | API-12 | A module that has several aggregates (for example Organization: companies, departments, the About page) may group its use cases in one sub-folder per aggregate, named with the plural noun (`Departments/`). `Domain/`, `<Module>Endpoints.cs`, `<Module>Rules.cs`, `<Module>Errors.cs` and `<Module>DemoSeed.cs` stay at the module root. Sub-folders deeper than one level are not used. |
 
 ### 3.4 Cross-module interfaces
 
-These are the only ways one module calls another's behaviour. Each is declared in `Common/Contracts/` by the API platform package with the signature below, so that the packages on both sides can be built in parallel; a module that consumes an interface before its owner has landed uses a fake in its tests.
+These are the only ways one module calls another's behaviour. Each is declared in `Common/Contracts/` with the signature below, so that a module depends on the interface and not on the module behind it; a test that needs to observe the calls replaces the implementation with a fake.
 
 | Interface | Implemented by | Used by | Signature (C#, abridged) |
 |---|---|---|---|
@@ -238,7 +237,7 @@ These are the only ways one module calls another's behaviour. Each is declared i
 | ID | Requirement |
 |---|---|
 | API-13 | A state change, its audit entry and its notifications are saved in one `SaveChangesAsync` call, so that an approval never exists without its history entry and its notification, or the other way round. `INotifier` and `IActivityLog` therefore only add rows; they never save. |
-| API-14 | A module calls another module's behaviour only through the interfaces of §3.4. Adding a method to one of them is a change to `Common/` and goes through the integrator. |
+| API-14 | A module calls another module's behaviour only through the interfaces of §3.4. Adding a method to one of them is a change to `Common/` (§3.2). |
 
 ### 3.5 Errors
 
@@ -359,14 +358,14 @@ A validation failure adds `errors`, an object whose keys are camelCase JSON path
 |---|---|
 | API-15 | A broken business rule leaves a handler or an entity method only as `throw new DomainException(<Module>Errors.<Name>)`, optionally with a `detail` string for the person, or through one of the three helpers that fill the extra member of §3.5: `DomainException.Taken("name")` (`common.conflict` with `field`), `DomainException.InUse(references)` (`common.in_use` with `references`) and `DomainException.StateChanged(currentStatus)` (`common.state_changed`). One `IExceptionHandler` in `Common/Errors/` turns it into ProblemDetails with the status stored on the error code. Handlers contain no `try`/`catch` for expected failures. Pure functions in `<Module>Rules.cs` return values (for example a result record with a reason) and the caller decides whether to throw. |
 | API-16 | Every code is `<prefix>.<reason>`, both parts snake_case. The prefix is `common` for the platform codes in `Common/Errors/CommonErrors.cs`; the module's name in lower case (§2.2) for the codes in that module's `<Module>Errors.cs`; and, for the access checks in `Common/Auth/AccessErrors.cs`, the module whose record is concerned. An `ErrorCode` carries its HTTP status: it is a `public static readonly ErrorCode` field created with `ErrorCode.Create(code, status, title)` or the shorthands `ErrorCode.Conflict(code, title)` (409) and `ErrorCode.Rule(code, title)` (422). No handler chooses a status; it is fixed beside the code. 401 is used only by sign-in and session validation (`04-security.md` SEC-03, SEC-10), 400 only by the codes the catalogue gives it, and 500 only by `common.internal_error`. A rule that is checked when a request is filed and checked again when it is decided has two fields with one code, 422 for the first and 409 for the re-check (the catalogue marks them); no other code has two statuses. An architecture test fails when a code's prefix does not match the file that declares it, when one code is declared twice with the same status, or when a status is outside 400, 401, 403, 404, 409, 413, 415, 422, 429, 500 and 503. |
-| API-17 | The catalogue above is complete, and every code in it is declared in the file it names. A code is added by the integrator (WP-101), in the same change as its field and its row here; a chapter that needs a new refusal cites a catalogue code or asks for one. Every ProblemDetails response carries a `code`: the platform fills it from the status for responses the framework produces (an empty 404 becomes `common.not_found`, an empty 401 `common.unauthenticated`, an empty 403 `common.forbidden`), through `AddProblemDetails` customization and status-code pages. The contract documents every failure status an operation can answer as a problem-details body, including the platform ones (400, 401, 403, 413, 415, 429, 500, which `Common/OpenApi/ProblemResponses.cs` adds from the endpoint's shape), and a handler declares with `.ProducesProblem(...)` each status it raises by throwing. |
+| API-17 | The catalogue above is complete, and every code in it is declared in the file it names. A code is added in the same change as its field and its row here; a chapter that needs a new refusal cites a catalogue code or asks for one. Every ProblemDetails response carries a `code`: the platform fills it from the status for responses the framework produces (an empty 404 becomes `common.not_found`, an empty 401 `common.unauthenticated`, an empty 403 `common.forbidden`), through `AddProblemDetails` customization and status-code pages. The contract documents every failure status an operation can answer as a problem-details body, including the platform ones (400, 401, 403, 413, 415, 429, 500, which `Common/OpenApi/ProblemResponses.cs` adds from the endpoint's shape), and a handler declares with `.ProducesProblem(...)` each status it raises by throwing. |
 | API-18 | Database errors are translated in one place: a unique-index violation becomes 409 `common.conflict`, with `field` taken from the EF Core model: the index whose database name is the violated constraint, its last property in camelCase (`NormalizedEmail` gives `email`); a filtered index on a state (`_open`, `_waiting`, `_active`, `_single`, `_upload`) gives no `field`; a foreign-key violation on delete becomes 409 `common.in_use` with an empty `references`; a concurrency failure (API-30) becomes 409 `common.state_changed` with `currentStatus` read back from the database. These are backstops: a handler checks the expected cases first and throws with the details the person needs (for example `DomainException.InUse` with the counts of `02-rules/cross-cutting.md` X-32). |
 | API-19 | A 500 response never contains an exception message, a stack trace, SQL or a configuration value. The exception is logged with the trace id, which is also returned, so a report from a person can be matched to the log line. |
 | API-20 | Validation error keys are camelCase JSON paths that match the generated TypeScript request types, so the web app can place each message on its form field without translation. An integration test posts an invalid nested request and asserts the keys. |
 
 ### 3.6 Organization isolation: how it is wired
 
-`04-security.md` specifies isolation between organizations and the tests that guard it. This section says where each piece lives and how the pieces connect, so the platform package can build them and every module can rely on them.
+`04-security.md` specifies isolation between organizations and the tests that guard it. This section says where each piece lives and how the pieces connect, so that every module can rely on them.
 
 1. **The session carries the organization.** At sign-in, the session cookie receives the user's organization id as a claim (`04-security.md` names the claim).
 2. **`TenantContext`** (`Common/Tenancy/TenantContext.cs`) is a scoped service with a read-only `Guid? OrganizationId`. For a signed-in request it is filled by session validation (`04-security.md` SEC-10), in the cookie handler's validation event, before any endpoint code runs; there is no middleware of its own. An unauthenticated request leaves it empty.
@@ -379,7 +378,7 @@ A validation failure adds `errors`, an object whose keys are camelCase JSON path
 | ID | Requirement |
 |---|---|
 | API-21 | No route, query-string parameter or request record carries an organization id. Handlers never read the organization from anywhere except `TenantContext` (and normally never read it at all, because the filter and the interceptor apply it). |
-| API-22 | Session validation's tenant step, `TenantContext`, the query filter convention, the save interceptor, `RequireAsync` and `RequireReferenceAsync` are written once in `Common/` by the platform package and are not re-implemented or bypassed in a module. A module that believes it needs a bypass stops and asks. |
+| API-22 | Session validation's tenant step, `TenantContext`, the query filter convention, the save interceptor, `RequireAsync` and `RequireReferenceAsync` are written once in `Common/` and are not re-implemented or bypassed in a module. A module that believes it needs a bypass stops and asks. |
 
 ### 3.7 Authorization: how it is wired
 
@@ -403,8 +402,8 @@ The data model itself (every table, column and constraint) is in [`03-data-model
 | API-29 | Audit columns (`created_at`, `created_by`, `updated_at`, `updated_by`), on the tables `03-data-model.md` gives them, are properties of an `IAudited` interface and are set by `AuditInterceptor` from `TimeProvider` and `CurrentUser`. Handlers never set them. `IAudited` declares the four properties read-only; `AuditInterceptor` sets them through the change tracker (`entry.Property(…).CurrentValue`), so entities keep private setters (API-11). Actor columns have no foreign key, so that history survives the removal of a never-activated person. |
 | API-30 | Every decision is a conditional update on the expected status (`02-rules/cross-cutting.md` X-43), with no row-version column (`03-data-model.md` DM-26). For every entity that implements `IHasStatus` (it has a `Status` property), a convention in `ModelConventions` marks `Status` as a concurrency token, so EF Core writes `UPDATE … WHERE id = @id AND status = @loadedStatus`. Of two simultaneous decisions on one record, the second changes no row, its save fails, and the request answers 409 `common.state_changed` with the current status (API-18). No handler writes the condition itself, and no bulk update is used (`04-security.md` ISO-10). The other columns stay last-write-wins (X-44). |
 | API-31 | Reads that return data project straight into response records with `Select` and use `AsNoTracking`; they do not load entities to map them in memory. Writes load the tracked entity, call its method, and save. |
-| API-32 | There is one migration, `Initial`, in `Common/Persistence/Migrations/`, created by the schema work package from the complete model. Until the first tagged release, only the integrator changes the schema, by regenerating `Initial` (delete it and the model snapshot, run `dotnet ef migrations add Initial`). From the first tagged release on, a schema change is a new migration created by the integrator only; `Initial` is never edited again. Module packages never create, edit or delete a migration. |
-| API-33 | The full check (`pnpm verify`, `06-tooling.md`) runs EF Core's pending-model-changes check, so a change to an entity's mapped shape that did not come with a regenerated migration fails before it can be merged. This makes ARCH-23 mechanical. |
+| API-32 | Migrations live in `Common/Persistence/Migrations/`. The first, `Initial`, creates the whole schema of `03-data-model.md` and is frozen: it is never edited or regenerated. A schema change is an additional migration (`dotnet ef migrations add <Name>`), committed with the entity change that needs it; a migration that is already in `main` is never edited. |
+| API-33 | The full check (`pnpm verify`, `06-tooling.md`) runs EF Core's pending-model-changes check, so a change to an entity's mapped shape that did not come with its migration fails before it can be merged. |
 | API-34 | Raw SQL is not used in modules. The API's hand-written SQL is in two files: `Common/Persistence/RowLocks.cs` (the row locks and the employee-number counter of `03-data-model.md` DM-151 to DM-153, DM-157 and DM-161, and the candidate row for "Hire" (`02-rules/hiring.md` HIRE-44), parameterized, each statement filtered on the entered organization, `04-security.md` ISO-15; and first-run setup's advisory lock with a fixed key, SEC-33) and `Common/Persistence/MigrateCommand.cs` (the privilege statement of `08-self-hosting.md` HOST-47). Everything else, collations included, is declared in the model and reaches the database through the generated migration. |
 | API-35 | Text search on lists goes through one query extension, `query.WhereSearch(q, x => x.Name, …)` in `Common/Persistence/`, which does nothing for an empty `q` and otherwise matches any of the given columns with `EF.Functions.ILike` and a pattern built by `SearchPattern.Contains(q)`. The pattern escapes `%`, `_` and `\` in the person's input, so that a search for `50%` finds "50%" and not everything. Because PostgreSQL does not apply `ILIKE` to a non-deterministic collation, the extension compares each column under the default collation (`EF.Functions.Collate(column, "default")`), so it also works on the case-insensitive name columns of `03-data-model.md` DM-25. |
 
@@ -427,7 +426,7 @@ The data model itself (every table, column and constraint) is in [`03-data-model
 
 | ID | Requirement |
 |---|---|
-| API-41 | Each module that has data in the demo story implements `IDemoSeed` in `Features/<Module>/<Module>DemoSeed.cs`. `Order` decides the sequence (structure before people, people before their records); the Demo module documents the order values in `Features/Demo/DemoSeedOrder.cs`, and `IOrganizationFactory` runs the seeds in that order in its one transaction (the `Demo` profile, §3.4). A seed reads what earlier seeds created through `DemoSeedContext` (for example the three demo people and the departments by key) and computes every date from `context.Today`. The story, counts and names are in [`09-demo.md`](09-demo.md); the module package writes its seed to match it. |
+| API-41 | Each module that has data in the demo story implements `IDemoSeed` in `Features/<Module>/<Module>DemoSeed.cs`. `Order` decides the sequence (structure before people, people before their records); the Demo module documents the order values in `Features/Demo/DemoSeedOrder.cs`, and `IOrganizationFactory` runs the seeds in that order in its one transaction (the `Demo` profile, §3.4). A seed reads what earlier seeds created through `DemoSeedContext` (for example the three demo people and the departments by key) and computes every date from `context.Today`. The story, counts and names are in [`09-demo.md`](09-demo.md); each module's seed matches it. |
 
 ### 3.12 Validation of requests
 
@@ -455,7 +454,7 @@ The data model itself (every table, column and constraint) is in [`03-data-model
 
 ### 3.15 Start-up order of the pipeline
 
-For reference by the platform package; the details of each step are owned by the chapter in brackets.
+For reference; the details of each step are owned by the chapter in brackets.
 
 1. The client address (`04-security.md` SEC-61, `08-self-hosting.md` HOST-96): forwarded-headers handling runs only when a client-address header is configured, and reads only that header.
 2. The exception handler and status-code pages (§3.5).
@@ -467,7 +466,7 @@ For reference by the platform package; the details of each step are owned by the
 
 ## 4. Worked example: the Departments slice on the API
 
-This is the reference slice. It is built first, by its own work package, and every module copies its shape: the file names, the order of members in a file, the way a policy, an error and a test are written. The rules it implements are in [`02-rules/organization.md`](02-rules/organization.md); the columns are in [`03-data-model.md`](03-data-model.md). If a detail below differs from those chapters, those chapters win for the rule or the column, and this example still decides the shape of the code.
+This is the reference slice. Every module copies its shape: the file names, the order of members in a file, the way a policy, an error and a test are written. The rules it implements are in [`02-rules/organization.md`](02-rules/organization.md); the columns are in [`03-data-model.md`](03-data-model.md). If a detail below differs from those chapters, those chapters win for the rule or the column, and this example still decides the shape of the code.
 
 Behaviour shown by the example:
 
@@ -692,7 +691,7 @@ public static class DeleteDepartment
 
 The `Employee`, `Candidate`, `JobOffer`, `LeavePolicy` and `Announcement` types are other modules' entities, read through the context, which API-07 allows. The list of records that make a department "in use" is the one in `02-rules/organization.md` ORG-23 (people in any state, candidates and job offers that name it, leave-policy and announcement audiences); `EntityReferences.Of` (`Common/Errors/`) keeps the kinds with a non-zero count. The foreign keys from employees, candidates and job offers with `NoAction` are the backstop (API-18); audiences are arrays without foreign keys (`03-data-model.md` DM-23), so for them the handler's count is the only guard.
 
-**Errors** (`OrganizationErrors.cs`). The Departments slice raises only `common` codes, but it creates the module's errors file with the Organization codes of the catalogue (§3.5), so that the file's shape is fixed before the Organization package uses them.
+**Errors** (`OrganizationErrors.cs`). The Departments slice raises only `common` codes, but it creates the module's errors file with the Organization codes of the catalogue (§3.5), so that the module has one errors file for all its codes.
 
 ```csharp
 namespace Tenure.Api.Features.Organization;
@@ -710,7 +709,7 @@ public static class OrganizationErrors
 }
 ```
 
-**Route group** (`OrganizationEndpoints.cs`). The only place the module's routes are composed. The module's other groups (companies, the About page, the org chart, settings) are added here by the Organization package.
+**Route group** (`OrganizationEndpoints.cs`). The only place the module's routes are composed. The module's other groups (companies, the About page, the org chart, settings) are added here too.
 
 ```csharp
 namespace Tenure.Api.Features.Organization;
@@ -799,7 +798,7 @@ The API is the source of truth for the contract. Its build writes an OpenAPI 3.1
 | API-53 | Routes are `/api/v1/<plural-kebab-noun>[/{id}][/<sub-resource-or-verb>]`. Ids in routes are constrained (`{id:guid}`). Routes are flat: `/api/v1/leave-requests/{id}`, not `/api/v1/leave/requests/{id}`. A state transition is a `POST` to a verb sub-path, one per transition (`POST /api/v1/leave-requests/{id}/approve`, `…/reject`, `…/cancel`), never a generic "status" field update. A child collection that only exists inside its parent is a sub-resource (`/api/v1/announcements/{id}/comments`). No route contains `get`, `all`, `list` or an organization id. |
 | API-54 | Methods and success statuses: `GET` reads (200); `POST` to a collection creates (201 with a `Location` header and the created resource); `PUT` replaces the editable fields of a resource (200 with the resource); `DELETE` deletes (204); `POST` to a verb sub-path performs a transition (200 with the changed resource, or 204 when there is nothing useful to return). `PATCH` is not used. Every write is idempotent where its meaning allows (a repeated `DELETE` of a removed id is 404, a repeated transition is 409). |
 | API-55 | Data about the signed-in person is under `/api/v1/me/…` (`/api/v1/me/leave-requests`, `/api/v1/me/payslip-preview`). These routes never take an employee id: "me" is the session. Records of the caller's direct reports are under `/api/v1/team/<noun>` (policy `HasDirectReports`), served by the module that owns them; everyone's records are under the plain collection (policy `Admin`, or `Compensation` for pay). A single record (`GET /api/v1/<noun>/{id}`) is readable as `04-security.md` AUTHZ-18 says. |
-| API-56 | Each module owns the route prefixes in the table below, and only those. A module never maps a route under another module's prefix. A new prefix is added to this table by the integrator. |
+| API-56 | Each module owns the route prefixes in the table below, and only those. A module never maps a route under another module's prefix. A new prefix is added to this table in the same change as its first route. |
 
 | Module | Route prefixes (all under `/api/v1/`) |
 |---|---|
@@ -823,7 +822,7 @@ The API is the source of truth for the contract. Its build writes an OpenAPI 3.1
 | Dashboard | `dashboard`, `team/overview`, `team/waiting`, `me/home` |
 | Demo | `demo` (including `demo/switch`, `demo/start-over`, `demo/samples`) |
 
-The endpoints that other chapters name exactly, and every anonymous endpoint, are fixed by §5.8 (API-77). The other endpoints inside each prefix follow from the module's rules chapter and the permission matrix in `04-security.md`; the module package designs them with the conventions of this chapter.
+The endpoints that other chapters name exactly, and every anonymous endpoint, are fixed by §5.8 (API-77). The other endpoints inside each prefix follow from the module's rules chapter and the permission matrix in `04-security.md`; they follow the conventions of this chapter.
 
 ### 5.3 Lists: paging, sorting, search and filters
 
@@ -858,7 +857,7 @@ The endpoints that other chapters name exactly, and every anonymous endpoint, ar
 
 The client is generated by **Orval** with its TanStack Query output and its fetch HTTP client. Orval reads `contracts/openapi.json` and needs no TypeScript compiler API, which is why it was chosen for TypeScript 7 (`06-tooling.md`).
 
-`apps/web/orval.config.ts`, in outline (the work package that lands the foundation confirms each option name against the pinned Orval version and records the final file):
+`apps/web/orval.config.ts`, as committed:
 
 ```ts
 import { defineConfig } from "orval";
@@ -876,7 +875,13 @@ export default defineConfig({
       override: {
         mutator: { path: "src/lib/api/fetcher.ts", name: "apiFetch" },
         fetch: { includeHttpResponseReturnType: false }, // functions resolve to the body
-        query: { useQuery: true, signal: true },
+        // Left unset, `useQuery` and `useMutation` give each GET a query hook and each other
+        // method a mutation hook (WEB-17); `useQuery: true` would turn every method into a query.
+        query: { signal: true },
+        // A POST that changes nothing (04-security.md SEC-87) keeps a query hook.
+        operations: {
+          PreviewInvitation: { query: { useQuery: true, useMutation: false } },
+        },
       },
     },
   },
@@ -913,7 +918,7 @@ What it produces for each operation, using the Departments tag as the example (`
 | API-75 | `GET /api/v1/session` (Identity, anyone signed in; 401 otherwise) returns what the web app needs to render the shell and guard its areas: `user` (`id`, `employeeId`, `displayName`, `email`, `pictureUrl`), `organization` (`name`, `logoUrl`, `timeZone`, `currency`, `isDemo`, `demoEndsAt`, `demoPerson`), and `capabilities` (`isAdmin`, `isManager`, `hasCompensationPermission`, `hasFeedbackRequests`). `demoPerson` is `"hrAdmin"`, `"teamLead"` or `"contributor"` in a demo organization and `null` otherwise; `demoEndsAt` is `null` outside a demo. `isManager` is true when the person has at least one direct report today; `hasFeedbackRequests` is true when the person is the feedback provider of at least one candidate task not yet Passed or Failed (`02-rules/dashboard-and-activity.md` DASH-25). The demo bar's own data (the three people, the changes left) comes from `GET /api/v1/demo` (`09-demo.md` DEMO-33). The web app reads these facts only from here. `POST /api/v1/session` signs in and answers 204 with the session cookie and no body; the client then reads `GET /api/v1/session`. `DELETE /api/v1/session` signs out and answers 204. Their behaviour is in `04-security.md`. |
 | API-76 | `GET /api/v1/instance` (Setup, anonymous) returns `{ "setupRequired": bool, "demoEnabled": bool, "demoLifetimeHours": int }` (`08-self-hosting.md` HOST-50). The web app uses it to decide what `/` shows, whether `/setup` exists (WEB-10, WEB-11) and what the landing page says about the demo's lifetime. It returns nothing else, because it is public. |
 | API-77 | The endpoints below are fixed by name, because other chapters or the web platform depend on them. Each is in its module's prefix (API-56); "anonymous" endpoints are exactly the anonymous list of `04-security.md` AUTHZ-02, and the endpoint test checks that list. |
-| API-78 | A change to the table of API-77 is made here first, by the integrator, and then in the chapter that defines the endpoint's behaviour. |
+| API-78 | A change to the table of API-77 is made here first, and then in the chapter that defines the endpoint's behaviour. |
 
 | Method and path | Module | Who may call | Success | Behaviour |
 |---|---|---|---|---|
@@ -988,112 +993,112 @@ src/app/
 |---|---|
 | WEB-01 | The route groups are exactly `(landing)` (the page at `/` alone, which has no shared layout), `(marketing)` (the demo pages), `(auth)` and `(app)`, plus `(dev)`, which holds only the component gallery of `10-interface.md` and calls `notFound()` when built for production. Inside `(app)`, Me pages are top-level folders, My team pages are under `team/` and Organization pages under `admin/`. A page's folder decides its area and its guard; no page checks access in its own code. |
 | WEB-02 | `(app)/layout.tsx` calls `getSession()` (WEB-21); with no session it redirects to `/sign-in?next=<path>`. `team/layout.tsx` calls `notFound()` unless `capabilities.isManager`; `admin/layout.tsx` calls `notFound()` unless `capabilities.isAdmin`; `admin/compensation/layout.tsx` calls `notFound()` unless `capabilities.hasCompensationPermission`. A person who opens an area they cannot use sees "page not found", which reveals nothing. These guards are for navigation only: the API enforces every rule again on every request. |
-| WEB-03 | A `page.tsx` is thin: it exports `metadata` (the page title) and renders one component from its module's `features/` folder. It contains no data fetching, no state and no business markup. Layouts other than the ones listed in this section are not added without the integrator. |
+| WEB-03 | A `page.tsx` is thin: it exports `metadata` (the page title) and renders one component from its module's `features/` folder. It contains no data fetching, no state and no business markup. Layouts other than the ones listed in this section are not added. |
 | WEB-04 | A record that people reach from a notification or a link has one canonical page, the same for everyone allowed to see it: `/leave/requests/[id]` is opened by the requester, their manager and an Admin alike. The page sits in the Me area because anyone signed in may open the URL; the API answers 403 to a person of the organization who may not see it, and the page shows the shared "no access" state (WEB-41); a record of another organization answers 404. |
 | WEB-05 | After sign-in, and when a signed-in person opens `/sign-in` or `/forgot-password`, the person is sent to their home: `/admin/dashboard` for an Admin, `/home` for everyone else (`homeFor(session)` in `lib/routes.ts`, `01-product.md` PROD-37). `/` depends on the demo (WEB-10): with the demo enabled it is the landing page for everyone, with a "Continue current demo" action to their home for a person in a live demo; with the demo disabled it redirects a signed-in person to their home and anyone else to `/sign-in` (or to `/setup` while setup is open). A `next` parameter is honoured only when it is a path inside the application (it starts with a single `/`), so it can never send the person to another site. `/activate` and `/reset-password` render for anyone holding a link, signed in or not (WEB-07). |
 
 ### 6.2 The route table
 
-Every page of the product. "Who may open" uses the access words of the specification; it is enforced by the area guards of WEB-02 for navigation and by the API for data. "Package" is the work package of [`11-work-packages.md`](11-work-packages.md) that owns the page's folder.
+Every page of the product. "Who may open" uses the access words of the specification; it is enforced by the area guards of WEB-02 for navigation and by the API for data.
 
 **Public and sign-in pages**
 
-| Path | Page | Area | Who may open | Package |
-|---|---|---|---|---|
-| `/` | Landing page for everyone when the demo is enabled ("Start new demo" and "Continue current demo" inside a live demo); otherwise a redirect (WEB-05, WEB-10) | public | anyone | WP-21 |
-| `/demo` | Demo provisioning, the "ready" screen with the three demo people, and the busy and capacity states (`09-demo.md`) | public | anyone; only when the demo is enabled, else not found | WP-21 |
-| `/demo/ended` | "This demo has ended", with "Start new demo" (`09-demo.md` DEMO-27) | public | anyone; only when the demo is enabled, else not found | WP-21 |
-| `/sign-in` | Sign in with email and password | public | anyone not signed in | WP-02 |
-| `/forgot-password` | Ask for a reset link | public | anyone not signed in | WP-02 |
-| `/reset-password#token=…` | Choose a new password from a reset link | public | anyone holding a valid link | WP-02 |
-| `/activate#token=…` | Greets the person by name with the organization's name (`POST /api/v1/invitations/preview`, D70), then the password form that activates the account | public | anyone holding a valid link | WP-02 |
-| `/setup` | First-run setup (`08-self-hosting.md`) | public | anyone with the setup code; exists only while setup is open (HOST-51), else not found | WP-02 |
+| Path | Page | Area | Who may open |
+|---|---|---|---|
+| `/` | Landing page for everyone when the demo is enabled ("Start new demo" and "Continue current demo" inside a live demo); otherwise a redirect (WEB-05, WEB-10) | public | anyone |
+| `/demo` | Demo provisioning, the "ready" screen with the three demo people, and the busy and capacity states (`09-demo.md`) | public | anyone; only when the demo is enabled, else not found |
+| `/demo/ended` | "This demo has ended", with "Start new demo" (`09-demo.md` DEMO-27) | public | anyone; only when the demo is enabled, else not found |
+| `/sign-in` | Sign in with email and password | public | anyone not signed in |
+| `/forgot-password` | Ask for a reset link | public | anyone not signed in |
+| `/reset-password#token=…` | Choose a new password from a reset link | public | anyone holding a valid link |
+| `/activate#token=…` | Greets the person by name with the organization's name (`POST /api/v1/invitations/preview`, D70), then the password form that activates the account | public | anyone holding a valid link |
+| `/setup` | First-run setup (`08-self-hosting.md`) | public | anyone with the setup code; exists only while setup is open (HOST-51), else not found |
 
 **Me** (anyone signed in)
 
-| Path | Page | Who may open | Package |
-|---|---|---|---|
-| `/home` | Employee home: today's check-in, balances, own requests, latest announcements | anyone signed in | WP-20 |
-| `/attendance` | My attendance: check in and out, my days, monthly summary, my correction requests | anyone signed in | WP-12 |
-| `/attendance/corrections/[id]` | One attendance correction (canonical) | self, manager of the person, Admin | WP-12 |
-| `/leave` | My leave: balances and requests, request leave | anyone signed in | WP-13 |
-| `/leave/requests/[id]` | One leave request (canonical) | self, manager of the person, Admin | WP-13 |
-| `/expenses` | My expense requests | anyone signed in | WP-15 |
-| `/expenses/new` | Submit an expense request (full form page) | anyone signed in | WP-15 |
-| `/expenses/[id]` | One expense request (canonical) | self, manager of the person, Admin | WP-15 |
-| `/pay` | My pay structure and this month's payslip preview | anyone signed in (own pay only) | WP-14 |
-| `/loans` | My loans, request one | anyone signed in | WP-14 |
-| `/loans/[id]` | One loan (canonical) | self, Admin | WP-14 |
-| `/assets` | Assets I hold | anyone signed in | WP-16 |
-| `/documents` | My documents and the organization's documents | anyone signed in | WP-16 |
-| `/documents/[id]` | One of my documents (canonical) | self, Admin | WP-16 |
-| `/exit` | My resignation: file, follow, withdraw | anyone signed in | WP-17 |
-| `/feedback-requests` | Candidate tasks assigned to me as feedback provider, with the feedback I record on each (`02-rules/hiring.md`) | anyone signed in; in the navigation only for a feedback provider (`01-product.md`) | WP-17 |
-| `/people` | Directory | anyone signed in | WP-11 |
-| `/people/[id]` | Profile: the directory card for everyone; private details for self and Admins; Admin actions (edit, invite, end employment, suspend access, comments) | anyone signed in (the API decides which sections) | WP-11 |
-| `/org-chart` | Organization chart | anyone signed in | WP-10 |
-| `/about` | About the organization: mission, values, milestones, board; Admins edit in place | anyone signed in | WP-10 |
-| `/announcements` | Announcement feed; Admins post | anyone signed in | WP-18 |
-| `/announcements/[id]` | One announcement with its comments (canonical) | anyone signed in who is in its audience | WP-18 |
-| `/praise` | Praise wall, give praise | anyone signed in | WP-18 |
-| `/notifications` | All my notifications | anyone signed in | WP-18 |
-| `/settings` | Account settings: theme and change password; in a demo organization the password section shows "Not available in the demo" (`04-security.md` SEC-40) | anyone signed in | WP-02 |
+| Path | Page | Who may open |
+|---|---|---|
+| `/home` | Employee home: today's check-in, balances, own requests, latest announcements | anyone signed in |
+| `/attendance` | My attendance: check in and out, my days, monthly summary, my correction requests | anyone signed in |
+| `/attendance/corrections/[id]` | One attendance correction (canonical) | self, manager of the person, Admin |
+| `/leave` | My leave: balances and requests, request leave | anyone signed in |
+| `/leave/requests/[id]` | One leave request (canonical) | self, manager of the person, Admin |
+| `/expenses` | My expense requests | anyone signed in |
+| `/expenses/new` | Submit an expense request (full form page) | anyone signed in |
+| `/expenses/[id]` | One expense request (canonical) | self, manager of the person, Admin |
+| `/pay` | My pay structure and this month's payslip preview | anyone signed in (own pay only) |
+| `/loans` | My loans, request one | anyone signed in |
+| `/loans/[id]` | One loan (canonical) | self, Admin |
+| `/assets` | Assets I hold | anyone signed in |
+| `/documents` | My documents and the organization's documents | anyone signed in |
+| `/documents/[id]` | One of my documents (canonical) | self, Admin |
+| `/exit` | My resignation: file, follow, withdraw | anyone signed in |
+| `/feedback-requests` | Candidate tasks assigned to me as feedback provider, with the feedback I record on each (`02-rules/hiring.md`) | anyone signed in; in the navigation only for a feedback provider (`01-product.md`) |
+| `/people` | Directory | anyone signed in |
+| `/people/[id]` | Profile: the directory card for everyone; private details for self and Admins; Admin actions (edit, invite, end employment, suspend access, comments) | anyone signed in (the API decides which sections) |
+| `/org-chart` | Organization chart | anyone signed in |
+| `/about` | About the organization: mission, values, milestones, board; Admins edit in place | anyone signed in |
+| `/announcements` | Announcement feed; Admins post | anyone signed in |
+| `/announcements/[id]` | One announcement with its comments (canonical) | anyone signed in who is in its audience |
+| `/praise` | Praise wall, give praise | anyone signed in |
+| `/notifications` | All my notifications | anyone signed in |
+| `/settings` | Account settings: theme and change password; in a demo organization the password section shows "Not available in the demo" (`04-security.md` SEC-40) | anyone signed in |
 
 **My team** (a person with at least one direct report)
 
-| Path | Page | Who may open | Package |
-|---|---|---|---|
-| `/team` | Overview: my direct reports, who is away today, pending count | manager | WP-20 |
-| `/team/approvals` | Leave requests, attendance corrections and expense requests of my direct reports waiting for me | manager | WP-20 |
-| `/team/calendar` | Team leave calendar | manager | WP-20 |
-| `/team/attendance` | Attendance days of my direct reports, read-only | manager | WP-12 |
+| Path | Page | Who may open |
+|---|---|---|
+| `/team` | Overview: my direct reports, who is away today, pending count | manager |
+| `/team/approvals` | Leave requests, attendance corrections and expense requests of my direct reports waiting for me | manager |
+| `/team/calendar` | Team leave calendar | manager |
+| `/team/attendance` | Attendance days of my direct reports, read-only | manager |
 
 **Organization** (Admin)
 
-| Path | Page | Who may open | Package |
-|---|---|---|---|
-| `/admin/dashboard` | Admin dashboard, including the sign-in activity card | Admin | WP-20 |
-| `/admin/employees` | Everyone in the organization in every state, invitations, export | Admin | WP-11 |
-| `/admin/employees/new` | Add an employee | Admin | WP-11 |
-| `/admin/employees/import` | Employee import: upload, preview, confirm | Admin | WP-11 |
-| `/admin/companies` | Companies | Admin | WP-10 |
-| `/admin/companies/new` | Add a company (full form page) | Admin | WP-10 |
-| `/admin/companies/[id]` | One company with its comments | Admin | WP-10 |
-| `/admin/companies/[id]/edit` | Edit a company (full form page) | Admin | WP-10 |
-| `/admin/departments` | Departments (the reference slice) | Admin | WP-04, then WP-10 |
-| `/admin/settings` | Organization settings | Admin | WP-10 |
-| `/admin/attendance` | Everyone's attendance; admin edits | Admin | WP-12 |
-| `/admin/attendance/corrections` | All attendance corrections | Admin | WP-12 |
-| `/admin/shifts` | Shifts and assignments | Admin | WP-12 |
-| `/admin/shifts/new` | Add a shift (full form page) | Admin | WP-12 |
-| `/admin/shifts/[id]/edit` | Edit a shift (full form page) | Admin | WP-12 |
-| `/admin/holidays` | Holiday sets | Admin | WP-12 |
-| `/admin/leave` | All leave requests | Admin | WP-13 |
-| `/admin/leave/policies` | Leave policies | Admin | WP-13 |
-| `/admin/leave/policies/new` | Add a leave policy (full form page) | Admin | WP-13 |
-| `/admin/leave/policies/[id]/edit` | Edit a leave policy (full form page) | Admin | WP-13 |
-| `/admin/leave/balances` | Balances and manual adjustments | Admin | WP-13 |
-| `/admin/compensation` | Everyone's pay structure | compensation permission | WP-14 |
-| `/admin/compensation/components` | Salary components | compensation permission | WP-14 |
-| `/admin/loans` | All loans and loan types | Admin | WP-14 |
-| `/admin/expenses` | All expense requests; mark paid | Admin | WP-15 |
-| `/admin/expenses/categories` | Expense categories and their fields | Admin | WP-15 |
-| `/admin/expenses/summary` | Expense summary | Admin | WP-15 |
-| `/admin/assets` | Assets | Admin | WP-16 |
-| `/admin/assets/[id]` | One asset with its history | Admin | WP-16 |
-| `/admin/assets/categories` | Asset categories and types | Admin | WP-16 |
-| `/admin/documents` | Employee documents: verification and the expiring list | Admin | WP-16 |
-| `/admin/documents/types` | Document folders and types | Admin | WP-16 |
-| `/admin/documents/organization` | Organization documents and folders | Admin | WP-16 |
-| `/admin/hiring` | Candidates | Admin | WP-17 |
-| `/admin/hiring/[id]` | One candidate: tasks, offers, "Hire" | Admin | WP-17 |
-| `/admin/exits` | Exits, with status tabs | Admin | WP-17 |
-| `/admin/exits/[id]` | One exit | Admin | WP-17 |
-| `/admin/activity` | Audit trail | Admin | WP-18 |
+| Path | Page | Who may open |
+|---|---|---|
+| `/admin/dashboard` | Admin dashboard, including the sign-in activity card | Admin |
+| `/admin/employees` | Everyone in the organization in every state, invitations, export | Admin |
+| `/admin/employees/new` | Add an employee | Admin |
+| `/admin/employees/import` | Employee import: upload, preview, confirm | Admin |
+| `/admin/companies` | Companies | Admin |
+| `/admin/companies/new` | Add a company (full form page) | Admin |
+| `/admin/companies/[id]` | One company with its comments | Admin |
+| `/admin/companies/[id]/edit` | Edit a company (full form page) | Admin |
+| `/admin/departments` | Departments (the reference slice) | Admin |
+| `/admin/settings` | Organization settings | Admin |
+| `/admin/attendance` | Everyone's attendance; admin edits | Admin |
+| `/admin/attendance/corrections` | All attendance corrections | Admin |
+| `/admin/shifts` | Shifts and assignments | Admin |
+| `/admin/shifts/new` | Add a shift (full form page) | Admin |
+| `/admin/shifts/[id]/edit` | Edit a shift (full form page) | Admin |
+| `/admin/holidays` | Holiday sets | Admin |
+| `/admin/leave` | All leave requests | Admin |
+| `/admin/leave/policies` | Leave policies | Admin |
+| `/admin/leave/policies/new` | Add a leave policy (full form page) | Admin |
+| `/admin/leave/policies/[id]/edit` | Edit a leave policy (full form page) | Admin |
+| `/admin/leave/balances` | Balances and manual adjustments | Admin |
+| `/admin/compensation` | Everyone's pay structure | compensation permission |
+| `/admin/compensation/components` | Salary components | compensation permission |
+| `/admin/loans` | All loans and loan types | Admin |
+| `/admin/expenses` | All expense requests; mark paid | Admin |
+| `/admin/expenses/categories` | Expense categories and their fields | Admin |
+| `/admin/expenses/summary` | Expense summary | Admin |
+| `/admin/assets` | Assets | Admin |
+| `/admin/assets/[id]` | One asset with its history | Admin |
+| `/admin/assets/categories` | Asset categories and types | Admin |
+| `/admin/documents` | Employee documents: verification and the expiring list | Admin |
+| `/admin/documents/types` | Document folders and types | Admin |
+| `/admin/documents/organization` | Organization documents and folders | Admin |
+| `/admin/hiring` | Candidates | Admin |
+| `/admin/hiring/[id]` | One candidate: tasks, offers, "Hire" | Admin |
+| `/admin/exits` | Exits, with status tabs | Admin |
+| `/admin/exits/[id]` | One exit | Admin |
+| `/admin/activity` | Audit trail | Admin |
 
 | ID | Requirement |
 |---|---|
-| WEB-06 | The tables above are the complete page list. A page that is not in them is not built; a needed page is added here and in `lib/routes.ts` by the integrator first. Tabs inside a page (for example status tabs on `/admin/exits`) are URL state (WEB-30), not separate routes. Dialogs and sheets have no route. |
+| WEB-06 | The tables above are the complete page list. A page that is not in them is not built; a needed page is added here and in `lib/routes.ts` first. Tabs inside a page (for example status tabs on `/admin/exits`) are URL state (WEB-30), not separate routes. Dialogs and sheets have no route. |
 | WEB-07 | Tokens in reset and invitation links travel in the URL fragment (`/activate#token=…`, `/reset-password#token=…`, `04-security.md` SEC-22), so they never reach the web server. The page reads the fragment on the client, removes it from the address bar with `history.replaceState`, and sends the token to the API in the request body. When the browser holds a session of a demo organization (`GET /api/v1/session` answers with `organization.isDemo`), the page shows at once that passwords are not set in the demo (SEC-41), with "Back to the demo". Otherwise the form is shown; if the API answers 403 `demo.feature_disabled` (to the invitation preview or to the submit), the page replaces the form with that explanation. Token format, lifetime and single use are in `04-security.md`. |
 | WEB-08 | Printing (for example the payslip preview) uses print styles on the normal page (`10-interface.md`); there are no print routes and no PDF generation. |
 | WEB-09 | The command search, opened from the sidebar footer (`10-interface.md` UI-52, `01-product.md`), searches page names from `lib/routes.ts` and people through the employee list endpoint with `q`. It has no route of its own. |
@@ -1134,7 +1139,7 @@ export { forward as GET, forward as POST, forward as PUT, forward as DELETE };
 |---|---|
 | WEB-13 | The browser reaches the API only through the forwarding route handler of `/api/v1/*` on the web app's own origin (WEB-15). There is therefore no CORS configuration on the API and the session cookie is first-party. The API is not published on a public port (`08-self-hosting.md`). |
 | WEB-14 | The forwarding target is `API_INTERNAL_URL`, defaulting to `http://api:8080`, the API service of `compose.yaml`, read at request time by the route handler of WEB-15 through `src/lib/env.ts`. `next.config.ts` reads no environment variable. |
-| WEB-15 | One catch-all route handler, `src/app/api/v1/[...path]/route.ts`, forwards method, path, query, headers, body and cookies to `API_INTERNAL_URL` read at request time, and returns the API's status, headers (`Set-Cookie` included) and body unchanged. It is the only route under `src/app/api/`. The foundation package proves three things in the built standalone image before feature work relies on it: `Set-Cookie` and `Cookie` pass through unchanged; a multipart upload of the largest allowed size passes through; and a `ProblemDetails` error body arrives intact. The result is recorded in `docs/development.md`. Demo provisioning is a single request (`09-demo.md`), so no response streaming is needed. |
+| WEB-15 | One catch-all route handler, `src/app/api/v1/[...path]/route.ts`, forwards method, path, query, headers, body and cookies to `API_INTERNAL_URL` read at request time, and returns the API's status, headers (`Set-Cookie` included) and body unchanged. It is the only route under `src/app/api/`. It passes `Set-Cookie` and `Cookie` through unchanged, a multipart upload of the largest allowed size byte for byte, and a `ProblemDetails` error body intact; these three were proved against the built standalone server before the modules relied on the handler. Demo provisioning is a single request (`09-demo.md`), so no response streaming is needed. |
 | WEB-16 | `src/proxy.ts` (the request-boundary file of Next.js) matches every page: its `matcher` excludes only `/api/`, `/_next/static`, `/_next/image`, `/health` and the metadata files of `10-interface.md` UI-20 (`/icon.svg`, `/apple-icon.png`, the manifest icons and `/manifest.webmanifest`), so that API requests (and their bodies) never pass through it. For every page it does two things: it sets the per-request CSP nonce of `04-security.md` SEC-63, and, for a page inside `(app)` without the session cookie, it redirects to `/sign-in?next=<path>`. It never calls the API and never decodes the cookie; the redirects that need the session (WEB-05, WEB-10) are made by the pages and layouts. The cookie name comes from one constant in `src/lib/session/cookie.ts`, matching `04-security.md`. |
 
 ### 6.4 The data layer
@@ -1189,13 +1194,13 @@ src/features/<module>/
 
 | ID | Requirement |
 |---|---|
-| WEB-31 | Imports follow the table above, enforced by the boundaries lint rule (`06-tooling.md`). In particular a feature never imports another feature: a component two modules need moves to `components/shared` (through the integrator), and data two modules need comes from the generated client, which every feature may use. `components/shared` is presentational: it receives data through props and never calls the API, so that it stays reusable and testable. |
+| WEB-31 | Imports follow the table above, enforced by the boundaries lint rule (`06-tooling.md`). In particular a feature never imports another feature: a component two modules need moves to `components/shared`, and data two modules need comes from the generated client, which every feature may use. `components/shared` is presentational: it receives data through props and never calls the API, so that it stays reusable and testable. |
 | WEB-32 | There are no barrel files (`index.ts` that re-exports a folder) outside the generated client, and no default exports except where Next.js requires them (`page.tsx`, `layout.tsx`, `error.tsx`, `loading.tsx`, `not-found.tsx`, `global-error.tsx`, `route.ts` handlers export named methods) and in configuration files. Every file stays under 300 lines. |
-| WEB-33 | Some shell slots show module data (the notification bell, the demo bar, the people part of the command search). Their components live in the owning module's folder (`features/notifications/components/notification-bell.tsx`, `features/demo/components/demo-bar.tsx`, `features/people/components/command-search.tsx`) and are placed into the shell by `(app)/layout.tsx`, which may import features. The web platform package creates each as a stub with its final exported name and props; the owning module package replaces the body and keeps the name and props. |
+| WEB-33 | Some shell slots show module data (the notification bell, the demo bar, the people part of the command search). Their components live in the owning module's folder (`features/notifications/components/notification-bell.tsx`, `features/demo/components/demo-bar.tsx`, `features/people/components/command-search.tsx`) and are placed into the shell by `(app)/layout.tsx`, which may import features. Their exported names and props are fixed, so the shell does not change when a module changes its slot. |
 
 ### 6.8 The route and navigation registry
 
-`src/lib/routes.ts` is the single place a path string is written. It is written complete, from the route table of §6.2, by the web platform package.
+`src/lib/routes.ts` is the single place a path string is written. It holds every route of the route table of §6.2.
 
 ```ts
 // src/lib/routes.ts (outline)
@@ -1228,7 +1233,7 @@ export function notificationHref(target: NotificationTarget): Route { /* one cas
 | WEB-34 | Every `href`, `redirect` and `router.push` target in the app comes from `routes`. Typed routes are on in `next.config.ts`, so a path that does not exist fails the type-check. |
 | WEB-35 | The navigation (`navigation`) lists the entries and order that `01-product.md` gives for each area, with icons from `10-interface.md`. The sidebar shows an item when the session meets its `requires`; it never shows an item whose page would answer "not found". |
 | WEB-36 | `notificationHref` maps each notification target kind of `02-rules/notifications.md` (a typed `{ kind, id }` from the API, never a stored URL) to its canonical page. |
-| WEB-37 | A unit test fails when a `page.tsx` under `src/app/(app)` has no entry in `routes`, when an entry in `routes` has no `page.tsx`, or when a navigation item points at a route that is not in `routes`. The web platform package creates a placeholder `page.tsx` for every route of §6.2 so the test is green from the start; each module package replaces its placeholders. |
+| WEB-37 | A unit test fails when a `page.tsx` under `src/app/(app)` has no entry in `routes`, when an entry in `routes` has no `page.tsx`, or when a navigation item points at a route that is not in `routes`. |
 
 ### 6.9 Errors, not found and loading
 
@@ -1236,7 +1241,7 @@ export function notificationHref(target: NotificationTarget): Route { /* one cas
 |---|---|
 | WEB-38 | `(app)/error.tsx` is the error boundary of the application: inside the shell it shows a short message, the trace id when the error is an `ApiError`, a "Try again" action that resets the boundary and a link home. `global-error.tsx` is the last resort for errors in the root layout. Neither shows a stack trace or an exception message. |
 | WEB-39 | `(app)/not-found.tsx` renders "page not found" inside the shell with a link home; it is what the area guards (WEB-02) and canonical record pages (WEB-04) show. The root `not-found.tsx` serves unknown public URLs. |
-| WEB-40 | Every top-level route folder of an area (the folder directly below its guard, such as `admin/companies`) has a one-line `loading.tsx` that re-exports the shared `PageSkeleton`, which shows the content skeleton while the segment loads (the employee home re-exports its own view instead, which draws itself with placeholders, UI-42); its nested folders (`new`, `[id]`, `[id]/edit`) are covered by it and add none. There is no `(app)/loading.tsx`: a boundary above the guards starts streaming before a guard calls `notFound()`, so a refused area would answer `200` instead of `404` (WEB-02, WEB-39). A package that adds a top-level route folder adds its `loading.tsx`. Inside a page, a list or record in its pending state shows the skeleton of `DataTable` or of the record, never a blank area or a spinner over the whole page. |
+| WEB-40 | Every top-level route folder of an area (the folder directly below its guard, such as `admin/companies`) has a one-line `loading.tsx` that re-exports the shared `PageSkeleton`, which shows the content skeleton while the segment loads (the employee home re-exports its own view instead, which draws itself with placeholders, UI-42); its nested folders (`new`, `[id]`, `[id]/edit`) are covered by it and add none. There is no `(app)/loading.tsx`: a boundary above the guards starts streaming before a guard calls `notFound()`, so a refused area would answer `200` instead of `404` (WEB-02, WEB-39). A change that adds a top-level route folder adds its `loading.tsx`. Inside a page, a list or record in its pending state shows the skeleton of `DataTable` or of the record, never a blank area or a spinner over the whole page. |
 | WEB-41 | A failed query is shown in place by the shared error state (message, trace id, retry) rather than thrown to the boundary. On a canonical record page an API 404 calls `notFound()`; a 403 shows the shared "no access" state. A failed mutation outside a form shows `notify.error` with the API's `detail` or `title` and the trace id for a 5xx. Loading, empty, error and success states of every page follow `10-interface.md`. |
 
 ### 6.10 Environment and formatting
@@ -1248,7 +1253,7 @@ export function notificationHref(target: NotificationTarget): Route { /* one cas
 
 ## 7. Worked example: the Departments page on the web
 
-This matches the API example of §4 and is the reference every module page copies. The shared components (`Page`, `PageHeader`, `DataTable`, `FormDialog`, `Field`, `ConfirmDialog`, `notify`) and their variants are fixed by `10-interface.md`; their exact props are recorded by the web platform package, and the calls below show how a feature uses them.
+This matches the API example of §4 and is the reference every module page copies. The shared components (`Page`, `PageHeader`, `DataTable`, `FormDialog`, `Field`, `ConfirmDialog`, `notify`) and their variants are fixed by `10-interface.md`; their exact props are in `apps/web/src/components/`, and the calls below show how a feature uses them.
 
 Files:
 
@@ -1514,7 +1519,7 @@ describe("departmentSchema", () => {
 | Thing | Convention | Example |
 |---|---|---|
 | C# namespaces | file-scoped; follow the folder | `Tenure.Api.Features.Organization.Departments` |
-| C# types | PascalCase; `sealed` unless designed for inheritance; records for requests and responses; one top-level type per file, named like the file, except a module's test data files `AccessMatrix.cs` and `SweepMap.cs`, which hold `<Module>AccessMatrix` and `<Module>SweepMap` (WP-104) | `DepartmentResponse` in `DepartmentResponse.cs` |
+| C# types | PascalCase; `sealed` unless designed for inheritance; records for requests and responses; one top-level type per file, named like the file, except a module's test data files `AccessMatrix.cs` and `SweepMap.cs`, which hold `<Module>AccessMatrix` and `<Module>SweepMap` (D75) | `DepartmentResponse` in `DepartmentResponse.cs` |
 | Use-case class and file | verb plus noun, singular for one record, plural for a list | `CreateDepartment`, `ListDepartments`, `ApproveLeaveRequest` |
 | Use-case members | `Request`, `Response` or `Item` (nested records), `Map`, `Handle` | `ListDepartments.Item` |
 | Shared response record | `<Noun>Response` beside the use cases that share it | `DepartmentResponse` |
@@ -1543,23 +1548,8 @@ describe("departmentSchema", () => {
 |---|---|
 | ARCH-10 | Names follow the table above in both stacks. Domain words come from `GLOSSARY.md`; a concept has one name in code, routes, the interface and the specification. |
 
-## 9. Shared things and change control
-
-Most of the code is owned by one work package at a time ([`11-work-packages.md`](11-work-packages.md)). A few files are used by everyone. This section says who may change them, so parallel work does not collide.
-
-**The integrator** is the role that merges finished work packages into the main branch, one at a time, and that owns the shared files after the foundation has landed. It is a role, not a work package; it may be held by any person or agent the owner chooses.
+## 9. Generated files
 
 | ID | Requirement |
 |---|---|
-| ARCH-20 | A work package edits only the paths it owns (listed in `11-work-packages.md`). It may read anything. |
-| ARCH-21 | After the foundation packages land, these are changed only by the integrator, on a written request from a package: `package.json` files, the lock files (`pnpm-lock.yaml`, `packages.lock.json`), `Directory.Packages.props`, `Directory.Build.props`, `BannedSymbols.txt`, `global.json`, `.node-version`, `Tenure.slnx`, the lint, format, hook and commit-message configuration, `next.config.ts`, `orval.config.ts`, the three `AGENTS.md` files and the three `CLAUDE.md` files, `Program.cs`, everything under `apps/api/src/Tenure.Api/Common/`, the test `Support/` and `Architecture/` folders, `src/lib/`, `src/components/` (except module stubs handed over under WEB-33), `src/app/layout.tsx`, `src/app/(app)/layout.tsx`, the area guard layouts, `globals.css`, and the route and prefix tables of this chapter, its fixed-endpoint table (API-77) and its error catalogue (§3.5). |
-| ARCH-22 | A work package does not add a dependency. It asks the integrator, with one line on why the platform cannot already do it; the integrator adds it with that line in the commit body, or declines. |
-| ARCH-23 | After the schema package lands, the mapped shape of an entity (its properties, keys, indexes, relations and constraints) is changed only by the integrator, together with the regenerated migration (API-32). A module package may add methods and unmapped members to its own entities. The pending-model-changes check makes a shape change without a migration fail (API-33). |
-| ARCH-24 | The generated contract files (`contracts/openapi.json`, `apps/web/src/lib/api/generated/**`) belong to no package. Every package that changes the API regenerates and commits them in the same commit as the change; conflicts are resolved by regenerating, never by hand (API-74). |
-| ARCH-25 | The specification is changed only with the owner's approval. A package that finds a rule missing, unclear or contradictory stops work on that rule and asks, rather than inventing one; it may continue with the rest of its scope. |
-| ARCH-26 | A file created by one package as a stub for another (the placeholder pages of WEB-37, the shell slot components of WEB-33, the Departments files handed from the reference slice to the Organization package) changes owner at the moment stated in `11-work-packages.md`. The receiving package keeps the stub's path, exported name and props. |
-
-## 10. Open points
-
-1. **Exact Orval option names.** The Orval configuration in §5.6 is an outline built from a verified run of the generator under TypeScript 7; option names such as `includeHttpResponseReturnType` and the mutation variable shapes (`{ id, data }`) must be confirmed against the pinned version by the foundation package. Recommendation: the foundation package records the confirmed file and a sample of the generated Departments client in `docs/development.md`, and corrects §5.6 through the integrator if anything differs.
-2. **The landing page's design.** Who sees `/` and where it leads are settled (WEB-05, WEB-10); its present design is `10-interface.md` UI-78 (D84). Recommendation: keep the route and the "Try demo" and "Continue current demo" actions stable when it changes.
+| ARCH-24 | The generated contract files (`contracts/openapi.json`, `apps/web/src/lib/api/generated/**`, and the permission golden file of `07-testing.md` TEST-24) are regenerated with `pnpm gen:api` and committed in the same commit as the API change that caused them; a conflict in them is resolved by regenerating, never by hand (API-74). |
