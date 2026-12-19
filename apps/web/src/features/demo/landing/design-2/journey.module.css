@@ -1,0 +1,191 @@
+/* The journey. On a wide, tall screen the section holds still for three screens of scrolling
+   while the window moves from person to person. Anywhere else, and for a visitor who asked for
+   less motion, the same three stops are a plain list. */
+.journey {
+  margin-block-start: var(--rhythm);
+}
+
+.frame {
+  max-inline-size: calc(var(--measure) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.rail,
+.stage {
+  display: none;
+}
+
+.face {
+  flex: none;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  border-radius: 50%;
+  background-color: hsl(var(--muted));
+}
+
+.who {
+  display: grid;
+  gap: 0.125rem;
+  min-inline-size: 0;
+  text-align: start;
+}
+
+.name {
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.role {
+  color: hsl(var(--muted-foreground));
+  font-size: 0.875rem;
+  line-height: 1.35;
+}
+
+.figure {
+  display: grid;
+  gap: 1rem;
+}
+
+.caption {
+  max-inline-size: 34em;
+  font-size: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+/* The list. */
+.stack {
+  display: grid;
+  gap: clamp(3rem, 8vw, 5rem);
+  margin-block-start: clamp(2.5rem, 6vw, 4rem);
+}
+
+.stop {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+}
+
+@media (width >= 48rem) {
+  .stop {
+    grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+    gap: 2.5rem;
+    align-items: start;
+  }
+
+  .header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .stop .figure {
+    max-inline-size: 54rem;
+  }
+}
+
+/* The held form. */
+@media (width >= 64rem) and (height >= 43rem) and (prefers-reduced-motion: no-preference) {
+  /* The held frame is centred in the screen, so it brings its own space below. */
+  .journey {
+    margin-block-end: calc(var(--rhythm) * -0.45);
+  }
+
+  .track {
+    block-size: 330svh;
+  }
+
+  .pin {
+    position: sticky;
+    inset-block-start: 0;
+    display: grid;
+    align-items: center;
+    block-size: 100svh;
+  }
+
+  .frame {
+    display: grid;
+    grid-template-columns: minmax(16rem, 4fr) minmax(0, 9fr);
+    grid-template-rows: auto 1fr;
+    column-gap: clamp(2.5rem, 5vw, 5rem);
+    align-items: start;
+    inline-size: 100%;
+  }
+
+  .intro {
+    grid-area: 1 / 1;
+  }
+
+  .rail {
+    grid-area: 2 / 1;
+    display: grid;
+    gap: 0.25rem;
+    align-self: end;
+    margin-block-start: 2.5rem;
+    margin-inline-start: -0.75rem;
+  }
+
+  .stage {
+    grid-area: 1 / 2 / 3 / 3;
+    display: grid;
+    justify-self: end;
+    /* As wide as the column, or as wide as the screen's height lets the window be. */
+    inline-size: min(100%, (100svh - 15rem) * 1.39);
+  }
+
+  .stack {
+    display: none;
+  }
+
+  .seat {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    inline-size: 100%;
+    padding: 0.75rem;
+    border-radius: 1rem;
+    opacity: 0.55;
+    transition:
+      opacity 200ms var(--ease-out),
+      background-color 200ms var(--ease-out);
+  }
+
+  .seat:hover {
+    opacity: 1;
+  }
+
+  .seat:focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+    opacity: 1;
+  }
+
+  .seat[aria-pressed="true"] {
+    background: hsl(var(--card));
+    opacity: 1;
+  }
+
+  .scene {
+    grid-area: 1 / 1;
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(0.75rem);
+    transition:
+      opacity 200ms var(--ease-out),
+      transform 200ms var(--ease-out),
+      visibility 0s 200ms;
+  }
+
+  .sceneOn {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    transition-delay: 0s;
+  }
+}

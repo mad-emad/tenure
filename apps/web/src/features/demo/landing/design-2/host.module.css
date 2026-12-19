@@ -1,0 +1,62 @@
+/* Self-hosting: the words and the project's parts on one side, the README's steps on the other. */
+.host {
+  display: grid;
+  gap: 3rem;
+}
+
+.stack {
+  display: grid;
+  gap: 0.625rem;
+  margin-block-start: 2.5rem;
+  font-size: 0.9375rem;
+}
+
+.part {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.part dt {
+  color: hsl(var(--muted-foreground));
+}
+
+.commands {
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border-radius: var(--window);
+  background: hsl(var(--card));
+  font-size: 0.875rem;
+  line-height: 1.6;
+  letter-spacing: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.step {
+  display: block;
+}
+
+.step + .step {
+  margin-block-start: 0.875rem;
+}
+
+.note {
+  color: hsl(var(--muted-foreground));
+}
+
+.after {
+  max-inline-size: 34em;
+  margin-block-start: 1.25rem;
+  padding-inline: clamp(1.25rem, 3vw, 2rem);
+  color: hsl(var(--muted-foreground));
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+@media (width >= 64rem) {
+  .host {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: clamp(3rem, 7vw, 7rem);
+    align-items: start;
+  }
+}

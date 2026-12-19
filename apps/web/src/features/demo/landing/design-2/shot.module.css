@@ -1,0 +1,81 @@
+/* The product's real screens. Each file exists in both themes; only the page's one is shown. */
+.night,
+:global(.dark) .day {
+  display: none;
+}
+
+:global(.dark) .night {
+  display: block;
+}
+
+.screen {
+  direction: ltr;
+}
+
+.screen img {
+  inline-size: 100%;
+  block-size: auto;
+}
+
+/* A window onto part of a screen. The numbers are the file's own pixels: `--f*` is the rectangle
+   that fills the window, `--n*` the one a phone looks at, `--m*` the thing being pointed at. */
+.view {
+  --x: var(--fx);
+  --y: var(--fy);
+  --w: var(--fw);
+  --h: var(--fh);
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: var(--w) / var(--h);
+  direction: ltr;
+  border-radius: 1.5rem;
+  background: hsl(var(--card));
+  box-shadow: inset 0 0 0 1px hsl(var(--border));
+}
+
+.view img {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  inline-size: calc(var(--sw) / var(--w) * 100%);
+  max-inline-size: none;
+  block-size: auto;
+  transform: translate(calc(var(--x) / var(--sw) * -100%), calc(var(--y) / var(--sh) * -100%));
+}
+
+/* The hairline sits over the picture, so the picture never covers the window's edge. */
+.view::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px hsl(var(--foreground) / 0.1);
+  pointer-events: none;
+}
+
+/* The one thing in view: everything else steps back a little, and it keeps the page's light. */
+.mark {
+  position: absolute;
+  inset-inline-start: calc((var(--mx) - var(--x)) / var(--w) * 100%);
+  inset-block-start: calc((var(--my) - var(--y)) / var(--h) * 100%);
+  inline-size: calc(var(--mw) / var(--w) * 100%);
+  block-size: calc(var(--mh) / var(--h) * 100%);
+  border-radius: 0.875rem;
+  box-shadow:
+    0 0 0 1.5px hsl(var(--foreground)),
+    0 0 0 200vmax hsl(var(--background) / var(--dim, 0.42));
+}
+
+@media (width < 48rem) {
+  .view {
+    --x: var(--nx);
+    --y: var(--ny);
+    --w: var(--nw);
+    --h: var(--nh);
+    border-radius: 1.125rem;
+  }
+
+  .mark {
+    border-radius: 0.625rem;
+  }
+}

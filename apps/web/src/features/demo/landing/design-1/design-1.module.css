@@ -1,0 +1,269 @@
+/* Landing design 1, "Daybreak": the brand's sky opens the page as night with the disc on the
+   ridge and closes it as day; between them the product's own screens carry one request through
+   three people. Inter, the product's monochrome and its radius scale only. */
+.page {
+  --ink: hsl(var(--foreground));
+  --quiet: hsl(var(--muted-foreground));
+  --inset: 1rem;
+  --gutter: clamp(1.5rem, 4.2vw, 3.5rem);
+  --wrap: 75rem;
+  --panel: 1.5rem;
+  --header: 5.5rem;
+  --stage: clamp(36rem, 100svh - 2 * var(--inset), 58rem);
+  --lap: 8.5rem;
+  --gap: clamp(6rem, 11vw, 10.5rem);
+  position: relative;
+  overflow-x: clip;
+  background: hsl(var(--background));
+  color: var(--ink);
+  letter-spacing: -0.011em;
+}
+
+.wrap {
+  inline-size: min(100% - 2 * var(--gutter), var(--wrap));
+  margin-inline: auto;
+}
+
+.title {
+  font-size: clamp(2rem, 1.15rem + 2.7vw, 3.25rem);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1.06;
+  text-wrap: balance;
+}
+
+.title span {
+  color: var(--quiet);
+}
+
+.lead {
+  max-inline-size: 34rem;
+  color: var(--quiet);
+  font-size: 1.125rem;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.section {
+  padding-block-start: var(--gap);
+}
+
+/* A section's heading on the start side and its one paragraph on the end side, on one baseline. */
+.head {
+  display: grid;
+  gap: 1.25rem 2rem;
+  align-items: end;
+  margin-block-end: clamp(2.5rem, 5vw, 4rem);
+}
+
+/* ---- Opening ---------------------------------------------------------------------------- */
+.backdrop {
+  --rise: clamp(0, (var(--progress, 0.5) - 0.5) * 2.4, 1);
+  position: absolute;
+  inset-block-start: var(--inset);
+  inset-inline: var(--inset);
+  block-size: var(--stage);
+  border-radius: var(--panel);
+}
+
+.header {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  inline-size: min(100% - 2 * var(--gutter), var(--wrap));
+  block-size: var(--header);
+  margin-inline: auto;
+  padding-block-start: var(--inset);
+  color: #fff;
+}
+
+.opening {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  align-items: center;
+  block-size: calc(var(--stage) + var(--inset) - var(--header));
+  padding-block-end: calc(var(--lap) + 2.5rem);
+}
+
+/* The title is two lines at every width: the column is as wide as its longer line. */
+.pitch {
+  --h1: clamp(2.75rem, 1.6rem + 2.7vw, 4rem);
+  display: grid;
+  gap: 1.5rem;
+  inline-size: min(100%, var(--h1) * 9.4);
+  margin-inline-start: auto;
+}
+
+.pitch h1 {
+  color: #fff;
+  font-size: var(--h1);
+  font-weight: 600;
+  letter-spacing: -0.047em;
+  line-height: 0.98;
+  text-wrap: balance;
+}
+
+.pitch p {
+  max-inline-size: 25rem;
+  color: #e4e4e7;
+  font-size: 1.125rem;
+  line-height: 1.5;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  margin-block-start: 0.5rem;
+}
+
+.pitch .note {
+  color: #b4b4bb;
+  font-size: 0.875rem;
+}
+
+.small {
+  color: var(--quiet);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+/* ---- Close ---------------------------------------------------------------------------------- */
+.close {
+  position: relative;
+  display: grid;
+  align-items: center;
+  min-block-size: clamp(30rem, 62svh, 38rem);
+  margin-block-start: var(--gap);
+  margin-inline: var(--inset);
+  border-radius: var(--panel);
+}
+
+.closeText {
+  position: relative;
+  display: grid;
+  gap: 1.75rem;
+  padding-block: 3.5rem 6.5rem;
+}
+
+.closeText .title {
+  max-inline-size: 8.4em;
+  font-size: clamp(2rem, 1.2rem + 3.9vw, 4.5rem);
+  letter-spacing: -0.047em;
+  line-height: 0.98;
+}
+
+.three {
+  display: flex;
+}
+
+.three span {
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px hsl(var(--background));
+}
+
+.three span + span {
+  margin-inline-start: -0.625rem;
+}
+
+.closeText .note {
+  color: hsl(var(--foreground) / 0.72);
+  font-size: 0.875rem;
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  padding-block: 2.5rem 6.5rem;
+  color: var(--quiet);
+  font-size: 0.875rem;
+}
+
+.footer > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
+}
+
+.footer svg[role="img"] {
+  inline-size: 5.5rem;
+  color: var(--ink);
+}
+
+/* ---- Wider screens ------------------------------------------------------------------------- */
+@media (width >= 64rem) {
+  .head {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+
+  .head .lead {
+    justify-self: end;
+  }
+}
+
+/* A tall tablet: the words move up into the night, clear of the light round the disc. */
+@media (width >= 48rem) and (width < 64rem) and (orientation: portrait) {
+  .opening {
+    align-items: start;
+    padding-block-start: clamp(2rem, 7svh, 6rem);
+  }
+}
+
+/* ---- A phone: the field turns, and the words stand on the dune ------------------------------ */
+@media (width < 48rem) {
+  .page {
+    --inset: 0.5rem;
+    --gutter: 1.25rem;
+    --panel: 1.25rem;
+    --header: 4.5rem;
+    --lap: 3.5rem;
+    --stage: clamp(37rem, 100svh - 2 * var(--inset), 52rem);
+  }
+
+  .opening {
+    align-items: end;
+    padding-block-end: calc(var(--lap) + 2.25rem);
+  }
+
+  .pitch {
+    --h1: min(2.75rem, (100vw - 2 * var(--gutter)) / 9.4);
+    gap: 1.125rem;
+    inline-size: 100%;
+  }
+
+  .pitch p {
+    font-size: 1.0625rem;
+  }
+
+  .title {
+    font-size: clamp(1.625rem, 8.2vw, 2rem);
+  }
+
+  .actions {
+    display: grid;
+  }
+
+  .close {
+    align-items: end;
+    min-block-size: 36rem;
+  }
+
+  .closeText {
+    padding-block: 2.5rem;
+  }
+
+  .footer {
+    padding-block-end: 6rem;
+  }
+}

@@ -20,6 +20,8 @@ export const routes = {
   resetPassword: "/reset-password", // gitleaks:allow -- a path, not a password
   activate: "/activate",
   setup: "/setup",
+  // The landing designs being compared; the chosen one becomes `/` and this goes.
+  landingDesign: withId("/landing"),
 
   home: "/home",
   attendance: "/attendance",

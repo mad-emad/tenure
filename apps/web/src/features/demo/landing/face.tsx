@@ -1,0 +1,32 @@
+import type { CSSProperties } from "react";
+import people from "./assets/people.webp";
+
+// The demo's 56 portraits are one sheet, eight across and seven down, in roster order.
+const sheet = { columns: 8, rows: 7 };
+
+/** Where a person's picture sits on the sheet, as a background position. */
+export function facePosition(number: number): string {
+  const index = Math.min(Math.max(Math.round(number), 1), sheet.columns * sheet.rows) - 1;
+  const x = ((index % sheet.columns) / (sheet.columns - 1)) * 100;
+  const y = (Math.floor(index / sheet.columns) / (sheet.rows - 1)) * 100;
+  return `${x.toFixed(3)}% ${y.toFixed(3)}%`;
+}
+
+/** The inline style that paints a person's picture on any box; the box sets its own size. */
+function faceStyle(number: number): CSSProperties {
+  return {
+    backgroundImage: `url(${people.src})`,
+    backgroundSize: `${String(sheet.columns * 100)}% ${String(sheet.rows * 100)}%`,
+    backgroundPosition: facePosition(number),
+    backgroundRepeat: "no-repeat",
+  };
+}
+
+/**
+ * One of the 56 portraits by roster number. It is a picture beside the person's name, never the
+ * only way to tell who it is, so it is hidden from assistive technology; the caller's class gives
+ * it a size and a shape.
+ */
+export function Face({ number, className }: { number: number; className: string | undefined }) {
+  return <span aria-hidden className={className} style={faceStyle(number)} />;
+}

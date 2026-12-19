@@ -1,0 +1,137 @@
+/* The closing panel: the sign-in page's scene at full width, with the offer on the dune. */
+.closing {
+  --progress: 1;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  min-block-size: min(46rem, 92svh);
+  margin: var(--space) var(--inset) 0;
+  border-radius: 1.5rem;
+  background: #0c0c0f;
+}
+
+.scene {
+  --sun-x: 68%;
+  --sun-y: 44%;
+  --sun-size: min(38cqw, 78cqh);
+  --moon-size: min(28cqw, 58cqh);
+  --glow: 74% 48%;
+  --ridge-top: 52%;
+  --angle: calc((1 - min(1, var(--progress) * 2.4)) * 58deg);
+}
+
+/* The dune's lower slope lightens; this keeps the words on its dark side. */
+.closing::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  background: linear-gradient(to top, #08080be6 4%, #08080b99 38%, #08080b4d 60%, transparent 82%);
+  pointer-events: none;
+}
+
+.invite {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: start;
+  gap: 1.5rem;
+  padding: clamp(2rem, 5vw, 4.5rem) calc(var(--edge) - var(--inset));
+  color: hsl(var(--foreground));
+}
+
+.invite h2 {
+  max-inline-size: 12ch;
+  font-size: clamp(2rem, min(10vw, 1.2rem + 4.2vw), 5rem);
+  font-weight: 600;
+  letter-spacing: -0.05em;
+  line-height: 0.98;
+  text-wrap: balance;
+}
+
+.faces {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.face {
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px #ffffff29;
+}
+
+.actions {
+  display: grid;
+  gap: 0.5rem;
+  inline-size: min(100%, 22.75rem);
+  margin-block-start: 0.5rem;
+}
+
+.actions p {
+  margin-block-start: 0.25rem;
+  color: #d4d4d8;
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+/* The footer leaves room below it for whatever is fixed to the bottom of the screen. */
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 2rem;
+  padding-block: 2rem 6.5rem;
+  color: hsl(var(--muted-foreground));
+  font-size: 0.875rem;
+}
+
+.footer p:last-of-type {
+  margin-inline-start: auto;
+}
+
+/* The source link is a ghost button; this sets its words, not its padding, on the page's edge. */
+.source {
+  margin-inline-end: -1rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene {
+    --angle: 0deg;
+  }
+}
+
+@media (width < 48rem) {
+  .closing {
+    min-block-size: min(40rem, 88svh);
+    margin-inline: 0.5rem;
+    border-radius: 1.25rem;
+  }
+
+  .scene {
+    --sun-x: 62%;
+    --sun-y: 30%;
+    --sun-size: 74cqw;
+    --moon-size: 54cqw;
+    --ridge-top: 38%;
+  }
+
+  .invite {
+    inline-size: 100%;
+    padding: 1.5rem calc(var(--gutter) - 0.5rem) 1.75rem;
+  }
+
+  .actions {
+    inline-size: 100%;
+  }
+  .footer p:last-of-type {
+    margin-inline-start: 0;
+  }
+
+  .source {
+    inline-size: 100%;
+    margin-inline: -1rem 0;
+  }
+}

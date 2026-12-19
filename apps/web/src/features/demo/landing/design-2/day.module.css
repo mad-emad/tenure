@@ -1,0 +1,46 @@
+/* One module at full size, on the product's card grey. The picture is as wide as the panel and
+   leaves through its lower edge, so it reads as a page that goes on. */
+.day {
+  margin-block-start: var(--rhythm);
+  padding-inline: var(--inset);
+}
+
+.panel {
+  overflow: hidden;
+  padding: clamp(2.5rem, 6vw, 5.5rem) calc(var(--gutter) - var(--inset)) 0;
+  border-radius: var(--window);
+  background: hsl(var(--card));
+}
+
+.words {
+  display: grid;
+  gap: 1.25rem;
+  max-inline-size: var(--measure);
+  margin-inline: auto;
+}
+
+.text {
+  max-inline-size: 30em;
+  color: hsl(var(--muted-foreground));
+  font-size: clamp(1.0625rem, 0.98rem + 0.3vw, 1.25rem);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.view {
+  max-inline-size: var(--measure);
+  margin: clamp(2.5rem, 5vw, 4.5rem) auto 0;
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+  background: hsl(var(--background));
+  /* The month's own colours are the picture here, so nothing steps back. */
+  --dim: 0;
+}
+
+@media (width >= 64rem) {
+  .words {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    gap: clamp(3rem, 7vw, 7rem);
+    align-items: end;
+  }
+}

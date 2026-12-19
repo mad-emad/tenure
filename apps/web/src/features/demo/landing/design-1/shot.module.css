@@ -1,0 +1,53 @@
+/* A real screen of the product, in the theme the page is in. */
+.light,
+.dark {
+  display: block;
+  inline-size: 100%;
+  max-inline-size: none;
+  block-size: auto;
+  user-select: none;
+}
+
+.dark {
+  display: none;
+}
+
+:global(html.dark) .light {
+  display: none;
+}
+
+:global(html.dark) .dark {
+  display: block;
+}
+
+/* A part of a screen: the frame takes the region's shape and the picture is placed behind it.
+   `--cx`, `--cy` and `--cw` are the region's corner and width as fractions of the picture. */
+.crop {
+  position: relative;
+  overflow: hidden;
+  direction: ltr;
+  aspect-ratio: var(--ratio);
+  border-radius: 0.875rem;
+  background: hsl(var(--card));
+  box-shadow:
+    0 0 0 1px hsl(var(--foreground) / 0.08),
+    0 1px 2px hsl(var(--overlay) / 0.04),
+    0 18px 40px -24px hsl(var(--overlay) / 0.28);
+}
+
+.crop > img {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  inline-size: calc(100% / var(--cw));
+  transform: translate(calc(var(--cx) * -100%), calc(var(--cy) * -100%));
+}
+
+/* The one thing a crop is about: a ring round a real row of the screen. */
+.mark {
+  position: absolute;
+  border-radius: 0.625rem;
+  box-shadow:
+    0 0 0 2px hsl(var(--foreground)),
+    0 0 0 6px hsl(var(--foreground) / 0.12);
+}
