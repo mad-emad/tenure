@@ -13,7 +13,7 @@ import type { Icon } from "./icon";
 import { Pan, SeenStage } from "./scroll-stage";
 import { Crop } from "./shot";
 import type { Region } from "./shots";
-import base from "./design-1.module.css";
+import base from "./landing-page.module.css";
 import styles from "./showcase.module.css";
 
 // The parts of the two screens this section looks at. The chart is cut inside its own canvas, above

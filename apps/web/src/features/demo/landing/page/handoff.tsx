@@ -4,7 +4,7 @@ import { amara, mateo } from "./people";
 import { Pan, SeenStage } from "./scroll-stage";
 import { Crop } from "./shot";
 import type { Region } from "./shots";
-import base from "./design-1.module.css";
+import base from "./landing-page.module.css";
 import styles from "./story.module.css";
 
 // The same request on both screens, and the parts of the screens that hold it. All three parts

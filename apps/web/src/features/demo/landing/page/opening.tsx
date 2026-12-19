@@ -3,7 +3,7 @@ import { demoNote, type LandingProps } from "../landing-props";
 import { LandingActions } from "../landing-actions";
 import { PeopleWindow } from "./people-window";
 import { ScrollStage } from "./scroll-stage";
-import styles from "./design-1.module.css";
+import styles from "./landing-page.module.css";
 import story from "./story.module.css";
 
 /**

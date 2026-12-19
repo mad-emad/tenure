@@ -1,7 +1,5 @@
 import { Button } from "@/components/ui/button";
-
-// Where Tenure's code lives; the stage links it beside the theme switch (10-interface.md UI-76).
-const sourceUrl = "https://github.com/mad-emad/tenure";
+import { sourceUrl } from "../landing/facts";
 
 // The GitHub mark, a brand logo, so it is drawn as GitHub publishes it rather than as a line icon.
 function GitHubMark() {
@@ -12,7 +10,10 @@ function GitHubMark() {
   );
 }
 
-/** A ghost button to the source code, opened in a new tab. */
+/**
+ * A ghost button to Tenure's source code, opened in a new tab; the stage links it beside the
+ * theme switch (10-interface.md UI-76).
+ */
 export function GitHubLink() {
   return (
     <Button asChild variant="ghost">

@@ -11,7 +11,7 @@ import { LandingActions } from "../landing-actions";
 import { CommandBlock, type Step } from "./command-block";
 import { amara, lina, mateo } from "./people";
 import { Sky } from "./sky";
-import styles from "./design-1.module.css";
+import styles from "./landing-page.module.css";
 import show from "./showcase.module.css";
 
 // The README's own four commands, each with what the README says about it. Each is short enough

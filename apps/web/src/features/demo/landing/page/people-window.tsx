@@ -8,7 +8,7 @@ import { Face } from "../face";
 import { type Persona, personas } from "../facts";
 import { regionStyle, ShotPair } from "./shot";
 import { type ShotName, shots } from "./shots";
-import base from "./design-1.module.css";
+import base from "./landing-page.module.css";
 import styles from "./story.module.css";
 
 type Who = Persona["key"];

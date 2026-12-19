@@ -11,7 +11,7 @@ import { Face } from "../face";
 import { approvals } from "../facts";
 import type { Icon } from "./icon";
 import { lina, mateo } from "./people";
-import base from "./design-1.module.css";
+import base from "./landing-page.module.css";
 import styles from "./story.module.css";
 
 // Each kind of request with the icon the product's own menu gives it.

@@ -1,6 +1,7 @@
-/* Landing design 1, "Daybreak": the brand's sky opens the page as night with the disc on the
+/* The landing page: the brand's sky opens the page as night with the disc on the
    ridge and closes it as day; between them the product's own screens carry one request through
-   three people. Inter, the product's monochrome and its radius scale only. */
+   three people. Inter (the product's monospace for commands), the product's monochrome and its
+   radius scale only. */
 .page {
   --ink: hsl(var(--foreground));
   --quiet: hsl(var(--muted-foreground));

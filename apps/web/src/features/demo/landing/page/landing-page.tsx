@@ -8,14 +8,14 @@ import { Rule } from "./rule";
 import { ScrollStage } from "./scroll-stage";
 import { Company, Modules, Organization } from "./sections";
 import { Sky } from "./sky";
-import styles from "./design-1.module.css";
+import styles from "./landing-page.module.css";
 
 /**
- * Landing design 1, "Daybreak". The brand's sky opens the page at night with the disc on the
+ * The landing page. The brand's sky opens the page at night with the disc on the
  * ridge and closes it in daylight; between the two, the product's real screens carry one leave
  * request from the person who asks to the person who decides, and then show the rest.
  */
-export function Design1({ hours, continueHref }: LandingProps) {
+export function LandingPage({ hours, continueHref }: LandingProps) {
   return (
     <div className={styles.page}>
       <ScrollStage className={styles.backdrop}>

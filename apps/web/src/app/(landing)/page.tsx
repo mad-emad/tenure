@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { Design1 } from "@/features/demo/landing/design-1/design-1";
+import { LandingPage } from "@/features/demo/landing/page/landing-page";
 import { homeFor, routes } from "@/lib/routes";
 import { getInstance } from "@/lib/session/get-instance";
 import { getSession } from "@/lib/session/get-session";
@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: { absolute: "Tenure · Open-source HR
 // (DEMO-72) and carries "Try demo", which starts a demo only by its click (DEMO-01). A visitor
 // inside a live demo gets "Start new demo" and "Continue current demo" instead; nothing else
 // counts as a current demo.
-export default async function LandingPage() {
+export default async function Page() {
   const [instance, session] = await Promise.all([getInstance(), getSession()]);
   if (!instance.demoEnabled) {
     if (instance.setupRequired) {
@@ -22,7 +22,7 @@ export default async function LandingPage() {
   }
   const current = session?.organization.isDemo === true ? session : null;
   return (
-    <Design1
+    <LandingPage
       hours={instance.demoLifetimeHours}
       continueHref={current === null ? null : homeFor(current)}
     />
