@@ -119,7 +119,7 @@ Where a person chooses a colour (a shift, a leave policy, an expense category, a
 | `chart-7` (new) | `191.6 91.4% 36.5%` | `#0891b2` | `82.7 77.8% 55.5%` | `#a3e635` |
 | `chart-8` (new) | `240 3.8% 46.1%` | `#71717a` | `240 5% 64.9%` | `#a1a1aa` |
 
-**UI-08.** Charts read only `chart-1` … `chart-8` and the status tokens. A single-series chart uses `foreground`: one series needs no colour to tell it apart. The sign-in activity card is one monochrome area chart: sign-ins in `foreground`, absences in `muted-foreground`, with a small legend in place of the card's action. A chart whose series are statuses (asset condition, expense status) uses the status `-foreground` tokens. A chart with more than eight series groups the smallest into "Other" (`chart-8`).
+**UI-08.** Charts read only `chart-1` … `chart-8` and the status tokens. A single-series chart uses `foreground`: one series needs no colour to tell it apart. The sign-in activity card is one area chart: sign-ins in the success status colour and absences in the danger status colour (`success-foreground`, `danger-foreground`, each at least 3:1 against the card in both themes), with a small legend in place of the card's action that names each series. A chart whose series are statuses (asset condition, expense status) uses the status `-foreground` tokens. A chart with more than eight series groups the smallest into "Other" (`chart-8`).
 
 ### 2.6 Surface tokens for signature elements
 

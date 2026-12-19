@@ -49,11 +49,11 @@ Content, top to bottom:
 - The heading "Setting up your workspace", on the stage of [10-interface.md](10-interface.md) UI-76.
 - The checklist as a thought line: a turning star, "Generating…" with a running timer, and under it the lines so far, each arriving below the last, the one in work pulsing and the finished ones ticked; when all are done the label reads "Generated in ‹time›". Meanwhile the stage's wordmark fills with a wave as the lines finish. Every line is laid out from the start and the ones not reached are hidden, so the screen never grows. Eight lines of three or four words, with the real counts from the fixed dataset, so the screen stands about as tall as the "ready" screen after it:
   1. Creating 2 companies
-  2. Hiring 56 people
+  2. Hiring 40 people
   3. Adding 2 shifts
   4. Recording 60 attendance days
   5. Filing 40 leave requests
-  6. Assigning 70 assets
+  6. Assigning 55 assets
   7. Opening 5 hiring cases
   8. Posting 8 announcements
 
@@ -61,7 +61,7 @@ Content, top to bottom:
 |---|---|
 | DEMO-06 | Lines 1 to 7 tick one at a time every 400 ms; line 8 stays "in progress" until the server answers, then all lines show done. If the server answers before line 7 ticks, the remaining lines tick at 100 ms intervals so the visitor still sees each one. |
 | DEMO-07 | The checklist is a polite live region; each completed line is announced once. With `prefers-reduced-motion: reduce` the lines change state without animation. |
-| DEMO-08 | The counts in the checklist, and the document outcome of 5.10 (3 waiting for verification, 2 rejected, 2 expiring, 1 expired, 18 required outstanding), are constants that match the fixed dataset; a test asserts that the seed creates exactly these numbers. |
+| DEMO-08 | The counts in the checklist, and the document outcome of 5.10 (3 waiting for verification, 2 rejected, 2 expiring, 1 expired, 15 required outstanding), are constants that match the fixed dataset; a test asserts that the seed creates exactly these numbers. |
 
 ### 2.3 What the server does
 
@@ -77,7 +77,7 @@ In this order:
 
 | ID | Requirement |
 |---|---|
-| DEMO-10 | The `201` body is `{ "expiresAt": "<UTC instant>", "people": [ { "person": "hrAdmin", "name", "jobTitle", "accountKind", "summary", "pictureUrl" }, … three entries in the order HR Admin, team lead, contributor ], "counts": { "people": 56, "departments": 6, "waitingForDecision": <int>, "attendanceDays": <int> } }`. `waitingForDecision` and `attendanceDays` are counted from the rows actually inserted. Enum values use the wire format of [05-architecture.md](05-architecture.md). |
+| DEMO-10 | The `201` body is `{ "expiresAt": "<UTC instant>", "people": [ { "person": "hrAdmin", "name", "jobTitle", "accountKind", "summary", "pictureUrl" }, … three entries in the order HR Admin, team lead, contributor ], "counts": { "people": 41, "departments": 6, "waitingForDecision": <int>, "attendanceDays": <int> } }`. `people` counts every employee record, the Ended one included (the checklist's "Hiring 40 people" is the 40 current people); `waitingForDecision` and `attendanceDays` are counted from the rows actually inserted. Enum values use the wire format of [05-architecture.md](05-architecture.md). |
 | DEMO-11 | Provisioning inserts in bulk, one save per stage, with change tracking off. It hashes no password: no seeded user has a password (SEED-11). It writes no file: every seeded attachment points at a built-in sample file ([08-self-hosting.md](08-self-hosting.md), HOST-66). |
 | DEMO-12 | Provisioning runs without an Organization in the request context and so uses the explicit system scope that [04-security.md](04-security.md) allows only in allow-listed places; every row it writes carries the new Organization's id. |
 | DEMO-13 | The provisioning time is measured on the hosted server, with two provisionings running at once, before launch. If the 95th percentile is above 3 s, the attendance history is shortened first (60 to 40 days, changing checklist line 4 and the constants of DEMO-08); a binary bulk copy is the next step only if that is not enough. |
@@ -91,9 +91,9 @@ In this order:
 
 | Row | Name and title | Account | Sentence (`summary`, in the response only) | Button |
 |---|---|---|---|---|
-| 1 | Amara Okafor, Head of People | Admin, with compensation permission | "Sees the whole company: every approval waiting, everyone's pay, people, policies and settings. Mateo's conference expense is waiting for her." | Enter as Amara |
-| 2 | Mateo Fernández, Engineering Lead, Platform | Employee with a team of 4 | "Runs the Platform team. Lina's leave request and attendance correction are waiting for him." | Enter as Mateo |
-| 3 | Lina Haddad, Software Engineer, Platform | Employee | "Checks in, requests leave, files expenses and sees her own pay. Her leave request is waiting for Mateo." | Enter as Lina |
+| 1 | Lina Haddad, Head of People | Admin, with compensation permission | "Sees the whole company: every approval waiting, everyone's pay, people, policies and settings. Mateo's conference expense is waiting for her." | Enter as Lina |
+| 2 | Mateo Fernández, Engineering Lead, Platform | Employee with a team of 4 | "Runs the Platform team. Amara's leave request and attendance correction are waiting for him." | Enter as Mateo |
+| 3 | Amara Okafor, Software Engineer, Platform | Employee | "Checks in, requests leave, files expenses and sees her own pay. Her leave request is waiting for Mateo." | Enter as Amara |
 
 | ID | Requirement |
 |---|---|
@@ -104,9 +104,9 @@ In this order:
 
 | Key | Person | Account | What makes them useful |
 |---|---|---|---|
-| `hrAdmin` | Amara Okafor (#2), Head of People, People and Operations, reports to the chief executive | Admin, holds the compensation permission | Sees all three areas (Me, My team, Organization). Has five direct reports of her own. Every approval in the company is open to her. |
-| `teamLead` | Mateo Fernández (#14), Engineering Lead, Platform, reports to the VP of Engineering | Employee | Sees Me and My team. Has four direct reports, one of whom is Lina. |
-| `contributor` | Lina Haddad (#15), Software Engineer, Platform, reports to Mateo | Employee | Sees Me only. |
+| `hrAdmin` | Lina Haddad (#2), Head of People, People and Operations, reports to the chief executive | Admin, holds the compensation permission | Sees all three areas (Me, My team, Organization). Has two direct reports of her own. Every approval in the company is open to her. |
+| `teamLead` | Mateo Fernández (#14), Engineering Lead, Platform, reports to the VP of Engineering | Employee | Sees Me and My team. Has four direct reports, one of whom is Amara. |
+| `contributor` | Amara Okafor (#15), Software Engineer, Platform, reports to Mateo | Employee | Sees Me only. |
 
 The numbers in brackets are roster numbers (section 5.2).
 
@@ -143,14 +143,14 @@ A slim bar above the application shell, shown on every page of the signed-in app
 | Element | Content | Behaviour |
 |---|---|---|
 | Label | A green dot and "Live demo" ("Demo" on a phone) | Static, at the start of the bar. The sky art fades into the page over the 24 px under the bar, along an eased curve so the fade has no visible edge, as the sign-in scene does. |
-| Current person | "Viewing as Amara Okafor · HR Admin", a filled `secondary` button with a chevron, centred in the bar | Opens a menu listing the other two people with name and role ("Mateo Fernández · Team lead", "Lina Haddad · Contributor"); choosing one switches (4.2). |
+| Current person | "Viewing as Lina Haddad · HR Admin", a filled `secondary` button with a chevron, centred in the bar | Opens a menu listing the other two people with name and role ("Mateo Fernández · Team lead", "Amara Okafor · Contributor"); choosing one switches (4.2). |
 | Time left | A stopwatch icon and "Deleted in 3 h 40 min" | Computed from `expiresAt`, updated every minute; under 15 minutes it reads "Deleted in 12 min" in the warning style. It is not a live region. |
 | Start over | "Start over" | Opens the standard confirmation dialog: "Start over? This deletes your workspace and everything you changed, and creates a fresh one." Confirm calls `POST /api/v1/demo/start-over` with a new idempotency key, then shows the provisioning screen. |
 
 | ID | Requirement |
 |---|---|
 | DEMO-31 | Start over first checks the per-address limit, the slot and the cap exactly as a new provisioning. Only if all pass does it delete the current demo organization (the cleanup deletion of section 8) and provision a new one in the same request. If a limit refuses, the current demo is left untouched and the visitor sees the limit's message (section 7). A successful start over counts against the per-address limit. |
-| DEMO-32 | The bar is keyboard reachable in tab order before the application's navigation, has `role="region"` with the label "Demo controls", is 64 px tall with its 40 px buttons 12 px from the top, bottom and end edges, and below `xl` collapses to "Demo · Amara · 3 h 40 min" with a menu holding the switch and Start over. |
+| DEMO-32 | The bar is keyboard reachable in tab order before the application's navigation, has `role="region"` with the label "Demo controls", is 64 px tall with its 40 px buttons 12 px from the top, bottom and end edges, and below `xl` collapses to "Demo · Lina · 3 h 40 min" with a menu holding the switch and Start over. |
 | DEMO-33 | `GET /api/v1/demo` returns `{ "currentPerson", "people", "expiresAt", "changesLeft" }` for a live demo session and `404` otherwise; the bar is drawn from it. |
 
 ## 5. The dataset
@@ -162,10 +162,10 @@ A slim bar above the application shell, shown on every page of the signed-in app
 | SEED-01 | The dataset is one fixed, hand-written fixture. Every visitor gets the same people, structure, requests and texts. Nothing is generated at random except row ids. No data-generation library is used. Two provisionings at different times produce the same data once ids and dates (as offsets from T) are normalised; a test asserts this |
 | SEED-02 | Every date is defined in this chapter as an offset from T (calendar or working days, section 1), and every time of day is a wall-clock time in Z converted to UTC with Z's rules. Every fixed time of day in this chapter lies between 06:00 and 21:00 local, so none falls in a daylight-saving gap. Times defined relative to P (for example "P − 2 h") are exact instants and need no conversion. |
 | SEED-03 | Nothing is seeded in the future. Every timestamp of something that happened (a creation, submission, approval, rejection, payment, verification, check-in, check-out, comment, like, praise, notification, audit entry, sign-in) is at or before P. Planned dates may be in the future: leave days, holidays, a start date, a last working day, an expiry date, a task due date, an offer's validity. A rule below that would put an event after P moves it to P minus one minute; a test asserts no event is after P. |
-| SEED-04 | Email addresses are `<first>.<last>@northstarlabs.example`, lower case, letters folded to ASCII (á → a, ö → o), apostrophes and spaces removed (`patrick.obrien`, `fatima.elidrissi`, `meilin.chen`, `ji-ho.park`). They need no per-organization part, because a work email is unique within its Organization only ([03-data-model.md](03-data-model.md)), so every demo organization can hold the same addresses. The `.example` top-level domain is reserved and never delivers mail |
+| SEED-04 | Email addresses are `<first>.<last>@northstarlabs.example`, lower case, letters folded to ASCII (á → a, ö → o), apostrophes and spaces removed (`patrick.obrien`, `fatima.elidrissi`, `jiahao.lim`, `min-jun.seo`). They need no per-organization part, because a work email is unique within its Organization only ([03-data-model.md](03-data-model.md)), so every demo organization can hold the same addresses. The `.example` top-level domain is reserved and never delivers mail |
 | SEED-05 | Phone numbers use reserved fictional ranges: people of Northstar Labs, Inc. get `+1 202 555 01NN` and people of Northstar Labs International Ltd. get `+44 7700 900NNN`, where NN / NNN is the roster number padded with zeros. Postal addresses are invented and contain no real street number and street pair on purpose; use "100 Example Street" style lines. |
 | SEED-06 | After provisioning, every invariant the rule chapters define holds for the demo organization (for example: no day has both a full-day approved leave and a check-in; every Active person has exactly one current shift; no request is decided by its own author; leave balances equal what the leave module computes from the seeded grants and requests; every approved expense has an approver who was allowed to approve it). A test provisions one demo organization and runs each module's invariant checks against it. |
-| SEED-07 | Each module's seeder lives in that module's own feature folder; `Features/Demo/DemoSeedOrder.cs` runs them in order. Provisioning calls the organization factory with the demo profile (`IOrganizationFactory.CreateAsync(Demo)`, [05-architecture.md](05-architecture.md)). The demo profile creates only the Organization row, with the ids of the three demo people generated in advance (DEMO-20) and passed to every seeder in `DemoSeedContext`. The companies, people, accounts and shifts all come from the seeders, and no provisioning step of the `Minimal` profile runs, so the organization has exactly the two shifts of 5.2 and no "Standard" shift, and Amara is #2 `NSL-1002`, not a first employee joined today. The fixture data (roster, texts, offsets) lives in plain code or embedded data files next to each seeder, not in the database and not in configuration |
+| SEED-07 | Each module's seeder lives in that module's own feature folder; `Features/Demo/DemoSeedOrder.cs` runs them in order. Provisioning calls the organization factory with the demo profile (`IOrganizationFactory.CreateAsync(Demo)`, [05-architecture.md](05-architecture.md)). The demo profile creates only the Organization row, with the ids of the three demo people generated in advance (DEMO-20) and passed to every seeder in `DemoSeedContext`. The companies, people, accounts and shifts all come from the seeders, and no provisioning step of the `Minimal` profile runs, so the organization has exactly the two shifts of 5.2 and no "Standard" shift, and Lina is #2 `NSL-1002`, not a first employee joined today. The fixture data (roster, texts, offsets) lives in plain code or embedded data files next to each seeder, not in the database and not in configuration |
 | SEED-08 | The three demo people have no seeded check-in or check-out on T, so the visitor can check in and out as any of them. |
 | SEED-09 | Where this chapter names a state, field or setting that a rule chapter calls by another name, the rule chapter's name is used and the meaning here is kept. If a rule chapter forbids a state this chapter seeds, the seed changes to the nearest allowed state and this chapter is updated. |
 
@@ -176,82 +176,69 @@ A slim bar above the application shell, shown on every page of the signed-in app
 | Organization name | Northstar Labs |
 | Time zone | Z (the visitor's) |
 | Currency | USD |
-| Employee numbers | prefix `NSL-`; roster number r gets `NSL-1000+r` (`NSL-1001` … `NSL-1056`); the counter continues at 1057 |
+| Employee numbers | prefix `NSL-`; roster number r gets `NSL-1000+r` (`NSL-1001` … `NSL-1056`, with the gaps listed under the roster); the counter continues at 1057 |
 | Companies | **Northstar Labs, Inc.** (headquarters; code `INC`) and **Northstar Labs International Ltd.** (subsidiary; code `INTL`), both paying in US dollars |
-| Departments | Engineering (18), Product and Design (8), Sales (10), Customer Support (8), People and Operations (6), Finance (5); the chief executive has no department |
+| Departments | Engineering (15), Product and Design (4), Sales (9), Customer Support (6, the Ended #52 included), People and Operations (3), Finance (3); the chief executive has no department |
 | Reporting tree | four levels: chief executive → department heads → leads → individual contributors |
-| Shifts | "Day shift": Monday to Friday, 09:00–17:00, shortfall allowance 15 min (everyone except Customer Support below the head). "Late shift": Monday to Friday, 12:00–20:00, shortfall allowance 15 min (roster #50–#56). Every person's assignment starts on their joining date. |
+| Shifts | "Day shift": Monday to Friday, 09:00–17:00, shortfall allowance 15 min (everyone except Customer Support below the head). "Late shift": Monday to Friday, 12:00–20:00, shortfall allowance 15 min (the people of roster #50–#56: #50, #51, #53, #56, and #52 until he left). Every person's assignment starts on their joining date. |
 | Work locations (if the attendance model has them) | "Head office" for `INC`, "International office" for `INTL` |
 
 The roster. "Joined" is a calendar offset from T, moved back to the previous Friday if it lands on a weekend. "Born" is given as `d / age`: the date of birth is `(T + d days) − age years` (29 February becomes 28 February). "Basic" is the monthly basic salary in US dollars. Everyone not marked otherwise is Active with an Employee account. The interface shows birthdays and work anniversaries as day and month only, never the year or the age (D66).
 
 | # | Name | Job title | Department | Company | Manager | Account / status | Joined | Born | Basic |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | Sofia Lindqvist | Chief Executive Officer | — | INC | — | Admin, compensation permission | T−2190 | +97 / 46 | 18,500 |
-| 2 | Amara Okafor | Head of People | People and Operations | INC | 1 | **HR Admin demo person**; Admin, compensation permission | T−1460 | −41 / 39 | 12,400 |
-| 3 | Hannah Vogel | People Partner | People and Operations | INC | 2 | | T−980 | +133 / 34 | 7,600 |
-| 4 | Isabela Ferreira | Talent Acquisition Partner | People and Operations | INC | 2 | | T−610 | −77 / 31 | 6,900 |
-| 5 | Yusuf Demir | Office and Operations Manager | People and Operations | INC | 2 | | T−1720 | +58 / 44 | 6,700 |
-| 6 | Mia Virtanen | People Operations Specialist | People and Operations | INTL | 2 | | T−400 | −150 / 29 | 5,600 |
-| 7 | Imran Siddiqui | IT Support Specialist | People and Operations | INC | 2 | | T−830 | +171 / 36 | 5,900 |
-| 8 | Hiroshi Yamamoto | Finance Director | Finance | INC | 1 | | T−2010 | −12 / 49 | 13,200 |
-| 9 | Olga Ivanova | Senior Accountant | Finance | INC | 8 | | T−1380 | +44 / 41 | 7,800 |
-| 10 | Kofi Asante | Compensation Analyst | Finance | INC | 8 | | T−720 | −98 / 33 | 6,900 |
-| 11 | Laura Gómez | Financial Analyst | Finance | INTL | 8 | | T−505 | +121 / 30 | 6,500 |
-| 12 | Benjamin Cohen | Accounts Payable Specialist | Finance | INC | 8 | | T−300 | −166 / 27 | 5,400 |
-| 13 | Rohan Mehta | VP of Engineering | Engineering | INC | 1 | | T−1900 | +66 / 45 | 14,800 |
-| 14 | Mateo Fernández | Engineering Lead, Platform | Engineering | INC | 13 | **Team lead demo person** | T−1240 | −23 / 37 | 10,400 |
-| 15 | Lina Haddad | Software Engineer, Platform | Engineering | INC | 14 | **Contributor demo person** | T−690 | +35 / 29 | 7,200 |
+| 1 | Sofia Lindqvist | Chief Executive Officer | — | INC | — | Admin, compensation permission | T−2190 | +97 / 60 | 18,500 |
+| 2 | Lina Haddad | Head of People | People and Operations | INC | 1 | **HR Admin demo person**; Admin, compensation permission | T−1460 | −41 / 36 | 12,400 |
+| 4 | Isabela Ferreira | Talent Acquisition Partner | People and Operations | INC | 2 | | T−610 | −77 / 29 | 6,900 |
+| 7 | Imran Siddiqui | IT Support Specialist | People and Operations | INC | 2 | | T−830 | +171 / 62 | 5,900 |
+| 8 | Hiroshi Yamamoto | Finance Director | Finance | INC | 1 | | T−2010 | −12 / 66 | 13,200 |
+| 9 | Olga Ivanova | Senior Accountant | Finance | INC | 8 | | T−1380 | +44 / 64 | 7,800 |
+| 10 | Kofi Asante | Compensation Analyst | Finance | INC | 8 | | T−720 | −98 / 55 | 6,900 |
+| 13 | Rohan Mehta | VP of Engineering | Engineering | INC | 1 | | T−1900 | +66 / 52 | 14,800 |
+| 14 | Mateo Fernández | Engineering Lead, Platform | Engineering | INC | 13 | **Team lead demo person** | T−1240 | −23 / 36 | 10,400 |
+| 15 | Amara Okafor | Software Engineer, Platform | Engineering | INC | 14 | **Contributor demo person** | T−690 | +35 / 27 | 7,200 |
 | 16 | Diego Romero | Senior Software Engineer, Platform | Engineering | INC | 14 | | T−1100 | −130 / 35 | 8,900 |
-| 17 | Freya Nilsen | Software Engineer, Platform | Engineering | INTL | 14 | | T−450 | +84 / 28 | 6,800 |
-| 18 | Kwame Mensah | Site Reliability Engineer, Platform | Engineering | INC | 14 | | T−870 | 0 / 32 (birthday today) | 8,100 |
-| 19 | Aisha Rahman | Engineering Lead, Web | Engineering | INC | 13 | joined exactly 3 years before T+3 (work anniversary this week) | (T+3) − 3 years | −60 / 36 | 10,100 |
-| 20 | Lucas Moreau | Senior Frontend Engineer | Engineering | INTL | 19 | | T−1300 | +150 / 38 | 8,700 |
-| 21 | Mei Lin Chen | Frontend Engineer | Engineering | INTL | 19 | | T−560 | −45 / 27 | 6,900 |
-| 22 | Rafael Costa | Frontend Engineer | Engineering | INC | 19 | | T−780 | +102 / 31 | 7,000 |
-| 23 | Zeynep Arslan | Full-Stack Engineer | Engineering | INC | 19 | | T−350 | −115 / 29 | 7,100 |
-| 24 | Oliver Bennett | Junior Frontend Engineer | Engineering | INC | 19 | recent joiner | T−6 | +12 / 24 | 5,200 |
-| 25 | Tomasz Nowak | Engineering Lead, Data | Engineering | INC | 13 | | T−1500 | +27 / 40 | 10,300 |
-| 26 | Ananya Krishnan | Data Engineer | Engineering | INTL | 25 | | T−640 | −70 / 30 | 7,400 |
-| 27 | Jonas Weber | Senior Data Engineer | Engineering | INC | 25 | | T−1150 | +160 / 39 | 8,800 |
-| 28 | Thandiwe Dlamini | Data Analyst | Engineering | INC | 25 | **Invited**, hired from candidate CA3; starts on the first working day on or after the next Monday after T | that Monday | −88 / 26 | 6,200 |
-| 29 | Nikolai Petrov | Machine Learning Engineer | Engineering | INTL | 25 | | T−740 | +140 / 34 | 8,600 |
-| 30 | Yuki Tanaka | Analytics Engineer | Engineering | INTL | 25 | | T−420 | −35 / 28 | 7,000 |
-| 31 | Elena Rossi | Director of Product | Product and Design | INC | 1 | | T−1650 | +75 / 42 | 13,000 |
-| 32 | Sana Qureshi | Design Lead | Product and Design | INC | 31 | | T−1190 | −140 / 35 | 9,800 |
-| 33 | Leila Farahani | Product Designer | Product and Design | INC | 32 | | T−530 | +2 / 30 (birthday this week) | 7,000 |
-| 34 | Tobias Becker | Senior Product Designer | Product and Design | INTL | 32 | | T−1010 | −20 / 37 | 8,300 |
-| 35 | Aroha Ngata | UX Researcher | Product and Design | INTL | 32 | | T−470 | +112 / 31 | 6,900 |
-| 36 | Camille Dubois | Senior Product Manager | Product and Design | INC | 31 | | T−1270 | −92 / 38 | 9,600 |
-| 37 | Ji-ho Park | Product Manager | Product and Design | INC | 31 | | T−600 | +63 / 32 | 8,200 |
-| 38 | Daniel Okonkwo | Product Manager | Product and Design | INTL | 31 | | T−380 | −155 / 33 | 8,000 |
-| 39 | Carlos Mendoza | VP of Sales | Sales | INC | 1 | | T−1800 | +170 / 47 | 14,200 |
-| 40 | Fatima Zahra El Idrissi | Sales Lead, International | Sales | INTL | 39 | | T−1120 | −8 / 38 | 9,700 |
-| 41 | Ahmed Karim | Account Executive | Sales | INTL | 40 | | T−700 | +49 / 33 | 6,600 |
-| 42 | Eleni Papadopoulos | Account Executive | Sales | INTL | 40 | | T−560 | −125 / 29 | 6,400 |
-| 43 | Bogdan Ionescu | Account Executive | Sales | INTL | 40 | resignation waiting (X1) | T−900 | +90 / 35 | 6,500 |
-| 44 | Nadia Kowalczyk | Sales Development Representative | Sales | INTL | 40 | had a resignation rejected (X4) | T−260 | −62 / 25 | 4,900 |
-| 45 | Patrick O'Brien | Sales Lead, Americas | Sales | INC | 39 | | T−1330 | +18 / 41 | 9,900 |
-| 46 | Grace Wanjiru | Account Executive | Sales | INC | 45 | — | T−820 | −110 / 31 | 6,600 |
-| 47 | Ethan Brooks | Account Executive | Sales | INC | 45 | in notice period, last day `WD+5` (X2) | T−1040 | +146 / 34 | 6,700 |
-| 48 | Valentina Ruiz | Sales Development Representative | Sales | INC | 45 | | T−330 | −30 / 26 | 4,900 |
-| 49 | Maria Santos | Head of Customer Support | Customer Support | INTL | 1 | Day shift | T−1580 | +4 / 43 (birthday this week) | 11,200 |
-| 50 | Arjun Nair | Support Team Lead | Customer Support | INTL | 49 | | T−1210 | −175 / 36 | 7,900 |
-| 51 | Linh Nguyen | Support Specialist | Customer Support | INTL | 50 | | T−640 | +88 / 29 | 5,000 |
-| 52 | Pedro Alves | Support Specialist | Customer Support | INTL | 50 | **Ended** (Resigned), last day T−35 moved back to a working day (X3) | T−980 | +125 / 32 | 5,100 |
-| 53 | Chloe Martin | Senior Support Specialist | Customer Support | INTL | 50 | | T−1060 | −72 / 34 | 5,800 |
-| 54 | Omar Farouk | Support Specialist | Customer Support | INTL | 50 | | T−520 | +60 / 30 | 5,000 |
-| 55 | Ana Tupou | Support Specialist | Customer Support | INTL | 50 | | T−290 | −135 / 27 | 4,800 |
-| 56 | Kateryna Melnyk | Support Specialist | Customer Support | INTL | 50 | | T−470 | +29 / 31 | 4,900 |
+| 17 | Freya Nilsen | Junior Software Engineer, Platform | Engineering | INTL | 14 | | T−450 | +84 / 24 | 6,800 |
+| 18 | Kwame Mensah | Site Reliability Engineer, Platform | Engineering | INC | 14 | | T−870 | 0 / 25 (birthday today) | 8,100 |
+| 19 | Aisha Rahman | Engineering Lead, Web | Engineering | INC | 13 | joined exactly 3 years before T+3 (work anniversary this week) | (T+3) − 3 years | −60 / 33 | 10,100 |
+| 22 | Rafael Costa | Frontend Engineer | Engineering | INC | 19 | | T−780 | +102 / 26 | 7,000 |
+| 23 | Zeynep Arslan | Full-Stack Engineer | Engineering | INC | 19 | | T−350 | −115 / 28 | 7,100 |
+| 24 | Oliver Bennett | Junior Frontend Engineer | Engineering | INC | 19 | recent joiner | T−6 | +12 / 23 | 5,200 |
+| 25 | Jia Hao Lim | Engineering Lead, Data | Engineering | INC | 13 | | T−1500 | +27 / 33 | 10,300 |
+| 26 | Ananya Krishnan | Data Engineer | Engineering | INTL | 25 | | T−640 | −70 / 55 | 7,400 |
+| 27 | Jonas Weber | Senior Data Engineer | Engineering | INC | 25 | | T−1150 | +160 / 48 | 8,800 |
+| 28 | Thandiwe Dlamini | Data Analyst | Engineering | INC | 25 | **Invited**, hired from candidate CA3; starts on the first working day on or after the next Monday after T | that Monday | −88 / 25 | 6,200 |
+| 30 | Yuki Tanaka | Analytics Engineer | Engineering | INTL | 25 | | T−420 | −35 / 52 | 7,000 |
+| 31 | Elena Rossi | Director of Product | Product and Design | INC | 1 | | T−1650 | +75 / 50 | 13,000 |
+| 32 | Sana Qureshi | Design Lead | Product and Design | INC | 31 | | T−1190 | −140 / 32 | 9,800 |
+| 33 | Leila Farahani | Product Designer | Product and Design | INC | 32 | | T−530 | +2 / 28 (birthday this week) | 7,000 |
+| 36 | Camille Dubois | Senior Product Manager | Product and Design | INC | 31 | | T−1270 | −92 / 31 | 9,600 |
+| 39 | Harpreet Sandhu | VP of Sales | Sales | INC | 1 | | T−1800 | +170 / 41 | 14,200 |
+| 40 | Fatima Zahra El Idrissi | Sales Lead, International | Sales | INTL | 39 | | T−1120 | −8 / 58 | 9,700 |
+| 41 | Min-jun Seo | Account Executive | Sales | INTL | 40 | | T−700 | +49 / 26 | 6,600 |
+| 43 | Bogdan Ionescu | Account Executive | Sales | INTL | 40 | resignation waiting (X1) | T−900 | +90 / 31 | 6,500 |
+| 44 | Nadia Kowalczyk | Sales Development Representative | Sales | INTL | 40 | had a resignation rejected (X4) | T−260 | −62 / 26 | 4,900 |
+| 45 | Patrick O'Brien | Sales Lead, Americas | Sales | INC | 39 | | T−1330 | +18 / 58 | 9,900 |
+| 46 | Grace Wanjiru | Account Executive | Sales | INC | 45 | — | T−820 | −110 / 32 | 6,600 |
+| 47 | Ethan Brooks | Account Executive | Sales | INC | 45 | in notice period, last day `WD+5` (X2) | T−1040 | +146 / 33 | 6,700 |
+| 48 | Valentina Ruiz | Sales Development Representative | Sales | INC | 45 | | T−330 | −30 / 23 | 4,900 |
+| 49 | Maria Santos | Head of Customer Support | Customer Support | INTL | 1 | Day shift | T−1580 | +4 / 45 (birthday this week) | 11,200 |
+| 50 | Arjun Nair | Support Team Lead | Customer Support | INTL | 49 | | T−1210 | −175 / 29 | 7,900 |
+| 51 | Linh Nguyen | Support Specialist | Customer Support | INTL | 50 | | T−640 | +88 / 24 | 5,000 |
+| 52 | Pedro Alves | Support Specialist | Customer Support | INTL | 50 | **Ended** (Resigned), last day T−35 moved back to a working day (X3); no picture | T−980 | +125 / 32 | 5,100 |
+| 53 | Chloe Martin | Senior Support Specialist | Customer Support | INTL | 50 | | T−1060 | −72 / 40 | 5,800 |
+| 56 | Kateryna Melnyk | Support Specialist | Customer Support | INTL | 50 | | T−470 | +29 / 63 | 4,900 |
 
-Totals: 56 people; 54 Active (including #24, #43, #47), 1 Invited (#28), 1 Ended (#52); 32 at `INC`, 24 at `INTL`; Admins #1 and #2.
+Totals: 41 people; 39 Active (including #24, #43, #47), 1 Invited (#28), 1 Ended (#52); 28 at `INC`, 13 at `INTL`; Admins #1 and #2. The 40 current people (Active or Invited) are the head count.
+
+Roster numbers 3, 5, 6, 11, 12, 20, 21, 29, 34, 35, 37, 38, 42, 54 and 55 have no person: the company was made smaller (40 current people instead of 55) without renumbering, so every `#NN` of this chapter keeps naming the same person, and the gaps in the employee numbers read like a real company's. A rule of this chapter written over a range of roster numbers skips a number that has no person.
 
 | ID | Requirement |
 |---|---|
-| SEED-10 | The roster above, including every name, title and relation, is proposed for the owner's one-time review (decision D53). All names are fictional, drawn from many nationalities, and must not belong to a known public figure; the owner's review is the check. Changing a name changes only this table and the texts that mention it. |
+| SEED-10 | The roster above, including every name, title and relation, is proposed for the owner's one-time review (decision D53). All names are fictional, drawn from many nationalities, and must not belong to a known public figure; the owner's review is the check. Changing a name changes only this table and the texts that mention it. The owner's later review (the 40 drawn portraits) swapped the names of #2 and #15 (Lina Haddad is now the HR Admin, Amara Okafor the contributor), renamed #25, #39 and #41 so their names suit their pictures, and set every age and a few titles to suit the faces. |
 | SEED-11 | Every Active and Invited person has a user account of the kind in the table (Admin for #1 and #2, Employee for everyone else). No account has a password or a password hash. The Ended person cannot sign in ([02-rules/people.md](02-rules/people.md) PPL-82, [04-security.md](04-security.md) SEC-13) |
 | SEED-12 | The organization's About page has invented content: the hero line "Northstar Labs builds tools that help small teams ship reliable software.", a two-sentence mission, three values ("Ship carefully", "Say it plainly", "Share the load"), four milestones (founded in the year of T − 7 years; International office opened T − 4 years; 100th customer T − 2 years; second support desk T−15), and three board members (Margit Halvorsen, Chair; Tunde Adeyemi; Priscilla Wong), all for the owner's review with the roster. |
-| SEED-13 | Every person of the roster has a picture: the built-in sample `person-NN.jpg`, NN being the roster number padded to two digits (DEMO-44). The pictures are 256 × 256 px portraits of invented people, one face per person and no face used twice; none shows a real person. Provisioning attaches them (DEMO-11 writes no file), so a new demo and a demo started over both show them. A person may still change or remove their own picture ([02-rules/people.md](02-rules/people.md) PPL-03) with a sample from the picker. |
+| SEED-13 | Every current person of the roster (the 40 Active and Invited people) has a picture: the built-in sample `person-NN.jpg`, NN being the roster number padded to two digits (DEMO-44). The pictures are the owner's drawn portraits of invented people, cut to the head and shoulders at 256 × 256 px, one face per person and no face used twice; none shows a real person. The Ended person, #52, has no picture, so the interface shows his initials. Provisioning attaches them (DEMO-11 writes no file), so a new demo and a demo started over both show them. A person may still change or remove their own picture ([02-rules/people.md](02-rules/people.md) PPL-03) with a sample from the picker. |
 
 ### 5.3 Holidays, shifts and attendance
 
@@ -282,20 +269,20 @@ Attendance is generated by rule, then overridden by the exceptions table.
 
 | Person | Day | What is seeded | Shows as |
 |---|---|---|---|
-| #15 Lina Haddad | WD−3 | check-in 09:02, no check-out; correction C1 waiting | Incomplete |
+| #15 Amara Okafor | WD−3 | check-in 09:02, no check-out; correction C1 waiting | Incomplete |
 | #22 Rafael Costa | WD−1 | check-in 08:51, no check-out, no correction | Incomplete |
 | #47 Ethan Brooks | WD−9 | nothing | Absent |
 | #43 Bogdan Ionescu | WD−14 | nothing | Absent |
-| #54 Omar Farouk | WD−20 | nothing | Absent |
+| #56 Kateryna Melnyk | WD−20 | nothing | Absent |
 | #48 Valentina Ruiz | WD−5 | nothing | Absent |
-| #34 Tobias Becker | WD−1 | nothing | Absent |
-| #37 Ji-ho Park, #42 Eleni Papadopoulos | WD−2 | nothing | Absent |
-| #38 Daniel Okonkwo | WD−3 | nothing | Absent |
-| #35 Aroha Ngata | WD−4 | nothing | Absent |
+| #36 Camille Dubois | WD−1 | nothing | Absent |
+| #33 Leila Farahani, #44 Nadia Kowalczyk | WD−2 | nothing | Absent |
+| #30 Yuki Tanaka | WD−3 | nothing | Absent |
+| #9 Olga Ivanova | WD−4 | nothing | Absent |
 | #22 Rafael Costa | WD−11 | 09:05–13:25 | Half day |
-| #29 Nikolai Petrov | WD−6 | 08:58–13:28 | Half day |
+| #26 Ananya Krishnan | WD−6 | 08:58–13:28 | Half day |
 | #46 Grace Wanjiru | WD−17 | 09:10–13:25 | Half day |
-| #51 Linh Nguyen, #53 Chloe Martin, #54 Omar Farouk | Founders' Day | 12:00–18:00 | Holiday, "6 h × 1.50" |
+| #51 Linh Nguyen, #53 Chloe Martin, #56 Kateryna Melnyk | Founders' Day | 12:00–18:00 | Holiday, "6 h × 1.50" |
 | #53 Chloe Martin | WD−8 | check-out 20:10 after an approved correction C4 (original check-out 18:40 removed and kept in C4's history) | Full day |
 | #10 Kofi Asante | WD−13 | check-in 08:45 after an approved correction C5 (original 10:12 kept in C5's history) | Full day |
 
@@ -313,19 +300,19 @@ The 18 named requests (half days are 0.5; "by" is the decider; times are local):
 
 | ID | Person | Policy | Days | State | Submitted | Decided | Note |
 |---|---|---|---|---|---|---|---|
-| L1 | #15 Lina | Annual | WD+6, WD+7 | **Waiting** for #14 Mateo | WD−1 10:12 | — | "Family visit". The contributor's request the team lead decides. |
+| L1 | #15 Amara | Annual | WD+6, WD+7 | **Waiting** for #14 Mateo | WD−1 10:12 | — | "Family visit". The contributor's request the team lead decides. |
 | L2 | #23 Zeynep | Annual | WD+9 to WD+11 | **Waiting** for #19 Aisha | WD−2 15:40 | — | Overlaps L4 in the Web team calendar. |
 | L3 | #41 Ahmed | Annual, afternoon | WD+3 (0.5) | **Waiting** for #40 Fatima | WD−1 09:05 | — | Shows a half day. |
 | L4 | #22 Rafael | Annual | WD+10 to WD+12 | Approved | WD−7 11:00 | WD−5 by #19 | |
 | L5 | #27 Jonas | Annual | WD−1 to WD+2 | Approved | WD−14 | WD−12 by #25 | On leave today when T is a working day. |
 | L6 | #51 Linh | Sick | T if a working day, else WD−1 | Approved | that day 07:30, or P − 2 h if that is earlier | 30 min after submission by #50 | On leave today when T is a working day. |
-| L7 | #15 Lina | Annual | WD+18 to WD+20 | Approved | WD−12 | WD−10 by #14 | "Trip next month". |
-| L8 | #15 Lina | Annual, afternoon | WD−8 (0.5) | Approved | WD−13 | WD−11 by #14 | She worked the morning (SEED-21). |
-| L9 | #15 Lina | Sick | WD−27 | Approved | WD−27 07:40 | WD−27 09:15 by #14 | |
+| L7 | #15 Amara | Annual | WD+18 to WD+20 | Approved | WD−12 | WD−10 by #14 | "Trip next month". |
+| L8 | #15 Amara | Annual, afternoon | WD−8 (0.5) | Approved | WD−13 | WD−11 by #14 | She worked the morning (SEED-21). |
+| L9 | #15 Amara | Sick | WD−27 | Approved | WD−27 07:40 | WD−27 09:15 by #14 | |
 | L10 | #14 Mateo | Annual | WD+25 to WD+29 | Approved | WD−8 | WD−6 by #13 | The team lead's own leave, decided by his manager. |
 | L11 | #14 Mateo | Annual | WD−33, WD−32 | Approved | WD−40 | WD−38 by #13 | |
-| L12 | #2 Amara | Annual | WD+14, WD+15 | Approved | WD−10 | WD−9 by #1 | The HR Admin's own leave, decided by the chief executive. |
-| L13 | #2 Amara | Sick | WD−19 | Approved | WD−19 07:50 | WD−19 08:30 by #1 | |
+| L12 | #2 Lina | Annual | WD+14, WD+15 | Approved | WD−10 | WD−9 by #1 | The HR Admin's own leave, decided by the chief executive. |
+| L13 | #2 Lina | Sick | WD−19 | Approved | WD−19 07:50 | WD−19 08:30 by #1 | |
 | L14 | #16 Diego | Annual | WD−16 to WD−14 | Approved | WD−22 | WD−21 by #14 | |
 | L15 | #17 Freya | Unpaid | WD−22 | Approved | WD−26 | WD−25 by #14 | |
 | L16 | #18 Kwame | Annual | WD+4 | Rejected | WD−4 | WD−3 by #14 | Reason: "Release week. Can we move this to the week after?" |
@@ -334,15 +321,15 @@ The 18 named requests (half days are 0.5; "by" is the decider; times are local):
 
 | ID | Requirement |
 |---|---|
-| SEED-30 | **22 further approved Annual requests**, one for each of roster numbers 3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 20, 21, 25, 26, 29, 30, 31, 33, 36, 39, 45, 53. Length 1 + (r mod 3) working days. Odd r: starts at WD−(10 + (7·r mod 40)); even r: starts at WD+(5 + (5·r mod 30)). Submitted 6 working days before the start (or WD−(1 + r mod 10) for a future start), decided one working day after submission by the person's manager. If any day of the range collides with a day in SEED-22, a named request of the same person or a holiday, the start moves forward one working day until it does not. |
+| SEED-30 | **22 further approved Annual requests**, one for each of roster numbers 4, 7, 8, 9, 10, 13, 19, 25, 26, 30, 31, 32, 33, 36, 39, 40, 44, 45, 46, 49, 50, 53. Length 1 + (r mod 3) working days. Odd r: starts at WD−(10 + (7·r mod 40)); even r: starts at WD+(5 + (5·r mod 30)). Submitted 6 working days before the start (or WD−(1 + r mod 10) for a future start), decided one working day after submission by the person's manager. If any day of the range collides with a day in SEED-22, a named request of the same person or a holiday, the start moves forward one working day until it does not. |
 | SEED-31 | Waiting requests reserve balance and decided requests consume it exactly as the leave rules say; the seed writes balances that match (SEED-06). No seeded request exceeds the available balance. |
 
 ### 5.5 Attendance corrections
 
 | ID | Person | For day | Change asked | State | Decided |
 |---|---|---|---|---|---|
-| C1 | #15 Lina | WD−3 | add check-out 17:35; reason "Forgot to check out after the release call." | **Waiting** for #14 Mateo (submitted WD−2 09:20) | — |
-| C2 | #15 Lina | WD−15 | check-in to 09:00 | Rejected WD−14 by #14 | Reason: "The recorded time matches the stand-up attendance, so it stays." |
+| C1 | #15 Amara | WD−3 | add check-out 17:35; reason "Forgot to check out after the release call." | **Waiting** for #14 Mateo (submitted WD−2 09:20) | — |
+| C2 | #15 Amara | WD−15 | check-in to 09:00 | Rejected WD−14 by #14 | Reason: "The recorded time matches the stand-up attendance, so it stays." |
 | C3 | #43 Bogdan | WD−4 | check-in to 08:30; reason "Client call from home before coming in." | **Waiting** for #40 Fatima (submitted WD−3 16:10) | — |
 | C4 | #53 Chloe | WD−8 | check-out to 20:10 | Approved WD−7 by #50 | |
 | C5 | #10 Kofi | WD−13 | check-in to 08:45 | Approved WD−12 by #8 | |
@@ -357,7 +344,7 @@ The 18 named requests (half days are 0.5; "by" is the decider; times are local):
 | Health insurance | deduction, fixed | 180 | everyone |
 | Gym membership | benefit, fixed | 40 | everyone |
 
-Every person's pay structure is the basic salary from the roster plus four components, set at provisioning. A benefit is not part of net pay, so the payslip preview for the current month shows, for example: Lina 7,200 + 150 = 7,350 earnings, 360 + 180 = 540 deductions, net 6,810; Mateo 10,400 + 900 = 11,300, 520 + 180 = 700, net 10,600; Amara 12,400 + 1,000 = 13,400, 620 + 180 = 800, net 12,600. If [02-rules/compensation-and-loans.md](02-rules/compensation-and-loans.md) computes the preview differently, that chapter wins and these examples change with it. No pay runs, pay periods or past payslips are seeded; none exist in the product.
+Every person's pay structure is the basic salary from the roster plus four components, set at provisioning. A benefit is not part of net pay, so the payslip preview for the current month shows, for example: Amara 7,200 + 150 = 7,350 earnings, 360 + 180 = 540 deductions, net 6,810; Mateo 10,400 + 900 = 11,300, 520 + 180 = 700, net 10,600; Lina 12,400 + 1,000 = 13,400, 620 + 180 = 800, net 12,600. If [02-rules/compensation-and-loans.md](02-rules/compensation-and-loans.md) computes the preview differently, that chapter wins and these examples change with it. No pay runs, pay periods or past payslips are seeded; none exist in the product.
 
 ### 5.7 Loans
 
@@ -367,10 +354,10 @@ Loan types: "Salary advance" and "Personal loan". Status only, no instalments.
 |---|---|---|---|---|---|
 | LN1 | #48 Valentina | Salary advance | 1,200 | **Waiting** (Admin decides) | requested WD−3; reason "Moving costs" |
 | LN2 | #53 Chloe | Personal loan | 4,000 | Approved, not yet paid out | requested WD−9, approved WD−5 by #2 |
-| LN3 | #15 Lina | Salary advance | 1,500 | Paid out | requested WD−17, approved WD−15 by #2, paid out WD−12 |
-| LN4 | #2 Amara | Personal loan | 6,000 | Paid out | requested T−200, approved T−198 by #1 (an Admin's own loan is decided by another Admin), paid out T−195 (each moved back to a weekday) |
+| LN3 | #15 Amara | Salary advance | 1,500 | Paid out | requested WD−17, approved WD−15 by #2, paid out WD−12 |
+| LN4 | #2 Lina | Personal loan | 6,000 | Paid out | requested T−200, approved T−198 by #1 (an Admin's own loan is decided by another Admin), paid out T−195 (each moved back to a weekday) |
 | LN5 | #14 Mateo | Personal loan | 3,000 | Completed | requested T−320, approved T−318, paid out T−315, completed WD−35 |
-| LN6 | #54 Omar | Salary advance | 2,500 | Rejected | requested WD−20, rejected WD−18 by #2: "Above the salary-advance limit for your length of service." |
+| LN6 | #56 Kateryna | Salary advance | 2,500 | Rejected | requested WD−20, rejected WD−18 by #2: "Above the salary-advance limit for your length of service." |
 
 ### 5.8 Expenses
 
@@ -380,20 +367,20 @@ Categories with custom fields: **Travel** (Destination, text, required; Trip pur
 |---|---|---|---|---|---|
 | E1 | #14 Mateo | Travel (Destination "Lisbon", purpose "Platform engineering conference") | Flight 612.40 (receipt-flight.pdf); Hotel, 3 nights 684.00 (receipt-hotel.png); Conference registration 190.00 (receipt-generic.pdf) | 1,486.40 | **Waiting** for #13 Rohan or an Admin; submitted WD−2 14:05. The team lead's expense the HR Admin decides. |
 | E2 | #16 Diego | Equipment (Vendor "KeyWorks") | Mechanical keyboard 149.00 | 149.00 | **Waiting** for #14 Mateo; submitted WD−1 |
-| E3 | #42 Eleni | Meals and entertainment (Attendees 4) | Client dinner 236.50 | 236.50 | **Waiting** for #40 Fatima; submitted WD−3 |
-| E4 | #7 Imran | Equipment (Vendor "PowerHub") | Replacement laptop charger 79.00 | 79.00 | **Waiting** for #2 Amara; submitted WD−1 |
-| E5 | #15 Lina | Equipment (Vendor "DockPoint") | USB-C dock 129.99 | 129.99 | Approved WD−4 by #14, awaiting payment |
+| E3 | #44 Nadia | Meals and entertainment (Attendees 4) | Client dinner 236.50 | 236.50 | **Waiting** for #40 Fatima; submitted WD−3 |
+| E4 | #7 Imran | Equipment (Vendor "PowerHub") | Replacement laptop charger 79.00 | 79.00 | **Waiting** for #2 Lina; submitted WD−1 |
+| E5 | #15 Amara | Equipment (Vendor "DockPoint") | USB-C dock 129.99 | 129.99 | Approved WD−4 by #14, awaiting payment |
 | E6 | #30 Yuki | Travel (Destination "Rotterdam", purpose "Data meetup") | Train 84.20 | 84.20 | Approved WD−3 by #25, awaiting payment |
-| E7 | #15 Lina | Meals and entertainment (Attendees 5) | Team lunch after the release 96.00 | 96.00 | Paid WD−20 by #2 (approved WD−23 by #14) |
+| E7 | #15 Amara | Meals and entertainment (Attendees 5) | Team lunch after the release 96.00 | 96.00 | Paid WD−20 by #2 (approved WD−23 by #14) |
 | E8 | #14 Mateo | Travel (Destination "Partner office") | Train tickets 58.00 | 58.00 | Paid WD−30 by #2 (approved WD−32 by #13) |
 | E9 | #41 Ahmed | Travel (Destination "Airport") | Taxi 45.00 | 45.00 | Rejected WD−9 by #40: "Duplicate of the claim filed the same day." |
 | E10 | #45 Patrick | Meals and entertainment (Attendees 2) | Client lunch 310.00 | 310.00 | Rejected WD−12 by #39: "Above the per-person limit. Please resubmit with the attendee list." |
 | E11 | #4 Isabela | Travel (Destination "Career fair") | Parking 32.00 | 32.00 | Rejected WD−28 by #2: "Covered by the event organiser." |
-| E12 | #2 Amara | Travel (Destination "University career day") | Train and taxi 214.60 | 214.60 | Paid WD−18 by #1 (approved WD−21 by #1) |
+| E12 | #2 Lina | Travel (Destination "University career day") | Train and taxi 214.60 | 214.60 | Paid WD−18 by #1 (approved WD−21 by #1) |
 
 | ID | Requirement |
 |---|---|
-| SEED-40 | **13 further paid claims**, one each for roster numbers 3, 5, 8, 9, 11, 13, 20, 25, 27, 31, 36, 39, 40. Category: r mod 3 = 0 Travel, 1 Equipment, 2 Meals and entertainment, with a fixed title per category ("Client visit", "Monitor arm", "Team breakfast") and required fields filled ("Client site", "DeskCo", 3). Amount = 40 + (37·r mod 400) + (r mod 100)/100 dollars, one item with a sample receipt. Submitted WD−(15 + r mod 30), approved one working day later by the manager (#1's reports by #1), paid two working days after that by #2. |
+| SEED-40 | **13 further paid claims**, one each for roster numbers 8, 9, 13, 25, 26, 27, 31, 32, 33, 36, 39, 40, 50. Category: r mod 3 = 0 Travel, 1 Equipment, 2 Meals and entertainment, with a fixed title per category ("Client visit", "Monitor arm", "Team breakfast") and required fields filled ("Client site", "DeskCo", 3). Amount = 40 + (37·r mod 400) + (r mod 100)/100 dollars, one item with a sample receipt. Submitted WD−(15 + r mod 30), approved one working day later by the manager (#1's reports by #1), paid two working days after that by #2. |
 
 Totals: 25 claims; 4 waiting, 2 approved and awaiting payment, 16 paid, 3 rejected.
 
@@ -403,11 +390,11 @@ Categories and types: **Computers** (Laptop 14-inch, Laptop 16-inch), **Displays
 
 | ID | Requirement |
 |---|---|
-| SEED-45 | 70 assets: 58 laptops (16-inch for Engineering and Product and Design, 14-inch for everyone else), 4 Monitor 27-inch, 2 Monitor 32-inch, 2 phones, 1 tablet, 2 headsets, 1 docking station. |
-| SEED-46 | Assigned (63): one laptop to every Active person (54), assigned on their joining date (for #22 Rafael, his current laptop is the replacement of SEED-47, assigned WD−6); Monitor 27-inch to #15 Lina, #2 Amara and #32 Sana; Monitor 32-inch to #14 Mateo; phones to #14 Mateo ("on-call phone") and #49 Maria; headsets to #51 Linh and #53 Chloe; the docking station to #16 Diego. #47 Ethan, who leaves on WD+5, still holds his laptop: the asset to recover. |
+| SEED-45 | 55 assets: 43 laptops (16-inch for Engineering and Product and Design, 14-inch for everyone else), 4 Monitor 27-inch, 2 Monitor 32-inch, 2 phones, 1 tablet, 2 headsets, 1 docking station. |
+| SEED-46 | Assigned (48): one laptop to every Active person (39), assigned on their joining date (for #22 Rafael, his current laptop is the replacement of SEED-47, assigned WD−6); Monitor 27-inch to #15 Amara, #2 Lina and #32 Sana; Monitor 32-inch to #14 Mateo; phones to #14 Mateo ("on-call phone") and #49 Maria; headsets to #51 Linh and #53 Chloe; the docking station to #16 Diego. #47 Ethan, who leaves on WD+5, still holds his laptop: the asset to recover. |
 | SEED-47 | Not assigned (7): 1 laptop, 1 Monitor 27-inch and the tablet Available; 1 Laptop 16-inch Under maintenance, previously #22 Rafael's, returned automatically WD−6 with the note "Keyboard replacement"; 1 Monitor 32-inch Under maintenance; 1 laptop Disposed (T−90, "End of life"); 1 laptop Lost (T−150, "Left in a taxi; reported to the insurer"). |
 
-Totals: laptops 54 + 1 + 1 + 1 + 1 = 58; monitors 4 + 2 = 6; accessories 6. Assigned 63, Available 3, Under maintenance 2, Disposed 1, Lost 1; 70 in all.
+Totals: laptops 39 + 1 + 1 + 1 + 1 = 43; monitors 4 + 2 = 6; accessories 6. Assigned 48, Available 3, Under maintenance 2, Disposed 1, Lost 1; 55 in all.
 
 ### 5.10 Documents
 
@@ -415,10 +402,10 @@ Employee document folders and types: **Identity** (Passport: mandatory, has an e
 
 | ID | Requirement |
 |---|---|
-| SEED-50 | 110 employee documents (with SEED-51), each pointing at a sample file: an Employment contract for every Active person (54, Verified on the joining date + 2 working days, by #2 or, for #2's own, by #1); a Passport for roster numbers 1–23, 25–27, 29–39, 41 and 47 (39 people; Verified, expiry T + 400 + 17·r days) and one for #24 (see SEED-51); a Degree certificate for #3, #9, #13, #15, #16, #20, #25, #27, #31, #32, #36, #39, #40, #50 (Verified). |
-| SEED-51 | Exceptions to SEED-50: #15 Lina's Passport expires T+21 and her Degree certificate is **Rejected** WD−6 by #2 ("The scan is cut off at the bottom. Please upload the full page."); #14 Mateo has a National ID card **Waiting** for verification (uploaded WD−1); #24 Oliver's Employment contract and Passport are **Waiting** (uploaded on his joining date); #41 Ahmed's Passport, expiry T−20, is **Rejected** WD−10 ("This passport has expired. Please upload your current one."); #53 Chloe has a National ID card Verified, expiring T+12; #47 Ethan's Passport expired at T−10. |
+| SEED-50 | 81 employee documents (with SEED-51), each pointing at a sample file: an Employment contract for every Active person (39, Verified on the joining date + 2 working days, by #2 or, for #2's own, by #1); a Passport for the people of roster numbers 1–23, 25–27, 29–39, 41 and 47 (27 people; Verified, expiry T + 400 + 17·r days) and one for #24 (see SEED-51); a Degree certificate for #9, #13, #15, #16, #25, #27, #31, #32, #36, #39, #40, #50 (Verified). |
+| SEED-51 | Exceptions to SEED-50: #15 Amara's Passport expires T+21 and her Degree certificate is **Rejected** WD−6 by #2 ("The scan is cut off at the bottom. Please upload the full page."); #14 Mateo has a National ID card **Waiting** for verification (uploaded WD−1); #24 Oliver's Employment contract and Passport are **Waiting** (uploaded on his joining date); #41 Min-jun's Passport, expiry T−20, is **Rejected** WD−10 ("This passport has expired. Please upload your current one."); #53 Chloe has a National ID card Verified, expiring T+12; #47 Ethan's Passport expired at T−10. |
 
-Result: 3 waiting for verification, 2 rejected, 2 expiring within 30 days (Lina, Chloe), 1 expired (Ethan), and 18 required outstanding ([02-rules/documents.md](02-rules/documents.md) DOC-32): a Passport for #28 and for #40, #42–#46, #48–#51 and #53–#56, who have none, for #41 (rejected) and for #47 (expired), and #28 Thandiwe's Employment contract.
+Result: 3 waiting for verification, 2 rejected, 2 expiring within 30 days (Amara, Chloe), 1 expired (Ethan), and 15 required outstanding ([02-rules/documents.md](02-rules/documents.md) DOC-32): a Passport for #28 and for #40, #43–#46, #48–#51, #53 and #56, who have none, for #41 (rejected) and for #47 (expired), and #28 Thandiwe's Employment contract.
 
 ### 5.11 Hiring
 
@@ -443,28 +430,28 @@ Two comments on #47 Ethan's profile by #2 ("Exit interview booked for the day be
 
 ### 5.13 Announcements and praise
 
-All eight announcements are posted by Admins. Six go to everyone; A6 goes to the company `INTL` and A8 to the department Product and Design, so the live audience rule can be seen (Lina and Mateo, at `INC` in Engineering, see neither). Comments and likes come from people in each announcement's audience.
+All eight announcements are posted by Admins. Six go to everyone; A6 goes to the company `INTL` and A8 to the department Product and Design, so the live audience rule can be seen (Amara and Mateo, at `INC` in Engineering, see neither). Comments and likes come from people in each announcement's audience.
 
 | ID | Posted | By | Title | Comments and likes |
 |---|---|---|---|---|
 | A1 | P − 2 h | #2 | "Community Day on ‹date of Community Day›: the office is closed" | 2 comments, 9 likes |
 | A2 | WD−1 10:00 | #1 | "Welcome Oliver Bennett to the Web team" (mentions #24) | 6 comments including one reply, 14 likes |
 | A3 | WD−3 11:30 | #2 | "Wellness stipend: how to claim it" | 3 comments, 7 likes |
-| A4 | WD−6 16:00 | #1 | "All-hands recap" | 4 comments; one by #14: "Shout-out to @Lina Haddad for the zero-downtime migration." (mentions #15); 18 likes |
+| A4 | WD−6 16:00 | #1 | "All-hands recap" | 4 comments; one by #14: "Shout-out to @Amara Okafor for the zero-downtime migration." (mentions #15); 18 likes |
 | A5 | WD−10 09:15 | #2 | "Leave policy update: carry forward up to 5 days" | 2 comments, 6 likes |
-| A6 | WD−15 12:00 | #1 | "Northstar Labs International opens a second support desk" | 5 comments, 21 likes |
+| A6 | WD−15 12:00 | #1 | "Northstar Labs International opens a second support desk" | 5 comments, 11 likes |
 | A7 | Founders' Day + 1 working day, 09:30 | #2 | "Thank you to the support team who worked on Founders' Day" | 3 comments, 15 likes |
 | A8 | WD−35 14:00 | #1 | "Planning week dates" | 1 comment, 4 likes |
 
 | ID | Requirement |
 |---|---|
-| SEED-55 | 30 praise messages over the last 40 working days. Four are named: #14 → #15 WD−4 "Zero-downtime database migration. Calm, careful, done."; #2 → #14 WD−2 "Thanks for running the incident review so clearly."; #15 → #18 WD−7 "Thanks for pairing on the deploy scripts."; #1 → #2 WD−12 "The new onboarding checklist is a big step up." The other 26: for k = 1..26, giver = roster number ((5·k) mod 56) + 1 and receiver = ((11·k + 3) mod 56) + 1, skipping to the next roster number while the person is not Active or giver equals receiver; posted WD−(1 + (2·k mod 40)) at 11:00; message from a fixed list of eight sentences in order k mod 8. Nobody praises themselves. |
+| SEED-55 | 30 praise messages over the last 40 working days. Four are named: #14 → #15 WD−4 "Zero-downtime database migration. Calm, careful, done."; #2 → #14 WD−2 "Thanks for running the incident review so clearly."; #15 → #18 WD−7 "Thanks for pairing on the deploy scripts."; #1 → #2 WD−12 "The new onboarding checklist is a big step up." The other 26: for k = 1..26, giver = roster number ((5·k) mod 56) + 1 and receiver = ((11·k + 3) mod 56) + 1, skipping to the next roster number (56 wraps to 1) while the number has no person, the person is not Active, or giver equals receiver; posted WD−(1 + (2·k mod 40)) at 11:00; message from a fixed list of eight sentences in order k mod 8. Nobody praises themselves. |
 
 ### 5.14 Notifications, activity and audit
 
 | ID | Requirement |
 |---|---|
-| SEED-60 | Each demo person has exactly 6 unread notifications, each linking to the item it names, plus 4 read ones older than WD−5. Recipients follow [02-rules/notifications.md](02-rules/notifications.md) (a request with a manager notifies that manager; Admin-only requests notify the Admins). Amara: E4 waiting (from her report Imran), praise from #1, the new announcement A2, X1 waiting, Mateo's National ID card waiting for verification, LN1 waiting. Mateo: L1 waiting, C1 waiting, E2 waiting, praise from #2, the candidate task "Team interview" assigned to him (CA1), L10 approved. Lina: praise from #14, the mention in A4, E5 approved, the Degree certificate rejected, LN3 paid out, the new announcement A1. Every item uses a notification kind that the notifications chapter defines, with its text |
+| SEED-60 | Each demo person has exactly 6 unread notifications, each linking to the item it names, plus 4 read ones older than WD−5. Recipients follow [02-rules/notifications.md](02-rules/notifications.md) (a request with a manager notifies that manager; Admin-only requests notify the Admins). Lina: E4 waiting (from her report Imran), praise from #1, the new announcement A2, X1 waiting, Mateo's National ID card waiting for verification, LN1 waiting. Mateo: L1 waiting, C1 waiting, E2 waiting, praise from #2, the candidate task "Team interview" assigned to him (CA1), L10 approved. Amara: praise from #14, the mention in A4, E5 approved, the Degree certificate rejected, LN3 paid out, the new announcement A1. Every item uses a notification kind that the notifications chapter defines, with its text |
 | SEED-61 | Each demo person has three earlier sign-in events (WD−1 08:55, WD−3 09:02, WD−6 08:47). No device, browser or address is stored ([03-data-model.md](03-data-model.md) DM-37) |
 | SEED-62 | Every seeded decision (approval, rejection, payment, verification, hire, offer release, cancellation, automatic asset return) has the audit-trail entry the rule chapters require, with the seeded actor and time, plus one entry "Demo organization created" at P by the system. #46 Grace's resignation, filed WD−30 and withdrawn by her WD−25, no longer exists as a record (a request withdrawn while Waiting is deleted); only its two audit events remain, the second being `exit-request.withdrawn` at WD−25 |
 
@@ -474,7 +461,7 @@ Every page a demo person can open shows seeded content. "Me" pages are open to e
 
 **Me pages**
 
-| Page | Amara (HR Admin) | Mateo (team lead) | Lina (contributor) |
+| Page | Lina (HR Admin) | Mateo (team lead) | Amara (contributor) |
 |---|---|---|---|
 | Home | Check-in for today (not yet checked in); leave balance; Community Day coming up; birthdays (Kwame today, Leila and Maria this week) and Aisha's work anniversary, as day and month only (D66); the Waiting for you card with E4 (her report Imran's expense) | Check-in; balance; Community Day; the same birthdays and anniversary; three items waiting for him (L1, C1, E2) | Check-in (or "Not checked in yet — your shift starts at 09:00"); balance; Community Day; the same birthdays and anniversary; her waiting items (L1) |
 | My attendance | Two months of full days, Founders' Day and Wellness Day as holidays, L13 sick day | Two months; L11 leave days | Two months; the Incomplete day WD−3 with C1 waiting; C2 rejected with its reason; the half day WD−8 (leave afternoon, worked morning); L9 sick day |
@@ -487,7 +474,7 @@ Every page a demo person can open shows seeded content. "Me" pages are open to e
 | My assets | Laptop, Monitor 27-inch | Laptop, Monitor 32-inch, on-call phone | Laptop, Monitor 27-inch |
 | Resignation | No resignation of her own; the action to file one and the rule that it can be withdrawn while waiting | Same | Same |
 | Profile | Own record with every field she may see and the editable contact details | Same, plus his four direct reports | Same, with Mateo as her manager |
-| Directory and org chart | 55 people (Invited and Active); the four-level chart | Same | Same; directory cards show only the directory-card fields |
+| Directory and org chart | 40 people (Invited and Active); the four-level chart | Same | Same; directory cards show only the directory-card fields |
 | Organization documents | Policies and Handbooks folders, four documents | Same | Same |
 | About | The invented About page and board | Same | Same |
 | Announcements | A1–A8 (an Admin sees all) with comments and likes; the composer | A1–A5 and A7; can comment, like and mention | A1–A5 and A7; her mention in A4 |
@@ -495,31 +482,31 @@ Every page a demo person can open shows seeded content. "Me" pages are open to e
 | Notifications | 6 unread, 4 read (SEED-60) | Same | Same |
 | Settings (personal) | Theme; the password section shows "Not available in the demo" | Same | Same |
 
-**My team pages** (Amara and Mateo; Lina has none)
+**My team pages** (Lina and Mateo; Amara has none)
 
-| Page | Amara | Mateo |
+| Page | Lina | Mateo |
 |---|---|---|
-| Team approvals | E4 from #7 Imran waiting | L1 and C1 from Lina; E2 from Diego |
+| Team approvals | E4 from #7 Imran waiting | L1 and C1 from Amara; E2 from Diego |
 | Who is away | Today: nobody on her team; her reports' past and upcoming leave from SEED-30 | Today: nobody; upcoming: L7 |
-| Team calendar | Her five reports' leave (SEED-30) | L1 (requested), L7, L8, L9, L14, L15 (L16 was rejected and is not shown) |
-| Team members | #3 to #7 with today's status | #15 to #18 with today's status |
+| Team calendar | Her two reports' leave (SEED-30) | L1 (requested), L7, L8, L9, L14, L15 (L16 was rejected and is not shown) |
+| Team members | #4 and #7 with today's status | #15 to #18 with today's status |
 
-**Organization pages** (Amara only)
+**Organization pages** (Lina only)
 
 | Page | What she finds |
 |---|---|
-| Admin dashboard | Waiting for a decision: 3 leave, 2 attendance corrections, 4 expenses to approve and 2 to pay, 1 loan, 3 documents to verify, 1 resignation; away today (Jonas, Linh) on a working day; birthdays (Kwame today, Leila and Maria this week); Aisha's 3-year anniversary; Oliver joined 6 days ago; Thandiwe starts on her date; Community Day; head count 55 (54 registered, 1 not invited) by department and company; today's attendance so far |
-| People | 56 people with every status: Active, Invited (#28), Ended (#52), notice period (#47); add a person; import (DEMO-45) |
+| Admin dashboard | Waiting for a decision: 3 leave, 2 attendance corrections, 4 expenses to approve and 2 to pay, 1 loan, 3 documents to verify, 1 resignation; away today (Jonas, Linh) on a working day; birthdays (Kwame today, Leila and Maria this week); Aisha's 3-year anniversary; Oliver joined 6 days ago; Thandiwe starts on her date; Community Day; head count 40 (39 registered, 1 not invited) by department and company; today's attendance so far |
+| People | 41 people with every status: Active, Invited (#28), Ended (#52), notice period (#47); add a person; import (DEMO-45) |
 | Companies, departments, org chart | 2 companies, 6 departments with head counts, the comment on `INTL` |
 | Attendance | Everyone's days; the two Incomplete days; the four absences; three half days; holiday work on Founders' Day |
 | Attendance corrections | C1 and C3 waiting; C2 rejected; C4 and C5 approved with the removed times in their history |
 | Shifts | Day shift and Late shift with their assignments |
 | Holiday sets | "Northstar holidays" (10 dates, 1.00) and "Support desk holidays" (Founders' Day, 1.50) |
 | Leave policies, balances, requests | 3 policies; balances with the 2 manual adjustments; 40 requests with L1–L3 waiting |
-| Compensation | 5 components; 56 pay structures; any person's payslip preview; she cannot change her own pay structure (D61) |
+| Compensation | 5 components; 41 pay structures; any person's payslip preview; she cannot change her own pay structure (D61) |
 | Loans | 2 types; LN1 waiting, LN2 to pay out, LN3 and LN4 paid out, LN5 completed, LN6 rejected |
 | Expenses | 3 categories; E1–E4 to decide; E5 and E6 to mark paid; history |
-| Assets | 70 assets; Ethan's laptop to recover; Rafael's former laptop under maintenance; disposed and lost items with history |
+| Assets | 55 assets; Ethan's laptop to recover; Rafael's former laptop under maintenance; disposed and lost items with history |
 | Documents | 3 waiting for verification; 2 expiring within 30 days; 1 expired; 18 required outstanding; organization folders to manage |
 | Hiring | CA1 with tasks; CA2 waiting for an answer; CA3 hired; CA4 accepted, ready for "Hire"; CA5 with an expired offer |
 | Exits | X1 waiting; X2 in notice period; X3 ended; X4 rejected |
@@ -531,9 +518,9 @@ Every page a demo person can open shows seeded content. "Me" pages are open to e
 
 These three paths must work end to end; each is one end-to-end test ([07-testing.md](07-testing.md)).
 
-1. **Leave.** As Lina, open Leave: L1 waiting. Switch to Mateo: L1 in Team approvals; approve. Switch to Lina: L1 approved, her available balance lower by 2 days, a notification "Your leave request was approved".
-2. **Expense.** As Mateo, open Expenses: E1 waiting. Switch to Amara: E1 in the Organization expense queue; approve, then mark paid. Switch to Mateo: E1 Paid with the paid date.
-3. **Attendance.** As Lina, WD−3 shows Incomplete. Switch to Mateo, approve C1. Switch to Lina: WD−3 is a full day with check-out 17:35.
+1. **Leave.** As Amara, open Leave: L1 waiting. Switch to Mateo: L1 in Team approvals; approve. Switch to Amara: L1 approved, her available balance lower by 2 days, a notification "Your leave request was approved".
+2. **Expense.** As Mateo, open Expenses: E1 waiting. Switch to Lina: E1 in the Organization expense queue; approve, then mark paid. Switch to Mateo: E1 Paid with the paid date.
+3. **Attendance.** As Amara, WD−3 shows Incomplete. Switch to Mateo, approve C1. Switch to Amara: WD−3 is a full day with check-out 17:35.
 
 ## 6. Isolation and what a demo organization cannot do
 
@@ -543,7 +530,7 @@ These three paths must work end to end; each is one end-to-end test ([07-testing
 | DEMO-41 | Whether an Organization is a demo organization is read only from its own row. Nothing the client sends and no instance setting changes it. |
 | DEMO-42 | A demo organization never sends email. Invitation and reset links are still issued and shown to the Admin to copy, as on an instance without SMTP (`200` with `{delivery:"link", link, expiresAt}`, [08-self-hosting.md](08-self-hosting.md) HOST-72); the console `reset-link` command refuses demo users. Following such a link is refused (D62): the invitation preview (`POST /api/v1/invitations/preview`, D70) refuses a demo organization's token, and reset completion and invitation acceptance are refused with `403` `demo.feature_disabled`; the page explains that passwords are not set in the demo and offers "Back to the demo". Password sign-in and "Forgot password" give their normal answers, because they look only in the non-demo organization ([04-security.md](04-security.md) SEC-40). Changing one's own password is refused with `403` `demo.feature_disabled` and shown with the note "Not available in the demo". Adding a person still works and creates them in the Invited state with a link to copy |
 | DEMO-43 | A demo organization accepts no uploaded bytes. Every upload endpoint, called in a demo organization, refuses a file body with `403` `demo.uploads_disabled` and accepts instead the key of a built-in sample file (`sample/…`). Wherever the interface asks for a file (a receipt, a document, a profile picture, an offer document, an organization document), a demo organization shows a "Choose a sample file" picker listing the samples suitable for that field instead of the file input. |
-| DEMO-44 | The built-in samples are: `passport.png`, `id-card.png`, `contract.pdf`, `certificate.pdf`, `offer-letter.pdf`, `receipt-flight.pdf`, `receipt-hotel.png`, `receipt-meal.png`, `receipt-generic.pdf`, `handbook.pdf`, `policy.pdf`, `avatar-1.png` to `avatar-4.png` (abstract patterns, not faces), `person-01.jpg` to `person-56.jpg` (the roster's pictures, SEED-13; used by the seed only and never offered in a sample picker), and `new-hires.xlsx` for the employee import (DEMO-45). Each is created for this project and, except the roster's pictures, marked "SAMPLE" ([08-self-hosting.md](08-self-hosting.md), HOST-66). |
+| DEMO-44 | The built-in samples are: `passport.png`, `id-card.png`, `contract.pdf`, `certificate.pdf`, `offer-letter.pdf`, `receipt-flight.pdf`, `receipt-hotel.png`, `receipt-meal.png`, `receipt-generic.pdf`, `handbook.pdf`, `policy.pdf`, `avatar-1.png` to `avatar-4.png` (abstract patterns, not faces), the 40 `person-NN.jpg` of the current people of the roster (SEED-13; NN the roster number, so the numbers have the roster's gaps and there is no `person-52.jpg`; used by the seed only and never offered in a sample picker), and `new-hires.xlsx` for the employee import (DEMO-45). Each is created for this project and, except the roster's pictures, marked "SAMPLE" ([08-self-hosting.md](08-self-hosting.md), HOST-66). |
 | DEMO-45 | Employee import in a demo organization reads only the built-in `new-hires.xlsx` (5 new people in two departments), through the normal preview and all-or-nothing import. |
 | DEMO-46 | Exports (CSV and Excel) work in a demo organization; they are produced on the server and stored nowhere. |
 | DEMO-47 | No human-verification step (no bot check, no challenge widget) runs before provisioning, and there is no setting for one. |

@@ -232,7 +232,7 @@ Checks:
 
 Indexes:
 
-- **DM-35.** `ux_accounts_organization_id_normalized_email`: unique on `(organization_id, normalized_email)`, and `ux_accounts_organization_id_normalized_user_name`: unique on `(organization_id, normalized_user_name)`. These replace Identity's default indexes (`EmailIndex`, non-unique; `UserNameIndex`, unique across the installation), which the configuration removes. Email is unique per organization, so every demo organization can hold the same 56 people with the same addresses.
+- **DM-35.** `ux_accounts_organization_id_normalized_email`: unique on `(organization_id, normalized_email)`, and `ux_accounts_organization_id_normalized_user_name`: unique on `(organization_id, normalized_user_name)`. These replace Identity's default indexes (`EmailIndex`, non-unique; `UserNameIndex`, unique across the installation), which the configuration removes. Email is unique per organization, so every demo organization can hold the same 41 people with the same addresses.
 
 "The last Admin of an organization cannot be removed, demoted or suspended" is enforced by the application (DM-151), not by this table.
 

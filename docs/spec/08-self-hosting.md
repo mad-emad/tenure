@@ -385,7 +385,7 @@ Users of a demo organization never upload; wherever a file is needed they choose
 
 | ID | Requirement |
 |---|---|
-| HOST-66 | Sample files live in `apps/api/src/Samples/` (owned by WP-21, [11-work-packages.md](11-work-packages.md)) and are copied to the publish output. Each file has one name, used as its key after the `sample/` prefix. The storage service resolves keys starting with `sample/` (for example `sample/receipt-hotel.png`) from that read-only folder and refuses to save or delete such keys. Every sample is created for this project: no real document, person, signature or logo, and each visibly marked "SAMPLE", except the demo roster's pictures `person-01.jpg` to `person-56.jpg` ([09-demo.md](09-demo.md) SEED-13), which show invented faces and carry no mark. Each is under 200 KB. |
+| HOST-66 | Sample files live in `apps/api/src/Samples/` (owned by WP-21, [11-work-packages.md](11-work-packages.md)) and are copied to the publish output. Each file has one name, used as its key after the `sample/` prefix. The storage service resolves keys starting with `sample/` (for example `sample/receipt-hotel.png`) from that read-only folder and refuses to save or delete such keys. Every sample is created for this project: no real document, person, signature or logo, and each visibly marked "SAMPLE", except the demo roster's 40 pictures `person-NN.jpg` ([09-demo.md](09-demo.md) SEED-13), which show invented, drawn faces and carry no mark. Each is under 200 KB. |
 
 ## 8. Email
 
