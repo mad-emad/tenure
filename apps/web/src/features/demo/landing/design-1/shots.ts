@@ -16,7 +16,7 @@ import mateoTeamLight from "../assets/product/mateo-team-light.webp";
 import orgChartDark from "../assets/product/org-chart-dark.webp";
 import orgChartLight from "../assets/product/org-chart-light.webp";
 
-// The real screens of the product (a local production build on Saturday 19 December 2026,
+// The real screens of the product (a local production build with its clock on a working Monday,
 // 1920 x 1200, light and dark) and the parts of them this page looks at. A region is `[x, y, width, height]` in the picture's own pixels.
 export type Region = readonly [x: number, y: number, width: number, height: number];
 
@@ -43,7 +43,7 @@ export const shots: Record<ShotName, Shot> = {
   "amara-home": {
     light: amaraHomeLight,
     dark: amaraHomeDark,
-    alt: "Amara's home in Tenure: a day off today, her two waiting requests, announcements, leave balances, upcoming holidays and celebrations.",
+    alt: "Amara's home in Tenure: checked in this morning, her two waiting requests, announcements, leave balances, upcoming holidays and celebrations.",
     closeUp: [352, 150, 648, 713],
   },
   "amara-leave": {
@@ -55,7 +55,7 @@ export const shots: Record<ShotName, Shot> = {
   "amara-attendance": {
     light: amaraAttendanceLight,
     dark: amaraAttendanceDark,
-    alt: "Amara's attendance: a day off today, and December day by day with the hours of each and one incomplete day.",
+    alt: "Amara's attendance: checked in today, and December day by day with the hours of each and one incomplete day.",
     closeUp: [352, 150, 648, 713],
   },
   "mateo-approvals": {
@@ -67,7 +67,7 @@ export const shots: Record<ShotName, Shot> = {
   "mateo-team": {
     light: mateoTeamLight,
     dark: mateoTeamDark,
-    alt: "Mateo's team: his four direct reports today, three requests waiting for him, and nobody away in the next seven days.",
+    alt: "Mateo's team: his four direct reports today, three of them checked in, three requests waiting for him, and nobody away in the next seven days.",
     closeUp: [352, 150, 648, 713],
   },
   "lina-dashboard": {
