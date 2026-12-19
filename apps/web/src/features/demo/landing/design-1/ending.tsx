@@ -1,3 +1,5 @@
+import { ArrowRightUpIcon } from "@solar-icons/react/linear/arrow-right-up";
+import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { Wordmark } from "@/components/shared/wordmark";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -6,13 +8,14 @@ import { demoNote, type LandingProps } from "../landing-props";
 import { Face } from "../face";
 import { craft, sourceUrl, stack } from "../facts";
 import { LandingActions } from "../landing-actions";
+import { CommandBlock, type Step } from "./command-block";
 import { amara, lina, mateo } from "./people";
 import { Sky } from "./sky";
 import styles from "./design-1.module.css";
 import show from "./showcase.module.css";
 
 // The README's own four commands, each with what the README says about it.
-const steps: readonly { does: string; command: string }[] = [
+const steps: readonly Step[] = [
   { does: "Get the code.", command: "git clone <repository URL> tenure && cd tenure" },
   {
     does: "Set the three passwords: openssl rand -hex 24.",
@@ -41,20 +44,10 @@ export function SelfHost() {
           ))}
         </dl>
       </div>
-      <div>
-        <ol className={show.steps}>
-          {steps.map(({ does, command }) => (
-            <li key={command}>
-              <span className={styles.small}>{does}</span>
-              <code>{command}</code>
-            </li>
-          ))}
-        </ol>
-        <p className={show.after}>
-          Open http://localhost:3000, enter the setup code from the log, and create your
-          organization and its first Admin.
-        </p>
-      </div>
+      <CommandBlock steps={steps}>
+        Open http://localhost:3000, enter the setup code from the log, and create your organization
+        and its first Admin.
+      </CommandBlock>
     </section>
   );
 }
@@ -63,10 +56,7 @@ export function SelfHost() {
 export function Craft() {
   return (
     <section className={cn(styles.section, styles.wrap)}>
-      <div className={styles.head}>
-        <h2 className={styles.title}>How the code is kept honest.</h2>
-        <p className={styles.lead}>Checks that exist in the repository today.</p>
-      </div>
+      <h2 className={cn(styles.title, show.craftTitle)}>How the code is kept honest.</h2>
       <dl className={show.craft}>
         {craft.map(({ name, line }) => (
           <div key={name}>
@@ -75,11 +65,14 @@ export function Craft() {
           </div>
         ))}
       </dl>
-      <Button asChild variant="outline" className={show.source}>
-        <a href={sourceUrl} target="_blank" rel="noreferrer">
-          Read the source on GitHub
-        </a>
-      </Button>
+      <div className={show.source}>
+        <Button asChild variant="outline">
+          <a href={sourceUrl} target="_blank" rel="noreferrer">
+            GitHub
+            <ArrowRightUpIcon aria-hidden className="rtl:-scale-x-100" />
+          </a>
+        </Button>
+      </div>
     </section>
   );
 }
@@ -105,15 +98,24 @@ export function Close({ hours, continueHref }: LandingProps) {
   );
 }
 
+/** The page's foot: where the code is, what it may be used for, who made it, and the theme. */
 export function Footer() {
   return (
     <footer className={cn(styles.wrap, styles.footer)}>
       <div>
         <Wordmark signature />
-        <span>MIT licence</span>
-        <span>The demo&rsquo;s people and company are invented.</span>
+        <GitHubLink />
       </div>
-      <GitHubLink />
+      <div>
+        <p>
+          <span>MIT licence</span>
+          <span>The demo&rsquo;s people and company are invented.</span>
+        </p>
+        <div className={styles.made}>
+          <span>Designed and developed by Emad</span>
+          <ThemeToggle variant="compact" />
+        </div>
+      </div>
     </footer>
   );
 }

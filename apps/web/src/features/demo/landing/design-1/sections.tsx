@@ -4,14 +4,23 @@ import { ClockCircleIcon } from "@solar-icons/react/linear/clock-circle";
 import { FolderIcon } from "@solar-icons/react/linear/folder";
 import { UsersGroupRoundedIcon } from "@solar-icons/react/linear/users-group-rounded";
 import { WalletIcon } from "@solar-icons/react/linear/wallet";
-import type { ComponentType, SVGProps } from "react";
+import type { CSSProperties } from "react";
 import { cn } from "@/lib/utils";
 import { Face } from "../face";
 import { type ModuleGroup, modules, story } from "../facts";
 import { roster } from "../roster";
+import type { Icon } from "./icon";
+import { SeenStage } from "./scroll-stage";
 import { Crop } from "./shot";
+import type { Region } from "./shots";
 import base from "./design-1.module.css";
 import styles from "./showcase.module.css";
+
+// The parts of the two screens this section looks at. The chart is cut inside its own canvas, above
+// the third row of people; the dashboard is cut in the white under its second row of cards.
+const chartTop: Region = [933, 386, 544, 518];
+const chartRow: Region = [395, 386, 1471, 518];
+const dashboard: Region = [383, 250, 1495, 883];
 
 /** The Organization area: the dashboard an Admin opens on, and the tree the managers come from. */
 export function Organization() {
@@ -26,14 +35,20 @@ export function Organization() {
       </div>
       <div className={styles.org}>
         <figure>
-          <Crop name="org-chart" region={[940, 396, 560, 504]} />
+          {/* The top of the tree beside the dashboard and on a phone; a full row of it between. */}
+          <Crop name="org-chart" region={chartTop} className={styles.alone} />
+          <Crop name="org-chart" region={chartRow} className={styles.inRow} />
           <figcaption className={styles.caption}>
             The org chart. A manager is derived from the reporting line, never assigned.
           </figcaption>
         </figure>
         <figure>
           <div className={styles.pan}>
-            <Crop name="lina-dashboard" region={[368, 140, 1536, 976]} />
+            <Crop name="lina-dashboard" region={dashboard}>
+              <span className={styles.stop} />
+              <span className={styles.stop} />
+              <span className={styles.stop} />
+            </Crop>
           </div>
           <figcaption className={styles.caption}>
             Lina&rsquo;s dashboard: head count, the decisions waiting by kind, and who is joining or
@@ -45,8 +60,6 @@ export function Organization() {
   );
 }
 
-type Icon = ComponentType<SVGProps<SVGSVGElement>>;
-
 const groups: readonly { name: ModuleGroup; icon: Icon }[] = [
   { name: "People", icon: UsersGroupRoundedIcon },
   { name: "Time", icon: ClockCircleIcon },
@@ -56,7 +69,10 @@ const groups: readonly { name: ModuleGroup; icon: Icon }[] = [
   { name: "Company", icon: BuildingsIcon },
 ];
 
-/** Everything the product holds, by group: a name and one line each, no cards. */
+/**
+ * Everything the product holds, by group: a name and two lines each, in ruled cells. Each group
+ * carries the icon the product's own menu gives it.
+ */
 export function Modules() {
   return (
     <section className={cn(base.section, base.wrap)}>
@@ -69,10 +85,10 @@ export function Modules() {
       <div className={styles.groups}>
         {groups.map(({ name, icon: GroupIcon }) => (
           <div key={name} className={styles.group}>
-            <h3>
+            <span className={styles.badge}>
               <GroupIcon aria-hidden />
-              {name}
-            </h3>
+            </span>
+            <h3>{name}</h3>
             <dl>
               {modules
                 .filter(({ group }) => group === name)
@@ -101,6 +117,14 @@ const figures: readonly { count: number; of: string }[] = [
   { count: story.announcements, of: "announcements" },
 ];
 
+/** A tile's place in the wall, for the CSS that brings the people in one after another. */
+function order(index: number): CSSProperties {
+  const style: CSSProperties = {};
+  // Custom properties are not in React's style type, so they are added to a typed object.
+  Object.assign(style, { "--i": index });
+  return style;
+}
+
 /** The demo's company: all 40 invented people, and what one click creates for a visitor. */
 export function Company({ hours }: { hours: number }) {
   return (
@@ -112,16 +136,18 @@ export function Company({ hours }: { hours: number }) {
           copy of it, deleted after {hours} hours.
         </p>
       </div>
-      <ul className={styles.mosaic} aria-label={`The ${String(story.people)} people of the demo`}>
-        {roster.map(({ number, name, title }) => (
-          <li key={number} className={styles.tile}>
-            <Face number={number} className={undefined} />
-            <span className="sr-only">
-              {name}, {title}
-            </span>
-          </li>
-        ))}
-      </ul>
+      <SeenStage className={styles.wall}>
+        <ul className={styles.mosaic} aria-label={`The ${String(story.people)} people of the demo`}>
+          {roster.map(({ number, name, title }, index) => (
+            <li key={number} className={styles.tile} style={order(index)}>
+              <Face number={number} className={undefined} />
+              <span className="sr-only">
+                {name}, {title}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </SeenStage>
       <dl className={cn(base.wrap, styles.figures)}>
         {figures.map(({ count, of }) => (
           <div key={of}>

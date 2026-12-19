@@ -1,0 +1,124 @@
+/* The commands of the README as a terminal shows them: numbered lines in the product's
+   monospace, each with what it does above it and a copy control at its end. The block is dark in
+   both themes, like the product's own demo bar. */
+.block {
+  --line: hsl(var(--foreground) / 0.12);
+  border-radius: calc(var(--radius) + 6px);
+  background: hsl(var(--card));
+  color: hsl(var(--foreground));
+  box-shadow: var(--depth-1);
+}
+
+.block ol {
+  counter-reset: line;
+}
+
+.block li {
+  display: grid;
+  grid-template-columns: 1.25rem minmax(0, 1fr) 2.5rem;
+  column-gap: 1rem;
+  align-items: center;
+  padding-block: 1.25rem;
+  padding-inline: 1.25rem 0.75rem;
+  counter-increment: line;
+}
+
+.block li + li {
+  border-block-start: 1px solid var(--line);
+}
+
+/* The line's number, in the margin, as an editor writes it. */
+.block li::before {
+  content: counter(line);
+  grid-row: 1 / span 2;
+  align-self: start;
+  color: hsl(var(--muted-foreground));
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5rem;
+  text-align: end;
+}
+
+.does {
+  grid-column: 2;
+  color: hsl(var(--muted-foreground));
+  font-size: 0.8125rem;
+  line-height: 1.5rem;
+  text-wrap: balance;
+}
+
+.block code {
+  grid-column: 2;
+  font-size: 0.875rem;
+  line-height: 1.5rem;
+  overflow-wrap: anywhere;
+}
+
+.copy {
+  grid-row: 1 / span 2;
+  grid-column: 3;
+  color: hsl(var(--muted-foreground));
+}
+
+.copy:hover,
+.copy[data-done="true"] {
+  color: hsl(var(--foreground));
+}
+
+/* Copy and tick share one place; the one that is not meant is shrunk away, never to nothing. */
+.copy svg {
+  grid-area: 1 / 1;
+  transition:
+    opacity 150ms var(--ease-out),
+    scale 150ms var(--ease-out);
+}
+
+.copy {
+  display: inline-grid;
+  place-items: center;
+}
+
+.copy svg + svg,
+.copy[data-done="true"] svg {
+  opacity: 0;
+  scale: 0.6;
+}
+
+.copy[data-done="true"] svg + svg {
+  opacity: 1;
+  scale: 1;
+}
+
+/* The step after the commands is words, not a command. */
+.then {
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
+.block .then {
+  padding-block: 1.25rem;
+  padding-inline-end: 1.25rem;
+}
+
+.then p {
+  grid-column: 2 / -1;
+}
+
+@media (width < 30rem) {
+  .block li {
+    column-gap: 0.75rem;
+    padding-inline: 1rem 0.5rem;
+  }
+
+  .block code,
+  .does {
+    font-size: 0.8125rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .copy svg {
+    transition: none;
+  }
+}
