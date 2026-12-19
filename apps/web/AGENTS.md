@@ -55,8 +55,8 @@ Copy the Departments slice: `src/app/(app)/admin/departments/` and
 `src/features/organization/`. The root `AGENTS.md` lists every file of a module.
 
 - **Add a page:**
-  1. Confirm the path is in `src/lib/routes.ts` and the route table; a missing route is a
-     request to the integrator.
+  1. Confirm the path is in `src/lib/routes.ts` and the route table; a new route is added to
+     both first (`05-architecture.md` WEB-06).
   2. Keep `src/app/(app)/<path>/page.tsx` thin: `metadata` with the title and one feature
      component, like `admin/departments/page.tsx`. Each top-level route folder of an area (the
      folder directly below its guard) has a one-line `loading.tsx` that re-exports
@@ -118,22 +118,20 @@ Copy the Departments slice: `src/app/(app)/admin/departments/` and
   `useListEmployees` (`GET /employees`, which includes Invited and Ended people); bind non-Admin
   and team pickers to `useListDirectory` (`GET /employees/directory`). Always pair `PersonPicker`
   with a visible label (`aria-labelledby`).
-- **Your module's profile tab (D79):** it already exists as a stub at
+- **A module's profile tab (D79):** it lives at
   `features/<module>/components/<module>-profile-tab.tsx`, exporting
-  `<Module>ProfileTab({ employeeId })`. Replace its body and keep its name and props. It fetches
-  its own endpoint, has loading, error and empty states, uses server-paged `DataTable` with
+  `<Module>ProfileTab({ employeeId })`; the profile page imports it by that name and props.
+  It fetches its own endpoint, has loading, error and empty states, uses server-paged `DataTable` with
   `useTableState` for paged lists (like `loans-profile-tab.tsx`), and shows actions only from that
   endpoint's `can` flags; `app/(app)/people/[id]/page.tsx` places it, because a feature never
   imports another. Whether the tab shows comes from the profile's `can` flags (`viewPay`,
-  `viewHistory`, `comment`); ask the integrator for a new flag. Example:
+  `viewHistory`, `comment`); a new flag is an API change to the profile response. Example:
   `attendance-profile-tab.tsx`.
 - **A waiting request's requester is leaving (PPL-83):** show the response's `employmentEndsOn`
   as "Employment ends on <date>" on the list item and the detail, like
   `correction-detail-page.tsx`.
-- **Ask for a shared component:** if `src/components/shared/` has nothing that fits and another
-  module would need it, do not build it in your feature (WP-107). Write a request to the
-  integrator in your report: the component, its props, and one line on why the existing ones do
-  not fit.
-- **Ask for an API or schema change:** the web app never works around the contract. Ask the API
-  side (your own module's endpoint) or the integrator (`Common/`, a mapped shape) for it, then
-  run `pnpm gen:api`.
+- **Add a shared component:** if `src/components/shared/` has nothing that fits and another
+  module would need it, do not build it in your feature. Add it to `src/components/shared/` in
+  a commit whose body says why the existing ones do not fit.
+- **Need an API or schema change:** the web app never works around the contract. Change the
+  API (the endpoint, or the schema as the root `AGENTS.md` says), then run `pnpm gen:api`.

@@ -7,9 +7,10 @@ themselves, managers approve their team's requests, and HR runs the organization
 repository with an ASP.NET Core API and a Next.js web app on PostgreSQL, started with one Docker
 Compose command. A public demo gives every visitor a private, seeded organization in one click.
 
-**Live demo:** the link is added here when the hosted demo opens.
+**Live demo:** <https://tenure-staging.madnest.studio>. No sign-up; each demo is deleted after 4
+hours.
 
-<!-- Screenshot of the employee home and the Admin dashboard. -->
+<img src="apps/web/src/features/demo/landing/assets/product/lina-dashboard-light.webp" width="1920" height="1200" alt="Tenure's Admin dashboard in the light theme, as Lina Haddad, the demo company's HR Admin, sees it.">
 
 ## Features
 
@@ -77,7 +78,7 @@ pnpm verify     # the full check every change must pass
 - **API:** ASP.NET Core minimal APIs, Entity Framework Core, PostgreSQL, ASP.NET Core Identity.
 - **Web:** Next.js (App Router), React, TypeScript, Tailwind CSS, TanStack Query, and a client
   generated from the API's OpenAPI document.
-- **Tooling:** Oxlint and Oxfmt, the .NET analyzers and CSharpier, Vitest, Playwright, xUnit,
+- **Tooling:** Oxlint and Oxfmt, the .NET analyzers and CSharpier, Vitest, xUnit,
   Lefthook hooks, and `pnpm verify` in place of CI.
 
 ## Repository layout

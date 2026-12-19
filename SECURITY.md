@@ -26,8 +26,8 @@ Tenure.
 
 - An acknowledgement within **7 days** of your report.
 - An assessment, and a plan or a reason for declining, within **30 days**.
-- A fix in a release tag, with credit in its changelog entry if you want it, once the problem is
-  confirmed.
+- A fix once the problem is confirmed, with credit if you want it: on `main` until the first
+  release is tagged, and from then on in a release tag and its changelog entry.
 
 Tenure is maintained by one person, so please allow for these times before disclosing anything
 publicly.

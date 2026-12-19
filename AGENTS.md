@@ -24,7 +24,6 @@ the simpler one, because every extra layer is code someone must read, test and k
 | `pnpm test:web -- related --run <files>`                    | the web tests related to changed files                           |
 | `pnpm gen:api`                                              | after any change to an endpoint, a request or a response type    |
 | `pnpm verify`                                               | before you report any work as done; it must pass                 |
-| `pnpm e2e`                                                  | when you changed a screen that an end-to-end journey covers      |
 | `pnpm db:reset`, `pnpm db:seed`                             | to get a fresh development database with the demo story          |
 
 Versions live in `global.json`, `.node-version`, `package.json` files and
@@ -57,24 +56,22 @@ Each rule says what enforces it. "Review" means only a person catches it, so be 
 9. No secrets, ever: no `.env` file, no key, no token, no real person, company, domain or
    email address in code, seeds, fixtures, tests or docs. Use `example.com` addresses and
    invented names. (gitleaks and the deny-list in the pre-commit hook, review)
-10. Do not create, edit or delete a migration, and do not change the mapped shape of an
-    entity (columns, keys, indexes, relationships). Ask the integrator. One migration is
-    owned by one person so that parallel work never collides on it. (pending-model-changes
-    check)
-11. Do not add, remove or upgrade a dependency. Ask the integrator with one line saying why
-    the platform cannot do it, because the manifests and lockfiles are shared files and
-    every package adds risk. (review at merge)
-12. Edit only the paths your work package owns (`docs/spec/11-work-packages.md`). A change
-    to a shared file is requested from the integrator, not made. (review at merge)
-13. Do not add CI, a GitHub workflow, billing, an i18n library, a sign-in provider, telemetry,
+10. A schema change (an entity's columns, keys, indexes or relationships) comes as a new EF
+    Core migration in the same commit as the entity change, and with its row in
+    `docs/spec/03-data-model.md`. Never edit `Initial` or any migration that is already in
+    `main`, because deployed databases have applied it. (pending-model-changes check, review)
+11. A dependency is added, removed or upgraded only in a commit of its own (`build(deps)`)
+    whose body says in one line why the platform cannot already do it, because the manifests
+    and lockfiles are shared files and every package adds risk. (review)
+12. Do not add CI, a GitHub workflow, billing, an i18n library, a sign-in provider, telemetry,
     a new project, a new layer or top-level folder, or a second way of doing something that
     already has one way. These need a decision record first. (review)
-14. Never bypass hooks (`--no-verify`, `LEFTHOOK=0`). Never push, publish, tag, deploy or
-    change the licence unless the owner asks. (review)
-15. A change of behaviour comes with its test in the same commit: a unit test for a rule or
+13. Never bypass hooks (`--no-verify`, `LEFTHOOK=0`). Never push, publish, tag, deploy or
+    change the licence unless a maintainer asks. (review)
+14. A change of behaviour comes with its test in the same commit: a unit test for a rule or
     calculation, an integration test for each permission boundary of an endpoint, because a
     rule without a test is the first thing the next change breaks. (definition of done)
-16. Never weaken a lint rule, analyzer severity, test or budget to make a change pass. A
+15. Never weaken a lint rule, analyzer severity, test or budget to make a change pass. A
     disable comment is allowed only on one line, with `-- <reason>`. (lint, review)
 
 ## Where things go
@@ -89,9 +86,9 @@ Each rule says what enforces it. "Review" means only a person catches it, so be 
 | API tests                      | `apps/api/tests/Tenure.Api.Tests/Features/<Module>/`                             |
 | a page                         | `apps/web/src/app/...` as the route table in `docs/spec/05-architecture.md` says |
 | a component used by one module | `apps/web/src/features/<module>/`                                                |
-| a component two modules need   | ask for it in `apps/web/src/components/shared/`                                  |
+| a component two modules need   | `apps/web/src/components/shared/`                                                |
 | a path string for a link       | `apps/web/src/lib/routes.ts` only                                                |
-| a business rule's wording      | `docs/spec/02-rules/<module>.md` (changed by the owner, not by you)              |
+| a business rule's wording      | `docs/spec/02-rules/<module>.md`, in the same pull request as the code           |
 
 ## Recipes
 
@@ -114,10 +111,10 @@ Every file of a module, with its example. `<Module>` is the module (`Organizatio
 | a daily duty, if needed: `<Module>DailyTask.cs` (`IDailyTask`)                                                     | `Features/Identity/IdentityDailyTask.cs`                                                                     |
 | a `Common/Contracts/` interface the module owns: `Features/<Module>/<Name>.cs`, without the `I`                    | `Features/Setup/OrganizationFactory.cs` (`IOrganizationFactory`)                                             |
 | demo data: `Features/<Module>/<Module>DemoSeed.cs`                                                                 | `OrganizationDemoSeed.cs`                                                                                    |
-| entity behaviour, methods only: `Features/<Module>/Domain/<Entity>.cs`                                             | `Domain/Department.cs` (`Change`)                                                                            |
+| an entity and its methods: `Features/<Module>/Domain/<Entity>.cs`                                                  | `Domain/Department.cs` (`Change`)                                                                            |
 | endpoint tests: `tests/Features/<Module>/<Aggregate>EndpointsTests.cs`                                             | `DepartmentsEndpointsTests.cs`, split by use case into `ListDepartmentsTests.cs`, `DeleteDepartmentTests.cs` |
 | test builders: `tests/Features/<Module>/<Entity>Builders.cs`                                                       | `DepartmentBuilders.cs`                                                                                      |
-| a fake of an interface whose owner has not landed (WP-106): `tests/Features/<Module>/Fake<Name>.cs`                | none in Departments                                                                                          |
+| a fake that counts a contract's calls, if needed: `tests/Features/<Module>/Fake<Name>.cs`                          | `tests/Features/People/FakeWaitingSteps.cs`                                                                  |
 | permission rows and sweep types: `tests/Features/<Module>/AccessMatrix.cs`, `SweepMap.cs`                          | `OrganizationAccessMatrix`, `OrganizationSweepMap` (the `<Module>` type names stay, 05 §8)                   |
 | demo seed test: `tests/Features/<Module>/<Module>DemoSeedTests.cs`                                                 | `OrganizationDemoSeedTests.cs`                                                                               |
 | route: `app/(app)/<path>/page.tsx` (thin) and `loading.tsx`                                                        | `app/(app)/admin/departments/page.tsx`                                                                       |
@@ -148,13 +145,13 @@ so does an aggregate named like its module.
   test; react-hook-form with the zod resolver inside `FormDialog` (a short form) or a full form
   page (a long one, UI-45); map server errors with `applyProblemDetails`; the submit button is
   disabled while sending.
-- **Ask for a schema change:** do not touch a `*Configuration.cs` or a migration. Write a
-  request to the integrator in your package's report (WP-101): the entity, the column, key or
-  index, and one line on why. Until it lands, add behaviour only (entity methods).
-- **Ask for a shared component, a `Common/` change or a dependency:** do not build a private
-  copy another module would need (WP-107) and do not edit a manifest. Write a request to the
-  integrator in your report: what you need, where it goes, and one line on why the existing
-  code does not fit.
+- **Change the schema:** change `docs/spec/03-data-model.md` first, then the entity and its
+  `*Configuration.cs`, then add a migration
+  (`dotnet ef migrations add <Name> --project apps/api/src/Tenure.Api --output-dir Common/Persistence/Migrations`),
+  all in one commit (rule 10). Never edit `Initial` or a migration already in `main`.
+- **Add a shared component or a `Common/` change:** do not build a private copy that another
+  module would need. Put it in `apps/web/src/components/shared/` or `Common/`, in a commit
+  whose body says why the existing code does not fit. A dependency follows rule 11.
 
 ## After every change
 
@@ -168,14 +165,14 @@ Run `pnpm check`. It must pass before you continue. When you change an API surfa
 - Every behaviour you changed has a test; every screen you touched was checked as in "Add a
   page".
 - Commits follow the convention: `type(scope): subject` (see `CONTRIBUTING.md`).
-- Your report lists the commands you ran with their results, what you did not finish, and any
-  question for the owner.
+- The pull request lists the commands you ran with their results, what is not finished, and
+  any open question.
 
 ## When to stop and ask
 
 Stop, do not guess, when: the rule you need is not in `docs/spec/`; two chapters of the
-specification disagree; the change needs a path you do not own, a migration, a dependency or a
-new folder; a test or check fails for a reason outside your change; or a check would only pass
+specification disagree; the change needs a new layer, top-level folder or dependency (rules 11
+and 12); a test or check fails for a reason outside your change; or a check would only pass
 by weakening it. Write the question with the file and requirement id you were reading.
 
 ## Writing

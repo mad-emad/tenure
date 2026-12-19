@@ -10,8 +10,8 @@ Read the root `AGENTS.md` first. This file adds what is specific to the API.
 - Not used here, so do not introduce them: a mediator, repositories, a mapping library, a
   validation library, generic soft delete, a cache, raw SQL built from strings, a second
   project. They each add a layer this application does not need.
-- `Common/` holds cross-cutting code and no business rules. It is owned by the foundation
-  package; ask before changing it.
+- `Common/` holds cross-cutting code and no business rules. Every module depends on it, so a
+  change there says why in its commit and is reviewed with care.
 
 ## Writing a use case
 
@@ -29,8 +29,8 @@ Read the root `AGENTS.md` first. This file adds what is specific to the API.
   "not found", never "forbidden".
 - A state change, its audit entry and its notification are saved in one `SaveChanges` call,
   so they cannot disagree.
-- You may add behaviour (methods) to your module's entities. You may not change their mapped
-  shape; that is the integrator's (pending-model-changes check).
+- A change to an entity's mapped shape comes with a new migration in the same commit (root
+  `AGENTS.md` rule 10; pending-model-changes check).
 - Log through `ILogger<T>` with structured values; never log a password, a token, a reset
   link or pay data.
 
@@ -111,14 +111,13 @@ Copy the Departments slice: `src/Tenure.Api/Features/Organization/Departments/` 
 - **Implement a `Common/Contracts/` interface your module owns:** the class goes at the module
   root, named after the interface without the `I` (`OrganizationFactory.cs`), and is registered
   in `<Module>Endpoints.AddServices`.
-- **Use an interface whose owner has not landed (WP-106):** write `Fake<Name>.cs` in
-  `tests/Features/<Module>/`, register it in your test class's own
-  `new ApiFactory(await TestDatabase.SharedAsync(), configure: ...)`, and delete it once the owner
-  lands.
+- **Count the calls to another module's interface:** write `Fake<Name>.cs` in
+  `tests/Features/<Module>/` and register it in your test class's own
+  `new ApiFactory(await TestDatabase.SharedAsync(), configure: ...)`, like `FakeWaitingSteps.cs`
+  in `WaitingStepsTests.cs`.
 - **Add demo data:** in `<Module>DemoSeed.cs`, an `IDemoSeed` registered in
   `<Module>Endpoints.AddServices`, with the `Order` value of `Features/Demo/DemoSeedOrder.cs`
-  (structure, then people, then their records; API-41; until WP-21 adds that file, a literal with
-  a comment, like `OrganizationDemoSeed.Order`); add the rows and
+  (structure, then people, then their records; API-41); add the rows and
   `context.Register("<entity>:<slug>", id)` each one other seeds refer to, and test the result in
   `<Module>DemoSeedTests.cs`. After inserting seeded requests (`LeaveRequest`, `ExpenseRequest`,
   `Loan`, `ExitRequest`, etc.), backdate `CreatedAt` via
@@ -168,16 +167,19 @@ Copy the Departments slice: `src/Tenure.Api/Features/Organization/Departments/` 
   like `FrameworkRejectionTests.cs`.
 - **Error codes:** a module with no code in the catalogue of `05-architecture.md` §3.5 has no
   `<Module>Errors.cs`.
-- **Ask for a schema change:** never edit a `*Configuration.cs`, the model snapshot or a
-  migration. In your report's requests to the integrator, name the entity, the column, key,
-  index or mapping, and one line on why; until it lands, add only entity methods.
-- **Ask for a change to `Common/` or a dependency:** write the file in `Common/` (or the package)
-  and one line on why the existing code cannot do it, in the same requests section.
+- **Change the schema:** change `docs/spec/03-data-model.md`, the entity and its
+  `*Configuration.cs`, then run
+  `dotnet ef migrations add <Name> --project apps/api/src/Tenure.Api --output-dir Common/Persistence/Migrations`
+  and commit the migration and the updated model snapshot with them. Never edit `Initial` or a
+  migration already in `main`.
+- **Change `Common/` or add a dependency:** say in the commit body why the existing code cannot
+  do it; a dependency is its own `build(deps)` commit (root `AGENTS.md` rule 11).
 
 ## Never
 
 - `IgnoreQueryFilters`, `DateTime.UtcNow`, `Console` (outside `Common/Hosting/ConsoleOutput.cs`),
   `.Result`, `.Wait()`, `ExecuteSqlRaw`, `new HttpClient()`, `Environment.GetEnvironmentVariable`
   (all banned; the build fails).
-- A new migration, a new project, or an edit to `Directory.Packages.props` or
-  `Directory.Build.props`.
+- A new project, an edit to a migration already in `main`, or an edit to `Directory.Build.props`
+  without a decision record; a `Directory.Packages.props` change only as root `AGENTS.md` rule
+  11 says.

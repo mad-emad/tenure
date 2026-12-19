@@ -57,10 +57,13 @@ Windows, use Git Bash or WSL for the `deploy/` scripts.
 ## Install
 
 ```sh
-git clone <repository URL> tenure && cd tenure
-git checkout <latest release tag>        # releases are tags vMAJOR.MINOR.PATCH
+git clone https://github.com/mad-emad/tenure tenure && cd tenure
 cp .env.example .env
 ```
+
+Releases will be tags `vMAJOR.MINOR.PATCH`. None has been tagged yet, so an installation runs
+`main`, as cloned; once releases exist, check out the latest one (`git checkout <tag>`) before
+the next step.
 
 Open `.env` and set the three passwords. Generate each one with:
 
@@ -340,8 +343,8 @@ Restore into a second copy of Tenure on the same server, with its own Compose pr
 gets its own volumes) and its own port:
 
 ```sh
-git clone <repository URL> tenure-restore-test && cd tenure-restore-test
-git checkout <the tag your installation runs>
+git clone https://github.com/mad-emad/tenure tenure-restore-test && cd tenure-restore-test
+git checkout <the commit your installation runs>   # git -C ../tenure rev-parse HEAD
 cp ../tenure/.env .env
 # The leading \n ends the last line of a .env that has no final newline; an empty line is harmless.
 printf '\nCOMPOSE_PROJECT_NAME=tenure-restore-test\nTENURE_PORT=3001\n' >> .env
@@ -358,6 +361,10 @@ docker compose down -v && cd .. && rm -rf tenure-restore-test
 ```
 
 ## Upgrade
+
+Until the first release is tagged, an installation follows `main`: there are no release notes
+yet, so read the commits since your current one (`git log HEAD..origin/main` after
+`git fetch`), and in step 3 run `git pull` instead of checking out a tag.
 
 1. Read the release notes of the target tag. Each one names any manual step.
 2. [Back up](#back-up).
@@ -378,11 +385,12 @@ docker compose down -v && cd .. && rm -rf tenure-restore-test
 
 5. Check that `docker compose ps` shows `api` and `web` healthy.
 
-**Rolling back** means checking out the previous tag and restoring the backup from step 2:
-migrations only move forward, so the new schema cannot be undone in place.
+**Rolling back** means checking out the previous tag (before the first release, the commit you
+ran before the upgrade) and restoring the backup from step 2: migrations only move forward, so the
+new schema cannot be undone in place.
 
 ```sh
-git checkout <previous tag>
+git checkout <previous tag or commit>
 docker compose stop web api
 deploy/restore.sh backups/tenure-<time>.dump backups/files-<time>.tar.gz
 docker compose up -d --build
@@ -398,7 +406,7 @@ a backup and a restore into a new volume instead:
 deploy/backup.sh                                   # on the old release, then prove it (above)
 docker compose down
 docker volume rm tenure_pgdata                     # only after the backup is proven
-git fetch --tags && git checkout <tag>
+git fetch --tags && git checkout <tag>             # before the first release: git pull
 docker compose build
 docker compose up -d postgres --wait               # new volume, new version; roles are created again
 deploy/restore.sh backups/tenure-<time>.dump backups/files-<time>.tar.gz

@@ -11,8 +11,8 @@ what they name.
 
 - **Node.js** — <https://nodejs.org> or a version manager such as fnm (`fnm use` reads
   `.node-version`).
-- **pnpm** — `corepack enable`, or <https://pnpm.io/installation>. pnpm switches to the version
-  in `package.json` (`packageManager`) by itself.
+- **pnpm** — `npm install -g pnpm@<version>`, the version in the root `package.json`
+  (`packageManager`). Node 26 ships no Corepack, so `corepack enable` is not an option.
 - **.NET SDK** — <https://dotnet.microsoft.com/download>; `global.json` pins it.
 - **A container engine** (Docker Desktop, Docker Engine or Podman) for `compose.dev.yaml`, **or**
   a PostgreSQL 18 server of your own for the tests (see "The test database").
@@ -46,7 +46,7 @@ Run every command from the repository root.
 | `pnpm test`               | all API tests and all web tests; no end-to-end                                                                                                          |
 | `pnpm test:api -- <args>` | the API tests, with test-platform arguments passed through, for example `--filter-namespace "*Features.Leave*"`                                         |
 | `pnpm test:web -- <args>` | Vitest, with arguments passed through, for example `related --run <files>`                                                                              |
-| `pnpm e2e`                | Playwright end-to-end tests against the Compose stack                                                                                                   |
+| `pnpm e2e`                | Playwright against the Compose stack; it will run the end-to-end journeys of `07-testing.md` once they are written                                      |
 | `pnpm check`              | the fast loop: checks only what your changed files can break                                                                                            |
 | `pnpm gen:api`            | builds the API (writing `contracts/openapi.json`), regenerates the web client and the permission golden file                                            |
 | `pnpm db:migrate`         | applies migrations to the development database                                                                                                          |
@@ -71,6 +71,15 @@ API tests run against a real PostgreSQL 18 server, chosen in this order:
 The tests create one database per schema version (`tenure_test_<hash>`); `pnpm test:db:prune`
 removes the ones you no longer need.
 
+To run part of the API suite, pass Microsoft Testing Platform filters through `pnpm test:api`.
+`--filter-namespace` takes a wildcard or an exact namespace, and several of them give the union;
+combined with `--filter-trait`, they give the intersection. For example, the Leave module's unit
+tests only:
+
+```sh
+pnpm test:api -- --filter-namespace "*Features.Leave*" --filter-trait "Kind=Unit"
+```
+
 ## Commits
 
 Commit messages follow [Conventional Commits](https://www.conventionalcommits.org), checked by
@@ -94,6 +103,15 @@ commitlint:
 - **commit-msg**: commitlint and the deny-list.
 - **pre-push**: `pnpm verify`.
 
+If your Git has a global `core.hooksPath` (a shared hooks folder for every repository),
+`pnpm install` still installs the hooks into this repository's own `.git/hooks`: it points
+Lefthook there for that one call through Git's per-process variables (`GIT_CONFIG_COUNT`,
+`GIT_CONFIG_KEY_0=core.hooksPath`, `GIT_CONFIG_VALUE_0`) and changes no Git configuration.
+Git itself still runs the hooks of the global folder, so either let that folder's hooks call the
+repository's own `.git/hooks/<name>`, or set `git config core.hooksPath .git/hooks` in this
+working copy. Lefthook prints a "core.hooksPath is set" notice on every hook run on such a
+machine; it is harmless.
+
 Never bypass a hook (`--no-verify`, `LEFTHOOK=0`) and never delete one. If a hook is too slow,
 make it faster; if it fails for a reason outside your change (for example gitleaks missing), fix
 the environment.
@@ -101,6 +119,6 @@ the environment.
 ## Changing the specification
 
 The specification in `docs/spec/` is the source of every rule. If two chapters disagree, or a
-decision is missing, do not pick silently: open an issue (or note it in your work package's
-handover) naming the requirement ids involved. The owner settles it and amends the
-specification in a commit with the `spec` scope.
+decision is missing, do not pick silently: open an issue (or say so in your pull request)
+naming the requirement ids involved. A maintainer settles it and amends the specification in a
+commit with the `spec` scope.
