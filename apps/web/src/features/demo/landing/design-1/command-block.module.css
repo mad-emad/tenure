@@ -48,11 +48,14 @@
   text-wrap: balance;
 }
 
+/* A command is never broken: on a screen too narrow for it, its line is pulled sideways. */
 .block code {
   grid-column: 2;
+  overflow-x: auto;
   font-size: 0.875rem;
   line-height: 1.5rem;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
+  scrollbar-width: none;
 }
 
 .copy {
@@ -105,15 +108,53 @@
   grid-column: 2 / -1;
 }
 
+/* On a phone the command takes the block's whole width, under its number, what it does and its
+   copy control, so that it stays on one line. */
 @media (width < 30rem) {
   .block li {
+    grid-template-columns: auto minmax(0, 1fr) 2.5rem;
     column-gap: 0.75rem;
+    padding-block: 0.75rem 1rem;
     padding-inline: 1rem 0.5rem;
+  }
+
+  .block li::before,
+  .copy {
+    grid-row: 1;
+  }
+
+  .block li::before {
+    align-self: center;
+  }
+
+  .block .then::before {
+    align-self: start;
+  }
+
+  .block code {
+    grid-column: 1 / -1;
+    padding-inline-end: 0.5rem;
   }
 
   .block code,
   .does {
-    font-size: 0.8125rem;
+    font-size: 0.75rem;
+  }
+
+  .block .then {
+    padding-block: 1.25rem;
+  }
+}
+
+/* The narrowest phones in use (360 px) still hold the longest command on one line. */
+@media (width < 24rem) {
+  .block li {
+    padding-inline: 0.875rem 0.375rem;
+  }
+
+  .block code,
+  .does {
+    font-size: 0.6875rem;
   }
 }
 

@@ -51,10 +51,10 @@ organization does not need. The full list and the reasons are in the
 You need a server with Docker Engine and the Compose plugin.
 
 ```sh
-git clone <repository URL> tenure && cd tenure
-cp .env.example .env        # set the three passwords: openssl rand -hex 24
+git clone https://github.com/mad-emad/tenure
+cd tenure && cp .env.example .env    # set the three passwords: openssl rand -hex 24
 docker compose up -d
-docker compose logs api | grep "First-run setup"
+docker compose logs api | grep First-run
 ```
 
 Open <http://localhost:3000>, enter the setup code from the log, and create your organization and

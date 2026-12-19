@@ -14,18 +14,13 @@ import { Sky } from "./sky";
 import styles from "./design-1.module.css";
 import show from "./showcase.module.css";
 
-// The README's own four commands, each with what the README says about it.
+// The README's own four commands, each with what the README says about it. Each is short enough
+// to stay on one line on a phone.
 const steps: readonly Step[] = [
-  { does: "Get the code.", command: "git clone <repository URL> tenure && cd tenure" },
-  {
-    does: "Set the three passwords: openssl rand -hex 24.",
-    command: "cp .env.example .env",
-  },
+  { does: "Get the code.", command: `git clone ${sourceUrl}` },
+  { does: "Set the three passwords.", command: "cd tenure && cp .env.example .env" },
   { does: "Start it.", command: "docker compose up -d" },
-  {
-    does: "Read the setup code from the log.",
-    command: 'docker compose logs api | grep "First-run setup"',
-  },
+  { does: "Find the setup code.", command: "docker compose logs api | grep First-run" },
 ];
 
 /** Running it yourself: what the README asks for, in the README's words. */

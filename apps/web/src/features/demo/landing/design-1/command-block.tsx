@@ -30,8 +30,8 @@ async function copy(command: string): Promise<boolean> {
 
 /**
  * Commands to run in order, as a terminal shows them. Each line is copied on its own, because they
- * are run one at a time (the first needs the repository's address, the second is followed by an
- * edit). `children` is the step after the last command, in words.
+ * are run one at a time (the second is followed by an edit). `children` is the step after the last
+ * command, in words.
  */
 export function CommandBlock({ steps, children }: { steps: readonly Step[]; children: ReactNode }) {
   const [copied, setCopied] = useState<Copied | null>(null);
