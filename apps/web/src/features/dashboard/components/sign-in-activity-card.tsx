@@ -10,9 +10,10 @@ import { routes } from "@/lib/routes";
 import { useSession } from "@/lib/session/session-provider";
 import { SectionCard } from "@/components/shared/section-card";
 import { dayTitle } from "../day-title";
+import { signInSeries } from "../sign-in-series";
 
 // Sign-in activity (DASH-16): sign-ins and the people absent on each of the last 7 days, from
-// Activity's endpoint, as two soft areas in the foreground's shades. A holiday or a weekend says so
+// Activity's endpoint, as two soft areas: green for sign-ins, red for absences. A holiday or a weekend says so
 // in its tooltip ("Dec 10 (Holiday)"), so a day with no sign-ins reads as a day off.
 export function SignInActivityCard() {
   const { organization } = useSession();
@@ -59,10 +60,7 @@ export function SignInActivityCard() {
           count: day.count,
           absent: day.absent,
         })),
-        series: [
-          { key: "count", label: "Sign-ins", color: "foreground" },
-          { key: "absent", label: "Absent", color: "muted-foreground" },
-        ],
+        series: signInSeries,
       }}
     />
   );
