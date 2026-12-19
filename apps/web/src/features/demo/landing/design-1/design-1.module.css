@@ -12,6 +12,16 @@
   --stage: clamp(36rem, 100svh - 2 * var(--inset), 58rem);
   --lap: 8.5rem;
   --gap: clamp(6rem, 11vw, 10.5rem);
+  /* One scale of depth for the whole page, built on the product's own card shadow: a hairline
+     edge for anything that floats, then three heights. 1 is a surface lying on the page, 2 is a
+     picture of the product, 3 is the one window the page opens on. */
+  --rule: hsl(var(--foreground) / 0.12);
+  --edge: 0 0 0 1px hsl(var(--foreground) / 0.08);
+  --depth-1: var(--edge), var(--shadow-card);
+  --depth-2: var(--edge), var(--shadow-card), 0 10px 24px -16px hsl(var(--overlay) / 0.16);
+  --depth-3:
+    0 0 0 1px hsl(var(--foreground) / 0.1), var(--shadow-card),
+    0 18px 36px -24px hsl(var(--overlay) / 0.3);
   position: relative;
   overflow-x: clip;
   background: hsl(var(--background));
@@ -41,7 +51,7 @@
   color: var(--quiet);
   font-size: 1.125rem;
   line-height: 1.55;
-  text-wrap: pretty;
+  text-wrap: balance;
 }
 
 .section {
@@ -89,7 +99,9 @@
   padding-block-end: calc(var(--lap) + 2.5rem);
 }
 
-/* The title is two lines at every width: the column is as wide as its longer line. */
+/* The title is two lines at every width: the column is as wide as its longer line. The
+   paragraph under it is set to the same measure: one line as wide as the title where the screen
+   has room for it, and two lines that start at full width where it does not. */
 .pitch {
   --h1: clamp(2.75rem, 1.6rem + 2.7vw, 4rem);
   display: grid;
@@ -107,11 +119,11 @@
   text-wrap: balance;
 }
 
-.pitch p {
-  max-inline-size: 25rem;
+.pitch > p {
   color: #e4e4e7;
-  font-size: 1.125rem;
+  font-size: clamp(1rem, var(--h1) * 0.26, 1.125rem);
   line-height: 1.5;
+  text-wrap: balance;
 }
 
 .actions {
@@ -178,22 +190,40 @@
   font-size: 0.875rem;
 }
 
+/* The foot: the name and the source on one line, a rule, then the small print with who made it
+   and the theme switch. */
 .footer {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem 2rem;
-  padding-block: 2.5rem 6.5rem;
+  display: grid;
+  padding-block: 2rem 4rem;
   color: var(--quiet);
   font-size: 0.875rem;
+  text-wrap: balance;
 }
 
 .footer > div {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem 1.5rem;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+}
+
+.footer > div + div {
+  margin-block-start: 1rem;
+  padding-block-start: 1rem;
+  border-block-start: 1px solid var(--rule);
+}
+
+.footer p,
+.made {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1.5rem;
+}
+
+.made {
+  gap: 0.5rem;
 }
 
 .footer svg[role="img"] {
@@ -205,6 +235,11 @@
 @media (width >= 64rem) {
   .head {
     grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+
+  /* Room for the paragraph on one line, even where the title is narrower than it. */
+  .pitch {
+    inline-size: min(100%, max(var(--h1) * 9.4, 35rem));
   }
 
   .head .lead {
@@ -242,7 +277,7 @@
     inline-size: 100%;
   }
 
-  .pitch p {
+  .pitch > p {
     font-size: 1.0625rem;
   }
 
@@ -264,6 +299,12 @@
   }
 
   .footer {
-    padding-block-end: 6rem;
+    padding-block-end: 3rem;
+  }
+
+  /* The credit takes the row, so the theme switch sits under the GitHub link above it. */
+  .made {
+    flex: 1 0 100%;
+    justify-content: space-between;
   }
 }

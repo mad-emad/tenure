@@ -29,10 +29,7 @@
   aspect-ratio: var(--ratio);
   border-radius: 0.875rem;
   background: hsl(var(--card));
-  box-shadow:
-    0 0 0 1px hsl(var(--foreground) / 0.08),
-    0 1px 2px hsl(var(--overlay) / 0.04),
-    0 18px 40px -24px hsl(var(--overlay) / 0.28);
+  box-shadow: var(--depth-2);
 }
 
 .crop > img {

@@ -35,7 +35,10 @@ export type Shot = {
   dark: StaticImageData;
   /** What the screen shows, for someone who cannot see it. */
   alt: string;
-  /** The part a phone shows, close enough to read. */
+  /**
+   * The part a phone shows, close enough to read: whole cards, cut in the white between them (a
+   * table is cut in the gap between two of its columns).
+   */
   closeUp: Region;
 };
 
@@ -44,48 +47,48 @@ export const shots: Record<ShotName, Shot> = {
     light: amaraHomeLight,
     dark: amaraHomeDark,
     alt: "Amara's home in Tenure: checked in this morning, her two waiting requests, announcements, leave balances, upcoming holidays and celebrations.",
-    closeUp: [352, 150, 648, 713],
+    closeUp: [1379, 277, 498, 578],
   },
   "amara-leave": {
     light: amaraLeaveLight,
     dark: amaraLeaveDark,
     alt: "Amara's leave page: 22.5 days of annual leave available, 10 sick days, and her four requests, one of them waiting.",
-    closeUp: [352, 150, 648, 713],
+    closeUp: [1379, 164, 498, 594],
   },
   "amara-attendance": {
     light: amaraAttendanceLight,
     dark: amaraAttendanceDark,
     alt: "Amara's attendance: checked in today, and December day by day with the hours of each and one incomplete day.",
-    closeUp: [352, 150, 648, 713],
+    closeUp: [1379, 250, 498, 666],
   },
   "mateo-approvals": {
     light: mateoApprovalsLight,
     dark: mateoApprovalsDark,
     alt: "Mateo's approvals: three requests from his team wait for his decision, two of them from Amara.",
-    closeUp: [352, 150, 648, 713],
+    closeUp: [383, 277, 498, 495],
   },
   "mateo-team": {
     light: mateoTeamLight,
     dark: mateoTeamDark,
     alt: "Mateo's team: his four direct reports today, three of them checked in, three requests waiting for him, and nobody away in the next seven days.",
-    closeUp: [352, 150, 648, 713],
+    closeUp: [1379, 250, 498, 610],
   },
   "lina-dashboard": {
     light: linaDashboardLight,
     dark: linaDashboardDark,
     alt: "Lina's dashboard: 40 current employees, sixteen waiting decisions by kind, sign-ins and absences of the last seven days, new hires, people leaving and birthdays.",
-    closeUp: [352, 150, 648, 713],
+    closeUp: [880, 250, 500, 508],
   },
   "lina-hiring": {
     light: linaHiringLight,
     dark: linaHiringDark,
     alt: "Hiring: five candidates with their stage, from offer released to hired.",
-    closeUp: [352, 150, 648, 713],
+    closeUp: [383, 325, 648, 622],
   },
   "org-chart": {
     light: orgChartLight,
     dark: orgChartDark,
     alt: "The org chart: Northstar Labs, its chief executive and the reporting lines below her.",
-    closeUp: [880, 380, 648, 713],
+    closeUp: [933, 386, 544, 518],
   },
 };
