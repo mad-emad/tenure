@@ -89,7 +89,8 @@ export function HomePage({ checkInCard }: { checkInCard: CheckInCard }) {
 function TodaySection({ checkInCard: CheckIn }: { checkInCard: CheckInCard }) {
   const attendance = useGetMyAttendance();
   if (attendance.isPending) {
-    // As the check-in card lays out: the date over the state, and the 40 px button at the end.
+    // As the check-in card lays out: the date, the state and the time worked, and the 40 px
+    // button at the end.
     return (
       <Card aria-hidden className="md:flex-row md:items-center md:justify-between">
         <span className="flex flex-col gap-1">
@@ -97,8 +98,9 @@ function TodaySection({ checkInCard: CheckIn }: { checkInCard: CheckInCard }) {
           <span className="flex h-8 items-center">
             <Skeleton className="h-6 w-40" />
           </span>
+          <LineSkeleton className="w-36" />
         </span>
-        <Skeleton className="h-10 w-full md:w-28" />
+        <Skeleton className="h-10 w-full md:w-32" />
       </Card>
     );
   }

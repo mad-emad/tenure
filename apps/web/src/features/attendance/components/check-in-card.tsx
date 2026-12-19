@@ -59,8 +59,9 @@ export function CheckInCard({ today }: { today: TodayResponse }) {
           <Detail today={today} time={time} />
         </div>
         {action === "none" ? null : (
+          // One width for both actions, so the button is the same box after a press.
           <Button
-            className="w-full md:w-auto"
+            className="w-full md:w-32"
             pending={record.isPending}
             onClick={() => void punch(action)}
           >
@@ -87,8 +88,10 @@ function headline(today: TodayResponse): string {
   return todayText(today, () => "");
 }
 
+// Beside a button this line is always there, before the first check-in too: the button is placed
+// by the text's height, so a line that came with the press would move it.
 function Detail({ today, time }: { today: TodayResponse; time: (instant: string) => string }) {
-  if (today.state === "checkedIn" || today.state === "checkedOut") {
+  if (today.nextAction !== "none" || today.state === "checkedIn" || today.state === "checkedOut") {
     const open = today.state === "checkedIn" ? today.punches.at(-1) : undefined;
     return (
       <p className="text-sm text-muted-foreground">
@@ -97,6 +100,6 @@ function Detail({ today, time }: { today: TodayResponse; time: (instant: string)
       </p>
     );
   }
-  const note = today.nextAction === "none" ? notes[today.state] : undefined;
+  const note = notes[today.state];
   return note === undefined ? null : <p className="text-sm text-muted-foreground">{note}</p>;
 }

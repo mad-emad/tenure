@@ -142,7 +142,7 @@ function AttendanceSkeleton() {
   return (
     <div aria-hidden className="grid grid-cols-1 gap-4 xl:grid-cols-3">
       <div className="flex min-w-0 flex-col gap-4 xl:col-span-2">
-        <Skeleton className="h-28 w-full rounded-xl" />
+        <Skeleton className="h-32 w-full rounded-xl" />
         <Skeleton className="h-96 w-full rounded-xl" />
       </div>
       <div className="flex min-w-0 flex-col gap-4">
