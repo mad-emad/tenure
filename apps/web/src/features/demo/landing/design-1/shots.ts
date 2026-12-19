@@ -16,8 +16,8 @@ import mateoTeamLight from "../assets/product/mateo-team-light.webp";
 import orgChartDark from "../assets/product/org-chart-dark.webp";
 import orgChartLight from "../assets/product/org-chart-light.webp";
 
-// The real screens of the product (staging, 1920 x 1200, light and dark) and the parts of them this
-// page looks at. A region is `[x, y, width, height]` in the picture's own pixels.
+// The real screens of the product (a local production build on Saturday 19 December 2026,
+// 1920 x 1200, light and dark) and the parts of them this page looks at. A region is `[x, y, width, height]` in the picture's own pixels.
 export type Region = readonly [x: number, y: number, width: number, height: number];
 
 export type ShotName =
@@ -43,19 +43,19 @@ export const shots: Record<ShotName, Shot> = {
   "amara-home": {
     light: amaraHomeLight,
     dark: amaraHomeDark,
-    alt: "Amara's home in Tenure: today's check-in, her two waiting requests, announcements, leave balances and upcoming holidays.",
+    alt: "Amara's home in Tenure: a day off today, her two waiting requests, announcements, leave balances, upcoming holidays and celebrations.",
     closeUp: [352, 150, 648, 713],
   },
   "amara-leave": {
     light: amaraLeaveLight,
     dark: amaraLeaveDark,
-    alt: "Amara's leave page: 22.5 days of annual leave available, 10 sick days, and her requests, one of them waiting.",
+    alt: "Amara's leave page: 22.5 days of annual leave available, 10 sick days, and her four requests, one of them waiting.",
     closeUp: [352, 150, 648, 713],
   },
   "amara-attendance": {
     light: amaraAttendanceLight,
     dark: amaraAttendanceDark,
-    alt: "Amara's attendance: checked out after 8 hours 15 minutes, and December day by day with the hours of each.",
+    alt: "Amara's attendance: a day off today, and December day by day with the hours of each and one incomplete day.",
     closeUp: [352, 150, 648, 713],
   },
   "mateo-approvals": {
@@ -67,13 +67,13 @@ export const shots: Record<ShotName, Shot> = {
   "mateo-team": {
     light: mateoTeamLight,
     dark: mateoTeamDark,
-    alt: "Mateo's team: his four direct reports today, three requests waiting for him, and who is away.",
+    alt: "Mateo's team: his four direct reports today, three requests waiting for him, and nobody away in the next seven days.",
     closeUp: [352, 150, 648, 713],
   },
   "lina-dashboard": {
     light: linaDashboardLight,
     dark: linaDashboardDark,
-    alt: "Lina's dashboard: head count, sixteen waiting decisions by kind, sign-in activity, new hires, people leaving and birthdays.",
+    alt: "Lina's dashboard: 40 current employees, sixteen waiting decisions by kind, sign-ins and absences of the last seven days, new hires, people leaving and birthdays.",
     closeUp: [352, 150, 648, 713],
   },
   "lina-hiring": {
