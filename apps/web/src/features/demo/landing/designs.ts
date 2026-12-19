@@ -1,12 +1,8 @@
 import type { Route } from "next";
 
-// The three landing pages being compared. The owner picks one; it becomes `/` and the other
-// four, this list and the switcher go.
-export const landingDesigns = [
-  { id: "1", name: "Design 1" },
-  { id: "2", name: "Design 2" },
-  { id: "3", name: "Design 3" },
-] as const;
+// The landing page the owner picked, kept beside today's `/` while it is refined. When it is
+// ready it becomes `/`, and this list and the switcher go.
+export const landingDesigns = [{ id: "1", name: "Design 1" }] as const;
 
 export type LandingDesignId = (typeof landingDesigns)[number]["id"];
 

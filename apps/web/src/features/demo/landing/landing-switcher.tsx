@@ -3,8 +3,8 @@ import { routes } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 import { type LandingDesignId, landingDesigns } from "./designs";
 
-// A small bar at the bottom of the landing page while its design is being chosen: the page as it
-// is today and the three candidates. It goes with the two designs that are not picked.
+// A small bar at the bottom of the landing page while the picked design is refined: the page as
+// it is today and the new one. It goes when the new page becomes `/`.
 export function LandingSwitcher({ active }: { active: LandingDesignId | "current" }) {
   const items = [
     { id: "current", name: "Current", href: routes.landing },
