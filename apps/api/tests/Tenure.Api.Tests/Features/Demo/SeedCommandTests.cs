@@ -32,7 +32,7 @@ public sealed class SeedCommandTests(DemoApi demo) : IClassFixture<DemoApi>
         var organization = await db.CurrentOrganization.AsNoTracking().SingleAsync(Ct);
         Assert.True(organization.IsDemo);
         Assert.Equal("Asia/Dubai", organization.TimeZone);
-        Assert.Equal(56, await db.Set<Employee>().CountAsync(Ct));
+        Assert.Equal(41, await db.Set<Employee>().CountAsync(Ct));
         Assert.Contains(organization.DemoStartKey!, printed, StringComparison.Ordinal);
         Assert.Contains("Tenure__Demo__Enabled=true", printed, StringComparison.Ordinal);
         Assert.Contains("Mateo Fernández", printed, StringComparison.Ordinal);

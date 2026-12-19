@@ -12,7 +12,7 @@ namespace Tenure.Api.Features.Assets;
 
 /// <summary>
 /// Assets' part of the demo story (09-demo.md §5.9, SEED-45 to SEED-47): 3 categories, 8 types
-/// and 70 assets (63 Assigned, 3 Available, 2 UnderMaintenance, 1 Disposed, 1 Lost) with full
+/// and 55 assets (48 Assigned, 3 Available, 2 UnderMaintenance, 1 Disposed, 1 Lost) with full
 /// history entries dated relative to T. Every asset carries one photo, the built-in sample of its
 /// type, so no asset of the demo is without a picture.
 /// </summary>
@@ -58,7 +58,7 @@ public sealed class AssetsDemoSeed(AppDbContext db, OrgClock clock) : IDemoSeed
             return;
         }
 
-        var adminId = employees.TryGetValue(2, out var amara) ? amara.Id : (Guid?)null;
+        var adminId = employees.TryGetValue(2, out var lina) ? lina.Id : (Guid?)null;
         var state = new SeedState(
             context,
             new DemoCalendar(context.Today),
@@ -144,7 +144,7 @@ public sealed class AssetsDemoSeed(AppDbContext db, OrgClock clock) : IDemoSeed
         return StoredFile.Sample(FileOwnerKind.AssetImage, assetId, sample);
     }
 
-    // SEED-46: One laptop for every Active person (54 people: #1–#56 excluding #28 Invited and #52 Ended).
+    // SEED-46: One laptop for every Active person (39 people: everyone but #28 Invited and #52 Ended).
     private void SeedActiveLaptops(SeedState state)
     {
         var wd6 = state.Calendar.Before(6);
@@ -207,7 +207,7 @@ public sealed class AssetsDemoSeed(AppDbContext db, OrgClock clock) : IDemoSeed
     {
         if (number == 15)
         {
-            context.Register("asset:lina-laptop", id);
+            context.Register("asset:amara-laptop", id);
         }
         else if (number == 22)
         {
@@ -499,7 +499,7 @@ public sealed class AssetsDemoSeed(AppDbContext db, OrgClock clock) : IDemoSeed
             }
             catch (KeyNotFoundException)
             {
-                // Skip if a test runs with a partial roster.
+                // Roster numbers with no person (09-demo.md §5.2), or a test's partial roster.
             }
         }
 

@@ -94,14 +94,14 @@ public sealed class LeaveDemoSeedTests
             Assert.True(request.CancelledAt is null || request.CancelledAt <= now);
         });
 
-        var lina = await db.Set<Employee>().SingleAsync(e => e.EmployeeNumber == "NSL-1015", ct);
-        var linaRequests = requests
-            .Where(request => request.EmployeeId == lina.Id)
+        var amara = await db.Set<Employee>().SingleAsync(e => e.EmployeeNumber == "NSL-1015", ct);
+        var amaraRequests = requests
+            .Where(request => request.EmployeeId == amara.Id)
             .OrderByDescending(request => request.CreatedAt)
             .ThenByDescending(request => request.Id)
             .ToArray();
-        Assert.Equal(4, linaRequests.Length);
-        Assert.Equal("Family visit", linaRequests[0].Reason);
+        Assert.Equal(4, amaraRequests.Length);
+        Assert.Equal("Family visit", amaraRequests[0].Reason);
         Assert.Equal(
             new[]
             {
@@ -110,7 +110,7 @@ public sealed class LeaveDemoSeedTests
                 LeaveRequestStatus.Approved,
                 LeaveRequestStatus.Approved,
             },
-            linaRequests.Select(request => request.Status)
+            amaraRequests.Select(request => request.Status)
         );
     }
 

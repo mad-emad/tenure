@@ -35,7 +35,7 @@ public sealed class DemoStoryTests(DemoApi demo) : IClassFixture<DemoApi>
     {
         var (browser, _) = await demo.StartAsync();
 
-        // Amara, the HR Admin: the organization's waiting decisions and her report's expense.
+        // Lina, the HR Admin: the organization's waiting decisions and her report's expense.
         var dashboard = await GetAsync<GetDashboard.Response>(browser, "/api/v1/dashboard");
         Assert.Equal(
             new GetDashboard.WaitingDecisions(
@@ -49,17 +49,17 @@ public sealed class DemoStoryTests(DemoApi demo) : IClassFixture<DemoApi>
             ),
             dashboard.Waiting
         );
-        var amara = await GetAsync<GetMyHome.Response>(browser, "/api/v1/me/home");
-        Assert.Equal(1, amara.WaitingForYou);
+        var lina = await GetAsync<GetMyHome.Response>(browser, "/api/v1/me/home");
+        Assert.Equal(1, lina.WaitingForYou);
 
-        // Mateo, the team lead: Lina's leave request and correction, and Diego's expense.
+        // Mateo, the team lead: Amara's leave request and correction, and Diego's expense.
         await SwitchAsync(browser, DemoPersonKey.TeamLead);
         var waiting = await GetAsync<PagedResponse<ListTeamWaiting.Item>>(
             browser,
             "/api/v1/team/waiting"
         );
         Assert.Equal(
-            ["Diego", "Lina Haddad", "Lina Haddad"],
+            ["Amara Okafor", "Amara Okafor", "Diego"],
             waiting
                 .Items.Select(i =>
                     i.Employee.Name.StartsWith("Diego", StringComparison.Ordinal)
@@ -73,17 +73,17 @@ public sealed class DemoStoryTests(DemoApi demo) : IClassFixture<DemoApi>
             [RequestKind.LeaveRequest, RequestKind.AttendanceCorrection],
             waiting
                 .Items.Where(i =>
-                    string.Equals(i.Employee.Name, "Lina Haddad", StringComparison.Ordinal)
+                    string.Equals(i.Employee.Name, "Amara Okafor", StringComparison.Ordinal)
                 )
                 .Select(i => i.Request.Kind)
                 .Order()
         );
 
-        // Lina, the contributor: her own leave request waits, and nothing waits for her.
+        // Amara, the contributor: her own leave request waits, and nothing waits for her.
         await SwitchAsync(browser, DemoPersonKey.Contributor);
-        var lina = await GetAsync<GetMyHome.Response>(browser, "/api/v1/me/home");
-        Assert.Null(lina.WaitingForYou);
-        Assert.Contains(lina.MyRequests, r => r.Kind == RequestKind.LeaveRequest);
+        var amara = await GetAsync<GetMyHome.Response>(browser, "/api/v1/me/home");
+        Assert.Null(amara.WaitingForYou);
+        Assert.Contains(amara.MyRequests, r => r.Kind == RequestKind.LeaveRequest);
     }
 
     [Fact]
@@ -100,14 +100,14 @@ public sealed class DemoStoryTests(DemoApi demo) : IClassFixture<DemoApi>
         // The numbers of the checklist in apps/web/src/features/demo/checklist.ts (09-demo.md §2.2).
         Assert.Equal(2, await db.Set<Company>().CountAsync(Ct));
         Assert.Equal(6, await db.Set<Department>().CountAsync(Ct));
-        Assert.Equal(56, await db.Set<Employee>().CountAsync(Ct));
+        Assert.Equal(41, await db.Set<Employee>().CountAsync(Ct));
         Assert.Equal(2, await db.Set<Shift>().CountAsync(Ct));
         Assert.Equal(10, await db.Set<Holiday>().Select(h => h.Date).Distinct().CountAsync(Ct));
         Assert.Equal(40, await db.Set<LeaveRequest>().CountAsync(Ct));
         Assert.Equal(6, await db.Set<Loan>().CountAsync(Ct));
         Assert.Equal(25, await db.Set<ExpenseRequest>().CountAsync(Ct));
-        Assert.Equal(70, await db.Set<Asset>().CountAsync(Ct));
-        Assert.Equal(110, await db.Set<EmployeeDocument>().CountAsync(Ct));
+        Assert.Equal(55, await db.Set<Asset>().CountAsync(Ct));
+        Assert.Equal(81, await db.Set<EmployeeDocument>().CountAsync(Ct));
         Assert.Equal(5, await db.Set<Candidate>().CountAsync(Ct));
         Assert.Equal(4, await db.Set<ExitRequest>().CountAsync(Ct));
         Assert.Equal(8, await db.Set<Announcement>().CountAsync(Ct));

@@ -99,7 +99,7 @@ public sealed class SeedCommand : IConsoleCommand
             $"     await fetch(\"/api/v1/demo\", {{ method: \"POST\", headers: {{ \"Content-Type\": \"application/json\", \"Idempotency-Key\": \"{key:D}\" }}, body: \"{{}}\" }}); location.reload();"
         );
         ConsoleOutput.Line(
-            "  3. Choose Amara Okafor (HR Admin), Mateo Fernández (team lead) or Lina Haddad (contributor)."
+            "  3. Choose Lina Haddad (HR Admin), Mateo Fernández (team lead) or Amara Okafor (contributor)."
         );
         ConsoleOutput.Line("     The demo bar switches between them.");
         return created.OrganizationId;

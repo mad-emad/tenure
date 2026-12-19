@@ -83,14 +83,20 @@ internal static class LeaveDemoStory
     ];
 
     public static IReadOnlyList<int> FurtherPeople { get; } =
-    [3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 20, 21, 25, 26, 29, 30, 31, 33, 36, 39, 45, 53];
+    [4, 7, 8, 9, 10, 13, 19, 25, 26, 30, 31, 32, 33, 36, 39, 40, 44, 45, 46, 49, 50, 53];
 
     // SEED-22 exceptions that can overlap a further request (only its roster people).
     public static IReadOnlyDictionary<int, int> AttendanceExceptions { get; } =
         new Dictionary<int, int>
         {
+            [9] = -4,
             [10] = -13,
-            [29] = -6,
+            [26] = -6,
+            [30] = -3,
+            [33] = -2,
+            [36] = -1,
+            [44] = -2,
+            [46] = -17,
             [53] = -8,
         };
 

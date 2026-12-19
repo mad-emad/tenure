@@ -48,8 +48,8 @@ public sealed class AssetsDemoSeedTests
         Assert.Equal(8, await db.Set<AssetType>().CountAsync(ct));
 
         var assets = await db.Set<Asset>().ToListAsync(ct);
-        Assert.Equal(70, assets.Count);
-        Assert.Equal(63, assets.Count(a => a.Status == AssetStatus.Assigned));
+        Assert.Equal(55, assets.Count);
+        Assert.Equal(48, assets.Count(a => a.Status == AssetStatus.Assigned));
         Assert.Equal(3, assets.Count(a => a.Status == AssetStatus.Available));
         Assert.Equal(2, assets.Count(a => a.Status == AssetStatus.UnderMaintenance));
         Assert.Equal(1, assets.Count(a => a.Status == AssetStatus.Disposed));
@@ -104,7 +104,7 @@ public sealed class AssetsDemoSeedTests
         CancellationToken ct
     )
     {
-        // Every demo person holds what 09-demo.md §5.15 says (#2 Amara, #14 Mateo, #15 Lina).
+        // Every demo person holds what 09-demo.md §5.15 says (#2 Lina, #14 Mateo, #15 Amara).
         var byNumber = await db.Set<Employee>()
             .Where(e =>
                 e.EmployeeNumber == "NSL-1002"

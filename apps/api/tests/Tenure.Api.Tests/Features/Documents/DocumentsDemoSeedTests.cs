@@ -47,16 +47,16 @@ public sealed class DocumentsDemoSeedTests
         var db = services.GetRequiredService<AppDbContext>();
 
         var clock = services.GetRequiredService<OrgClock>();
-        Assert.Equal(110, await db.Set<EmployeeDocument>().CountAsync(ct));
+        Assert.Equal(81, await db.Set<EmployeeDocument>().CountAsync(ct));
         Assert.Equal(4, await db.Set<OrganizationDocument>().CountAsync(ct));
         var expected = new Dictionary<ListEmployeeDocuments.Tab, int>
         {
             [ListEmployeeDocuments.Tab.Waiting] = 3,
             [ListEmployeeDocuments.Tab.Rejected] = 2,
-            [ListEmployeeDocuments.Tab.Verified] = 105,
+            [ListEmployeeDocuments.Tab.Verified] = 76,
             [ListEmployeeDocuments.Tab.Expiring] = 2,
             [ListEmployeeDocuments.Tab.Expired] = 1,
-            [ListEmployeeDocuments.Tab.Required] = 18,
+            [ListEmployeeDocuments.Tab.Required] = 15,
         };
         foreach (var (tab, count) in expected)
         {

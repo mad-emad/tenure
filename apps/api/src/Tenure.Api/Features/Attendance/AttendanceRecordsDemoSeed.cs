@@ -168,20 +168,20 @@ public sealed class AttendanceRecordsDemoSeed(AppDbContext db, OrgClock clock) :
             [(22, Wd(1))] = [In(new(8, 51))],
             [(47, Wd(9))] = [],
             [(43, Wd(14))] = [],
-            [(54, Wd(20))] = [],
+            [(56, Wd(20))] = [],
             [(48, Wd(5))] = [],
             // The last week has absences too, so the sign-in activity chart has them (DASH-16).
-            [(34, Wd(1))] = [],
-            [(37, Wd(2))] = [],
-            [(42, Wd(2))] = [],
-            [(38, Wd(3))] = [],
-            [(35, Wd(4))] = [],
+            [(36, Wd(1))] = [],
+            [(33, Wd(2))] = [],
+            [(44, Wd(2))] = [],
+            [(30, Wd(3))] = [],
+            [(9, Wd(4))] = [],
             [(22, Wd(11))] = Pair(9, 5, 13, 25),
-            [(29, Wd(6))] = Pair(8, 58, 13, 28),
+            [(26, Wd(6))] = Pair(8, 58, 13, 28),
             [(46, Wd(17))] = Pair(9, 10, 13, 25),
             [(51, founders)] = Pair(12, 0, 18, 0),
             [(53, founders)] = Pair(12, 0, 18, 0),
-            [(54, founders)] = Pair(12, 0, 18, 0),
+            [(56, founders)] = Pair(12, 0, 18, 0),
             // C4 and C5 were approved: the day holds the corrected times with source Correction.
             [(53, Wd(8))] =
             [

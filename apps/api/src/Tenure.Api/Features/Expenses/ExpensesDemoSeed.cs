@@ -73,7 +73,7 @@ public sealed class ExpensesDemoSeed(AppDbContext db, OrgClock clock) : IDemoSee
         ),
         new(
             "e3",
-            42,
+            44,
             Meals,
             "Client dinner",
             [new("Client dinner", 236.50m, "receipt-meal.png")],
@@ -197,7 +197,7 @@ public sealed class ExpensesDemoSeed(AppDbContext db, OrgClock clock) : IDemoSee
     ];
 
     /// <summary>SEED-40: the roster numbers with one further paid claim each.</summary>
-    public static readonly int[] FurtherPaid = [3, 5, 8, 9, 11, 13, 20, 25, 27, 31, 36, 39, 40];
+    public static readonly int[] FurtherPaid = [8, 9, 13, 25, 26, 27, 31, 32, 33, 36, 39, 40, 50];
 
     public async Task SeedAsync(DemoSeedContext context, CancellationToken ct)
     {

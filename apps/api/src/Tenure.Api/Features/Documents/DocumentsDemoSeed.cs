@@ -36,9 +36,9 @@ public sealed class DocumentsDemoSeed(AppDbContext db, OrgClock clock) : IDemoSe
         var uploads = new List<Upload>();
         for (var number = 1; number <= 56; number++)
         {
-            if (number is 28 or 52)
+            // Roster numbers with no person (09-demo.md §5.2) are skipped, like #28 and #52.
+            if (number is 28 or 52 || !TryPerson(context, number, out var person))
                 continue;
-            var person = context.Get($"employee:{number}");
             var decider = number == 2 ? context.Get("employee:1") : context.Get("employee:2");
             var joined = people[person];
             var contract = Add(person, types.Contract, null, "contract.pdf", joined, uploads);
@@ -71,9 +71,7 @@ public sealed class DocumentsDemoSeed(AppDbContext db, OrgClock clock) : IDemoSe
         List<Upload> uploads
     )
     {
-        if (
-            number is 3 or 9 or 13 or 15 or 16 or 20 or 25 or 27 or 31 or 32 or 36 or 39 or 40 or 50
-        )
+        if (number is 9 or 13 or 15 or 16 or 25 or 27 or 31 or 32 or 36 or 39 or 40 or 50)
         {
             var degree = Add(
                 person,
@@ -108,6 +106,20 @@ public sealed class DocumentsDemoSeed(AppDbContext db, OrgClock clock) : IDemoSe
     }
 
     private DateTimeOffset At(DateOnly day) => clock.ToInstant(day, new TimeOnly(12, 0));
+
+    private static bool TryPerson(DemoSeedContext context, int number, out Guid id)
+    {
+        try
+        {
+            id = context.Get($"employee:{number}");
+            return true;
+        }
+        catch (KeyNotFoundException)
+        {
+            id = Guid.Empty;
+            return false;
+        }
+    }
 
     private void SeedPassport(
         Types types,

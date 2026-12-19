@@ -21,7 +21,7 @@ public sealed class PeopleDemoSeedTests(TestHost host)
 
     [Fact]
     [Trait("Req", "API-41")]
-    public async Task A_demo_organization_has_the_56_people_of_the_roster()
+    public async Task A_demo_organization_has_the_41_people_of_the_roster()
     {
         var api = await host.ApiAsync();
         await using var scope = api.Services.CreateAsyncScope();
@@ -52,9 +52,9 @@ public sealed class PeopleDemoSeedTests(TestHost host)
             .SingleAsync(o => o.Id == created.OrganizationId, Ct);
         var comments = await db.Set<Comment>().AsNoTracking().ToListAsync(Ct);
 
-        Assert.Equal(56, people.Count);
+        Assert.Equal(41, people.Count);
         Assert.Equal(
-            Enumerable.Range(1, 56).Select(r => PeopleRules.DemoNumber("NSL-", r)),
+            RosterNumbers.Select(r => PeopleRules.DemoNumber("NSL-", r)),
             people.Select(p => p.EmployeeNumber).Order(StringComparer.Ordinal),
             StringComparer.Ordinal
         );
@@ -86,7 +86,7 @@ public sealed class PeopleDemoSeedTests(TestHost host)
 
     [Fact]
     [Trait("Req", "SEED-13")]
-    public async Task Every_person_of_the_roster_has_their_own_sample_picture()
+    public async Task Every_current_person_of_the_roster_has_their_own_sample_picture()
     {
         var api = await host.ApiAsync();
         await using var scope = api.Services.CreateAsyncScope();
@@ -117,7 +117,11 @@ public sealed class PeopleDemoSeedTests(TestHost host)
             .Where(f => f.OwnerKind == FileOwnerKind.EmployeePicture)
             .ToListAsync(Ct);
 
-        Assert.Equal(56, pictures.Count);
+        // 40 current people; #52 Pedro, who left, has none and shows his initials.
+        Assert.Equal(40, pictures.Count);
+        Assert.DoesNotContain(pictures, f =>
+            string.Equals(numbers[f.OwnerId], "NSL-1052", StringComparison.Ordinal)
+        );
         Assert.All(pictures, f =>
         {
             Assert.True(f.IsSample);
@@ -126,6 +130,52 @@ public sealed class PeopleDemoSeedTests(TestHost host)
             Assert.Equal($"sample/person-{numbers[f.OwnerId][^2..]}.jpg", f.StorageKey);
         });
     }
+
+    // 09-demo.md §5.2: the roster numbers that have a person; the others were left as gaps.
+    private static readonly int[] RosterNumbers =
+    [
+        1,
+        2,
+        4,
+        7,
+        8,
+        9,
+        10,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        30,
+        31,
+        32,
+        33,
+        36,
+        39,
+        40,
+        41,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        56,
+    ];
 
     // One person has not activated their account yet and three have their access suspended, so
     // the lists show more than one status.
@@ -137,7 +187,7 @@ public sealed class PeopleDemoSeedTests(TestHost host)
             ].ActivatedAt
         );
         Assert.Equal(
-            ["NSL-1030", "NSL-1038", "NSL-1055"],
+            ["NSL-1030", "NSL-1036", "NSL-1056"],
             people
                 .Where(p => accounts[p.Id].AccessSuspendedAt is not null)
                 .Select(p => p.EmployeeNumber)

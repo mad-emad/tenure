@@ -20,7 +20,7 @@ namespace Tenure.Api.Features.Notifications;
 
 /// <summary>
 /// The Notifications module's part of the demo story (09-demo.md SEED-60): six unread notifications
-/// plus four read notifications older than WD-5 for each of the three demo people (Amara, Mateo, Lina).
+/// plus four read notifications older than WD-5 for each of the three demo people (Lina, Mateo, Amara).
 /// Each one is read from the seeded record it names: its time is the time of the event that
 /// created it (02-rules/notifications.md), its actor the person who caused it, and its display
 /// values the ones the event's emitter writes. A missing record fails the seed.
@@ -39,9 +39,9 @@ public sealed class NotificationsDemoSeed(AppDbContext db, OrgClock clock) : IDe
     public async Task SeedAsync(DemoSeedContext context, CancellationToken ct)
     {
         var run = new Run(db, clock, context);
-        await run.SeedAmaraAsync(ct);
-        await run.SeedMateoAsync(ct);
         await run.SeedLinaAsync(ct);
+        await run.SeedMateoAsync(ct);
+        await run.SeedAmaraAsync(ct);
         await db.SaveChangesAsync(ct);
     }
 
@@ -49,19 +49,19 @@ public sealed class NotificationsDemoSeed(AppDbContext db, OrgClock clock) : IDe
     {
         private readonly DateTimeOffset _now = clock.Now;
 
-        public async Task SeedAmaraAsync(CancellationToken ct)
+        public async Task SeedLinaAsync(CancellationToken ct)
         {
-            var amara = Person(2);
+            var lina = Person(2);
 
             // 6 unread (SEED-60): E4 waiting, praise from #1, A2, X1 waiting, Mateo's ID card, LN1 waiting.
-            ExpenseSubmitted(amara, await ExpenseAsync("e4", ct));
-            PraiseReceived(amara, await PraiseAsync("amara-from-1", ct));
-            AnnouncementPosted(amara, await AnnouncementAsync("a2", ct));
-            await ExitSubmittedAsync(amara, "x1", ct);
-            await DocumentSubmittedAsync(amara, Person(14), "National ID card", ct);
+            ExpenseSubmitted(lina, await ExpenseAsync("e4", ct));
+            PraiseReceived(lina, await PraiseAsync("lina-from-1", ct));
+            AnnouncementPosted(lina, await AnnouncementAsync("a2", ct));
+            await ExitSubmittedAsync(lina, "x1", ct);
+            await DocumentSubmittedAsync(lina, Person(14), "National ID card", ct);
             var ln1 = await LoanAsync("LN1", ct);
             Add(
-                amara,
+                lina,
                 NotificationKind.LoanSubmitted,
                 nameof(Loan),
                 ln1.Id,
@@ -70,11 +70,11 @@ public sealed class NotificationsDemoSeed(AppDbContext db, OrgClock clock) : IDe
             );
 
             // 4 read, older than WD-5.
-            AnnouncementPosted(amara, await AnnouncementAsync("a4", ct), readAfter: 45);
+            AnnouncementPosted(lina, await AnnouncementAsync("a4", ct), readAfter: 45);
             var e12 = await ExpenseAsync("e12", ct);
-            ExpensePaid(amara, e12, readAfter: 30);
-            ExpenseDecided(amara, e12, readAfter: 25);
-            LoanPaidOut(amara, await LoanAsync("LN4", ct), readAfter: 60);
+            ExpensePaid(lina, e12, readAfter: 30);
+            ExpenseDecided(lina, e12, readAfter: 25);
+            LoanPaidOut(lina, await LoanAsync("LN4", ct), readAfter: 60);
         }
 
         public async Task SeedMateoAsync(CancellationToken ct)
@@ -123,23 +123,23 @@ public sealed class NotificationsDemoSeed(AppDbContext db, OrgClock clock) : IDe
             LoanPaidOut(mateo, await LoanAsync("LN5", ct), readAfter: 50);
         }
 
-        public async Task SeedLinaAsync(CancellationToken ct)
+        public async Task SeedAmaraAsync(CancellationToken ct)
         {
-            var lina = Person(15);
+            var amara = Person(15);
 
             // 6 unread (SEED-60): praise from #14, mention in A4, E5 approved, Degree rejected, LN3 paid out, A1.
-            PraiseReceived(lina, await PraiseAsync("lina-from-14", ct));
-            await MentionedInCommentAsync(lina, "a4", "a4-lina-mention", ct);
-            ExpenseDecided(lina, await ExpenseAsync("e5", ct));
-            await DocumentDecidedAsync(lina, "Degree certificate", ct);
-            LoanPaidOut(lina, await LoanAsync("LN3", ct));
-            AnnouncementPosted(lina, await AnnouncementAsync("a1", ct));
+            PraiseReceived(amara, await PraiseAsync("amara-from-14", ct));
+            await MentionedInCommentAsync(amara, "a4", "a4-amara-mention", ct);
+            ExpenseDecided(amara, await ExpenseAsync("e5", ct));
+            await DocumentDecidedAsync(amara, "Degree certificate", ct);
+            LoanPaidOut(amara, await LoanAsync("LN3", ct));
+            AnnouncementPosted(amara, await AnnouncementAsync("a1", ct));
 
             // 4 read, older than WD-5.
-            AnnouncementPosted(lina, await AnnouncementAsync("a5", ct), readAfter: 30);
+            AnnouncementPosted(amara, await AnnouncementAsync("a5", ct), readAfter: 30);
             var c2 = await CorrectionAsync("c2", ct);
             Add(
-                lina,
+                amara,
                 NotificationKind.CorrectionDecided,
                 nameof(AttendanceCorrection),
                 c2.Id,
@@ -148,8 +148,8 @@ public sealed class NotificationsDemoSeed(AppDbContext db, OrgClock clock) : IDe
                 readAfter: 45,
                 values: [("date", Iso(c2.Date))]
             );
-            ExpensePaid(lina, await ExpenseAsync("e7", ct), readAfter: 20);
-            AnnouncementPosted(lina, await AnnouncementAsync("a7", ct), readAfter: 60);
+            ExpensePaid(amara, await ExpenseAsync("e7", ct), readAfter: 20);
+            AnnouncementPosted(amara, await AnnouncementAsync("a7", ct), readAfter: 60);
         }
 
         private void ExpenseSubmitted(Guid recipient, ExpenseRequest expense) =>
@@ -319,7 +319,7 @@ public sealed class NotificationsDemoSeed(AppDbContext db, OrgClock clock) : IDe
                 .Where(c => c.Id == task.CandidateId)
                 .Select(c => c.Name)
                 .SingleAsync(ct);
-            // Amara, the HR Admin, runs hiring in the demo story (09-demo.md §5.12).
+            // Lina, the HR Admin, runs hiring in the demo story (09-demo.md §5.12).
             Add(
                 recipient,
                 NotificationKind.CandidateTaskAssigned,

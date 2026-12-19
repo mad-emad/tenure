@@ -16,8 +16,23 @@ public sealed class PraiseDemoSeed(AppDbContext db, OrgClock clock) : IDemoSeed
 
     private const int RosterSize = 56;
 
-    // #28 is Invited (not Active) and #52 is Ended (09-demo.md §5.2).
-    private static bool IsActive(int rosterNumber) => rosterNumber is not (28 or 52);
+    // #28 is Invited (not Active), #52 is Ended, and some roster numbers have no person
+    // (09-demo.md §5.2).
+    private static bool IsActive(DemoSeedContext context, int rosterNumber) =>
+        rosterNumber is not (28 or 52) && Exists(context, rosterNumber);
+
+    private static bool Exists(DemoSeedContext context, int rosterNumber)
+    {
+        try
+        {
+            context.Get($"employee:{rosterNumber}");
+            return true;
+        }
+        catch (KeyNotFoundException)
+        {
+            return false;
+        }
+    }
 
     private static readonly string[] FormulaMessages =
     [
@@ -67,7 +82,7 @@ public sealed class PraiseDemoSeed(AppDbContext db, OrgClock clock) : IDemoSeed
             PraiseBadge.TeamPlayer,
             "Zero-downtime database migration. Calm, careful, done.",
             At(calendar, now, 4, 14),
-            "praise:lina-from-14"
+            "praise:amara-from-14"
         );
         Add(
             context,
@@ -97,7 +112,7 @@ public sealed class PraiseDemoSeed(AppDbContext db, OrgClock clock) : IDemoSeed
             PraiseBadge.LeavingALegacy,
             "The new onboarding checklist is a big step up.",
             At(calendar, now, 12, 10),
-            "praise:amara-from-1"
+            "praise:lina-from-1"
         );
     }
 
@@ -110,8 +125,8 @@ public sealed class PraiseDemoSeed(AppDbContext db, OrgClock clock) : IDemoSeed
     {
         for (var k = 1; k <= 26; k++)
         {
-            var giver = NextActive(((5 * k) % RosterSize) + 1);
-            var recipient = NextActive(((11 * k + 3) % RosterSize) + 1, exclude: giver);
+            var giver = NextActive(context, ((5 * k) % RosterSize) + 1);
+            var recipient = NextActive(context, ((11 * k + 3) % RosterSize) + 1, exclude: giver);
             var workingDaysAgo = 1 + ((2 * k) % 40);
             Add(
                 context,
@@ -161,10 +176,10 @@ public sealed class PraiseDemoSeed(AppDbContext db, OrgClock clock) : IDemoSeed
         return instant <= now ? instant : now.AddMinutes(-1);
     }
 
-    private static int NextActive(int start, int? exclude = null)
+    private static int NextActive(DemoSeedContext context, int start, int? exclude = null)
     {
         var current = start;
-        while (!IsActive(current) || current == exclude)
+        while (!IsActive(context, current) || current == exclude)
         {
             current = (current % RosterSize) + 1;
         }

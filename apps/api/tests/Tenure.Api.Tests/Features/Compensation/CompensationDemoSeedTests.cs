@@ -14,7 +14,7 @@ namespace Tenure.Api.Tests.Features.Compensation;
 
 /// <summary>
 /// Compensation's part of the demo story (09-demo.md §5.6, §5.7): five salary components, four
-/// assignments per person matching the preview examples for Lina, Mateo and Amara, two loan types
+/// assignments per person matching the preview examples for Amara, Mateo and Lina, two loan types
 /// and loans LN1 to LN6 in every status.
 /// </summary>
 [Trait("Kind", "Integration")]
@@ -80,17 +80,17 @@ public sealed class CompensationDemoSeedTests : IAsyncLifetime
         var people = await _db.Set<Employee>()
             .ToDictionaryAsync(e => e.EmployeeNumber, StringComparer.Ordinal, Ct);
         var assignments = await _db.Set<PayStructureComponent>().ToListAsync(Ct);
-        Assert.Equal(56 * 4, assignments.Count);
+        Assert.Equal(41 * 4, assignments.Count);
 
-        // 09-demo.md §5.6 worked previews for Lina (#15), Mateo (#14) and Amara (#2).
-        var lina = await PayslipPreviewResponse.LoadAsync(_db, _clock, people["NSL-1015"].Id, Ct);
-        Assert.Equal((7_350m, 540m, 6_810m, 40m), Totals(lina));
+        // 09-demo.md §5.6 worked previews for Amara (#15), Mateo (#14) and Lina (#2).
+        var amara = await PayslipPreviewResponse.LoadAsync(_db, _clock, people["NSL-1015"].Id, Ct);
+        Assert.Equal((7_350m, 540m, 6_810m, 40m), Totals(amara));
 
         var mateo = await PayslipPreviewResponse.LoadAsync(_db, _clock, people["NSL-1014"].Id, Ct);
         Assert.Equal((11_300m, 700m, 10_600m, 40m), Totals(mateo));
 
-        var amara = await PayslipPreviewResponse.LoadAsync(_db, _clock, people["NSL-1002"].Id, Ct);
-        Assert.Equal((13_400m, 800m, 12_600m, 40m), Totals(amara));
+        var lina = await PayslipPreviewResponse.LoadAsync(_db, _clock, people["NSL-1002"].Id, Ct);
+        Assert.Equal((13_400m, 800m, 12_600m, 40m), Totals(lina));
     }
 
     [Fact]

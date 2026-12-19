@@ -65,7 +65,7 @@ public static class DemoStory
         ),
         (
             DemoPersonKey.TeamLead,
-            "Runs the Platform team. Lina's leave request and attendance correction are waiting for him."
+            "Runs the Platform team. Amara's leave request and attendance correction are waiting for him."
         ),
         (
             DemoPersonKey.Contributor,

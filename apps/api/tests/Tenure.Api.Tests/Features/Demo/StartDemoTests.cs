@@ -30,7 +30,7 @@ public sealed class StartDemoTests(DemoApi demo) : IClassFixture<DemoApi>
             started.People.Select(p => p.Person)
         );
         Assert.Equal(
-            ["Amara Okafor", "Mateo Fernández", "Lina Haddad"],
+            ["Lina Haddad", "Mateo Fernández", "Amara Okafor"],
             started.People.Select(p => p.Name),
             StringComparer.Ordinal
         );
@@ -44,7 +44,7 @@ public sealed class StartDemoTests(DemoApi demo) : IClassFixture<DemoApi>
             Assert.Equal(HttpStatusCode.OK, picture.StatusCode);
             Assert.Equal("image/jpeg", picture.Content.Headers.ContentType?.MediaType);
         }
-        Assert.Equal(56, started.Counts.People);
+        Assert.Equal(41, started.Counts.People);
         Assert.Equal(6, started.Counts.Departments);
         Assert.True(started.Counts.WaitingForDecision > 0);
         Assert.True(started.Counts.AttendanceDays > 0);

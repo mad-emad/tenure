@@ -28,8 +28,8 @@ public sealed class HiringDemoSeed(AppDbContext db, OrgClock clock) : IDemoSeed
     private sealed record SeedState(
         DemoSeedContext Context,
         DemoCalendar Calendar,
-        Guid AmaraId,
-        string AmaraName,
+        Guid LinaId,
+        string LinaName,
         SampleFile? OfferSample,
         List<(Candidate Candidate, DateOnly CreatedOn)> Candidates,
         List<(CandidateTask Task, DateOnly CreatedOn)> Tasks,
@@ -38,16 +38,16 @@ public sealed class HiringDemoSeed(AppDbContext db, OrgClock clock) : IDemoSeed
 
     public async Task SeedAsync(DemoSeedContext context, CancellationToken ct)
     {
-        var amaraId = context.Get("employee:2");
+        var linaId = context.Get("employee:2");
         var thandiweId = context.Get("employee:28");
-        var people = await LoadPeopleAsync([amaraId, thandiweId], ct);
+        var people = await LoadPeopleAsync([linaId, thandiweId], ct);
         var thandiweEmail = await LoadAccountEmailAsync(thandiweId, ct);
 
         var state = new SeedState(
             context,
             new DemoCalendar(context.Today),
-            amaraId,
-            people[amaraId].Name,
+            linaId,
+            people[linaId].Name,
             SampleFiles.Find("sample/offer-letter.pdf"),
             [],
             [],
@@ -172,7 +172,7 @@ public sealed class HiringDemoSeed(AppDbContext db, OrgClock clock) : IDemoSeed
             cal.After(5)
         );
         offer.SetPay(4900m, PaymentMethod.BankTransfer);
-        offer.Release(s.AmaraId, releaseAt, releaseDate);
+        offer.Release(s.LinaId, releaseAt, releaseDate);
         AddOffer(s, "job-offer:ca2", offer, cal.Before(4));
         AddAudit(releaseAt, s, nameof(JobOffer), ActivityAction.Released, offer.Id, ca2.Name);
     }
@@ -208,8 +208,8 @@ public sealed class HiringDemoSeed(AppDbContext db, OrgClock clock) : IDemoSeed
             validUntil
         );
         offer.SetPay(6200m, PaymentMethod.BankTransfer);
-        offer.Release(s.AmaraId, releaseAt, releaseDate);
-        offer.RecordAnswer(true, s.AmaraId, acceptAt, acceptDate, null);
+        offer.Release(s.LinaId, releaseAt, releaseDate);
+        offer.RecordAnswer(true, s.LinaId, acceptAt, acceptDate, null);
         AddOffer(s, "job-offer:ca3", offer, cal.Before(14));
         AddAudit(releaseAt, s, nameof(JobOffer), ActivityAction.Released, offer.Id, ca3.Name);
         AddAudit(acceptAt, s, nameof(JobOffer), ActivityAction.Accepted, offer.Id, ca3.Name);
@@ -254,8 +254,8 @@ public sealed class HiringDemoSeed(AppDbContext db, OrgClock clock) : IDemoSeed
             cal.After(2)
         );
         offer.SetPay(6300m, PaymentMethod.BankTransfer);
-        offer.Release(s.AmaraId, releaseAt, releaseDate);
-        offer.RecordAnswer(true, s.AmaraId, acceptAt, acceptDate, null);
+        offer.Release(s.LinaId, releaseAt, releaseDate);
+        offer.RecordAnswer(true, s.LinaId, acceptAt, acceptDate, null);
         AddOffer(s, "job-offer:ca4", offer, cal.Before(8));
         AddAudit(releaseAt, s, nameof(JobOffer), ActivityAction.Released, offer.Id, ca4.Name);
         AddAudit(acceptAt, s, nameof(JobOffer), ActivityAction.Accepted, offer.Id, ca4.Name);
@@ -289,7 +289,7 @@ public sealed class HiringDemoSeed(AppDbContext db, OrgClock clock) : IDemoSeed
             cal.Before(2)
         );
         offer.SetPay(4700m, PaymentMethod.BankTransfer);
-        offer.Release(s.AmaraId, releaseAt, releaseDate);
+        offer.Release(s.LinaId, releaseAt, releaseDate);
         AddOffer(s, "job-offer:ca5", offer, cal.Before(13));
         AddAudit(releaseAt, s, nameof(JobOffer), ActivityAction.Released, offer.Id, ca5.Name);
     }
@@ -355,8 +355,8 @@ public sealed class HiringDemoSeed(AppDbContext db, OrgClock clock) : IDemoSeed
         db.Add(
             new AuditEvent(
                 occurredAt,
-                s.AmaraId,
-                s.AmaraName,
+                s.LinaId,
+                s.LinaName,
                 ActivityLog.ActionCode(entityType, action),
                 entityType,
                 entityId,

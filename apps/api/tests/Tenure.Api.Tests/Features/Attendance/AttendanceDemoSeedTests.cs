@@ -81,10 +81,7 @@ public sealed class AttendanceDemoSeedTests : IAsyncLifetime
             .Where(a => a.ShiftId == shifts[1].Id)
             .Select(a => people[a.EmployeeId].EmployeeNumber)
             .Order(StringComparer.Ordinal);
-        Assert.Equal(
-            ["NSL-1050", "NSL-1051", "NSL-1052", "NSL-1053", "NSL-1054", "NSL-1055", "NSL-1056"],
-            late.ToList()
-        );
+        Assert.Equal(["NSL-1050", "NSL-1051", "NSL-1052", "NSL-1053", "NSL-1056"], late.ToList());
     }
 
     [Fact]
@@ -128,7 +125,7 @@ public sealed class AttendanceDemoSeedTests : IAsyncLifetime
         );
         Assert.Empty(await PunchesAsync(47, calendar.Before(9)));
         // The last working week has absences for the sign-in activity chart (DASH-16).
-        foreach (var (number, back) in new[] { (34, 1), (37, 2), (42, 2), (38, 3), (35, 4) })
+        foreach (var (number, back) in new[] { (36, 1), (33, 2), (44, 2), (30, 3), (9, 4) })
         {
             Assert.Empty(await PunchesAsync(number, calendar.Before(back)));
         }
@@ -196,8 +193,8 @@ public sealed class AttendanceDemoSeedTests : IAsyncLifetime
             select g.Key
         ).ToListAsync(Ct);
 
-        // 54 Active today (09-demo.md §5.1), minus the 3 demo people and full-day leave (SEED-23).
-        Assert.Equal(51 - onFullDayLeave.Count, today.Count);
+        // 39 Active today (09-demo.md §5.1), minus the 3 demo people and full-day leave (SEED-23).
+        Assert.Equal(36 - onFullDayLeave.Count, today.Count);
         Assert.DoesNotContain(_hrAdmin, today);
         Assert.All(onFullDayLeave, id => Assert.DoesNotContain(id, today));
         Assert.All(punches, p => Assert.True(p.OccurredAt <= P, $"{p.OccurredAt} is after P"));

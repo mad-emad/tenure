@@ -25,8 +25,8 @@ public sealed class ExitsDemoSeed(AppDbContext db, OrgClock clock) : IDemoSeed
     private sealed record SeedState(
         DemoSeedContext Context,
         DemoCalendar Calendar,
-        Guid AmaraId,
-        string AmaraName,
+        Guid LinaId,
+        string LinaName,
         Dictionary<Guid, Employee> People,
         List<(ExitRequest Request, DateOnly SubmittedOn)> Submissions
     );
@@ -35,12 +35,12 @@ public sealed class ExitsDemoSeed(AppDbContext db, OrgClock clock) : IDemoSeed
     {
         var ids = RosterNumbers.Select(n => context.Get($"employee:{n}")).ToArray();
         var people = await LoadPeopleAsync(ids, ct);
-        var amaraId = context.Get("employee:2");
+        var linaId = context.Get("employee:2");
         var state = new SeedState(
             context,
             new DemoCalendar(context.Today),
-            amaraId,
-            people[amaraId].Name,
+            linaId,
+            people[linaId].Name,
             people,
             []
         );
@@ -85,12 +85,12 @@ public sealed class ExitsDemoSeed(AppDbContext db, OrgClock clock) : IDemoSeed
             "Moving to a role closer to family.",
             false
         );
-        x2.Approve(s.AmaraId, x2At, x2Date, "Handover scheduled with support lead.");
+        x2.Approve(s.LinaId, x2At, x2Date, "Handover scheduled with support lead.");
         AddRequest(s, "exit-request:x2", x2, cal.Before(17));
         AddAudit(
             x2At,
-            s.AmaraId,
-            s.AmaraName,
+            s.LinaId,
+            s.LinaName,
             ActivityAction.Approved,
             x2.Id,
             s.People[ethanId].Name
@@ -112,12 +112,12 @@ public sealed class ExitsDemoSeed(AppDbContext db, OrgClock clock) : IDemoSeed
             "Starting a master's degree.",
             false
         );
-        x3.Approve(s.AmaraId, x3At, x3Date, "Wishing you all the best.");
+        x3.Approve(s.LinaId, x3At, x3Date, "Wishing you all the best.");
         AddRequest(s, "exit-request:x3", x3, s.Context.Today.AddDays(-70));
         AddAudit(
             x3At,
-            s.AmaraId,
-            s.AmaraName,
+            s.LinaId,
+            s.LinaName,
             ActivityAction.Approved,
             x3.Id,
             s.People[pedroId].Name
@@ -142,12 +142,12 @@ public sealed class ExitsDemoSeed(AppDbContext db, OrgClock clock) : IDemoSeed
             "Offer from another company",
             false
         );
-        x4.Reject(s.AmaraId, x4At, x4Note);
+        x4.Reject(s.LinaId, x4At, x4Note);
         AddRequest(s, "exit-request:x4", x4, cal.Before(30));
         AddAudit(
             x4At,
-            s.AmaraId,
-            s.AmaraName,
+            s.LinaId,
+            s.LinaName,
             ActivityAction.Rejected,
             x4.Id,
             s.People[nadiaId].Name,

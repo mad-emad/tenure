@@ -58,7 +58,7 @@ public sealed class AnnouncementsDemoSeedTests
         Assert.Equal(26, comments.Count);
         Assert.Single(comments, c => c.ParentCommentId is not null);
         Assert.All(comments, c => Assert.True(c.CreatedAt <= now));
-        Assert.Equal(94, await db.Set<AnnouncementLike>().CountAsync(ct));
+        Assert.Equal(84, await db.Set<AnnouncementLike>().CountAsync(ct));
 
         await AssertAudiencesAndMentionsAsync(db, posts, ct);
     }
@@ -69,23 +69,23 @@ public sealed class AnnouncementsDemoSeedTests
         CancellationToken ct
     )
     {
-        // Lina (#15, INC, Engineering) sees 6 posts (A1–A5, A7) and neither A6 (INTL) nor A8 (Product).
-        var lina = await db.Set<Employee>().SingleAsync(e => e.EmployeeNumber == "NSL-1015", ct);
+        // Amara (#15, INC, Engineering) sees 6 posts (A1–A5, A7) and neither A6 (INTL) nor A8 (Product).
+        var amara = await db.Set<Employee>().SingleAsync(e => e.EmployeeNumber == "NSL-1015", ct);
         var visibleToLina = posts.Count(p =>
             AnnouncementsRules.CanSee(
                 p.AudienceScope,
                 p.AudienceIds,
                 p.AuthorId,
-                lina.Id,
-                lina.CompanyId,
-                lina.DepartmentId,
+                amara.Id,
+                amara.CompanyId,
+                amara.DepartmentId,
                 readerIsAdmin: false
             )
         );
         Assert.Equal(6, visibleToLina);
 
         Assert.True(
-            await db.Set<AnnouncementCommentMention>().AnyAsync(m => m.EmployeeId == lina.Id, ct)
+            await db.Set<AnnouncementCommentMention>().AnyAsync(m => m.EmployeeId == amara.Id, ct)
         );
         var oliver = await db.Set<Employee>().SingleAsync(e => e.EmployeeNumber == "NSL-1024", ct);
         Assert.True(

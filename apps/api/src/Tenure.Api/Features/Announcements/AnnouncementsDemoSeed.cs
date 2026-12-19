@@ -21,15 +21,11 @@ public sealed class AnnouncementsDemoSeed(AppDbContext db, OrgClock clock) : IDe
     [
         1,
         2,
-        3,
         4,
-        5,
-        6,
         7,
         8,
         9,
         10,
-        11,
         13,
         14,
         15,
@@ -37,36 +33,17 @@ public sealed class AnnouncementsDemoSeed(AppDbContext db, OrgClock clock) : IDe
         17,
         18,
         19,
-        20,
-        21,
         22,
+        23,
+        25,
+        26,
+        27,
+        30,
+        31,
     ];
 
     // Active people employed by Northstar Labs International Ltd. (09-demo.md §5.2; excludes #52 Ended).
-    private static readonly int[] IntlLikers =
-    [
-        6,
-        11,
-        17,
-        20,
-        21,
-        26,
-        29,
-        30,
-        34,
-        35,
-        38,
-        40,
-        41,
-        42,
-        43,
-        44,
-        49,
-        50,
-        51,
-        53,
-        54,
-    ];
+    private static readonly int[] IntlLikers = [17, 26, 30, 40, 41, 43, 44, 49, 50, 51, 53, 56];
 
     // Active people in Product and Design (09-demo.md §5.2).
     private static readonly int[] ProductLikers = [31, 32, 33, 36];
@@ -99,7 +76,7 @@ public sealed class AnnouncementsDemoSeed(AppDbContext db, OrgClock clock) : IDe
                 .HolidayDate(context.Today, 4)
                 .ToString("MMM d, yyyy", CultureInfo.InvariantCulture);
 
-            // A1: P - 2 h, by #2 Amara, Everyone, 2 comments, 9 likes.
+            // A1: P - 2 h, by #2 Lina, Everyone, 2 comments, 9 likes.
             var a1Time = _now.AddHours(-2);
             var a1 = AddPost(
                 "a1",
@@ -113,7 +90,7 @@ public sealed class AnnouncementsDemoSeed(AppDbContext db, OrgClock clock) : IDe
                 9
             );
             AddComment(a1, a1Time, 14, "Looking forward to a quiet Friday.", 20);
-            AddComment(a1, a1Time, 31, "Thanks for the reminder, Amara!", 45);
+            AddComment(a1, a1Time, 31, "Thanks for the reminder, Lina!", 45);
         }
 
         public void SeedA2()
@@ -144,7 +121,7 @@ public sealed class AnnouncementsDemoSeed(AppDbContext db, OrgClock clock) : IDe
             AddComment(
                 a2,
                 a2Time,
-                20,
+                22,
                 "Welcome aboard! Ping me if you need anything with the UI kit.",
                 45
             );
@@ -159,7 +136,7 @@ public sealed class AnnouncementsDemoSeed(AppDbContext db, OrgClock clock) : IDe
             AddComment(
                 a2,
                 a2Time,
-                3,
+                4,
                 "Let me know if you need anything during your first week.",
                 100
             );
@@ -167,7 +144,7 @@ public sealed class AnnouncementsDemoSeed(AppDbContext db, OrgClock clock) : IDe
 
         public void SeedA3()
         {
-            // A3: WD-3 11:30, by #2 Amara, Everyone, 3 comments, 7 likes.
+            // A3: WD-3 11:30, by #2 Lina, Everyone, 3 comments, 7 likes.
             var a3Time = At(_calendar.Before(3), 11, 30);
             var a3 = AddPost(
                 "a3",
@@ -182,12 +159,12 @@ public sealed class AnnouncementsDemoSeed(AppDbContext db, OrgClock clock) : IDe
             );
             AddComment(a3, a3Time, 16, "Does this include climbing gym passes?", 25);
             AddComment(a3, a3Time, 2, "Yes, gym and fitness memberships are covered.", 45);
-            AddComment(a3, a3Time, 29, "Super clear, thanks!", 70);
+            AddComment(a3, a3Time, 23, "Super clear, thanks!", 70);
         }
 
         public void SeedA4()
         {
-            // A4: WD-6 16:00, by #1 Sofia, Everyone, 4 comments (#14 mentions #15 Lina), 18 likes.
+            // A4: WD-6 16:00, by #1 Sofia, Everyone, 4 comments (#14 mentions #15 Amara), 18 likes.
             var a4Time = At(_calendar.Before(6), 16, 0);
             var a4 = AddPost(
                 "a4",
@@ -207,7 +184,7 @@ public sealed class AnnouncementsDemoSeed(AppDbContext db, OrgClock clock) : IDe
                 $"Shout-out to @[{Person(15)}] for the zero-downtime migration.",
                 20,
                 mentionedPeople: [15],
-                registerKey: "announcement-comment:a4-lina-mention"
+                registerKey: "announcement-comment:a4-amara-mention"
             );
             AddComment(
                 a4,
@@ -234,7 +211,7 @@ public sealed class AnnouncementsDemoSeed(AppDbContext db, OrgClock clock) : IDe
 
         public void SeedA5()
         {
-            // A5: WD-10 09:15, by #2 Amara, Everyone, 2 comments, 6 likes.
+            // A5: WD-10 09:15, by #2 Lina, Everyone, 2 comments, 6 likes.
             var a5Time = At(_calendar.Before(10), 9, 15);
             var a5 = AddPost(
                 "a5",
@@ -253,7 +230,7 @@ public sealed class AnnouncementsDemoSeed(AppDbContext db, OrgClock clock) : IDe
 
         public void SeedA6()
         {
-            // A6: WD-15 12:00, by #1 Sofia, Company INTL only, 5 comments, 21 likes (all INTL).
+            // A6: WD-15 12:00, by #1 Sofia, Company INTL only, 5 comments, 11 likes (all INTL).
             var a6Time = At(_calendar.Before(15), 12, 0);
             var a6 = AddPost(
                 "a6",
@@ -264,7 +241,7 @@ public sealed class AnnouncementsDemoSeed(AppDbContext db, OrgClock clock) : IDe
                 [context.Get("company:intl")],
                 a6Time,
                 IntlLikers,
-                21
+                11
             );
             AddComment(
                 a6,
@@ -282,12 +259,12 @@ public sealed class AnnouncementsDemoSeed(AppDbContext db, OrgClock clock) : IDe
                 "Customers in Europe noticed the difference right away.",
                 85
             );
-            AddComment(a6, a6Time, 6, "Great work everyone in London!", 110);
+            AddComment(a6, a6Time, 26, "Great work everyone in London!", 110);
         }
 
         public void SeedA7()
         {
-            // A7: Founders' Day + 1 working day, 09:30, by #2 Amara, Everyone, 3 comments, 15 likes.
+            // A7: Founders' Day + 1 working day, 09:30, by #2 Lina, Everyone, 3 comments, 15 likes.
             var foundersNext = _calendar.OnOrAfter(
                 DemoCalendar.HolidayDate(context.Today, -24).AddDays(1)
             );
@@ -296,7 +273,7 @@ public sealed class AnnouncementsDemoSeed(AppDbContext db, OrgClock clock) : IDe
                 "a7",
                 2,
                 "Thank you to the support team who worked on Founders' Day",
-                "A big thank you to Linh, Chloe and Omar for keeping customer support running on Founders' Day while the rest of us were out.",
+                "A big thank you to Linh, Chloe and Kateryna for keeping customer support running on Founders' Day while the rest of us were out.",
                 AudienceScope.Everyone,
                 [],
                 a7Time,
@@ -304,8 +281,8 @@ public sealed class AnnouncementsDemoSeed(AppDbContext db, OrgClock clock) : IDe
                 15
             );
             AddComment(a7, a7Time, 51, "Happy to help — it was a quiet queue!", 25);
-            AddComment(a7, a7Time, 53, "Thanks Amara!", 45);
-            AddComment(a7, a7Time, 54, "Appreciate the shout-out.", 70);
+            AddComment(a7, a7Time, 53, "Thanks Lina!", 45);
+            AddComment(a7, a7Time, 56, "Appreciate the shout-out.", 70);
         }
 
         public void SeedA8()

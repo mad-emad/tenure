@@ -130,30 +130,30 @@ public sealed class CompensationDemoSeed(AppDbContext db, OrgClock clock) : IDem
 
         Guid Person(int number) => context.Get($"employee:{number}");
         DateOnly Back(int days) => calendar.OnOrBefore(context.Today.AddDays(-days));
-        var amara = Person(2);
+        var lina = Person(2);
 
         var ln1 = new Loan(Person(48), advance.Id, 1_200m, "Moving costs");
 
         var ln2 = new Loan(Person(53), personal.Id, 4_000m, "Car repair after an accident");
-        ln2.Approve(amara, At(calendar.Before(5), DecisionTime), null);
+        ln2.Approve(lina, At(calendar.Before(5), DecisionTime), null);
 
         var ln3 = new Loan(Person(15), advance.Id, 1_500m, "Deposit for a new flat");
-        ln3.Approve(amara, At(calendar.Before(15), DecisionTime), null);
-        ln3.MarkPaidOut(amara, calendar.Before(12), false);
+        ln3.Approve(lina, At(calendar.Before(15), DecisionTime), null);
+        ln3.MarkPaidOut(lina, calendar.Before(12), false);
 
         // An Admin's own loan is decided by another Admin.
-        var ln4 = new Loan(amara, personal.Id, 6_000m, "Home renovation");
+        var ln4 = new Loan(lina, personal.Id, 6_000m, "Home renovation");
         ln4.Approve(Person(1), At(Back(198), DecisionTime), null);
         ln4.MarkPaidOut(Person(1), Back(195), false);
 
         var ln5 = new Loan(Person(14), personal.Id, 3_000m, "Family wedding");
-        ln5.Approve(amara, At(Back(318), DecisionTime), null);
-        ln5.MarkPaidOut(amara, Back(315), false);
-        ln5.MarkCompleted(amara, calendar.Before(35), false);
+        ln5.Approve(lina, At(Back(318), DecisionTime), null);
+        ln5.MarkPaidOut(lina, Back(315), false);
+        ln5.MarkCompleted(lina, calendar.Before(35), false);
 
-        var ln6 = new Loan(Person(54), advance.Id, 2_500m, "Furniture for a new home");
+        var ln6 = new Loan(Person(56), advance.Id, 2_500m, "Furniture for a new home");
         ln6.Reject(
-            amara,
+            lina,
             At(calendar.Before(18), DecisionTime),
             "Above the salary-advance limit for your length of service."
         );
