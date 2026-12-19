@@ -46,8 +46,8 @@ describe("ExitForm (A11Y-07)", () => {
   it("asks whether it was discussed in a radio group and sends a boolean", async () => {
     render(<ExitForm record={termination} termination close={vi.fn()} />);
 
-    // The group's own name comes from the shared FieldFrame (reported to the integrator); the
-    // radios are real radios in a radio group, each named by its answer.
+    // The group's own name comes from the shared FieldFrame; the radios are real radios in a
+    // radio group, each named by its answer.
     const group = screen.getByRole("radiogroup");
     expect(within(group).getByRole("radio", { name: "Yes" }).getAttribute("aria-checked")).toBe(
       "true",

@@ -27,7 +27,7 @@ import { formatUnreadCount } from "../notification-format";
 import { NotificationRow } from "./notification-row";
 
 // The bell in the sidebar footer (10-interface.md UI-52, 02-rules/notifications.md NTF-24,
-// 05-architecture.md WEB-33, ARCH-26). Keeps exported name and zero props.
+// 05-architecture.md WEB-33). The shell places it by name, so it keeps its name and zero props.
 export function NotificationBell() {
   const { open, setOpen, query, markOne, markAll, unreadCount, active } = useBell();
   return (

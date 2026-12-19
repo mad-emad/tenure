@@ -215,7 +215,8 @@ public static class AttendanceBuilders
         organization.WriteAsync(
             (_, db) =>
             {
-                // Leave's own approval lands with its package; the state is set directly here.
+                // Attendance tests need only the approved state, so it is set directly here
+                // instead of going through Leave's approval.
                 var policy = LeavePolicy.Unpaid($"Unpaid {Guid.NewGuid():N}", Joined);
                 var request = new LeaveRequest(
                     person.Id,

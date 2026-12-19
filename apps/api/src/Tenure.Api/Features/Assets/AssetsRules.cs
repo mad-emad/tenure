@@ -12,7 +12,8 @@ public static class AssetsRules
     public const int SampleKeyMaxLength = 200;
 
     /// <summary>
-    /// Fixed icon set for asset types (AST-02, 03-data-model.md DM-92): lucide icon names.
+    /// Fixed icon set for asset types (AST-02, 03-data-model.md DM-92), stored by name; the web app
+    /// maps each name to its icon.
     /// </summary>
     public static readonly IReadOnlySet<string> Icons = new HashSet<string>(
         [

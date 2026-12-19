@@ -10,7 +10,8 @@ const connection = process.env.ConnectionStrings__Tenure || devConnectionString;
 const env = { ConnectionStrings__Tenure: connection, ASPNETCORE_ENVIRONMENT: "Development" };
 const ef = (command) => runOrExit(`dotnet ef ${command} --project ${apiProject}`, { env });
 
-// EF Core refuses `database update` while the project has no migration; WP-01 adds the first.
+// EF Core refuses `database update` while the project has no migration. The Migrations folder
+// always exists now (`Initial`), so this guard only matters for a tree without it.
 async function migrate() {
   if (!existsSync(join(repoRoot, apiProject, "Common", "Persistence", "Migrations"))) {
     console.log("db: no migrations yet; nothing to apply.");

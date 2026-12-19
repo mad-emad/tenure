@@ -47,8 +47,8 @@ function valuesOf(profile: GetEmployeeProfileResponse): NewPersonValues {
 }
 
 // An Admin's edit of a person (02-rules/people.md PPL-04). UI-45 asks for a full page, but the
-// route table has no `/admin/employees/[id]/edit`; until the integrator adds it, the same fields
-// open in a sheet on the profile.
+// route table has no `/admin/employees/[id]/edit`, so the same fields open in a sheet on the
+// profile.
 export function EditPersonSheet({
   profile,
   manager,

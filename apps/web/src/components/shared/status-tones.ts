@@ -1,7 +1,8 @@
 // The one table where a status meets a colour (10-interface.md UI-24, UI-25). Keys are the
-// camelCase enum values of the API (05-architecture.md API-61). Interim: WP-03 adds the status
-// enums to the contract; the integrator then types `Status` from the generated unions, so that a
-// status without a row fails the type check (WP-02 report, gap G-06).
+// camelCase enum values of the API (05-architecture.md API-61). The table is keyed by plain strings
+// rather than the generated status unions, because one status word (`waiting`, `approved`) is
+// shared by many modules' enums and is coloured once here, and some rows are states the screens
+// derive (`expiringSoon`, `checkedIn`) that no API enum carries.
 
 export type StatusTone = "warning" | "success" | "info" | "danger" | "neutral";
 

@@ -21,8 +21,9 @@ public static class ExpensesRules
     public const int FieldValueMaxLength = 500;
 
     /// <summary>
-    /// The category icons a person picks from (EXP-01, 03-data-model.md DM-86): lucide names. The
-    /// interface chapter has no list yet, so this is the module's until the integrator lifts it.
+    /// The category icons a person picks from (EXP-01, 03-data-model.md DM-86), stored by name; the
+    /// web app maps each name to its icon. The interface chapter names no list, so the module
+    /// keeps it.
     /// </summary>
     public static readonly IReadOnlySet<string> Icons = new HashSet<string>(
         [

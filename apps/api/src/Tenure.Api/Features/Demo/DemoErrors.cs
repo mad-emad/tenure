@@ -3,10 +3,9 @@ using Tenure.Api.Common.Errors;
 namespace Tenure.Api.Features.Demo;
 
 /// <summary>
-/// The Demo module's codes of the catalogue (05-architecture.md §3.5). Created by the platform
-/// package because session validation (demo.expired), the DemoOrganization policy (demo.only),
-/// the upload helper (demo.uploads_disabled) and the password features (demo.feature_disabled)
-/// raise them before the Demo module lands; the Demo package owns the file from then on.
+/// The Demo module's codes of the catalogue (05-architecture.md §3.5). Code outside the module
+/// raises them too: session validation (demo.expired), the DemoOrganization policy (demo.only),
+/// the upload helper (demo.uploads_disabled) and the password features (demo.feature_disabled).
 /// </summary>
 public static class DemoErrors
 {

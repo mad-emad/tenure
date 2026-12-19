@@ -63,8 +63,8 @@ export function contentSecurityPolicy(nonce: string, development: boolean): stri
   ].join("; ");
 }
 
-// SEC-63's page headers. HSTS is left out: the web container does not know the public URL
-// (WP-02 report, gap G-05).
+// SEC-63's page headers. HSTS is left out: the web container does not know the public URL, so
+// the proxy in front of it sets HSTS (08-self-hosting.md HOST-03).
 export function pageHeaders(pathname: string, csp: string): Record<string, string> {
   return {
     "Content-Security-Policy": csp,

@@ -137,8 +137,8 @@ describe("page headers (04-security.md SEC-63)", () => {
     expect(csp).toMatch(/'nonce-[^']+'/);
     expect(response.headers.get("server")).toBeNull();
     expect(response.headers.get("x-powered-by")).toBeNull();
-    // The web container does not know whether the public URL is https, so it sends no HSTS yet
-    // (WP-02 gap G-05); the proxy in front of it does.
+    // The web container does not know whether the public URL is https, so it sends no HSTS; the
+    // proxy in front of it does (08-self-hosting.md HOST-03).
     expect(response.headers.get("strict-transport-security")).toBeNull();
   });
 

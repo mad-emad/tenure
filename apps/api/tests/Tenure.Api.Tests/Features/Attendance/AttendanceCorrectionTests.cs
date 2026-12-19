@@ -7,7 +7,7 @@ namespace Tenure.Api.Tests.Features.Attendance;
 /// <summary>
 /// The correction's own transition guards, which hold even when a handler skips the access
 /// service (04-security.md AUTHZ-10): only a Waiting correction is decided, and never by its
-/// requester. Every request entity of wave 2 copies these.
+/// requester. The other request entities have the same guards.
 /// </summary>
 [Trait("Kind", "Unit")]
 public sealed class AttendanceCorrectionTests

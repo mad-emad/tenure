@@ -9,7 +9,7 @@ namespace Tenure.Api.Tests.Features.People;
 /// <summary>
 /// A change that can leave a Waiting step without a decider hands the orphaned steps over
 /// (02-rules/cross-cutting.md X-47): suspending access, changing the account kind, changing the
-/// reporting manager and ending employment. The request modules are faked (WP-106).
+/// reporting manager and ending employment. The request modules are replaced by a counting fake.
 /// </summary>
 [Trait("Kind", "Integration")]
 public sealed class WaitingStepsTests

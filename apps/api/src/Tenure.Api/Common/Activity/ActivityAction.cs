@@ -8,8 +8,8 @@ namespace Tenure.Api.Common.Activity;
 /// differently (only three, D74), the member carries that name in
 /// <see cref="ActionNameAttribute"/>; such a member gives that name whatever the entity.
 /// Every other name, such as <c>expense-request.approved</c>, comes from the entity type.
-/// This is the one enum of every module's actions (ACT-06); a missing one is an integrator
-/// request. ActivityActionTests pins every name.
+/// This is the one enum of every module's actions (ACT-06); a new action is added here and named
+/// in its module's rules chapter. ActivityActionTests pins every name.
 /// </summary>
 public enum ActivityAction
 {

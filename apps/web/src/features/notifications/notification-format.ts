@@ -3,8 +3,8 @@ import { type NotificationItem, NotificationKind } from "@/lib/api/generated/mod
 import { type NotificationKind as RouteNotificationKind, notificationHref } from "@/lib/routes";
 import { praiseBadgeLabel } from "@/lib/praise-badges";
 
-// Exhaustive map from the generated camelCase API enum to the interim PascalCase enum in
-// `lib/routes.ts` (NTF-03, WP-02 gap G-02). A new API kind fails the type check here.
+// Exhaustive map from the generated camelCase API enum to the PascalCase kinds that
+// `lib/routes.ts` routes (NTF-03). A new API kind fails the type check here.
 const toRouteKind: Record<NotificationKind, RouteNotificationKind> = {
   [NotificationKind.leaveSubmitted]: "LeaveSubmitted",
   [NotificationKind.leaveDecided]: "LeaveDecided",

@@ -54,6 +54,6 @@ dotnet_diagnostic.MA0048.severity = none
 [apps/api/tests/**.cs]
 dotnet_diagnostic.CA1707.severity = none
 
-# EF Core migrations are generated; analyzers treat them as generated code (WP-01 request R2).
+# EF Core migrations are generated; analyzers treat them as generated code.
 [apps/api/src/Tenure.Api/Common/Persistence/Migrations/**.cs]
 generated_code = true

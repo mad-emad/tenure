@@ -120,8 +120,9 @@ export function signInWithNext(next: string): Route {
 }
 
 /**
- * The notification kinds of 02-rules/notifications.md. Interim: WP-03 adds the kind enum to the
- * contract; the integrator then types this from the generated enum (WP-02 report, gap G-02).
+ * The notification kinds of 02-rules/notifications.md, in PascalCase, the names the routing below
+ * is written against. `features/notifications/notification-format.ts` maps the generated API enum
+ * onto them exhaustively, so a kind the API adds fails the type check there.
  */
 export type NotificationKind =
   | "LeaveSubmitted"
