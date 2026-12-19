@@ -14,22 +14,27 @@
 }
 
 .frame {
+  --frame: calc(498 / 610);
   position: relative;
   overflow: hidden;
   direction: ltr;
-  aspect-ratio: 10 / 11;
+  aspect-ratio: var(--frame);
   border-radius: 0.875rem;
-  background: hsl(var(--card));
-  box-shadow:
-    0 0 0 1px hsl(var(--foreground) / 0.1),
-    0 2px 4px hsl(var(--overlay) / 0.08),
-    0 44px 80px -36px hsl(var(--overlay) / 0.5);
+  background: hsl(var(--background));
+  box-shadow: var(--depth-3);
 }
 
+/* On a phone the window shows one part of the screen, close enough to read: whole cards, as large
+   as the window allows, standing on the screen's own background. */
 .pane {
   position: absolute;
-  inset: 0;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  overflow: hidden;
+  inline-size: min(100%, 100% * var(--ratio) / var(--frame));
+  aspect-ratio: var(--ratio);
   opacity: 0;
+  transform: translate(-50%, -50%);
   transition: opacity 200ms var(--ease-out);
 }
 
@@ -37,7 +42,6 @@
   opacity: 1;
 }
 
-/* On a phone the window shows one part of the screen, close enough to read. */
 .pane > img {
   position: absolute;
   inset-block-start: 0;
@@ -46,13 +50,20 @@
   transform: translate(calc(var(--cx) * -100%), calc(var(--cy) * -100%));
 }
 
+/* The two strips are the window's siblings one step lower: they lie on the page, clear of the
+   window's shadow. On a phone each fills the line and shares it equally. */
 .controls {
+  display: grid;
+  gap: 0.75rem;
+  margin-block-start: 1.5rem;
+}
+
+.controls > fieldset {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem 1.5rem;
-  margin-block-start: 1.25rem;
+}
+
+.controls button {
+  flex: 1;
 }
 
 .face {
@@ -81,6 +92,7 @@
   display: grid;
   gap: 1.5rem;
   align-content: start;
+  text-wrap: balance;
 }
 
 .who > div:first-child {
@@ -122,11 +134,10 @@
 }
 
 /* ---- A request travels ---------------------------------------------------------------------- */
-/* Both crops are drawn at one scale (`--u`: screen pixels per pixel of the picture), so the two
-   rows that are the same request are the same size, and sit on one line across the gap. The
-   scale is the product's true size where the page is wide enough for both. */
+/* Two pictures of one request, equal siblings: each is cut 508 picture pixels high, so where they
+   stand side by side their widths are in the pictures' own proportion and they start and end on
+   one line, with the two captions on one line under them. */
 .pair {
-  --u: 0.667px;
   display: grid;
   gap: 2.5rem;
 }
@@ -134,19 +145,25 @@
 .pair figure {
   display: grid;
   gap: 1rem;
+  align-content: start;
   min-inline-size: 0;
 }
 
-.pair figure:first-child > div {
-  inline-size: min(100%, 498 * var(--u));
+/* Her list alone on a phone and beside the table; the whole row of her page in between. */
+.pair .inRow {
+  display: none;
 }
 
 .pair figcaption {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  max-inline-size: 24rem;
   line-height: 1.4;
+}
+
+.pair figcaption span {
+  max-inline-size: 19rem;
+  text-wrap: balance;
 }
 
 .pair figcaption b {
@@ -160,43 +177,50 @@
   border-radius: 50%;
 }
 
-.pair [data-mark] {
-  opacity: 0;
-  transform: scale(1.04);
-  transition:
-    opacity 200ms var(--ease-out),
-    transform 200ms var(--ease-out);
+/* The line from her row to his is drawn only where the two stand side by side. */
+.link {
+  display: none;
 }
 
-.pair[data-seen] [data-mark] {
-  opacity: 1;
-  transform: none;
-}
-
-.pair[data-seen] figure + figure [data-mark] {
-  transition-delay: 450ms;
-}
-
-/* A wide table on a narrow screen scrolls inside itself instead of shrinking past reading size. */
+/* A wide table on a phone keeps its reading size and runs off the end of the screen: it scrolls
+   inside itself, and the cut says there is more. */
 .pan {
   overflow-x: auto;
   margin-inline: calc(-1 * var(--gutter));
   padding: 0.5rem var(--gutter) 1.5rem;
+  scroll-padding-inline: var(--gutter);
   scrollbar-width: none;
 }
 
 .pan > div {
-  inline-size: calc(1495 * var(--u));
+  inline-size: 62rem;
 }
 
 /* ---- The rule ------------------------------------------------------------------------------- */
 .rule {
+  position: relative;
+  isolation: isolate;
   margin-block-start: var(--gap);
   margin-inline: var(--inset);
-  padding-block: clamp(4.5rem, 9vw, 8.5rem);
+  padding-block: clamp(4.5rem, 9vw, 8.5rem) clamp(3.5rem, 7vw, 6.5rem);
   border-radius: var(--panel);
   background: hsl(var(--card));
   color: hsl(var(--foreground));
+  /* The panel is dark in both themes, so the page's quiet ink is read again from its tokens. */
+  --quiet: hsl(var(--muted-foreground));
+}
+
+/* The panel is the same material as the sky the page opens on: its grain, and nothing else. */
+.rule::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: inherit;
+  background-image: url("../../../../app/daybreak-grain.svg");
+  mix-blend-mode: overlay;
+  opacity: 0.4;
 }
 
 /* Two lines at every width: the size never outgrows what the longer line has room for. */
@@ -211,15 +235,24 @@
   text-wrap: balance;
 }
 
+/* What follows the statement is ruled like the page's other grids: a line over the band, and a
+   line at the start of each of its three cells. */
 .ruleBody {
+  --rule: hsl(var(--foreground) / 0.14);
   display: grid;
-  gap: 3rem 2rem;
+  gap: 2.5rem 0;
   margin-block-start: clamp(3rem, 7vw, 6rem);
+  padding-block-start: 2rem;
+  border-block-start: 1px solid var(--rule);
+}
+
+.cell {
+  min-inline-size: 0;
 }
 
 .cases {
   display: grid;
-  gap: 1.5rem;
+  gap: 1.75rem;
   align-content: start;
 }
 
@@ -228,28 +261,43 @@
   grid-template-columns: 2rem 1fr;
   gap: 0.875rem;
   align-items: start;
-  max-inline-size: 26rem;
+  max-inline-size: 25rem;
   line-height: 1.45;
+  text-wrap: balance;
 }
 
-.deciders {
-  display: grid;
-  gap: 2.5rem 2rem;
+/* The smallest phones: a step smaller, so both cases stay two lines. */
+@media (width < 24rem) {
+  .cases li {
+    font-size: 0.9375rem;
+  }
 }
 
-.deciders h3 {
-  margin-block-end: 1rem;
+.cell h3 {
+  margin-block-end: 0.75rem;
   color: var(--quiet);
   font-size: 0.875rem;
   font-weight: 500;
 }
 
-.deciders ul {
-  display: grid;
-  gap: 0.625rem;
-  font-size: 1.125rem;
+.cell h3 + ul li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding-block: 0.75rem;
   font-weight: 500;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.015em;
+}
+
+.cell h3 + ul li + li {
+  border-block-start: 1px solid var(--rule);
+}
+
+.cell h3 + ul svg {
+  flex: none;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  color: var(--quiet);
 }
 
 /* ---- From a tablet up ----------------------------------------------------------------------- */
@@ -260,8 +308,20 @@
     padding: 0;
   }
 
+  .pan > div {
+    inline-size: auto;
+  }
+
   .frame {
     aspect-ratio: 1920 / 1200;
+    background: hsl(var(--card));
+  }
+
+  .pane {
+    inset: 0;
+    inline-size: auto;
+    aspect-ratio: auto;
+    transform: none;
   }
 
   .pane > img {
@@ -270,49 +330,118 @@
     transform: none;
   }
 
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+  }
+
+  .controls > fieldset {
+    display: inline-flex;
+  }
+
+  .controls button {
+    flex: none;
+  }
+
   .story {
     grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
   }
 
-  /* The table is wider than its column: it runs on past the page's edge, and the ring closes
-       before the cut. 1735 picture pixels must fit between the wrap's start and the page's end. */
-  .pair {
-    --u: min(
-      0.667px,
-      (min(100vw - 2 * var(--gutter), var(--wrap)) + var(--gutter) - 1.5rem) / 1735
-    );
-    grid-template-columns: calc(498 * var(--u)) minmax(0, 1fr);
-    gap: 1.5rem;
-    align-items: start;
+  /* Between a phone and a wide screen the two pictures are stacked, both the full row. */
+  .pair .alone {
+    display: none;
   }
 
-  /* The ringed row is 87 picture pixels lower in the table than in the list. */
-  .pair figure:first-child {
-    margin-block-start: calc(87 * var(--u));
+  .pair .inRow {
+    display: block;
   }
 
-  .pair figure:first-child > div {
-    inline-size: calc(498 * var(--u));
+  .pair figcaption span {
+    max-inline-size: none;
+  }
+
+  .ruleBody {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.5rem 0;
   }
 
   .cases {
+    grid-column: 1 / -1;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 2rem;
   }
 
-  .deciders {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .ruleBody > .cell + .cell {
+    padding-inline-end: 1.5rem;
+  }
+
+  .ruleBody > .cell + .cell + .cell {
+    padding-inline: 1.5rem 0;
+    border-inline-start: 1px solid var(--rule);
   }
 }
 
-@media (width >= 64rem) {
+@media (width >= 72rem) {
+  /* `--u` is one picture pixel on the page: the row less its gap, over the two pictures' 1993. */
+  .pair {
+    --u: calc((100cqw - 1.5rem) / 1993);
+    position: relative;
+    container-type: inline-size;
+    grid-template-columns: minmax(0, 498fr) minmax(0, 1495fr);
+    gap: 1.5rem;
+  }
+
+  /* From the end of her ring (474 pixels into her picture, 129 down) to the start of his (14
+     pixels into his, 301 down), turning in the middle of the gap between the pictures. */
+  .link {
+    position: absolute;
+    inset-block-start: calc(129 * var(--u));
+    inset-inline-start: calc(474 * var(--u) + 2px);
+    z-index: 1;
+    display: block;
+    overflow: visible;
+    inline-size: calc(38 * var(--u) + 1.5rem - 4px);
+    block-size: calc(172 * var(--u));
+    fill: none;
+    stroke: hsl(var(--foreground));
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-dasharray: 1;
+  }
+
+  .pair .alone {
+    display: block;
+  }
+
+  .pair .inRow {
+    display: none;
+  }
+
+  .pair figcaption span {
+    max-inline-size: 19rem;
+  }
+
   .ruleBody {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-columns: minmax(0, 5fr) minmax(0, 3.5fr) minmax(0, 3.5fr);
   }
 
   .cases {
+    grid-column: auto;
     grid-template-columns: none;
-    gap: 1.5rem;
+    gap: 1.75rem;
+    padding-inline-end: 2rem;
+  }
+
+  .ruleBody > .cell + .cell {
+    padding-inline: 1.5rem;
+    border-inline-start: 1px solid var(--rule);
+  }
+
+  .ruleBody > .cell + .cell + .cell {
+    padding-inline: 1.5rem 0;
   }
 }
 
@@ -327,18 +456,74 @@
   }
 }
 
+/* ---- Motion --------------------------------------------------------------------------------- */
+/* The person under the window changes with the window: the new one settles in. */
+.who {
+  transition:
+    opacity 250ms var(--ease-out),
+    transform 250ms var(--ease-out);
+}
+
+@starting-style {
+  .who {
+    opacity: 0;
+    transform: translateY(0.375rem);
+  }
+}
+
+/* The request is ringed where it waits, a line runs to the person who decides it, and it is ringed
+   again where it has arrived: once, the first time the pair is seen. Without scripting or with
+   reduced motion the rings and the line are simply there. */
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .pair [data-mark] {
+    transition:
+      opacity 250ms var(--ease-out),
+      transform 250ms var(--ease-out);
+  }
+
+  .link path {
+    transition: stroke-dashoffset 500ms var(--ease-in-out) 250ms;
+  }
+
+  .pair:not([data-seen]) [data-mark] {
+    opacity: 0;
+    transform: scale(1.03);
+  }
+
+  .pair:not([data-seen]) .link path {
+    stroke-dashoffset: 1;
+  }
+
+  .pair[data-seen] figure + figure [data-mark] {
+    transition-delay: 750ms;
+  }
+}
+
+/* The statement is lit a word at a time as it comes up the screen. Where the browser cannot tie
+   an animation to the scroll, or motion is reduced, it is simply lit. */
+@keyframes light {
+  from {
+    opacity: 0.2;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    .statement span {
+      animation: light linear both;
+      animation-timeline: view();
+      animation-range: cover calc(10% + var(--i) * 4%) cover calc(28% + var(--i) * 4%);
+    }
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .rise {
     transform: none;
   }
 
   .pane,
-  .pair [data-mark] {
+  .who {
     transition: none;
-  }
-
-  .pair [data-mark] {
-    opacity: 1;
-    transform: none;
   }
 }

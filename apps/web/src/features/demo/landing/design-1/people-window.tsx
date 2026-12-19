@@ -163,7 +163,7 @@ export function PeopleWindow() {
             Organization.
           </p>
         </div>
-        <Detail persona={persona} />
+        <Detail key={persona.key} persona={persona} />
       </div>
     </>
   );

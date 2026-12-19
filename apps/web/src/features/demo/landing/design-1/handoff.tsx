@@ -1,15 +1,23 @@
 import { cn } from "@/lib/utils";
 import { Face } from "../face";
-import { approvals } from "../facts";
-import { amara, lina, mateo } from "./people";
+import { amara, mateo } from "./people";
 import { SeenStage } from "./scroll-stage";
 import { Crop } from "./shot";
+import type { Region } from "./shots";
 import base from "./design-1.module.css";
 import styles from "./story.module.css";
 
+// The same request on both screens, and the parts of the screens that hold it. All three parts
+// are 508 picture pixels high, so side by side at one scale they start and end on one line.
+const requestInList: Region = [1404, 340, 450, 78];
+const requestInTable: Region = [397, 522, 1467, 88];
+const herRequests: Region = [1380, 250, 498, 508];
+const herLeavePage: Region = [383, 250, 1495, 508];
+const hisApprovals: Region = [383, 265, 1495, 508];
+
 /**
  * One request on both sides: Amara's own list, where it waits, and Mateo's approvals, where it has
- * arrived. The two rows are the same request, so they share a line and a ring.
+ * arrived. The two rows are the same request, so each gets the same ring, hers first.
  */
 export function Handoff() {
   return (
@@ -23,7 +31,19 @@ export function Handoff() {
       </div>
       <SeenStage className={cn(base.wrap, styles.pair)}>
         <figure>
-          <Crop name="amara-leave" region={[1380, 250, 498, 508]} mark={[1404, 340, 450, 78]} />
+          {/* Beside the table she has her list alone; above it, the whole row of her leave page. */}
+          <Crop
+            name="amara-leave"
+            region={herRequests}
+            mark={requestInList}
+            className={styles.alone}
+          />
+          <Crop
+            name="amara-leave"
+            region={herLeavePage}
+            mark={requestInList}
+            className={styles.inRow}
+          />
           <figcaption>
             <Face number={amara.number} className={styles.avatar} />
             <span>
@@ -33,11 +53,7 @@ export function Handoff() {
         </figure>
         <figure>
           <div className={styles.pan}>
-            <Crop
-              name="mateo-approvals"
-              region={[383, 351, 1495, 366]}
-              mark={[397, 522, 1196, 90]}
-            />
+            <Crop name="mateo-approvals" region={hisApprovals} mark={requestInTable} />
           </div>
           <figcaption>
             <Face number={mateo.number} className={styles.avatar} />
@@ -46,56 +62,11 @@ export function Handoff() {
             </span>
           </figcaption>
         </figure>
+        {/* Where the two stand side by side, a line runs from her row to his. */}
+        <svg aria-hidden className={styles.link} viewBox="0 0 42 100" preserveAspectRatio="none">
+          <path d="M0 0H18Q24 0 24 6V94Q24 100 30 100H42" pathLength={1} />
+        </svg>
       </SeenStage>
-    </section>
-  );
-}
-
-const byManager = approvals.filter(({ decidedBy }) => decidedBy.startsWith("Manager"));
-const byAdmin = approvals.filter(({ decidedBy }) => !decidedBy.startsWith("Manager"));
-
-function Deciders({ heading, requests }: { heading: string; requests: typeof approvals }) {
-  return (
-    <div>
-      <h3>{heading}</h3>
-      <ul>
-        {requests.map(({ request }) => (
-          <li key={request}>{request}</li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
-/**
- * The rule the product is built round, said once at the page's largest size, with the two people
- * in the demo it stops and the list of who decides what.
- */
-export function Rule() {
-  return (
-    <section className={cn(styles.rule, "dark")}>
-      <div className={base.wrap}>
-        <h2 className={styles.statement}>Nobody decides their own request.</h2>
-        <div className={styles.ruleBody}>
-          <ul className={styles.cases}>
-            <li>
-              <Face number={mateo.number} className={styles.avatar} />
-              <span>
-                Mateo approves his team&rsquo;s requests. His own conference expense waits for
-                someone else.
-              </span>
-            </li>
-            <li>
-              <Face number={lina.number} className={styles.avatar} />
-              <span>Lina runs the organization, and still cannot approve her own requests.</span>
-            </li>
-          </ul>
-          <div className={styles.deciders}>
-            <Deciders heading="Decided by a manager or an Admin" requests={byManager} />
-            <Deciders heading="Decided by an Admin" requests={byAdmin} />
-          </div>
-        </div>
-      </div>
     </section>
   );
 }

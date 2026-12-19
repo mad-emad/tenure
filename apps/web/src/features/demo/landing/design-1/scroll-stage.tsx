@@ -1,7 +1,7 @@
 "use client";
 
 import { type ReactNode, useRef } from "react";
-import { useInView, useScrollProgress } from "../motion-hooks";
+import { useScrollProgress, useSeen } from "../motion-hooks";
 
 /**
  * A box that tells its CSS how far it has travelled through the viewport (`--progress`, 0 to 1,
@@ -35,9 +35,9 @@ export function SeenStage({
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, "0px 0px -25% 0px");
+  const seen = useSeen(ref, "0px 0px -25% 0px");
   return (
-    <div ref={ref} className={className} data-seen={inView ? "true" : undefined}>
+    <div ref={ref} className={className} data-seen={seen ? "true" : undefined}>
       {children}
     </div>
   );

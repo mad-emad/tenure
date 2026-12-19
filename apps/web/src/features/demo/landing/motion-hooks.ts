@@ -49,42 +49,20 @@ export function useScrollProgress(
 }
 
 /**
- * Marks each `[data-reveal]` element inside `ref` with `data-revealed` the first time it comes
- * into view; the design's CSS does the entrance. The marks are set once and never removed.
+ * Whether an element has been on screen yet: false until it first comes into view, true from then
+ * on. A design's CSS plays an entrance once on it; scrolling back never replays it.
  */
-export function useReveal(ref: RefObject<HTMLElement | null>, rootMargin = "0px 0px -10% 0px") {
-  useEffect(() => {
-    const root = ref.current;
-    if (root === null) return undefined;
-    const targets = root.querySelectorAll<HTMLElement>("[data-reveal]");
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const { isIntersecting, target } of entries) {
-          if (isIntersecting && target instanceof HTMLElement) {
-            target.dataset["revealed"] = "true";
-            observer.unobserve(target);
-          }
-        }
-      },
-      { rootMargin, threshold: 0.12 },
-    );
-    for (const target of targets) observer.observe(target);
-    return () => {
-      observer.disconnect();
-    };
-  }, [ref, rootMargin]);
-}
-
-/** Whether an element is on screen now, for starting and pausing a design's self-playing parts. */
-export function useInView(ref: RefObject<HTMLElement | null>, rootMargin = "0px"): boolean {
-  const [inView, setInView] = useState(false);
+export function useSeen(ref: RefObject<HTMLElement | null>, rootMargin = "0px"): boolean {
+  const [seen, setSeen] = useState(false);
   useEffect(() => {
     const element = ref.current;
     if (element === null) return undefined;
     const observer = new IntersectionObserver(
       (entries) => {
-        const entry = entries.at(-1);
-        if (entry !== undefined) setInView(entry.isIntersecting);
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setSeen(true);
+          observer.disconnect();
+        }
       },
       { rootMargin },
     );
@@ -93,5 +71,5 @@ export function useInView(ref: RefObject<HTMLElement | null>, rootMargin = "0px"
       observer.disconnect();
     };
   }, [ref, rootMargin]);
-  return inView;
+  return seen;
 }
