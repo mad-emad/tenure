@@ -16,7 +16,7 @@ const demo = (overrides: Partial<GetDemoResponse> = {}): GetDemoResponse => ({
   people: [
     {
       person: "hrAdmin",
-      name: "Amara Okafor",
+      name: "Lina Haddad",
       jobTitle: "Head of People",
       accountKind: "admin",
       summary: "",
@@ -32,7 +32,7 @@ const demo = (overrides: Partial<GetDemoResponse> = {}): GetDemoResponse => ({
     },
     {
       person: "contributor",
-      name: "Lina Haddad",
+      name: "Amara Okafor",
       jobTitle: "Software Engineer, Platform",
       accountKind: "employee",
       summary: "",
@@ -63,7 +63,7 @@ describe("DemoBarView", () => {
     renderBar(demo());
     const region = screen.getByRole("region", { name: "Demo controls" });
     expect(
-      within(region).getByRole("button", { name: /Viewing as Amara Okafor · HR Admin/ }),
+      within(region).getByRole("button", { name: /Viewing as Lina Haddad · HR Admin/ }),
     ).toBeTruthy();
     expect(within(region).getByText("Deleted in 3 h 40 min")).toBeTruthy();
   });
@@ -72,17 +72,17 @@ describe("DemoBarView", () => {
     const user = userEvent.setup();
     const { onSwitch } = renderBar(demo());
 
-    await user.click(screen.getByRole("button", { name: /Viewing as Amara Okafor/ }));
+    await user.click(screen.getByRole("button", { name: /Viewing as Lina Haddad/ }));
     const items = screen.getAllByRole("menuitem").map((item) => item.textContent);
     // Start over is in the menu too; CSS shows it there only below `lg`, with the time left as a
     // running clock on a tablet.
     expect(items).toEqual([
       "Mateo Fernández · Team lead",
-      "Lina Haddad · Contributor",
+      "Amara Okafor · Contributor",
       expect.stringMatching(/^Start over\d{2,}:\d{2}:\d{2}$/),
     ]);
     expect(screen.getByRole("menuitem", { name: "Start over" })).toBeTruthy();
-    await user.click(screen.getByRole("menuitem", { name: "Lina Haddad · Contributor" }));
+    await user.click(screen.getByRole("menuitem", { name: "Amara Okafor · Contributor" }));
 
     expect(onSwitch).toHaveBeenCalledWith("contributor");
   });
@@ -94,7 +94,7 @@ describe("DemoBarView", () => {
     await user.click(
       screen.getByRole("button", { name: /Viewing as Mateo Fernández · Team lead/ }),
     );
-    await user.click(screen.getByRole("menuitem", { name: "Amara Okafor · HR Admin" }));
+    await user.click(screen.getByRole("menuitem", { name: "Lina Haddad · HR Admin" }));
 
     expect(onSwitch).toHaveBeenCalledWith("hrAdmin");
   });

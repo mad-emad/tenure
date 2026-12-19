@@ -18,7 +18,7 @@ function ColdStart({ lifetimeHours, onStart }: { lifetimeHours: number; onStart:
   return (
     <StageText
       title="Try Tenure"
-      lead="A private workspace with a made-up company of 56 people."
+      lead="A private workspace with a made-up company of 40 people."
       action={
         <Button className="stage-action" onClick={onStart}>
           <PlayIcon aria-hidden />

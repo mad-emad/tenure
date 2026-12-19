@@ -1,12 +1,19 @@
 import type { CSSProperties } from "react";
 import people from "./assets/people.webp";
+import { roster } from "./roster";
 
-// The demo's 56 portraits are one sheet, eight across and seven down, in roster order.
-const sheet = { columns: 8, rows: 7 };
+// The demo's 40 portraits are one sheet, eight across and five down, in roster order (roster.ts).
+const sheet = { columns: 8, rows: 5 };
 
-/** Where a person's picture sits on the sheet, as a background position. */
+/**
+ * Where a person's picture sits on the sheet, as a background position. Roster numbers have gaps,
+ * so the place is the person's place in the list; a number with no picture shows the first one.
+ */
 export function facePosition(number: number): string {
-  const index = Math.min(Math.max(Math.round(number), 1), sheet.columns * sheet.rows) - 1;
+  const index = Math.max(
+    roster.findIndex((person) => person.number === number),
+    0,
+  );
   const x = ((index % sheet.columns) / (sheet.columns - 1)) * 100;
   const y = (Math.floor(index / sheet.columns) / (sheet.rows - 1)) * 100;
   return `${x.toFixed(3)}% ${y.toFixed(3)}%`;
@@ -23,7 +30,7 @@ function faceStyle(number: number): CSSProperties {
 }
 
 /**
- * One of the 56 portraits by roster number. It is a picture beside the person's name, never the
+ * One of the 40 portraits by roster number. It is a picture beside the person's name, never the
  * only way to tell who it is, so it is hidden from assistive technology; the caller's class gives
  * it a size and a shape.
  */

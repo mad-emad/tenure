@@ -4,11 +4,11 @@
 // `DemoStoryTests.The_story_has_the_counts_of_the_provisioning_checklist` asserts them (DEMO-08).
 export const checklistLines = [
   "Creating 2 companies",
-  "Hiring 56 people",
+  "Hiring 40 people",
   "Adding 2 shifts",
   "Recording 60 attendance days",
   "Filing 40 leave requests",
-  "Assigning 70 assets",
+  "Assigning 55 assets",
   "Opening 5 hiring cases",
   "Posting 8 announcements",
 ] as const;

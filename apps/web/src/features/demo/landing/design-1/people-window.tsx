@@ -14,15 +14,15 @@ import styles from "./story.module.css";
 type Who = Persona["key"];
 
 // The screens each of the three demo people can be shown on, and the role the demo's own bar
-// gives them ("Viewing as Lina Haddad, Contributor").
+// gives them ("Viewing as Amara Okafor, Contributor").
 const views: Record<Who, { role: string; screens: readonly { name: ShotName; label: string }[] }> =
   {
     contributor: {
       role: "Contributor",
       screens: [
-        { name: "lina-home", label: "Home" },
-        { name: "lina-leave", label: "Leave" },
-        { name: "lina-attendance", label: "Attendance" },
+        { name: "amara-home", label: "Home" },
+        { name: "amara-leave", label: "Leave" },
+        { name: "amara-attendance", label: "Attendance" },
       ],
     },
     teamLead: {
@@ -35,8 +35,8 @@ const views: Record<Who, { role: string; screens: readonly { name: ShotName; lab
     hrAdmin: {
       role: "HR Admin",
       screens: [
-        { name: "amara-dashboard", label: "Dashboard" },
-        { name: "amara-hiring", label: "Hiring" },
+        { name: "lina-dashboard", label: "Dashboard" },
+        { name: "lina-hiring", label: "Hiring" },
         { name: "org-chart", label: "Org chart" },
       ],
     },
@@ -100,9 +100,9 @@ function Detail({ persona }: { persona: Persona }) {
 export function PeopleWindow() {
   const [who, setWho] = useState<Who>("contributor");
   const [page, setPage] = useState<Record<Who, ShotName>>({
-    contributor: "lina-home",
+    contributor: "amara-home",
     teamLead: "mateo-approvals",
-    hrAdmin: "amara-dashboard",
+    hrAdmin: "lina-dashboard",
   });
   const persona = personas.find(({ key }) => key === who) ?? personas[0];
   const shown = page[who];
@@ -118,7 +118,7 @@ export function PeopleWindow() {
             aria-hidden={name !== shown}
             style={regionStyle(shots[name].closeUp)}
           >
-            <ShotPair name={name} eager={name === "lina-home"} />
+            <ShotPair name={name} eager={name === "amara-home"} />
           </div>
         ))}
       </div>

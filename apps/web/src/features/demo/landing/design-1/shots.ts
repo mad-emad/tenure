@@ -1,14 +1,14 @@
 import type { StaticImageData } from "next/image";
-import amaraDashboardDark from "../assets/product/amara-dashboard-dark.webp";
-import amaraDashboardLight from "../assets/product/amara-dashboard-light.webp";
-import amaraHiringDark from "../assets/product/amara-hiring-dark.webp";
-import amaraHiringLight from "../assets/product/amara-hiring-light.webp";
-import linaAttendanceDark from "../assets/product/lina-attendance-dark.webp";
-import linaAttendanceLight from "../assets/product/lina-attendance-light.webp";
-import linaHomeDark from "../assets/product/lina-home-dark.webp";
-import linaHomeLight from "../assets/product/lina-home-light.webp";
-import linaLeaveDark from "../assets/product/lina-leave-dark.webp";
-import linaLeaveLight from "../assets/product/lina-leave-light.webp";
+import linaDashboardDark from "../assets/product/lina-dashboard-dark.webp";
+import linaDashboardLight from "../assets/product/lina-dashboard-light.webp";
+import linaHiringDark from "../assets/product/lina-hiring-dark.webp";
+import linaHiringLight from "../assets/product/lina-hiring-light.webp";
+import amaraAttendanceDark from "../assets/product/amara-attendance-dark.webp";
+import amaraAttendanceLight from "../assets/product/amara-attendance-light.webp";
+import amaraHomeDark from "../assets/product/amara-home-dark.webp";
+import amaraHomeLight from "../assets/product/amara-home-light.webp";
+import amaraLeaveDark from "../assets/product/amara-leave-dark.webp";
+import amaraLeaveLight from "../assets/product/amara-leave-light.webp";
 import mateoApprovalsDark from "../assets/product/mateo-approvals-dark.webp";
 import mateoApprovalsLight from "../assets/product/mateo-approvals-light.webp";
 import mateoTeamDark from "../assets/product/mateo-team-dark.webp";
@@ -21,13 +21,13 @@ import orgChartLight from "../assets/product/org-chart-light.webp";
 export type Region = readonly [x: number, y: number, width: number, height: number];
 
 export type ShotName =
-  | "lina-home"
-  | "lina-leave"
-  | "lina-attendance"
+  | "amara-home"
+  | "amara-leave"
+  | "amara-attendance"
   | "mateo-approvals"
   | "mateo-team"
-  | "amara-dashboard"
-  | "amara-hiring"
+  | "lina-dashboard"
+  | "lina-hiring"
   | "org-chart";
 
 export type Shot = {
@@ -40,28 +40,28 @@ export type Shot = {
 };
 
 export const shots: Record<ShotName, Shot> = {
-  "lina-home": {
-    light: linaHomeLight,
-    dark: linaHomeDark,
-    alt: "Lina's home in Tenure: today's check-in, her two waiting requests, announcements, leave balances and upcoming holidays.",
+  "amara-home": {
+    light: amaraHomeLight,
+    dark: amaraHomeDark,
+    alt: "Amara's home in Tenure: today's check-in, her two waiting requests, announcements, leave balances and upcoming holidays.",
     closeUp: [352, 150, 648, 713],
   },
-  "lina-leave": {
-    light: linaLeaveLight,
-    dark: linaLeaveDark,
-    alt: "Lina's leave page: 22.5 days of annual leave available, 10 sick days, and her requests, one of them waiting.",
+  "amara-leave": {
+    light: amaraLeaveLight,
+    dark: amaraLeaveDark,
+    alt: "Amara's leave page: 22.5 days of annual leave available, 10 sick days, and her requests, one of them waiting.",
     closeUp: [352, 150, 648, 713],
   },
-  "lina-attendance": {
-    light: linaAttendanceLight,
-    dark: linaAttendanceDark,
-    alt: "Lina's attendance: checked out after 8 hours 15 minutes, and December day by day with the hours of each.",
+  "amara-attendance": {
+    light: amaraAttendanceLight,
+    dark: amaraAttendanceDark,
+    alt: "Amara's attendance: checked out after 8 hours 15 minutes, and December day by day with the hours of each.",
     closeUp: [352, 150, 648, 713],
   },
   "mateo-approvals": {
     light: mateoApprovalsLight,
     dark: mateoApprovalsDark,
-    alt: "Mateo's approvals: three requests from his team wait for his decision, two of them from Lina.",
+    alt: "Mateo's approvals: three requests from his team wait for his decision, two of them from Amara.",
     closeUp: [352, 150, 648, 713],
   },
   "mateo-team": {
@@ -70,15 +70,15 @@ export const shots: Record<ShotName, Shot> = {
     alt: "Mateo's team: his four direct reports today, three requests waiting for him, and who is away.",
     closeUp: [352, 150, 648, 713],
   },
-  "amara-dashboard": {
-    light: amaraDashboardLight,
-    dark: amaraDashboardDark,
-    alt: "Amara's dashboard: head count, sixteen waiting decisions by kind, sign-in activity, new hires, people leaving and birthdays.",
+  "lina-dashboard": {
+    light: linaDashboardLight,
+    dark: linaDashboardDark,
+    alt: "Lina's dashboard: head count, sixteen waiting decisions by kind, sign-in activity, new hires, people leaving and birthdays.",
     closeUp: [352, 150, 648, 713],
   },
-  "amara-hiring": {
-    light: amaraHiringLight,
-    dark: amaraHiringDark,
+  "lina-hiring": {
+    light: linaHiringLight,
+    dark: linaHiringDark,
     alt: "Hiring: five candidates with their stage, from offer released to hired.",
     closeUp: [352, 150, 648, 713],
   },

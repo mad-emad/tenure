@@ -8,7 +8,7 @@ import base from "./design-1.module.css";
 import styles from "./story.module.css";
 
 /**
- * One request on both sides: Lina's own list, where it waits, and Mateo's approvals, where it has
+ * One request on both sides: Amara's own list, where it waits, and Mateo's approvals, where it has
  * arrived. The two rows are the same request, so they share a line and a ring.
  */
 export function Handoff() {
@@ -17,17 +17,17 @@ export function Handoff() {
       <div className={cn(base.wrap, base.head)}>
         <h2 className={base.title}>A request goes to the person who decides it.</h2>
         <p className={base.lead}>
-          Lina asks for two days of annual leave. Her list shows it waiting, and it is already in
+          Amara asks for two days of annual leave. Her list shows it waiting, and it is already in
           her manager&rsquo;s approvals.
         </p>
       </div>
       <SeenStage className={cn(base.wrap, styles.pair)}>
         <figure>
-          <Crop name="lina-leave" region={[1380, 250, 498, 508]} mark={[1404, 340, 450, 78]} />
+          <Crop name="amara-leave" region={[1380, 250, 498, 508]} mark={[1404, 340, 450, 78]} />
           <figcaption>
-            <Face number={lina.number} className={styles.avatar} />
+            <Face number={amara.number} className={styles.avatar} />
             <span>
-              <b>Lina Haddad</b> sees it under My requests, waiting.
+              <b>Amara Okafor</b> sees it under My requests, waiting.
             </span>
           </figcaption>
         </figure>
@@ -86,8 +86,8 @@ export function Rule() {
               </span>
             </li>
             <li>
-              <Face number={amara.number} className={styles.avatar} />
-              <span>Amara runs the organization, and still cannot approve her own requests.</span>
+              <Face number={lina.number} className={styles.avatar} />
+              <span>Lina runs the organization, and still cannot approve her own requests.</span>
             </li>
           </ul>
           <div className={styles.deciders}>

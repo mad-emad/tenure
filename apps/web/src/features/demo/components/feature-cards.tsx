@@ -104,7 +104,7 @@ function Attendance() {
 }
 
 const chain = [
-  { initials: "LH", name: "Lina Haddad", state: "Requested", step: "done" },
+  { initials: "AO", name: "Amara Okafor", state: "Requested", step: "done" },
   { initials: "MF", name: "Mateo Fernández", state: "Approved", step: "done" },
   { initials: "You", name: "You", state: "Waiting", step: "now" },
 ] as const;

@@ -91,11 +91,11 @@ export function Close({ hours, continueHref }: LandingProps) {
       <Sky phase="day" />
       <div className={cn(styles.wrap, styles.closeText)}>
         <div className={styles.three}>
-          <Face number={lina.number} className={undefined} />
-          <Face number={mateo.number} className={undefined} />
           <Face number={amara.number} className={undefined} />
+          <Face number={mateo.number} className={undefined} />
+          <Face number={lina.number} className={undefined} />
         </div>
-        <h2 className={styles.title}>Try it as Lina, Mateo or Amara.</h2>
+        <h2 className={styles.title}>Try it as Amara, Mateo or Lina.</h2>
         <div className={styles.actions}>
           <LandingActions continueHref={continueHref} className="w-full sm:w-auto sm:min-w-44" />
           <p className={styles.note}>{demoNote(hours)}</p>

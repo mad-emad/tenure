@@ -11,7 +11,7 @@ export const roleLabels: Record<DemoPersonKey, string> = {
   contributor: "Contributor",
 };
 
-/** "Amara" from "Amara Okafor". */
+/** "Lina" from "Lina Haddad". */
 export function firstName(name: string): string {
   return name.trim().split(/\s+/)[0] ?? name;
 }

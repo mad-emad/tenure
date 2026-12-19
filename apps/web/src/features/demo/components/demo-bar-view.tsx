@@ -103,7 +103,7 @@ function MenuClock({ expiresAt }: { expiresAt: string }) {
   );
 }
 
-// The switcher: "Viewing as Amara Okafor · HR Admin" from `lg`, "Amara · HR Admin" on a tablet and
+// The switcher: "Viewing as Lina Haddad · HR Admin" from `lg`, "Lina · HR Admin" on a tablet and
 // "View as" in the phone's app header (`compact`), with the menu of the other two people.
 export function DemoSwitch({
   demo,

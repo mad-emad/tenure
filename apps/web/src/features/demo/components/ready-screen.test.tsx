@@ -14,9 +14,9 @@ const person = (key: DemoPersonCard["person"], name: string, summary: string): D
 });
 
 const people = [
-  person("hrAdmin", "Amara Okafor", "Sees the whole company."),
+  person("hrAdmin", "Lina Haddad", "Sees the whole company."),
   person("teamLead", "Mateo Fernández", "Runs the Platform team."),
-  person("contributor", "Lina Haddad", "Checks in and requests leave."),
+  person("contributor", "Amara Okafor", "Checks in and requests leave."),
 ];
 
 function renderReady(props: Partial<Parameters<typeof ReadyScreen>[0]> = {}) {
@@ -40,15 +40,13 @@ describe("ReadyScreen", () => {
   it("offers the three people as one choice, the HR Admin first", () => {
     renderReady();
     expect(screen.getAllByRole("radio")).toHaveLength(3);
-    expect(screen.getByRole<HTMLInputElement>("radio", { name: /Amara Okafor/ }).checked).toBe(
-      true,
-    );
+    expect(screen.getByRole<HTMLInputElement>("radio", { name: /Lina Haddad/ }).checked).toBe(true);
   });
 
   it("enters as the chosen person (DEMO-15)", async () => {
     const onEnter = renderReady();
-    fireEvent.click(screen.getByRole("radio", { name: /Lina Haddad/ }));
-    fireEvent.click(screen.getByRole("button", { name: "Enter as Lina" }));
+    fireEvent.click(screen.getByRole("radio", { name: /Amara Okafor/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Enter as Amara" }));
     await waitFor(() => {
       expect(onEnter).toHaveBeenCalledExactlyOnceWith("contributor");
     });

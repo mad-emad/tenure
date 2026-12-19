@@ -8,13 +8,13 @@ export const sourceUrl = "https://github.com/mad-emad/tenure";
 /** The demo organization every visitor receives. */
 export const story = {
   organization: "Northstar Labs",
-  people: 56,
+  people: 40,
   companies: 2,
   departments: 6,
   shifts: 2,
   attendanceDays: 60,
   leaveRequests: 40,
-  assets: 70,
+  assets: 55,
   hiringCases: 5,
   announcements: 8,
   praise: 30,
@@ -61,8 +61,8 @@ export const personas: readonly Persona[] = [
   {
     number: 15,
     key: "contributor",
-    name: "Lina Haddad",
-    firstName: "Lina",
+    name: "Amara Okafor",
+    firstName: "Amara",
     title: "Software Engineer, Platform",
     account: "Employee",
     areas: ["Me"],
@@ -83,7 +83,7 @@ export const personas: readonly Persona[] = [
     areas: ["Me", "My team"],
     role: "Four direct reports, so the My team area appears for him on its own.",
     finds: [
-      "Lina's leave request and attendance correction to decide",
+      "Amara's leave request and attendance correction to decide",
       "Diego's expense to approve",
       "His own conference expense, waiting for someone else",
     ],
@@ -91,8 +91,8 @@ export const personas: readonly Persona[] = [
   {
     number: 2,
     key: "hrAdmin",
-    name: "Amara Okafor",
-    firstName: "Amara",
+    name: "Lina Haddad",
+    firstName: "Lina",
     title: "Head of People",
     account: "Admin",
     areas: ["Me", "My team", "Organization"],

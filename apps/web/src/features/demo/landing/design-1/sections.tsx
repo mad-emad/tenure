@@ -33,11 +33,11 @@ export function Organization() {
         </figure>
         <figure>
           <div className={styles.pan}>
-            <Crop name="amara-dashboard" region={[368, 140, 1536, 976]} />
+            <Crop name="lina-dashboard" region={[368, 140, 1536, 976]} />
           </div>
           <figcaption className={styles.caption}>
-            Amara&rsquo;s dashboard: head count, the decisions waiting by kind, and who is joining
-            or leaving.
+            Lina&rsquo;s dashboard: head count, the decisions waiting by kind, and who is joining or
+            leaving.
           </figcaption>
         </figure>
       </div>
@@ -101,7 +101,7 @@ const figures: readonly { count: number; of: string }[] = [
   { count: story.announcements, of: "announcements" },
 ];
 
-/** The demo's company: all 56 invented people, and what one click creates for a visitor. */
+/** The demo's company: all 40 invented people, and what one click creates for a visitor. */
 export function Company({ hours }: { hours: number }) {
   return (
     <section className={base.section}>
