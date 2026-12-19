@@ -5,6 +5,9 @@
 
 export const sourceUrl = "https://github.com/mad-emad/tenure";
 
+// A compound word is written with the non-breaking hyphen (\u2011), so that a line never ends in
+// the middle of it.
+
 /** The demo organization every visitor receives. */
 export const story = {
   organization: "Northstar Labs",
@@ -50,7 +53,7 @@ export const personas: readonly Persona[] = [
     role: "Reports to Mateo. Sees her own work life and nothing else.",
     finds: [
       "A leave request waiting for Mateo",
-      "A day with a missing check-out and a correction filed",
+      "A day with a missing check\u2011out and a correction filed",
       "A passport that expires in 21 days",
     ],
   },
@@ -140,7 +143,7 @@ export const modules: readonly { group: ModuleGroup; name: string; line: string 
   {
     group: "Time",
     name: "Leave",
-    line: "Policies with accrual and carry-forward, live balances, full and half days.",
+    line: "Accrual and carry\u2011forward policies, live balances, full and half days.",
   },
   {
     group: "Pay and money",
@@ -170,7 +173,7 @@ export const modules: readonly { group: ModuleGroup; name: string; line: string 
   {
     group: "Records",
     name: "Assets",
-    line: "Who holds which laptop, with every hand-over kept in the asset's history.",
+    line: "Who holds which laptop, with every hand\u2011over kept in the asset's history.",
   },
   {
     group: "Records",
@@ -214,7 +217,7 @@ export const stack: readonly { part: string; made: string }[] = [
   { part: "API", made: "ASP.NET Core on .NET 11" },
   { part: "Web", made: "Next.js 16, React 19, TypeScript" },
   { part: "Data", made: "PostgreSQL 18" },
-  { part: "Hosting", made: "Docker Compose, on your own server" },
+  { part: "Hosting", made: "Docker Compose" },
   { part: "Licence", made: "MIT" },
 ];
 
@@ -235,7 +238,7 @@ export const craft: readonly { name: string; line: string }[] = [
   { name: "Tested boundaries", line: "Each endpoint has a test for every permission edge." },
   {
     name: "Accessible by default",
-    line: "Keyboard, focus and contrast are lint errors, not afterthoughts.",
+    line: "Keyboard and focus are lint errors, and contrast is a test.",
   },
-  { name: "Ready for right-to-left", line: "No class or style encodes left or right." },
+  { name: "Ready for right\u2011to\u2011left", line: "No class or style encodes left or right." },
 ];
