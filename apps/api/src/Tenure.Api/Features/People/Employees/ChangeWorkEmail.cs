@@ -55,7 +55,7 @@ public static class ChangeWorkEmail
         await writer.EnsureEmailFreeAsync(request.WorkEmail, id, "workEmail", ct);
         var changes = new ChangeSet();
         changes.Add("workEmail", account.Email, request.WorkEmail);
-        account.ChangeEmail(request.WorkEmail);
+        await writer.ChangeWorkEmailAsync(account, request.WorkEmail, ct);
         activity.Record(
             ActivityAction.Updated,
             person.Employee,

@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using Tenure.Api.Common.Activity;
 using Tenure.Api.Common.Auth;
 using Tenure.Api.Common.Contracts;
+using Tenure.Api.Common.Errors;
 using Tenure.Api.Common.Persistence;
 using Tenure.Api.Features.Organization.Domain;
 using Tenure.Api.Features.People.Domain;
@@ -61,9 +62,7 @@ public static class UpdateEmployee
 
         if (employee.JoiningDate != fields.JoiningDate)
         {
-            writer.EnsureJoiningDate(fields.JoiningDate, "joiningDate");
-            await guards.EnsureNoRecordsBeforeAsync(id, fields.JoiningDate, ct);
-            await writer.MoveFirstShiftAsync(id, fields.JoiningDate, ct);
+            await MoveJoiningDateAsync(employee, fields.JoiningDate, writer, guards, ct);
         }
 
         var changes = Compare(employee, fields);
@@ -73,7 +72,11 @@ public static class UpdateEmployee
         }
 
         PersonWriter.Apply(employee, fields);
-        activity.Record(ActivityAction.Updated, employee, new ActivityDetails(changes.Changes));
+        activity.Record(
+            ActivityAction.Updated,
+            employee,
+            new ActivityDetails(await changes.NamedAsync(db, ct))
+        );
         await db.SaveChangesAsync(ct);
         if (managerChanged)
         {
@@ -84,6 +87,31 @@ public static class UpdateEmployee
 
         await transaction.CommitAsync(ct);
         return TypedResults.NoContent();
+    }
+
+    // PPL-06: the new date is valid, nothing is recorded before it, and the first shift follows it.
+    private static async Task MoveJoiningDateAsync(
+        Employee employee,
+        DateOnly joiningDate,
+        PersonWriter writer,
+        PeopleGuards guards,
+        CancellationToken ct
+    )
+    {
+        writer.EnsureJoiningDate(joiningDate, "joiningDate");
+        var problem = await guards.JoiningDateProblemAsync(
+            employee.Id,
+            joiningDate,
+            employee.EndDate,
+            ct
+        );
+        if (problem is not null)
+        {
+            throw new InvalidRequestException("joiningDate", problem);
+        }
+
+        await guards.EnsureNoRecordsBeforeAsync(employee.Id, joiningDate, ct);
+        await writer.MoveFirstShiftAsync(employee.Id, joiningDate, ct);
     }
 
     internal static ChangeSet Compare(Employee e, PersonFields f)

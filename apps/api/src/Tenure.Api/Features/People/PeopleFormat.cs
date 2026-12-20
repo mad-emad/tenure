@@ -1,5 +1,6 @@
 using System.Globalization;
 using Tenure.Api.Common.Activity;
+using Tenure.Api.Common.Persistence;
 
 namespace Tenure.Api.Features.People;
 
@@ -46,4 +47,8 @@ public sealed class ChangeSet
                 : new FieldChange(field, before, after)
         );
     }
+
+    /// <summary>The changes with companies, departments and people by name (ACT-08).</summary>
+    public Task<IReadOnlyList<FieldChange>> NamedAsync(AppDbContext db, CancellationToken ct) =>
+        ReferenceNames.NamedAsync(db, _changes, ct);
 }

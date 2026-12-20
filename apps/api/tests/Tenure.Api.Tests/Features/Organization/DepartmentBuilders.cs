@@ -125,7 +125,13 @@ public static class DepartmentBuilders
         organization.WriteAsync(
             (_, db) =>
             {
-                var announcement = new Announcement(organization.Admin.Id, "Team day", "Friday.");
+                var announcement = new Announcement(
+                    organization.Admin.Id,
+                    "Team day",
+                    "Friday.",
+                    AudienceScope.Everyone,
+                    []
+                );
                 db.Add(announcement);
                 SetAudience(db.Entry(announcement), departmentId);
                 return Task.CompletedTask;

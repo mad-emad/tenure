@@ -83,7 +83,11 @@ public static class UpdateCandidate
         if (changes.Count > 0)
         {
             candidate.Change(request.Name, request.Email, phone, request.JobTitle, department?.Id);
-            activity.Record(ActivityAction.Updated, candidate, new ActivityDetails(changes));
+            activity.Record(
+                ActivityAction.Updated,
+                candidate,
+                new ActivityDetails(await ReferenceNames.NamedAsync(db, changes, ct))
+            );
             await db.SaveChangesAsync(ct);
         }
 

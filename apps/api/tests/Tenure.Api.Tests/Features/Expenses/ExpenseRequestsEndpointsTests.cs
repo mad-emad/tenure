@@ -131,9 +131,7 @@ public sealed class ExpenseRequestsEndpointsTests(TestHost host)
             {
                 var employee = await db.Set<Employee>()
                     .SingleAsync(person => person.Id == owner.Id, Ct);
-                var lead = await db.Set<Employee>()
-                    .SingleAsync(person => person.Id == manager.Id, Ct);
-                employee.ReportTo(lead);
+                employee.ReportTo(manager.Id);
             },
             Ct
         );

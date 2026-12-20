@@ -33,7 +33,6 @@ public static partial class PeopleRules
     /// <summary>The allowed characters of a phone number (PPL-02).</summary>
     public const string PhonePattern = @"^[0-9 +\-()]*$";
 
-    /// <summary>Employee numbers are compared trimmed and upper-cased (PPL-10).</summary>
     /// <summary>
     /// An optional email address as a request holds it: cleaned (X-80), and null when empty, so
     /// <c>[EmailAddress]</c> checks only a value that was given (PPL-02, PPL-03).
@@ -41,6 +40,7 @@ public static partial class PeopleRules
     public static string? OptionalEmail(string? value) =>
         TextInput.Clean(value) is { Length: > 0 } email ? email : null;
 
+    /// <summary>Employee numbers are compared trimmed and upper-cased (PPL-10).</summary>
     public static string NormalizeNumber(string number) => number.Trim().ToUpperInvariant();
 
     /// <summary>A number an import may bring: 1–20 letters, digits, <c>-</c> or <c>_</c> (PPL-53).</summary>

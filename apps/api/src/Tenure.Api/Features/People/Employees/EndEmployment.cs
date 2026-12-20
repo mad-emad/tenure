@@ -160,7 +160,11 @@ public static class EndEmployment
             var changes = new ChangeSet();
             changes.Add("reportingManagerId", report.ReportingManagerId, newManagerId);
             report.ReportTo(newManagerId);
-            activity.Record(ActivityAction.Updated, report, new ActivityDetails(changes.Changes));
+            activity.Record(
+                ActivityAction.Updated,
+                report,
+                new ActivityDetails(await changes.NamedAsync(db, ct))
+            );
         }
     }
 }

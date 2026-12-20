@@ -75,15 +75,7 @@ public static class ReactivateEmployee
             await guards.EnsureManagerAsync(id, managerId, "reportingManagerId", ct);
         }
 
-        var changes = new ChangeSet();
-        changes.Add("joiningDate", employee.JoiningDate, request.JoiningDate);
-        changes.Add("endDate", employee.EndDate, null);
-        changes.Add("endReason", employee.EndReason, null);
-        changes.Add("companyId", employee.CompanyId, request.CompanyId);
-        changes.Add("departmentId", employee.DepartmentId, request.DepartmentId);
-        changes.Add("jobTitle", employee.JobTitle, request.JobTitle ?? "");
-        changes.Add("reportingManagerId", employee.ReportingManagerId, request.ReportingManagerId);
-
+        var changes = Compare(employee, request);
         employee.Reactivate(request.JoiningDate);
         employee.ChangeEmployment(
             request.CompanyId,
@@ -97,7 +89,11 @@ public static class ReactivateEmployee
         employee.AssignDepartment(request.DepartmentId);
         employee.ReportTo(request.ReportingManagerId);
         db.Add(new ShiftAssignment(id, request.ShiftId, request.JoiningDate, ""));
-        activity.Record(ActivityAction.Reactivated, employee, new ActivityDetails(changes.Changes));
+        activity.Record(
+            ActivityAction.Reactivated,
+            employee,
+            new ActivityDetails(await changes.NamedAsync(db, ct))
+        );
 
         var activated = person.Account.ActivatedAt is not null;
         PendingLink? pending = null;
@@ -146,5 +142,18 @@ public static class ReactivateEmployee
         {
             await db.RequireReferenceAsync<Department>(departmentId, "departmentId", ct);
         }
+    }
+
+    private static ChangeSet Compare(Employee employee, Request request)
+    {
+        var changes = new ChangeSet();
+        changes.Add("joiningDate", employee.JoiningDate, request.JoiningDate);
+        changes.Add("endDate", employee.EndDate, null);
+        changes.Add("endReason", employee.EndReason, null);
+        changes.Add("companyId", employee.CompanyId, request.CompanyId);
+        changes.Add("departmentId", employee.DepartmentId, request.DepartmentId);
+        changes.Add("jobTitle", employee.JobTitle, request.JobTitle ?? "");
+        changes.Add("reportingManagerId", employee.ReportingManagerId, request.ReportingManagerId);
+        return changes;
     }
 }

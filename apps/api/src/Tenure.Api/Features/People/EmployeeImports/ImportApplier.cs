@@ -172,10 +172,14 @@ public sealed class ImportApplier(
         PersonWriter.Apply(employee, fields);
         if (!string.Equals(account.Email, fields.WorkEmail, StringComparison.Ordinal))
         {
-            account.ChangeEmail(fields.WorkEmail);
+            await writer.ChangeWorkEmailAsync(account, fields.WorkEmail, ct);
         }
 
-        activity.Record(ActivityAction.Updated, employee, new ActivityDetails(changes.Changes));
+        activity.Record(
+            ActivityAction.Updated,
+            employee,
+            new ActivityDetails(await changes.NamedAsync(db, ct))
+        );
     }
 
     private static PersonFields NewFields(ImportValues v) =>

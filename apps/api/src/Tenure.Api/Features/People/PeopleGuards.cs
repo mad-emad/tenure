@@ -4,6 +4,7 @@ using Tenure.Api.Common.Errors;
 using Tenure.Api.Common.Persistence;
 using Tenure.Api.Common.Time;
 using Tenure.Api.Features.Attendance.Domain;
+using Tenure.Api.Features.Exits.Domain;
 using Tenure.Api.Features.Identity.Domain;
 using Tenure.Api.Features.Leave.Domain;
 using Tenure.Api.Features.Organization.Domain;
@@ -37,7 +38,6 @@ public sealed class PeopleGuards(AppDbContext db, RowLocks locks, OrgClock clock
         }
     }
 
-    /// <summary>403 <c>demo.person_protected</c> for one of the three demo people (DEMO-22, AUTHZ-21).</summary>
     /// <summary>The person, tracked, with their account and lifecycle state today; 404 if unknown.</summary>
     public async Task<Person> LoadAsync(Guid id, CancellationToken ct)
     {
@@ -59,6 +59,7 @@ public sealed class PeopleGuards(AppDbContext db, RowLocks locks, OrgClock clock
         }
     }
 
+    /// <summary>403 <c>demo.person_protected</c> for one of the three demo people (DEMO-22, AUTHZ-21).</summary>
     public async Task EnsureNotDemoPersonAsync(Guid employeeId, CancellationToken ct)
     {
         if (await IsDemoPersonAsync(employeeId, ct))
@@ -195,7 +196,36 @@ public sealed class PeopleGuards(AppDbContext db, RowLocks locks, OrgClock clock
         }
     }
 
-    /// <summary>Every person's reporting manager, as one query (ORG-38).</summary>
+    /// <summary>
+    /// Why a person's joining date cannot move to <paramref name="joiningDate"/>, or null: it must
+    /// stay on or before their recorded end date (PPL-80) and the last working day of a Waiting exit
+    /// (EXIT-03), which its approval records as the end date.
+    /// </summary>
+    public async Task<string?> JoiningDateProblemAsync(
+        Guid employeeId,
+        DateOnly joiningDate,
+        DateOnly? endDate,
+        CancellationToken ct
+    )
+    {
+        if (endDate is { } end && joiningDate > end)
+        {
+            return "The joining date cannot be after the end date.";
+        }
+
+        var waitingExit = await db.Set<ExitRequest>()
+            .AnyAsync(
+                e =>
+                    e.EmployeeId == employeeId
+                    && e.Status == ExitRequestStatus.Waiting
+                    && e.LastWorkingDate < joiningDate,
+                ct
+            );
+        return waitingExit
+            ? "The joining date cannot be after the last working day of a waiting exit."
+            : null;
+    }
+
     /// <summary>
     /// PPL-06: the person has check-ins, leave days or attendance corrections dated before
     /// <paramref name="joiningDate"/>.
@@ -240,11 +270,30 @@ public sealed class PeopleGuards(AppDbContext db, RowLocks locks, OrgClock clock
         }
     }
 
-    public async Task<IReadOnlyDictionary<Guid, Guid?>> ManagerMapAsync(CancellationToken ct) =>
-        await db.Set<Employee>()
+    /// <summary>
+    /// Every person's reporting manager, as one query (ORG-38), with the changes of this unit of
+    /// work not yet saved, so several reassignments of one request cannot close a loop together.
+    /// </summary>
+    public async Task<IReadOnlyDictionary<Guid, Guid?>> ManagerMapAsync(CancellationToken ct)
+    {
+        var map = await db.Set<Employee>()
             .AsNoTracking()
             .Select(e => new { e.Id, e.ReportingManagerId })
             .ToDictionaryAsync(e => e.Id, e => e.ReportingManagerId, ct);
+        foreach (var entry in db.ChangeTracker.Entries<Employee>())
+        {
+            if (entry.State == EntityState.Deleted)
+            {
+                map.Remove(entry.Entity.Id);
+            }
+            else
+            {
+                map[entry.Entity.Id] = entry.Entity.ReportingManagerId;
+            }
+        }
+
+        return map;
+    }
 }
 
 /// <summary>A person loaded for a lifecycle action: both rows tracked, the state derived today.</summary>

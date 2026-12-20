@@ -89,11 +89,7 @@ public static class CompanyBuilders
             async (_, db) =>
             {
                 var employee = await db.Set<Employee>().SingleAsync(e => e.Id == person.Id, ct);
-                employee.ReportTo(
-                    manager is null
-                        ? null
-                        : await db.Set<Employee>().SingleAsync(e => e.Id == manager.Id, ct)
-                );
+                employee.ReportTo(manager?.Id);
             },
             ct
         );

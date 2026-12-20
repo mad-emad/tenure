@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Tenure.Api.Common.Auth;
 using Tenure.Api.Common.Contracts;
 using Tenure.Api.Common.Errors;
 using Tenure.Api.Common.Persistence;
@@ -70,7 +71,16 @@ public sealed class PersonWriter(
         }
     }
 
-    /// <summary>The work email is unique in the organization, compared normalized (PPL-05).</summary>
+    /// <summary>
+    /// Moves the account to a new work email. A link already sent went to the old address, which
+    /// may be someone else's, so every open invitation and reset link stops working (SEC-12).
+    /// </summary>
+    public async Task ChangeWorkEmailAsync(Account account, string email, CancellationToken ct)
+    {
+        account.ChangeEmail(email);
+        await AccountTokens.RevokeOpenAsync(db, account.Id, purpose: null, clock.Now, ct);
+    }
+
     public void EnsureDateOfBirth(DateOnly? dateOfBirth, string field)
     {
         if (!PeopleRules.IsValidDateOfBirth(dateOfBirth, clock.Today))
@@ -82,6 +92,7 @@ public sealed class PersonWriter(
         }
     }
 
+    /// <summary>The work email is unique in the organization, compared normalized (PPL-05).</summary>
     public async Task EnsureEmailFreeAsync(
         string email,
         Guid? exceptId,

@@ -326,10 +326,20 @@ public sealed class ImportPlanner(AppDbContext db, PeopleGuards guards, OrgClock
         )
         {
             var joining = plan.Values.JoiningDate!.Value;
+            var person = data.ById[plan.PersonId];
+            if (joining == person.JoiningDate)
+            {
+                continue;
+            }
+
             if (
-                joining != data.ById[plan.PersonId].JoiningDate
-                && await guards.HasRecordsBeforeAsync(plan.PersonId, joining, ct)
+                await guards.JoiningDateProblemAsync(plan.PersonId, joining, person.EndDate, ct) is
+                { } problem
             )
+            {
+                plan.Error(C.JoiningDate, problem);
+            }
+            else if (await guards.HasRecordsBeforeAsync(plan.PersonId, joining, ct))
             {
                 plan.Error(
                     C.JoiningDate,

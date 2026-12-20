@@ -2,6 +2,7 @@ using System.Net;
 using Microsoft.EntityFrameworkCore;
 using Tenure.Api.Common.Activity;
 using Tenure.Api.Features.Attendance.Domain;
+using Tenure.Api.Features.People.Domain;
 using Tenure.Api.Tests.Support;
 using static Tenure.Api.Tests.Features.People.EmployeeBuilders;
 
@@ -63,6 +64,38 @@ public sealed class UpdateEmployeeTests(TestHost host)
     }
 
     [Fact]
+    [Trait("Req", "PPL-04")]
+    public async Task A_new_reporting_manager_is_recorded_by_name()
+    {
+        var org = await TestOrganization.CreateAsync(await host.ApiAsync(), Ct);
+        var lead = await org.AddPersonAsync(Ct, "Lee Lead");
+        var sam = await org.AddPersonAsync(Ct);
+        using var admin = await AuthedClient.ForAsync(org.Admin, Ct);
+
+        using var response = await admin.PutAsJsonAsync(
+            $"{Employees}/{sam.Id}",
+            Body(org, sam) with
+            {
+                ReportingManagerId = lead.Id,
+            },
+            Ct
+        );
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        var changes = Assert.Single(
+            await org.ReadAsync(db =>
+                db.Set<AuditEvent>()
+                    .Where(e => e.EntityId == sam.Id)
+                    .Select(e => e.Changes)
+                    .ToListAsync(Ct)
+            )
+        );
+        Assert.Contains("reportingManager", changes, StringComparison.Ordinal);
+        Assert.Contains("Lee Lead", changes, StringComparison.Ordinal);
+        Assert.DoesNotContain(lead.Id.ToString(), changes, StringComparison.Ordinal);
+    }
+
+    [Fact]
     [Trait("Req", "ORG-31")]
     public async Task A_reporting_line_that_loops_is_refused()
     {
@@ -110,6 +143,39 @@ public sealed class UpdateEmployeeTests(TestHost host)
             HttpStatusCode.UnprocessableEntity,
             "people.joining_date_after_records"
         );
+    }
+
+    [Fact]
+    [Trait("Req", "PPL-80")]
+    public async Task A_joining_date_after_the_recorded_end_date_is_refused()
+    {
+        var org = await TestOrganization.CreateAsync(await host.ApiAsync(), Ct);
+        var sam = await org.AddPersonAsync(Ct, joiningDate: org.Today.AddDays(-30));
+        await org.WriteAsync(
+            async (_, db) =>
+                (await db.Set<Employee>().SingleAsync(e => e.Id == sam.Id, Ct)).EndEmployment(
+                    org.Today.AddDays(10),
+                    EmploymentEndReason.Resigned
+                ),
+            Ct
+        );
+        using var admin = await AuthedClient.ForAsync(org.Admin, Ct);
+
+        using var response = await admin.PutAsJsonAsync(
+            $"{Employees}/{sam.Id}",
+            Body(org, sam) with
+            {
+                JoiningDate = org.Today.AddDays(20),
+            },
+            Ct
+        );
+
+        var problem = await Problems.AssertAsync(
+            response,
+            HttpStatusCode.BadRequest,
+            "common.validation_failed"
+        );
+        Assert.True(problem.GetProperty("errors").TryGetProperty("joiningDate", out _));
     }
 
     [Fact]

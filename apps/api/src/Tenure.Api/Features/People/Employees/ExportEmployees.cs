@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.Globalization;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -83,7 +84,11 @@ public static class ExportEmployees
         }
 
         var organization = await db.CurrentOrganization.SingleAsync(ct);
-        activity.Record(ActivityAction.Exported, organization, $"employees, {rows.Count} rows");
+        activity.Record(
+            ActivityAction.Exported,
+            organization,
+            string.Create(CultureInfo.InvariantCulture, $"Employees: {rows.Count} rows")
+        );
         await db.SaveChangesAsync(ct);
 
         return Exporter.Write(

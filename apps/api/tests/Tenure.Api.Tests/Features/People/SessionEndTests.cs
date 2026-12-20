@@ -1,4 +1,7 @@
 using System.Net;
+using Microsoft.EntityFrameworkCore;
+using Tenure.Api.Common.Auth;
+using Tenure.Api.Features.Identity.Domain;
 using Tenure.Api.Tests.Support;
 using static Tenure.Api.Tests.Features.People.EmployeeBuilders;
 
@@ -74,6 +77,51 @@ public sealed class SessionEndTests(TestHost host)
                 Ct
             )
         );
+    }
+
+    [Fact]
+    [Trait("Req", "SEC-12")]
+    public async Task Changing_the_work_email_stops_an_invitation_sent_to_the_old_address()
+    {
+        var org = await TestOrganization.CreateAsync(await host.ApiAsync(), Ct);
+        var ivy = await org.AddPersonAsync(Ct, name: "Ivy Invited", activated: false);
+        var token = "";
+        await org.WriteAsync(
+            async (_, db) =>
+            {
+                var account = await db.Set<Account>().SingleAsync(a => a.Id == ivy.Id, Ct);
+                token = (
+                    await AccountTokens.IssueAsync(
+                        db,
+                        account,
+                        TokenPurpose.Invitation,
+                        org.Api.Clock.GetUtcNow(),
+                        Ct
+                    )
+                ).Token;
+            },
+            Ct
+        );
+        using var admin = await AuthedClient.ForAsync(org.Admin, Ct);
+        using var changed = await admin.PutAsJsonAsync(
+            $"{Employees}/{ivy.Id}/work-email",
+            new { workEmail = $"ivy.{Guid.NewGuid():N}@example.test" },
+            Ct
+        );
+        Assert.Equal(HttpStatusCode.NoContent, changed.StatusCode);
+        using var anonymous = AuthedClient.Anonymous(org.Api);
+
+        using var accepted = await anonymous.PostAsJsonAsync(
+            "/api/v1/invitations/accept",
+            new Dictionary<string, string>(StringComparer.Ordinal)
+            {
+                ["token"] = token,
+                ["password"] = "a long and new passphrase 42",
+            },
+            Ct
+        );
+
+        await Problems.AssertAsync(accepted, HttpStatusCode.BadRequest, "identity.link_invalid");
     }
 
     [Fact]

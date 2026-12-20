@@ -262,6 +262,40 @@ public sealed class EndEmploymentTests(TestHost host)
     }
 
     [Fact]
+    [Trait("Req", "ORG-31")]
+    public async Task Two_reports_moved_onto_each_other_are_refused_as_a_loop()
+    {
+        var org = await TestOrganization.CreateAsync(await host.ApiAsync(), Ct);
+        var lead = await org.AddPersonAsync(Ct, "Lee Lead", joiningDate: org.Today.AddDays(-90));
+        var first = await org.AddPersonAsync(Ct, "Rae Report", manager: lead);
+        var second = await org.AddPersonAsync(Ct, "Ray Report", manager: lead);
+        using var admin = await AuthedClient.ForAsync(org.Admin, Ct);
+
+        using var response = await admin.PostAsJsonAsync(
+            $"{Employees}/{lead.Id}/end-employment",
+            new
+            {
+                endDate = org.Today.AddDays(5),
+                reason = "resigned",
+                reassignments = new[]
+                {
+                    new { employeeId = first.Id, reportingManagerId = (Guid?)second.Id },
+                    new { employeeId = second.Id, reportingManagerId = (Guid?)first.Id },
+                },
+            },
+            Ct
+        );
+
+        await Problems.AssertAsync(
+            response,
+            HttpStatusCode.UnprocessableEntity,
+            "people.hierarchy_cycle"
+        );
+        Assert.Equal(lead.Id, (await org.EmployeeAsync(first.Id)).ReportingManagerId);
+        Assert.Null((await org.EmployeeAsync(lead.Id)).EndDate);
+    }
+
+    [Fact]
     [Trait("Req", "PPL-81")]
     public async Task A_direct_report_listed_twice_is_refused()
     {

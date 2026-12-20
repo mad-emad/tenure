@@ -1,5 +1,4 @@
 using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Tenure.Api.Common.Contracts;
 using Tenure.Api.Common.Persistence;
@@ -113,12 +112,7 @@ public sealed class TestOrganization
                     .GetRequiredService<RowLocks>()
                     .NextEmployeeNumberAsync(ct);
                 var employee = new Employee(id, number, name, CompanyId, joiningDate ?? Today);
-                if (manager is not null)
-                {
-                    employee.ReportTo(
-                        await db.Set<Employee>().SingleAsync(e => e.Id == manager.Id, ct)
-                    );
-                }
+                employee.ReportTo(manager?.Id);
 
                 var account = new Account(
                     id,

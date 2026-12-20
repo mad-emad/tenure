@@ -66,7 +66,11 @@ public static class UpdateJobOffer
 
         if (changes.Count > 0)
         {
-            activity.Record(ActivityAction.Updated, offer, new ActivityDetails(changes));
+            activity.Record(
+                ActivityAction.Updated,
+                offer,
+                new ActivityDetails(await ReferenceNames.NamedAsync(db, changes, ct))
+            );
         }
 
         await db.SaveChangesAsync(ct);

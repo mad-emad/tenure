@@ -86,9 +86,6 @@ public sealed class Employee : ITenantOwned, IAudited
     /// <summary>Sets the department, or none (ORG-22).</summary>
     public void AssignDepartment(Guid? departmentId) => DepartmentId = departmentId;
 
-    /// <summary>Sets the direct reporting manager; the People module checks cycles first (DM-152).</summary>
-    public void ReportTo(Employee? manager) => ReportingManagerId = manager?.Id;
-
     /// <summary>Sets the direct reporting manager by id, after the cycle and ended checks (ORG-31, ORG-32).</summary>
     public void ReportTo(Guid? managerId) => ReportingManagerId = managerId;
 
