@@ -12,13 +12,21 @@ namespace Tenure.Api.Common.Files;
 /// current unit of work, so the row is saved with its owner (DM-111). It is also the one helper
 /// that deletes an owner's files: <see cref="DeleteForOwnerAsync"/> removes the rows in the
 /// owner's unit of work and <see cref="SaveAsync"/> removes the uploaded bytes after the save.
-/// The caller has already applied the owning record's edit rule.
+/// The caller has already applied the owning record's edit rule. When the request ends, the
+/// bytes of an upload whose row was never saved (a refused rule, a conflict, a rolled-back
+/// transaction) are removed, so no file exists without an owner (05-architecture.md §3.4).
 /// </summary>
-public sealed class FileUploads(AppDbContext db, IFileStore store, CurrentUser user)
+public sealed partial class FileUploads(
+    AppDbContext db,
+    IFileStore store,
+    CurrentUser user,
+    ILogger<FileUploads> logger
+) : IAsyncDisposable
 {
     private const int HeadLength = 16;
 
     private readonly List<string> _releasedKeys = [];
+    private readonly List<string> _storedKeys = [];
 
     /// <summary>
     /// Attaches either an uploaded file or a built-in sample. In a demo organization a file body
@@ -145,7 +153,37 @@ public sealed class FileUploads(AppDbContext db, IFileStore store, CurrentUser u
 
         content.Position = 0;
         var key = await store.SaveAsync(content, ct);
+        _storedKeys.Add(key);
         return StoredFile.Upload(ownerKind, ownerId, file.FileName, contentType, file.Length, key);
+    }
+
+    /// <summary>Removes the bytes stored in this request whose row was not saved.</summary>
+    public async ValueTask DisposeAsync()
+    {
+        if (_storedKeys.Count == 0)
+        {
+            return;
+        }
+
+        try
+        {
+            var saved = await db.Set<StoredFile>()
+                .AsNoTracking()
+                .Where(f => _storedKeys.Contains(f.StorageKey))
+                .Select(f => f.StorageKey)
+                .ToListAsync(CancellationToken.None);
+            foreach (var key in _storedKeys.Except(saved, StringComparer.Ordinal))
+            {
+                await store.DeleteAsync(key, CancellationToken.None);
+            }
+        }
+        // The request's own answer stands; bytes left behind cost only disk space.
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            LogCleanupFailed(logger, exception);
+        }
+
+        _storedKeys.Clear();
     }
 
     private static void EnsureAllowed(string contentType, FilePurpose purpose)
@@ -159,4 +197,10 @@ public sealed class FileUploads(AppDbContext db, IFileStore store, CurrentUser u
             throw new DomainException(CommonErrors.FileTypeNotAllowed);
         }
     }
+
+    [LoggerMessage(
+        Level = LogLevel.Warning,
+        Message = "The bytes of an upload whose record was not saved could not be removed"
+    )]
+    private static partial void LogCleanupFailed(ILogger logger, Exception exception);
 }

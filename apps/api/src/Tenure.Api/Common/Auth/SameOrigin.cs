@@ -18,7 +18,7 @@ public static class SameOrigin
             {
                 var request = context.Request;
                 if (
-                    request.Path.StartsWithSegments("/api", StringComparison.Ordinal)
+                    request.Path.StartsWithSegments("/api", StringComparison.OrdinalIgnoreCase)
                     && IsUnsafe(request.Method)
                     && !IsSameOrigin(
                         request,

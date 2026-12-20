@@ -6,7 +6,7 @@ namespace Tenure.Api.Common.Contracts;
 /// </summary>
 public interface IWorkCalendar
 {
-#pragma warning disable CA1716 // the parameter names are fixed by 05-architecture.md ง3.4
+#pragma warning disable CA1716 // the parameter names are fixed by 05-architecture.md ยง3.4
     public Task<IReadOnlyList<WorkDay>> GetDaysAsync(
         Guid employeeId,
         DateOnly from,

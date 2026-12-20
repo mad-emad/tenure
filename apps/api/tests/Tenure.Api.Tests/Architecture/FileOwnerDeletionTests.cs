@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Tenure.Api.Common.Files;
+using Tenure.Api.Common.Tenancy;
 using Tenure.Api.Tests.Support;
 
 namespace Tenure.Api.Tests.Architecture;
@@ -146,6 +147,44 @@ public sealed class FileOwnerDeletionTests(TestHost host)
         );
 
         Assert.Contains(kept.Id, await IdsAsync(organization));
+    }
+
+    [Fact]
+    [Trait("Req", "DM-111")]
+    public async Task An_upload_whose_record_is_not_saved_leaves_no_bytes()
+    {
+        var api = await host.ApiAsync();
+        var organization = await TestOrganization.CreateAsync(api, Ct);
+        var saved = await UploadAsync(
+            organization,
+            FileOwnerKind.AssetImage,
+            Guid.CreateVersion7()
+        );
+        string key;
+
+        await using (var scope = api.Services.CreateAsyncScope())
+        {
+            scope.ServiceProvider.GetRequiredService<TenantContext>().Enter(organization.Id);
+            using var content = new MemoryStream(Png);
+            var file = new FormFile(content, 0, Png.Length, "file", "logo.png");
+            var unsaved = await scope
+                .ServiceProvider.GetRequiredService<FileUploads>()
+                .AttachAsync(
+                    file,
+                    null,
+                    FileOwnerKind.AssetImage,
+                    Guid.CreateVersion7(),
+                    FilePurpose.Picture,
+                    "file",
+                    Ct
+                );
+            key = unsaved.StorageKey;
+            Assert.True(api.Files.Content.ContainsKey(key));
+            // The request ends without saving, as when a rule refuses it after the upload.
+        }
+
+        Assert.False(api.Files.Content.ContainsKey(key));
+        Assert.True(api.Files.Content.ContainsKey(saved.StorageKey));
     }
 
     private static async Task<StoredFile> UploadAsync(

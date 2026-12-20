@@ -24,7 +24,12 @@ public static class SecurityHeaders
                         headers.ContentSecurityPolicy = ApiPolicy;
                     }
 
-                    if (context.Request.Path.StartsWithSegments("/api", StringComparison.Ordinal))
+                    if (
+                        context.Request.Path.StartsWithSegments(
+                            "/api",
+                            StringComparison.OrdinalIgnoreCase
+                        )
+                    )
                     {
                         if (
                             !headers

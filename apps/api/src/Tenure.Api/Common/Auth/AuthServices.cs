@@ -27,9 +27,7 @@ public static class AuthServices
                 (options, tenure) =>
                 {
                     // Secure flag and prefix follow the configured public URL, never the request (SEC-08, SEC-62).
-                    var https =
-                        Uri.TryCreate(tenure.Value.PublicUrl, UriKind.Absolute, out var uri)
-                        && string.Equals(uri.Scheme, Uri.UriSchemeHttps, StringComparison.Ordinal);
+                    var https = tenure.Value.IsHttps;
                     options.Cookie.Name = https
                         ? SessionCookie.SecureName
                         : SessionCookie.PlainName;
@@ -62,7 +60,6 @@ public static class AuthServices
             IAuthorizationMiddlewareResultHandler,
             ProblemAuthorizationResultHandler
         >();
-        services.AddSingleton<IAuthorizationHandler, DirectReportsRequirement>();
         return services;
     }
 }

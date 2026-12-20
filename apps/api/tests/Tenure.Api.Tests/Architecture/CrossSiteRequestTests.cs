@@ -98,6 +98,25 @@ public sealed partial class CrossSiteRequestTests(TestHost host)
         Assert.Equal(HttpStatusCode.OK, crossSiteRead.StatusCode);
     }
 
+    [Fact]
+    [Trait("Req", "SEC-27")]
+    public async Task The_check_holds_whatever_the_letter_case_of_the_path()
+    {
+        var api = await host.ApiAsync();
+        using var client = AuthedClient.Anonymous(api);
+        client.DefaultRequestHeaders.Remove("Origin");
+        using var request = new HttpRequestMessage(HttpMethod.Post, "/API/v1/session")
+        {
+            Content = new StringContent("{}", Encoding.UTF8, "application/json"),
+        };
+        request.Headers.Add("Sec-Fetch-Site", "cross-site");
+
+        using var response = await client.SendAsync(request, Ct);
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+        Assert.Equal("common.cross_site_request", await CodeOf(response));
+    }
+
     private static string Concrete(string route) =>
         RouteParameter().Replace(route, _ => Guid.NewGuid().ToString());
 

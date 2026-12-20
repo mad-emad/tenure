@@ -19,7 +19,7 @@ public sealed record OrgDay(int Absent, DayOff? DayOff);
 /// </summary>
 public interface IDailyAttendance
 {
-#pragma warning disable CA1716
+#pragma warning disable CA1716 // "from" and "to" name the range as IWorkCalendar does (05-architecture.md §3.4)
     public Task<IReadOnlyDictionary<DateOnly, OrgDay>> PerDayAsync(
         DateOnly from,
         DateOnly to,

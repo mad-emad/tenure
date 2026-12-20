@@ -32,21 +32,21 @@ public sealed partial class EmailSender(
             return false;
         }
 
-        var mime = new MimeMessage();
-        mime.From.Add(MailboxAddress.Parse(settings.From!));
-        mime.To.Add(MailboxAddress.Parse(message.To));
-        mime.Subject = message.Subject;
-        mime.Body = new BodyBuilder
-        {
-            TextBody = message.TextBody,
-            HtmlBody = message.HtmlBody,
-        }.ToMessageBody();
-
         try
         {
+            var mime = new MimeMessage();
+            mime.From.Add(MailboxAddress.Parse(settings.From!));
+            mime.To.Add(MailboxAddress.Parse(message.To));
+            mime.Subject = message.Subject;
+            mime.Body = new BodyBuilder
+            {
+                TextBody = message.TextBody,
+                HtmlBody = message.HtmlBody,
+            }.ToMessageBody();
             await delivery.SendAsync(mime, ct);
             return true;
         }
+        // Every way a send can fail answers false, so the caller shows the link instead (HOST-72).
         catch (Exception exception)
             when (exception
                     is MailKit.Net.Smtp.SmtpCommandException
@@ -55,6 +55,10 @@ public sealed partial class EmailSender(
                         or OperationCanceledException
                         or System.Net.Sockets.SocketException
                         or MailKit.Security.AuthenticationException
+                        or MailKit.Security.SslHandshakeException
+                        or ServiceNotConnectedException
+                        or ServiceNotAuthenticatedException
+                        or ParseException
             )
         {
             var status = exception is MailKit.Net.Smtp.SmtpCommandException command
