@@ -46,14 +46,7 @@ public static class DeleteJobOffer
         candidate.EnsureNotHired();
         var offer = await db.RequireAsync<JobOffer>(id, ct);
 
-        var documents = await db.Set<StoredFile>()
-            .Where(f => f.OwnerKind == FileOwnerKind.JobOfferDocument && f.OwnerId == offer.Id)
-            .ToListAsync(ct);
-        foreach (var document in documents)
-        {
-            uploads.Delete(document);
-        }
-
+        await uploads.DeleteForOwnerAsync(FileOwnerKind.JobOfferDocument, offer.Id, ct);
         db.Remove(offer);
         activity.Record(
             ActivityAction.Deleted,

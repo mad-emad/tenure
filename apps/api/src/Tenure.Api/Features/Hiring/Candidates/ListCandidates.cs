@@ -179,6 +179,6 @@ public static class ListCandidates
             CandidateStage.NotStarted => query.Where(r =>
                 r.HiredEmployeeId == null && r.OfferStatus == null && r.TaskCount == 0
             ),
-            _ => query.Where(_ => false),
+            _ => throw new ArgumentOutOfRangeException(nameof(stage), stage, null),
         };
 }

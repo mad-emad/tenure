@@ -1,5 +1,4 @@
 using Microsoft.AspNetCore.Http.HttpResults;
-using Microsoft.EntityFrameworkCore;
 using Tenure.Api.Common.Activity;
 using Tenure.Api.Common.Auth;
 using Tenure.Api.Common.Contracts;
@@ -45,14 +44,7 @@ public static class WithdrawExit
         }
 
         exit.EnsureWaiting();
-        var files = await db.Set<StoredFile>()
-            .Where(f => f.OwnerKind == FileOwnerKind.ExitRequestAttachment && f.OwnerId == exit.Id)
-            .ToListAsync(ct);
-        foreach (var file in files)
-        {
-            uploads.Delete(file);
-        }
-
+        await uploads.DeleteForOwnerAsync(FileOwnerKind.ExitRequestAttachment, exit.Id, ct);
         db.Remove(exit);
         activity.Record(ActivityAction.Withdrawn, exit);
         await db.SaveChangesAsync(ct);

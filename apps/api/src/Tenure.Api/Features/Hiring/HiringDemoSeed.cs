@@ -404,8 +404,7 @@ public sealed class HiringDemoSeed(AppDbContext db, OrgClock clock) : IDemoSeed
         return await db.Set<Account>()
             .AsNoTracking()
             .Where(a => a.Id == employeeId)
-            .Select(a => a.Email)
-            .SingleAsync(ct)
-            ?? "thandiwe.dlamini@northstar.example";
+            .Select(a => a.Email!) // an account always has its sign-in email (Account.ChangeEmail)
+            .SingleAsync(ct);
     }
 }

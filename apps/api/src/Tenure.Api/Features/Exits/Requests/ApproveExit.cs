@@ -4,7 +4,6 @@ using Tenure.Api.Common.Activity;
 using Tenure.Api.Common.Auth;
 using Tenure.Api.Common.Contracts;
 using Tenure.Api.Common.Endpoints;
-using Tenure.Api.Common.Errors;
 using Tenure.Api.Common.Persistence;
 using Tenure.Api.Common.Time;
 using Tenure.Api.Features.Exits.Domain;
@@ -68,11 +67,6 @@ public static class ApproveExit
         // date recorded meanwhile is seen and never overwritten (EXIT-04, EXIT-14, PPL-44).
         var employee = await db.RequireAsync<Employee>(exit.EmployeeId, ct);
         ExitApproval.EnsureNoEndDate(employee);
-
-        if (!ExitsRules.CanApproveOnDate(exit.LastWorkingDate, clock.Today))
-        {
-            throw new DomainException(ExitsErrors.LastDayPassed);
-        }
 
         exit.Approve(user.EmployeeId, clock.Now, clock.Today, request.Note);
         await directory.EndEmploymentAsync(

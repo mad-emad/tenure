@@ -64,6 +64,7 @@ public sealed class ExitDecisionsEndpointsTests(TestHost host)
         );
 
         using var admin = await AuthedClient.ForAsync(org.Admin, Ct);
+        await AssertOnlyRejectOfferedAsync(admin, pastExit.Id);
         using var pastApprove = await admin.PostAsJsonAsync(
             $"/api/v1/exits/{pastExit.Id}/approve",
             new ApproveExit.Request(),
@@ -265,4 +266,17 @@ public sealed class ExitDecisionsEndpointsTests(TestHost host)
             },
             Ct
         );
+
+    // EXIT-11: once the last working day has passed, the detail offers rejection only.
+    private static async Task AssertOnlyRejectOfferedAsync(HttpClient admin, Guid exitId)
+    {
+        using var response = await admin.GetAsync($"/api/v1/exits/{exitId}", Ct);
+        var detail = await response.Content.ReadFromJsonAsync<ExitDetailResponse>(
+            ExitsTestData.Json,
+            Ct
+        );
+        Assert.True(detail!.LastDayPassed);
+        Assert.False(detail.Can.Approve);
+        Assert.True(detail.Can.Reject);
+    }
 }

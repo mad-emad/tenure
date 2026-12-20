@@ -92,7 +92,7 @@ public sealed class ExitRequest : ITenantOwned, IAudited, IHasStatus
     public void Approve(Guid deciderId, DateTimeOffset at, DateOnly today, string? note)
     {
         EnsureDecidableBy(deciderId);
-        if (LastWorkingDate < today)
+        if (!ExitsRules.CanApproveOnDate(LastWorkingDate, today))
         {
             throw new DomainException(ExitsErrors.LastDayPassed);
         }
@@ -107,7 +107,7 @@ public sealed class ExitRequest : ITenantOwned, IAudited, IHasStatus
     public void ApproveAutomatically(DateTimeOffset at, DateOnly today, string note)
     {
         EnsureWaiting();
-        if (LastWorkingDate < today)
+        if (!ExitsRules.CanApproveOnDate(LastWorkingDate, today))
         {
             throw new DomainException(ExitsErrors.LastDayPassed);
         }

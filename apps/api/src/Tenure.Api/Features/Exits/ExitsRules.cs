@@ -40,16 +40,6 @@ public static class ExitsRules
             ? EmploymentEndReason.Resigned
             : EmploymentEndReason.Terminated;
 
-    /// <summary>EXIT-03: today &lt;= last working day &lt;= today + 365 and &gt;= joining date.</summary>
-    public static bool IsValidLastWorkingDate(
-        DateOnly lastWorkingDate,
-        DateOnly joiningDate,
-        DateOnly today
-    ) =>
-        lastWorkingDate >= today
-        && lastWorkingDate <= today.AddDays(MaxDaysAhead)
-        && lastWorkingDate >= joiningDate;
-
     /// <summary>Throws a validation error naming <c>lastWorkingDate</c> when EXIT-03 fails.</summary>
     public static void ValidateLastWorkingDate(
         DateOnly lastWorkingDate,

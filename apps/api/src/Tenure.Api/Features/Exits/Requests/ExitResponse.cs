@@ -146,7 +146,9 @@ public sealed record ExitDetailResponse(
         var can = await ComputeAccessAsync(
             access,
             exit,
-            targetProtected || employee.EndDate is not null,
+            targetProtected
+                || employee.EndDate is not null
+                || !ExitsRules.CanApproveOnDate(exit.LastWorkingDate, today),
             ct
         );
 
@@ -182,8 +184,9 @@ public sealed record ExitDetailResponse(
         );
     }
 
-    // `approvalBlocked`: a protected demo person (DEMO-22), or a person who already has an end
-    // date (ExitApproval.EnsureNoEndDate); rejecting stays possible.
+    // `approvalBlocked`: a protected demo person (DEMO-22), a person who already has an end date
+    // (ExitApproval.EnsureNoEndDate), or a last working day that has passed (EXIT-11); rejecting
+    // stays possible.
     private static async Task<ExitAccess> ComputeAccessAsync(
         Access access,
         ExitRequest exit,
