@@ -128,7 +128,7 @@ public static class UploadEmployeeDocument
         if (inputs is null || inputs.Count > DocumentsRules.MaxFields || inputs.Contains(null))
             throw new InvalidRequestException(
                 "fieldValues",
-                "Send a list of up to 20 document fields."
+                $"Send a list of up to {DocumentsRules.MaxFields} document fields."
             );
         var (values, problems) = DocumentsRules.CheckFieldValues(
             definitions,

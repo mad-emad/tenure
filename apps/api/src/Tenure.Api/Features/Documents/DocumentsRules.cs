@@ -37,12 +37,7 @@ public static class DocumentsRules
         Verified,
     }
 
-    public sealed record TypeEvaluation(
-        TypeComplianceState State,
-        ExpiryState Expiry,
-        bool IsExpiring,
-        bool IsExpired
-    );
+    public sealed record TypeEvaluation(TypeComplianceState State, ExpiryState Expiry);
 
     public sealed record FieldDefinition(
         Guid Id,
@@ -99,20 +94,20 @@ public static class DocumentsRules
     {
         if (currentStatus is null or EmployeeDocumentStatus.Rejected)
         {
-            return new TypeEvaluation(TypeComplianceState.Missing, ExpiryState.None, false, false);
+            return new TypeEvaluation(TypeComplianceState.Missing, ExpiryState.None);
         }
 
         var expiry = GetExpiryState(currentExpiresOn, today);
         if (expiry == ExpiryState.Expired)
         {
-            return new TypeEvaluation(TypeComplianceState.Missing, expiry, false, true);
+            return new TypeEvaluation(TypeComplianceState.Missing, expiry);
         }
 
         var state =
             currentStatus == EmployeeDocumentStatus.Waiting
                 ? TypeComplianceState.Waiting
                 : TypeComplianceState.Verified;
-        return new TypeEvaluation(state, expiry, expiry == ExpiryState.Expiring, false);
+        return new TypeEvaluation(state, expiry);
     }
 
     /// <summary>DOC-32: mandatory type whose state is Missing for a person whose employment has not ended.</summary>

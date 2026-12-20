@@ -16,7 +16,7 @@ public sealed class AssetsDemoSeedTests
 {
     [Fact]
     [Trait("Req", "SEED-45")]
-    public async Task Demo_provisions_70_assets_matching_the_story_counts_and_invariants()
+    public async Task Demo_provisions_55_assets_matching_the_story_counts_and_invariants()
     {
         var ct = TestContext.Current.CancellationToken;
         var now = new DateTimeOffset(2027, 6, 15, 16, 0, 0, TimeSpan.Zero);

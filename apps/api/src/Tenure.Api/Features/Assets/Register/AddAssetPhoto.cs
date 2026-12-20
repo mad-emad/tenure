@@ -47,7 +47,10 @@ public static class AddAssetPhoto
             .CountAsync(f => f.OwnerKind == FileOwnerKind.AssetImage && f.OwnerId == asset.Id, ct);
         if (count >= AssetsRules.MaxPhotos)
         {
-            throw new InvalidRequestException("file", "An asset can have at most 5 photos.");
+            throw new InvalidRequestException(
+                "file",
+                $"An asset can have at most {AssetsRules.MaxPhotos} photos."
+            );
         }
 
         var stored = await uploads.AttachAsync(

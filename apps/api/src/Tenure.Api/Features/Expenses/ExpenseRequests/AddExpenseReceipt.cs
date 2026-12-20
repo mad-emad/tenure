@@ -60,7 +60,10 @@ public static class AddExpenseReceipt
             );
         if (count >= ExpensesRules.MaxReceipts)
         {
-            throw new InvalidRequestException("file", "An item has at most 5 receipts.");
+            throw new InvalidRequestException(
+                "file",
+                $"An item has at most {ExpensesRules.MaxReceipts} receipts."
+            );
         }
 
         var stored = await uploads.AttachAsync(

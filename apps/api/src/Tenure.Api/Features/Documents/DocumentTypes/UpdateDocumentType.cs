@@ -49,8 +49,12 @@ public static class UpdateDocumentType
         }
 
         var changes = await request.ApplyAsync(db, type, folder, isNew: false, ct);
-        activity.Record(ActivityAction.Updated, type, new ActivityDetails(changes));
-        await db.SaveChangesAsync(ct);
+        if (changes.Count > 0)
+        {
+            activity.Record(ActivityAction.Updated, type, new ActivityDetails(changes));
+            await db.SaveChangesAsync(ct);
+        }
+
         await transaction.CommitAsync(ct);
 
         var response = await DocumentTypeResponse.LoadAsync(db, type.Id, ct);

@@ -315,9 +315,6 @@ public sealed class ActivityDemoSeed(AppDbContext db, OrgClock clock) : IDemoSee
         private DateTimeOffset Clamp(DateTimeOffset instant) =>
             instant <= _now ? instant : _now.AddMinutes(-1);
 
-        private DateTimeOffset At(int workingDaysAgo, int hour, int minute) =>
-            Clamp(clock.ToInstant(_calendar.Before(workingDaysAgo), new TimeOnly(hour, minute)));
-
         private static string Iso(DateOnly date) =>
             date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
     }

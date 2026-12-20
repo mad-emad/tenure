@@ -83,7 +83,11 @@ public sealed class DocumentsRulesTests
 
         Assert.Equal(
             (state, expiring, expired),
-            (result.State, result.IsExpiring, result.IsExpired)
+            (
+                result.State,
+                result.Expiry == ExpiryState.Expiring,
+                result.Expiry == ExpiryState.Expired
+            )
         );
     }
 

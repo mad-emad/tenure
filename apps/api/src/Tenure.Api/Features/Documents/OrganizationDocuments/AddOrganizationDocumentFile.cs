@@ -47,7 +47,13 @@ public static class AddOrganizationDocumentFile
                     ct
                 ) >= DocumentsRules.MaxOrganizationDocumentFiles
         )
-            throw new InvalidRequestException("file", "A document may contain at most 10 files.");
+        {
+            throw new InvalidRequestException(
+                "file",
+                $"A document may contain at most {DocumentsRules.MaxOrganizationDocumentFiles} files."
+            );
+        }
+
         var stored = await uploads.AttachAsync(
             file,
             TextInput.Clean(sampleKey),
