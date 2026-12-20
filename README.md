@@ -30,10 +30,7 @@ https://github.com/user-attachments/assets/190eb00c-bc5d-4c4c-9a4f-3cf3f93027a7
 - Expenses, loans, your documents, the assets in your care and a preview of your payslip.
 - Announcements with comments and mentions, praise for colleagues, the directory and the org chart.
 
-<p>
-  <img src="docs/media/every-day-off.webp" width="49%" alt="Every day off. Annual and sick leave balances as two gauges, with the latest requests beside them.">
-  <img src="docs/media/every-paycheck.webp" width="49%" align="right" alt="Every paycheck. A payslip preview with net pay, gross pay, deductions and the pay structure.">
-</p>
+![Every day off: annual and sick leave balances as two gauges, with the latest requests beside them. Every paycheck: a payslip preview with net pay, gross pay, deductions and the pay structure.](docs/media/day-off-and-paycheck.webp)
 
 ## Managers decide in one place
 
