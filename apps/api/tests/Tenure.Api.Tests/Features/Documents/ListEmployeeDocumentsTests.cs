@@ -68,6 +68,30 @@ public sealed class ListEmployeeDocumentsTests(TestHost host)
         Assert.Contains(await TabAsync("verified"), row => row.Document == story.LeeOld);
     }
 
+    [Fact]
+    [Trait("Req", "API-58")]
+    public async Task The_required_tab_refuses_a_sort_its_rows_cannot_have()
+    {
+        var org = await TestOrganization.CreateAsync(await host.ApiAsync(), Ct);
+        using var admin = await AuthedClient.ForAsync(org.Admin, Ct);
+
+        using var byType = await admin.GetAsync(
+            $"{EmployeeDocuments}?tab=required&sort=typeName",
+            Ct
+        );
+        using var byUpload = await admin.GetAsync(
+            $"{EmployeeDocuments}?tab=required&sort=-createdAt",
+            Ct
+        );
+
+        Assert.Equal(System.Net.HttpStatusCode.OK, byType.StatusCode);
+        await Problems.AssertAsync(
+            byUpload,
+            System.Net.HttpStatusCode.BadRequest,
+            "common.validation_failed"
+        );
+    }
+
     // One mandatory Passport type with an expiry, and one person per case of DOC-31 to DOC-33.
     private static async Task<Story> TellAsync(TestOrganization org)
     {

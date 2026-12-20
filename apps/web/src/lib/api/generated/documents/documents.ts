@@ -1276,7 +1276,7 @@ export const getListEmployeeDocumentsUrl = (params?: ListEmployeeDocumentsParams
 }
 
 /**
- * `q` searches employee name and number. `sort` accepts `employeeName`, `typeName`, `expiresOn` or `createdAt`.
+ * `q` searches employee name and number. `sort` accepts `employeeName`, `typeName`, `expiresOn` or `createdAt`, and on the Required tab only the first two.
  */
 export const listEmployeeDocuments = async (params?: ListEmployeeDocumentsParams, options?: Parameters<typeof apiFetch>[1]): Promise<PagedResponseOfListEmployeeDocumentsItem> => {
 
@@ -1322,7 +1322,7 @@ export type ListEmployeeDocumentsQueryResult = NonNullable<Awaited<ReturnType<ty
 export type ListEmployeeDocumentsQueryError = ErrorType<ProblemDetails>
 
 
-/** `q` searches employee name and number. `sort` accepts `employeeName`, `typeName`, `expiresOn` or `createdAt`. */
+/** `q` searches employee name and number. `sort` accepts `employeeName`, `typeName`, `expiresOn` or `createdAt`, and on the Required tab only the first two. */
 export function useListEmployeeDocuments<TData = Awaited<ReturnType<typeof listEmployeeDocuments>>, TError = ErrorType<ProblemDetails>>(
  params: undefined |  ListEmployeeDocumentsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEmployeeDocuments>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -1333,7 +1333,7 @@ export function useListEmployeeDocuments<TData = Awaited<ReturnType<typeof listE
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** `q` searches employee name and number. `sort` accepts `employeeName`, `typeName`, `expiresOn` or `createdAt`. */
+/** `q` searches employee name and number. `sort` accepts `employeeName`, `typeName`, `expiresOn` or `createdAt`, and on the Required tab only the first two. */
 export function useListEmployeeDocuments<TData = Awaited<ReturnType<typeof listEmployeeDocuments>>, TError = ErrorType<ProblemDetails>>(
  params?: ListEmployeeDocumentsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEmployeeDocuments>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -1344,12 +1344,12 @@ export function useListEmployeeDocuments<TData = Awaited<ReturnType<typeof listE
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** `q` searches employee name and number. `sort` accepts `employeeName`, `typeName`, `expiresOn` or `createdAt`. */
+/** `q` searches employee name and number. `sort` accepts `employeeName`, `typeName`, `expiresOn` or `createdAt`, and on the Required tab only the first two. */
 export function useListEmployeeDocuments<TData = Awaited<ReturnType<typeof listEmployeeDocuments>>, TError = ErrorType<ProblemDetails>>(
  params?: ListEmployeeDocumentsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEmployeeDocuments>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** `q` searches employee name and number. `sort` accepts `employeeName`, `typeName`, `expiresOn` or `createdAt`. */
+/** `q` searches employee name and number. `sort` accepts `employeeName`, `typeName`, `expiresOn` or `createdAt`, and on the Required tab only the first two. */
 export function useListEmployeeDocuments<TData = Awaited<ReturnType<typeof listEmployeeDocuments>>, TError = ErrorType<ProblemDetails>>(
  params?: ListEmployeeDocumentsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEmployeeDocuments>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient

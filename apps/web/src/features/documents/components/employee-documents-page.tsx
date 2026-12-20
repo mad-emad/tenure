@@ -116,7 +116,8 @@ function StateChip({
   params: TableState["params"];
   onPress: () => void;
 }) {
-  const count = useListEmployeeDocuments({ ...params, tab, page: 1, pageSize: 1 });
+  // A count needs the filters only; the open tab's sort may not exist on this one.
+  const count = useListEmployeeDocuments({ ...params, sort: undefined, tab, page: 1, pageSize: 1 });
   return (
     <button
       type="button"

@@ -13208,7 +13208,7 @@
 "tags": [
 "documents"
 ],
-"description": "`q` searches employee name and number. `sort` accepts `employeeName`, `typeName`, `expiresOn` or `createdAt`.",
+"description": "`q` searches employee name and number. `sort` accepts `employeeName`, `typeName`, `expiresOn` or `createdAt`, and on the Required tab only the first two.",
 "operationId": "ListEmployeeDocuments",
 "parameters": [
 {

@@ -42,8 +42,10 @@ public static class ListEmployeeDocuments
         public DateTimeOffset? CreatedAt { get; init; }
     }
 
-    private static SortKeys<Item> Sorts(Tab tab) =>
-        new(
+    // A Required row is a missing document, so it has no expiry and no upload instant to sort by.
+    private static SortKeys<Item> Sorts(Tab tab)
+    {
+        var keys = new SortKeys<Item>(
             tab switch
             {
                 Tab.Required => "employeeName",
@@ -54,16 +56,22 @@ public static class ListEmployeeDocuments
         {
             ["employeeName"] = r => r.EmployeeName,
             ["typeName"] = r => r.TypeName,
-            ["expiresOn"] = r => r.ExpiresOn,
-            ["createdAt"] = r => r.CreatedAt,
         };
+        if (tab != Tab.Required)
+        {
+            keys["expiresOn"] = r => r.ExpiresOn;
+            keys["createdAt"] = r => r.CreatedAt;
+        }
+
+        return keys;
+    }
 
     public static RouteHandlerBuilder Map(RouteGroupBuilder group) =>
         group
             .MapGet("", Handle)
             .WithName(nameof(ListEmployeeDocuments))
             .WithDescription(
-                "`q` searches employee name and number. `sort` accepts `employeeName`, `typeName`, `expiresOn` or `createdAt`."
+                "`q` searches employee name and number. `sort` accepts `employeeName`, `typeName`, `expiresOn` or `createdAt`, and on the Required tab only the first two."
             )
             .RequireAuthorization(Policies.Admin);
 
