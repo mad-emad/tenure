@@ -109,7 +109,7 @@ public sealed class CompensationRulesTests
         Assert.Equal(250.00m, single.Earnings[1].Amount);
         Assert.Equal(3_583.33m, single.GrossPay);
 
-        // X-13: 7.5% of 3,333.33 = 250.00 and 1% of 1,234.50 = 12.35; two lines sum cleanly.
+        // X-13: 7.5% of 3,333.33 = 250.00 and 1% of 1,234.50 = 12.35; each line rounds once.
         var pair = CompensationRules.Figures(
             1_234.50m,
             [
@@ -132,6 +132,8 @@ public sealed class CompensationRulesTests
         Assert.Equal(12.35m, pair.Earnings[1].Amount);
         Assert.Equal(12.35m, pair.Earnings[2].Amount);
         Assert.Equal(1_259.20m, pair.GrossPay);
+        // The example's two lines total 262.35, summed and never rounded again.
+        Assert.Equal(262.35m, single.Earnings[1].Amount + pair.Earnings[1].Amount);
     }
 
     [Fact]
