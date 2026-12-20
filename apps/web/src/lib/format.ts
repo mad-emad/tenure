@@ -76,19 +76,25 @@ export function formatDateTime(value: string, timeZone: string): string {
 }
 
 const units: [Intl.RelativeTimeFormatUnit, number][] = [
-  ["day", 86_400],
   ["hour", 3_600],
   ["minute", 60],
   ["second", 1],
 ];
 
-/** "3 hours ago" up to 7 days, then the date. */
+// The day number of an instant's calendar date in the zone, so whole days count dates.
+const dayNumber = (date: Date, timeZone: string) =>
+  Date.parse(new Intl.DateTimeFormat("en-CA", { timeZone }).format(date)) / 86_400_000;
+
+/** "3 hours ago" up to 7 days, then the date. Days count calendar dates in the zone. */
 export function formatRelative(value: string, timeZone: string, now: Date): string {
   const seconds = Math.round((new Date(value).getTime() - now.getTime()) / 1000);
   if (Math.abs(seconds) >= 7 * 86_400) {
     return formatDate(value, timeZone);
   }
   const format = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
+  if (Math.abs(seconds) >= 86_400) {
+    return format.format(dayNumber(new Date(value), timeZone) - dayNumber(now, timeZone), "day");
+  }
   for (const [unit, size] of units) {
     if (Math.abs(seconds) >= size || unit === "second") {
       return format.format(Math.trunc(seconds / size), unit);

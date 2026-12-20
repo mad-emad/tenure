@@ -53,6 +53,8 @@ describe("dates and times", () => {
     const now = new Date("2026-09-30T12:00:00Z");
     expect(formatRelative("2026-09-30T09:00:00Z", zone, now)).toBe("3 hours ago");
     expect(formatRelative("2026-09-29T12:00:00Z", zone, now)).toBe("yesterday");
+    // 44 hours before 8 AM on Sep 30 in New York is noon on Sep 28: two dates back.
+    expect(formatRelative("2026-09-28T16:00:00Z", zone, now)).toBe("2 days ago");
     expect(formatRelative("2026-09-30T11:59:30Z", zone, now)).toBe("30 seconds ago");
     expect(formatRelative("2026-09-20T12:00:00Z", zone, now)).toBe("Sep 20, 2026");
   });
