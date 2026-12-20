@@ -113,12 +113,15 @@ export function MyLoansPage() {
             ))}
           </ul>
         )}
-        <FeedPagination
-          page={table.page}
-          pageSize={table.pageSize}
-          total={total}
-          onPageChange={table.setPage}
-        />
+        {/* Only with a total: a pager drawn during a load would clamp the page back to 1. */}
+        {loans.data ? (
+          <FeedPagination
+            page={table.page}
+            pageSize={table.pageSize}
+            total={total}
+            onPageChange={table.setPage}
+          />
+        ) : null}
       </div>
       {requesting && <LoanFormDialog onClose={() => setRequesting(false)} />}
     </Page>

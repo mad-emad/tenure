@@ -7,7 +7,7 @@ import { Combobox } from "@/components/shared/combobox";
 import { DateField } from "@/components/shared/date-fields";
 import { useDiscardChanges } from "@/components/shared/discard-changes";
 import { ErrorState } from "@/components/shared/error-state";
-import { Field, FormSection } from "@/components/shared/field";
+import { Field, FormError, FormSection } from "@/components/shared/field";
 import { FormActions } from "@/components/shared/form-actions";
 import { notify } from "@/components/shared/notify";
 import { Page } from "@/components/shared/page";
@@ -113,8 +113,8 @@ function CompanyForm({ company }: { company: CompanyResponse | null }) {
       notify.success(company === null ? "Company added." : "Company saved.");
       router.push(routes.admin.company(saved.id));
     } catch (error) {
-      // common.conflict lands on "name"; hierarchy_cycle and invalid_reference on the parent.
-      applyProblemDetails(form, error);
+      // common.conflict names "name" and invalid_reference its field; a loop names none.
+      applyProblemDetails(form, error, { "organization.hierarchy_cycle": "parentCompanyId" });
     }
   }
 
@@ -156,6 +156,8 @@ function CompanyForm({ company }: { company: CompanyResponse | null }) {
       </FormSection>
       <FormSection title="Business">{businessFields.map(text)}</FormSection>
       <FormSection title="Address">{addressFields.map(text)}</FormSection>
+      {/* A refusal that names no field, such as a hierarchy loop (WEB-26). */}
+      <FormError message={form.formState.errors.root?.["server"]?.message} />
       <FormActions
         submitLabel={company === null ? "Add company" : "Save"}
         pending={form.formState.isSubmitting}

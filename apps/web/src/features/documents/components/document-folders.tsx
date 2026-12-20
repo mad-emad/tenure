@@ -112,12 +112,10 @@ export function DocumentFolders({ kind }: FolderProps) {
           ))}
         </ul>
       )}
-      <FeedPagination
-        page={page}
-        pageSize={10}
-        total={query.data?.total ?? 0}
-        onPageChange={setPage}
-      />
+      {/* Only with a total: a pager drawn during a load would clamp the page back to 1. */}
+      {query.data ? (
+        <FeedPagination page={page} pageSize={10} total={query.data.total} onPageChange={setPage} />
+      ) : null}
       {editing !== undefined ? (
         <FolderForm kind={kind} item={editing} close={() => setEditing(undefined)} />
       ) : null}

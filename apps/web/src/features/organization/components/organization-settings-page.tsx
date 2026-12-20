@@ -7,7 +7,7 @@ import { TagIcon } from "@solar-icons/react/linear/tag";
 import { type Control, useForm } from "react-hook-form";
 import { Combobox } from "@/components/shared/combobox";
 import { ErrorState } from "@/components/shared/error-state";
-import { Field } from "@/components/shared/field";
+import { Field, FormError } from "@/components/shared/field";
 import { FormActions } from "@/components/shared/form-actions";
 import { notify } from "@/components/shared/notify";
 import { Page } from "@/components/shared/page";
@@ -101,8 +101,7 @@ function SettingsForm({ settings }: { settings: OrganizationSettingsResponse }) 
       form.reset({ ...values, employeeNumberPrefix: saved.employeeNumberPrefix });
       notify.success("Settings saved.");
     } catch (error) {
-      // organization.currency_in_use lands on the currency field.
-      applyProblemDetails(form, error);
+      applyProblemDetails(form, error, { "organization.currency_in_use": "currency" });
     }
   }
 
@@ -162,6 +161,7 @@ function SettingsForm({ settings }: { settings: OrganizationSettingsResponse }) 
           />
         </div>
       </SectionCard>
+      <FormError message={form.formState.errors.root?.["server"]?.message} />
       <FormActions submitLabel="Save" pending={form.formState.isSubmitting} />
     </form>
   );
