@@ -37,7 +37,10 @@ function fail(lines, hint = "remove the private name before committing (06-tooli
 // One `git diff --raw` and one `git cat-file --batch-check` for all staged files, because a
 // process per file costs a tenth of a second each on Windows.
 function checkStagedSizes() {
-  const fields = capture("git diff --cached --raw -z --no-abbrev --diff-filter=ACMR").split("\0");
+  // Without rename detection every record holds one path, so the fields pair up two by two.
+  const fields = capture(
+    "git diff --cached --raw -z --no-abbrev --no-renames --diff-filter=ACM",
+  ).split("\0");
   const staged = [];
   for (let index = 0; index + 1 < fields.length; index += 2) {
     staged.push({ blob: fields[index].split(" ")[3], file: fields[index + 1] });

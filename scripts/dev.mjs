@@ -46,6 +46,11 @@ start("api", `dotnet watch --project ${apiProject} run --no-launch-profile`, {
   ASPNETCORE_ENVIRONMENT: "Development",
   ASPNETCORE_URLS: apiUrl,
   Tenure__Storage__Path: storagePath,
+  // Mail goes to the Mailpit container of compose.dev.yaml, read at http://localhost:8025.
+  Tenure__Email__Host: "127.0.0.1",
+  Tenure__Email__Port: "1025",
+  Tenure__Email__Security: "None",
+  Tenure__Email__From: "Tenure <tenure@example.com>",
   DOTNET_WATCH_RESTART_ON_RUDE_EDIT: "true",
 });
 start("web", "pnpm --filter web dev", { API_INTERNAL_URL: apiUrl });

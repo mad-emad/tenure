@@ -40,7 +40,7 @@ function psql(sql) {
   return capture(`psql -d postgres -At -c "${sql}"`);
 }
 
-const databases = psql("SELECT datname FROM pg_database WHERE datname LIKE 'tenure\_test\_%'")
+const databases = psql("SELECT datname FROM pg_database WHERE datname LIKE 'tenure\\_test\\_%'")
   .split("\n")
   .map((name) => name.trim())
   .filter((name) => /^tenure_test_[0-9a-z_]+$/.test(name));
