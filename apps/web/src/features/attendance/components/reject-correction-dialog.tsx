@@ -7,7 +7,7 @@ import { Field } from "@/components/shared/field";
 import { FormDialog } from "@/components/shared/form-dialog";
 import { notify } from "@/components/shared/notify";
 import { useRejectAttendanceCorrection } from "@/lib/api/generated/attendance/attendance";
-import { applyProblemDetails } from "@/lib/api/problem";
+import { applyProblemDetails, refreshOnStateChanged } from "@/lib/api/problem";
 import { useInvalidateCorrections } from "../hooks/use-invalidate-attendance";
 import { type RejectFormValues, rejectSchema } from "../schemas";
 
@@ -27,6 +27,7 @@ export function RejectCorrectionDialog({ id, onClose }: { id: string; onClose: (
       onClose();
     } catch (error) {
       applyProblemDetails(form, error);
+      refreshOnStateChanged(error, invalidate);
     }
   }
 

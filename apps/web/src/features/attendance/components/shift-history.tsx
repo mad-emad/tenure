@@ -66,12 +66,15 @@ function Periods({ employeeId }: { employeeId: string }) {
                   {p.note === "" ? null : `. ${p.note}`}
                 </span>
               </span>
-              <IconButton
-                label={`Delete the change from ${p.startsOn}`}
-                onClick={() => setDeleting(p)}
-              >
-                <TrashBinTrashIcon aria-hidden />
-              </IconButton>
+              {/* The earliest change cannot be deleted; its shift is replaced instead (SHF-25). */}
+              {p.isEarliest ? null : (
+                <IconButton
+                  label={`Delete the change from ${p.startsOn}`}
+                  onClick={() => setDeleting(p)}
+                >
+                  <TrashBinTrashIcon aria-hidden />
+                </IconButton>
+              )}
             </li>
           ))}
         </ol>

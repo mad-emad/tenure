@@ -14,10 +14,10 @@ import { todayText } from "../attendance-display";
 import { useInvalidateAttendance } from "../hooks/use-invalidate-attendance";
 import { Sessions } from "./sessions";
 
+// The days with nothing to record; on a holiday or a weekend the person may still check in, so
+// those carry the button and the worked line instead.
 const notes: Partial<Record<TodayResponse["state"], string>> = {
   onLeave: "You are on approved leave today, so there is nothing to record.",
-  holiday: "Today is a holiday. You can still check in if you work.",
-  weekend: "Today is not a working day of your shift.",
   notScheduled: "No shift is in force for you today. Ask an Admin to assign one.",
 };
 

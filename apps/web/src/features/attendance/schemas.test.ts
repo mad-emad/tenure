@@ -111,6 +111,9 @@ describe("holidaySetSchema", () => {
 
   it("SHF-31 the multiplier is 1.00 to 10.00 with two decimals", () => {
     expect(holidaySetSchema.safeParse(set).success).toBe(true);
+    for (const payMultiplier of [1.1, 1.15, 2.01, 4.35, 10]) {
+      expect(holidaySetSchema.safeParse({ ...set, payMultiplier }).success).toBe(true);
+    }
     expect(holidaySetSchema.safeParse({ ...set, payMultiplier: 1.255 }).success).toBe(false);
     expect(holidaySetSchema.safeParse({ ...set, payMultiplier: 0.5 }).success).toBe(false);
   });

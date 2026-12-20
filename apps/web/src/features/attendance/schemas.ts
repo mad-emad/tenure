@@ -171,7 +171,8 @@ export const holidaySetSchema = z
       .number({ error: "Enter a multiplier." })
       .min(1, "At least 1.00.")
       .max(10, "At most 10.00.")
-      .refine((n) => Math.round(n * 100) === n * 100, "Use at most two decimals."),
+      // Compared with a tolerance, because 1.1 * 100 is 110.00000000000001 in floating point.
+      .refine((n) => Math.abs(n * 100 - Math.round(n * 100)) < 1e-6, "Use at most two decimals."),
     holidays: z
       .array(
         z.object({

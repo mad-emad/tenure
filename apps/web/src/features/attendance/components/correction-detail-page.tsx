@@ -21,6 +21,7 @@ import {
   useWithdrawAttendanceCorrection,
 } from "@/lib/api/generated/attendance/attendance";
 import type { CorrectionResponse } from "@/lib/api/generated/model";
+import { refreshOnStateChanged } from "@/lib/api/problem";
 import { formatDate } from "@/lib/format";
 import { routes } from "@/lib/routes";
 import { useInvalidateCorrections } from "../hooks/use-invalidate-attendance";
@@ -181,7 +182,12 @@ export function CorrectionDetailPage({ id }: { id: string }) {
         confirmLabel="Approve"
         pending={approve.isPending}
         onConfirm={async () => {
-          await approve.mutateAsync({ id, data: null });
+          try {
+            await approve.mutateAsync({ id, data: null });
+          } catch (error) {
+            refreshOnStateChanged(error, invalidate);
+            throw error;
+          }
           notify.success("Correction approved.");
         }}
       />
@@ -194,7 +200,12 @@ export function CorrectionDetailPage({ id }: { id: string }) {
         destructive
         pending={withdraw.isPending}
         onConfirm={async () => {
-          await withdraw.mutateAsync({ id });
+          try {
+            await withdraw.mutateAsync({ id });
+          } catch (error) {
+            refreshOnStateChanged(error, invalidate);
+            throw error;
+          }
           notify.success("Correction withdrawn.");
           router.push(routes.attendance);
           void invalidate();
