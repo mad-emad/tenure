@@ -215,7 +215,7 @@ public sealed class LeaveRequestChecks(AppDbContext db, IWorkCalendar calendar)
             throw new DomainException(
                 error,
                 FormattableString.Invariant(
-                    $"Short by {shortfall.Days:0.##} days on {shortfall.Date:yyyy-MM-dd}."
+                    $"Short by {shortfall.Days:0.##} {(shortfall.Days == 1 ? "day" : "days")} on {shortfall.Date:yyyy-MM-dd}."
                 )
             );
         }

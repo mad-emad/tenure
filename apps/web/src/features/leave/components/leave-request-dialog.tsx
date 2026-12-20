@@ -3,7 +3,7 @@
 import { CalendarSearchIcon } from "@solar-icons/react/linear/calendar-search";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { type UseFormReturn, useForm, useWatch } from "react-hook-form";
 import { DateField } from "@/components/shared/date-fields";
 import { Field } from "@/components/shared/field";
@@ -114,6 +114,15 @@ function RequestFields({
   pending: boolean;
   onPreview: () => void;
 }) {
+  // A first date moved past the last date takes the last date with it, so a one-day request
+  // needs only its first date.
+  const startDate = useWatch({ control: form.control, name: "startDate" });
+  useEffect(() => {
+    const endDate = form.getValues("endDate");
+    if (startDate && endDate && endDate < startDate) {
+      form.setValue("endDate", startDate, { shouldValidate: true });
+    }
+  }, [form, startDate]);
   return (
     <>
       <Field

@@ -125,10 +125,15 @@ public sealed class LeaveRequestsEndpointsTests(TestHost host)
                 endDate = org.Today.AddDays(1),
             }
         );
-        await Problems.AssertAsync(
+        var problem = await Problems.AssertAsync(
             refused,
             HttpStatusCode.UnprocessableEntity,
             "leave.insufficient_balance"
+        );
+        Assert.StartsWith(
+            "Short by 1 day on ",
+            problem.GetProperty("detail").GetString(),
+            StringComparison.Ordinal
         );
         await org.WriteAsync(
             (_, db) =>
