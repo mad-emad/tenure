@@ -133,6 +133,7 @@ describe("page headers (04-security.md SEC-63)", () => {
       "X-Frame-Options": "DENY",
       "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
       "Cross-Origin-Opener-Policy": "same-origin",
+      "Cache-Control": "private, no-store, no-transform",
       "X-Robots-Tag": "noindex, nofollow",
     });
   });

@@ -641,7 +641,7 @@ Legend: **Any** = anyone signed in, **Self**, **Mgr** = manager of the person, *
   | `X-Frame-Options` | `DENY` | both |
   | `Permissions-Policy` | `camera=(), microphone=(), geolocation=(), payment=(), usb=()` | web container |
   | `Cross-Origin-Opener-Policy` | `same-origin` | web container |
-  | `Cache-Control` | `no-store` on every `/api` response (files: SEC-52); signed-in pages are rendered per request and not cached | API; web container |
+  | `Cache-Control` | `no-store` on every `/api` response (files: SEC-52). Pages: `private, no-store, no-transform`; they are rendered per request, and `no-transform` keeps a CDN from rewriting the HTML, which would break the page's CSP and hydration | API; web container |
   | `X-Robots-Tag` | `noindex, nofollow` on every path except the landing page `/` | web container |
   | `Server`, `X-Powered-By` | not sent | both |
 

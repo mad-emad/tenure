@@ -71,7 +71,9 @@ export function contentSecurityPolicy(
 }
 
 // SEC-63's page headers. HSTS is left out: the web container does not know the public URL, so
-// the proxy in front of it sets HSTS (08-self-hosting.md HOST-03).
+// the proxy in front of it sets HSTS (08-self-hosting.md HOST-03). `no-transform` keeps a CDN from
+// rewriting the HTML: one that hides email addresses adds a script the CSP refuses and changes
+// the text React hydrates.
 export function pageHeaders(pathname: string, csp: string): Record<string, string> {
   return {
     "Content-Security-Policy": csp,
@@ -80,6 +82,7 @@ export function pageHeaders(pathname: string, csp: string): Record<string, strin
     "X-Frame-Options": "DENY",
     "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
     "Cross-Origin-Opener-Policy": "same-origin",
+    "Cache-Control": "private, no-store, no-transform",
     ...(pathname === routes.landing ? {} : { "X-Robots-Tag": "noindex, nofollow" }),
   };
 }
