@@ -25,7 +25,7 @@ The priority (goal G10) is that nobody, person or agent, is slowed down by tests
 | **Web unit** | Formatters, zod schemas, permission and navigation helpers, the route table against the `app` folder, ProblemDetails mapping, URL-state codecs, status-label mapping, the area guards and the colour-contrast check (TEST-46). | Vitest, `environment: node` | none | under 5 s | `pnpm check` (related tests), `pnpm verify` |
 | **Web component** | Only components with logic (section 7). | Vitest with `happy-dom` opted in per file, Testing Library | none | under 5 s | `pnpm check` (related tests), `pnpm verify` |
 | **Lint self-test** | Every custom and plugin lint rule still reports its fixture (TOOL-41 in [`06-tooling.md`](06-tooling.md)). | Vitest running Oxlint | none | 2–4 s | `pnpm verify` |
-| **End-to-end** | Nine journeys through the real stack, in a demo-on and a demo-off pass (section 8). | Playwright, Chromium only, with an axe scan for journey 7 | the Compose stack's own, fresh per pass | 60–90 s | `pnpm e2e` only, before a release tag; specified, not written yet |
+| **End-to-end** | Nine journeys through the real stack, in a demo-on and a demo-off pass (section 8). | Playwright, Chromium only, with an axe scan for journey 7 | the Compose stack's own, fresh per pass | 60–90 s | `pnpm e2e` only, before a release tag; journey 7 not written yet |
 | **Packaging** | A fresh Compose stack builds, migrates, starts and reports healthy. | owned by [`08-self-hosting.md`](08-self-hosting.md) | bundled | minutes | before a release tag |
 
 **TEST-06.** End-to-end and packaging tests are not part of `pnpm verify` and no hook runs them (see [`06-tooling.md`](06-tooling.md) 4.2), because they need the full stack and a browser. Everything else is.
@@ -153,7 +153,7 @@ The worst failures a multi-organization HR system can have are one organization 
 
 ## 8. End-to-end tests
 
-Status: the journeys below are specified, not written yet. The Playwright configuration (`apps/web/playwright.config.ts`) and the `pnpm e2e` command exist; `compose.e2e.yaml`, `apps/web/e2e/` and the axe scan come with the first journey.
+Status: journeys 1 to 6, 8 and 9 are written in `apps/web/e2e/` and run against a running stack: `TENURE_E2E_PASS` picks the pass (`demo`, the default, or `self-hosted`), `TENURE_E2E_BASE_URL` names the web app (default `http://localhost:3000`), and the self-hosted pass reads `TENURE_E2E_SETUP_CODE` and Mailpit at `TENURE_E2E_MAILPIT_URL` (default `http://localhost:8025`). Journey 7 waits for the axe package, and `compose.e2e.yaml` for the stacks of TEST-38 is not written yet.
 
 **TEST-38.** Playwright, Chromium only, against the production images. The stack is `compose.yaml` plus `compose.e2e.yaml` at the repository root (in the tree of [`05-architecture.md`](05-architecture.md)), which adds Mailpit, points SMTP at it, and uses a fresh volume per run. It runs in two passes, because setup is closed whenever the demo is enabled ([`08-self-hosting.md`](08-self-hosting.md)):
 
@@ -228,7 +228,7 @@ pnpm test:web -- related --run apps/web/src/features/leave/leave-form.tsx
 
 The filter syntax is the Microsoft Testing Platform's: `--filter-namespace` takes a wildcard or an exact namespace, several of them give the union, and combined with `--filter-trait` they give the intersection (`CONTRIBUTING.md`). This block and `scripts/check.mjs` change together.
 
-**TEST-44.** Before reporting any work as done, run `pnpm verify` (see [`06-tooling.md`](06-tooling.md) 4.4); once the journeys of section 8 exist, also `pnpm e2e` if the change touched a screen in one of them.
+**TEST-44.** Before reporting any work as done, run `pnpm verify` (see [`06-tooling.md`](06-tooling.md) 4.4); also `pnpm e2e` if the change touched a screen in one of the journeys of section 8.
 
 What keeps the loop fast, in one place: the test server is already running and on `tmpfs` (TEST-10); nothing is reset between tests (TEST-04); unit and structural tests never wait for the database (TEST-13); the test project runs on Microsoft Testing Platform with no separate test host; sign-in is cheap in tests (TEST-16); Vitest uses the Node environment unless a file asks for a DOM (TEST-34); Oxlint and `tsc` 7 are native and incremental; end-to-end tests are out of the loop (TEST-06).
 

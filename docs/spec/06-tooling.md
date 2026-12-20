@@ -86,7 +86,7 @@ There is no CI, by decision (goal G12). The Git hooks and `pnpm verify` describe
 | `@testing-library/react` | component tests | `apps/web` |
 | `@testing-library/dom` | peer of the above | `apps/web` |
 | `@testing-library/user-event` | user interaction in component tests | `apps/web` |
-| `@playwright/test` | the end-to-end runner (Chromium only); the journeys of [`07-testing.md`](07-testing.md) section 8 are specified, not written yet | `apps/web` |
+| `@playwright/test` | the end-to-end runner (Chromium only) for the journeys of [`07-testing.md`](07-testing.md) section 8 | `apps/web` |
 | `lefthook` | Git hook runner | root |
 | `@commitlint/cli` | commit-message check | root |
 | `@commitlint/config-conventional` | Conventional Commits preset | root |
@@ -467,7 +467,7 @@ The `test` entry makes `dotnet test` run the xUnit v3 projects natively on Micro
 | `pre-commit` (staged files only) | In parallel: (a) `node scripts/secrets.mjs` → `gitleaks git --staged --redact --no-banner --config .gitleaks.toml`; (b) `node scripts/deny-list.mjs --staged`, which also rejects any staged file over 1 MB; (c) Oxfmt on staged `ts, tsx, js, mjs, json, jsonc, css, md` files, then Oxlint (`--deny-warnings`, type-aware) on the staged `apps/web` `ts, tsx` files, in that order (a piped group); (d) `dotnet csharpier format` on staged `cs, csproj, props` files. Formatters write and re-stage (`stage_fixed: true`). No tests, no build. | target 2 s, ceiling 5 s | secrets and private names before they enter history; unformatted files (fixed, not failed, because a failed check costs an agent a whole extra loop for a change the tool can make); lint errors in the touched TypeScript files |
 | `commit-msg` | `commitlint --edit {1}`; then `node scripts/deny-list.mjs --message {1}` | under 1 s | a message that breaks the convention (4.3); a private name in a commit message |
 | `pre-push` | `pnpm verify` (4.4), exactly; no second definition | as 4.4 | everything `verify` catches, for people who push |
-| none | the packaging check of [`08-self-hosting.md`](08-self-hosting.md), and `pnpm e2e` once the journeys of [`07-testing.md`](07-testing.md) section 8 are written | minutes | run before a release tag |
+| none | the packaging check of [`08-self-hosting.md`](08-self-hosting.md), and `pnpm e2e` (the journeys of [`07-testing.md`](07-testing.md) section 8) | minutes | run before a release tag |
 
 **TOOL-35.** If typed lint on staged files ever pushes pre-commit over its 5 s ceiling (measured, not guessed), Oxlint in pre-commit drops `--type-aware` and the typed rules run in `verify` only. Nothing else moves out of a hook for speed.
 
@@ -521,7 +521,7 @@ The `test` entry makes `dotnet test` run the xUnit v3 projects natively on Micro
 
 Budget for the whole command on a warm machine with the test database already running: **target 90 s, ceiling 180 s**. A cold first run (container start, first build, first restore) is not counted. If the total exceeds the ceiling, the suite is made faster (see [`07-testing.md`](07-testing.md)), never shortened by moving checks out.
 
-`pnpm verify` does not run end-to-end tests, because they need the full Compose stack and a browser; once the journeys exist, `pnpm e2e` is run separately as 4.2 says.
+`pnpm verify` does not run end-to-end tests, because they need the full Compose stack and a browser; `pnpm e2e` is run separately as 4.2 says.
 
 **TOOL-41.** The lint self-test. `apps/web/tools/lint/fixtures/` holds one small file per custom or plugin rule (each forbidden right-to-left class with a variant, a cross-feature import by alias and by relative path, a shared component importing the generated client, `process.env` outside `lib/env.ts`, `"use server"`, a direct `fetch`, a bare disable comment) and one for each type-aware rule in TOOL-07. A Vitest test runs Oxlint with the real configuration on each fixture and asserts the exact rule id reported. It also runs on one clean fixture and asserts no report. This is what turns "the alpha plugin silently stopped loading" into a failing test.
 
@@ -541,7 +541,7 @@ Budget for the whole command on a warm machine with the test database already ru
 | `pnpm test` | all API tests and all web tests; no end-to-end |
 | `pnpm test:api -- <args>` | `dotnet test --project apps/api/tests/Tenure.Api.Tests` (which builds incrementally first) with Microsoft Testing Platform arguments passed through (for example `--filter-namespace`); see [`07-testing.md`](07-testing.md) |
 | `pnpm test:web -- <args>` | Vitest with arguments passed through (for example `related --run <files>`) |
-| `pnpm e2e` | Playwright against the Compose stack; it will run the journeys of [`07-testing.md`](07-testing.md) section 8 once they are written (none exists yet) |
+| `pnpm e2e` | Playwright against a running stack: the journeys of [`07-testing.md`](07-testing.md) section 8, in the pass that `TENURE_E2E_PASS` names |
 | `pnpm check` | the fast inner loop for changed files only; defined in [`07-testing.md`](07-testing.md) |
 | `pnpm gen:api` | builds the API (which writes `contracts/openapi.json`), runs Orval to regenerate the web client, then rewrites the permission golden file `apps/api/tests/Tenure.Api.Tests/Architecture/permissions.golden.txt` from the endpoint metadata by running its test in update mode ([`07-testing.md`](07-testing.md) TEST-24). With `--client-only` it skips the golden file. |
 | `pnpm db:migrate` | applies migrations to the **development** database (`dotnet ef database update`). Deployed instances use the one-shot `migrate` service of [`08-self-hosting.md`](08-self-hosting.md) instead. |
