@@ -44,16 +44,11 @@ function routeEntries(value: RouteTree): string[] {
 }
 
 const pages = new Set(pagePatterns(appDir));
-const signedInPages = new Set(pagePatterns(join(appDir, "(app)")));
 const entries = new Set(routeEntries(routes));
 
 describe("the route table (05-architecture.md WEB-37)", () => {
   it("has a page for every entry", () => {
     expect([...entries].filter((entry) => !pages.has(entry))).toEqual([]);
-  });
-
-  it("has an entry for every signed-in page", () => {
-    expect([...signedInPages].filter((page) => !entries.has(page))).toEqual([]);
   });
 
   it("has an entry for every page outside the component gallery", () => {
@@ -135,6 +130,10 @@ describe("safeNext (WEB-05)", () => {
     "https://example.com",
     "//example.com",
     String.raw`/\example.com`,
+    "/\t/example.com",
+    "/\n/example.com",
+    "/\r\n/example.com",
+    "/ /example.com",
     "leave",
     "",
     null,
@@ -173,8 +172,8 @@ describe("notificationHref (WEB-36)", () => {
     CandidateTaskAssigned: "/feedback-requests",
     AnnouncementPosted: "/announcements/42",
     MentionedInAnnouncement: "/announcements/42",
-    MentionedInComment: "/people/42",
-    PraiseReceived: "/people/7",
+    MentionedInComment: "/people/42?tab=comments",
+    PraiseReceived: "/people/7?tab=praise",
   };
 
   const isKind = (key: string): key is NotificationKind => key in expected;

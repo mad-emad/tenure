@@ -23,15 +23,26 @@ async function forward(request: Request): Promise<Response> {
     headers.delete(name);
   }
   const hasBody = request.method !== "GET" && request.method !== "HEAD";
-  const upstream = await fetch(target, {
-    method: request.method,
-    headers,
-    body: hasBody ? request.body : null,
-    // Streams the body, uploads included.
-    ...(hasBody ? { duplex: "half" } : {}),
-    redirect: "manual",
-    cache: "no-store",
-  });
+  let upstream: Response;
+  try {
+    upstream = await fetch(target, {
+      method: request.method,
+      headers,
+      body: hasBody ? request.body : null,
+      // Streams the body, uploads included.
+      ...(hasBody ? { duplex: "half" } : {}),
+      redirect: "manual",
+      cache: "no-store",
+      // A request the browser gave up on stops upstream too.
+      signal: request.signal,
+    });
+  } catch {
+    // The API is restarting or unreachable: answer as the API answers, so the page shows a message.
+    return Response.json(
+      { status: 502, title: "The service is not reachable. Try again in a moment." },
+      { status: 502, headers: { "content-type": "application/problem+json" } },
+    );
+  }
   const responseHeaders = new Headers(upstream.headers);
   for (const name of hopByHop) {
     responseHeaders.delete(name);

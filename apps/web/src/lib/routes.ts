@@ -101,17 +101,19 @@ export function homeFor(session: Pick<Session, "capabilities">): Route {
   return session.capabilities.isAdmin ? routes.admin.dashboard : routes.home;
 }
 
-/** A `next` parameter is honoured only when it is a path inside the application (WEB-05). */
+/**
+ * A `next` parameter is honoured only when it is a path inside the application (WEB-05). It is
+ * resolved the way the browser will resolve it, because the URL parser drops tabs and line breaks
+ * and reads `\\` as `/`, so a string that looks like a path can still name another site.
+ */
 export function safeNext(next: string | null | undefined): Route | null {
-  if (
-    typeof next !== "string" ||
-    !next.startsWith("/") ||
-    next.startsWith("//") ||
-    next.includes("\\")
-  ) {
+  if (typeof next !== "string" || !next.startsWith("/")) {
     return null;
   }
-  return asRoute(next);
+  const base = "http://tenure.invalid";
+  const url = new URL(next, base);
+  const path = `${url.pathname}${url.search}${url.hash}`;
+  return url.origin === base && path === next ? asRoute(path) : null;
 }
 
 /** The sign-in page, remembering where the person was going. */
@@ -188,12 +190,17 @@ const notificationRoutes: Record<NotificationKind, TargetRoute> = {
   CandidateTaskAssigned: () => routes.feedbackRequests,
   AnnouncementPosted: byId(routes.announcement),
   MentionedInAnnouncement: byId(routes.announcement),
+  // A profile keeps its sections in tabs, so these open the tab that holds what was announced.
   MentionedInComment: (target) =>
     target.entityType === "Company"
       ? routes.admin.company(target.entityId)
-      : routes.person(target.entityId),
-  PraiseReceived: (target) => routes.person(target.selfEmployeeId),
+      : profileTab(target.entityId, "comments"),
+  PraiseReceived: (target) => profileTab(target.selfEmployeeId, "praise"),
 };
+
+function profileTab(employeeId: string, tab: "comments" | "praise"): Route {
+  return asRoute(`${routes.person(employeeId)}?tab=${tab}`);
+}
 
 /** The canonical page a notification opens (05-architecture.md WEB-36). */
 export function notificationHref(target: NotificationTarget): Route {
