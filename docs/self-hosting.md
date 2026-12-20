@@ -155,6 +155,8 @@ names the setting (never its value). `docker compose logs api` shows it.
 | `TENURE_DEMO_STARTS_PER_HOUR`   | `3`                     | new demos one visitor address may start in a rolling hour, 1 to 100                                                            |
 | `TENURE_DEMO_CONCURRENT`        | `2`                     | demo provisionings that may run at once, 1 to 8                                                                                |
 | `TENURE_DEMO_WRITES_PER_MINUTE` | `120`                   | writes one demo session may make per minute, 1 to 10000, or `0` for no limit                                                   |
+| `TENURE_DEMO_VISITS_URL`        | unset: nothing counted  | address of your own Umami, to count visits to the public demo pages ([The demo](#the-demo))                                    |
+| `TENURE_DEMO_VISITS_WEBSITE_ID` | none                    | the website's id in that Umami; required when the address is set                                                               |
 | `TENURE_API_REFERENCE_ENABLED`  | `false`                 | serves the OpenAPI document at `/api/v1/openapi.json` and an interactive reference at `/api/v1/reference`                      |
 | `TENURE_CLIENT_IP_HEADER`       | unset                   | header your proxy sets with the visitor's address; read [the warning](#the-visitors-address-and-rate-limits) before setting it |
 | `TENURE_LOG_LEVEL`              | `Information`           | minimum API log level                                                                                                          |
@@ -170,6 +172,12 @@ demo", and each visitor gets a private, seeded demo organization that is deleted
 lifetime. Demo organizations never send email and cannot upload files. Enabling the demo **closes
 first-run setup**, so if you want a real organization and demos on one instance, complete setup
 first and enable the demo afterwards.
+
+To see how many people visit a public demo, point `TENURE_DEMO_VISITS_URL` and
+`TENURE_DEMO_VISITS_WEBSITE_ID` at your own [Umami](https://umami.is). The landing page and the
+`/demo` pages then report their page views to it, without a cookie and without a script from
+another host; signed-in pages never report anything, and neither does a visitor who sends Do Not
+Track. It is off by default.
 
 ## Email
 
@@ -430,7 +438,8 @@ docker compose logs migrate     # the migrations applied at the last start
 
 The API never logs passwords, tokens, cookies, request bodies or configuration values, and request
 lines carry the organization's id, never a person's name or email. Tenure sends no telemetry and
-uses no error-tracking service.
+uses no error-tracking service; only a public demo can count its visits, and only if you
+[set that up](#the-demo).
 
 ### Health
 

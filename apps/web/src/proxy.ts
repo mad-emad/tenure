@@ -1,5 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server";
-import { isDevelopment } from "@/lib/env";
+import { env, isDevelopment } from "@/lib/env";
 import { routes, signInWithNext } from "@/lib/routes";
 import { hasSessionCookie, nonceHeader, pathHeader } from "@/lib/session/cookie";
 
@@ -17,6 +17,9 @@ const publicPaths: string[] = [
   routes.activate,
   routes.setup,
 ];
+
+// The only pages that may reach the operator's visit counter (09-demo.md DEMO-73).
+const countedPaths = new Set<string>([routes.landing, routes.demo, routes.demoEnded]);
 
 const firstSegment = (path: string): string => path.split("/")[1] ?? "";
 
@@ -47,7 +50,11 @@ export function isSignedInPath(pathname: string): boolean {
   return signedInSegments.has(firstSegment(pathname));
 }
 
-export function contentSecurityPolicy(nonce: string, development: boolean): string {
+export function contentSecurityPolicy(
+  nonce: string,
+  development: boolean,
+  collector?: string,
+): string {
   const script = `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${development ? " 'unsafe-eval'" : ""}`;
   return [
     "default-src 'self'",
@@ -55,7 +62,7 @@ export function contentSecurityPolicy(nonce: string, development: boolean): stri
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob:",
     "font-src 'self'",
-    "connect-src 'self'",
+    `connect-src 'self'${collector === undefined ? "" : ` ${collector}`}`,
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
@@ -80,7 +87,8 @@ export function pageHeaders(pathname: string, csp: string): Record<string, strin
 export function proxy(request: NextRequest): NextResponse {
   const { pathname, search } = request.nextUrl;
   const nonce = btoa(crypto.randomUUID());
-  const csp = contentSecurityPolicy(nonce, isDevelopment);
+  const collector = countedPaths.has(pathname) ? env.DEMO_VISITS_URL : undefined;
+  const csp = contentSecurityPolicy(nonce, isDevelopment, collector);
   const headers = pageHeaders(pathname, csp);
 
   if (isSignedInPath(pathname) && !hasSessionCookie(request.cookies)) {

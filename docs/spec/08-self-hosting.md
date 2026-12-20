@@ -111,6 +111,8 @@ Exact image tags and digests live in the version table of [06-tooling.md](06-too
 | `Tenure__Demo__StartsPerAddressPerHour` | `TENURE_DEMO_STARTS_PER_HOUR` | `api` | no | `3` | New demos one visitor address may start in a rolling hour, 1 to 100. | `3` |
 | `Tenure__Demo__ConcurrentProvisionings` | `TENURE_DEMO_CONCURRENT` | `api` | no | `2` | Provisionings that may run at once, 1 to 8. | `2` |
 | `Tenure__Demo__WritesPerMinute` | `TENURE_DEMO_WRITES_PER_MINUTE` | `api` | no | `120` | Writes one demo session may make in a minute ([09-demo.md](09-demo.md) DEMO-53), 1 to 10000, or `0` for no limit (the test host uses `0` for the isolation sweep). | `120` |
+| `DEMO_VISITS_URL` | `TENURE_DEMO_VISITS_URL` | `web` | no | unset: nothing is counted | Address of the operator's own Umami, which then counts visits to the public demo pages and to no other page ([09-demo.md](09-demo.md) DEMO-73). A malformed value, or one of the pair without the other, stops the web container at start. | `https://stats.example.com` |
+| `DEMO_VISITS_WEBSITE_ID` | `TENURE_DEMO_VISITS_WEBSITE_ID` | `web` | only if the address is set | none | The website's id in that Umami. | a UUID |
 | `Tenure__ApiReference__Enabled` | `TENURE_API_REFERENCE_ENABLED` | `api` | no | `false` | Serves the interactive API reference ([05-architecture.md](05-architecture.md) fixes its path). | `true` |
 | `Tenure__Http__ClientIpHeader` | `TENURE_CLIENT_IP_HEADER` | `api` | no | unset: use the address that connected to the API (the web container's), so all visitors share one partition (HOST-96) | Name of a header, set by a proxy in front, that carries the visitor's address. Only name a header your proxy always overwrites. | `X-Real-IP`, `CF-Connecting-IP` |
 | `Logging__LogLevel__Default` | `TENURE_LOG_LEVEL` | `api` | no | `Information` | Standard .NET minimum log level. | `Warning` |
@@ -218,6 +220,8 @@ services:
     image: tenure-web:local
     environment:
       API_INTERNAL_URL: http://api:8080
+      DEMO_VISITS_URL: ${TENURE_DEMO_VISITS_URL:-}
+      DEMO_VISITS_WEBSITE_ID: ${TENURE_DEMO_VISITS_WEBSITE_ID:-}
     ports:
       - "${TENURE_BIND_ADDRESS:-127.0.0.1}:${TENURE_PORT:-3000}:3000"
     depends_on:
@@ -413,7 +417,7 @@ Users of a demo organization never upload; wherever a file is needed they choose
 | HOST-85 | The API logs with the framework's built-in JSON console formatter to standard output, one JSON object per line, timestamps in UTC. No logging library and no other sink. |
 | HOST-86 | Default levels: `Default` from configuration (`Information`), `Microsoft.AspNetCore` and `Microsoft.EntityFrameworkCore` at `Warning`. One line per request at `Information` with method, route template, status code and duration; never the query string, body, cookies or headers. |
 | HOST-87 | Each log line about a request carries the Organization id when one is known, never a person's name or email. |
-| HOST-88 | No error-tracking or telemetry service of any kind, in either app. |
+| HOST-88 | No error-tracking or telemetry service of any kind, in either app. The one thing that can report anything is the optional visit counter of the public demo pages, off by default and pointed at the operator's own server ([09-demo.md](09-demo.md) DEMO-73, D86). |
 | HOST-89 | The web container logs what Next.js prints by default and nothing more. |
 
 ## 11. Backup, restore and upgrades

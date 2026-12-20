@@ -572,6 +572,7 @@ The landing page is a page of its own ([10-interface.md](10-interface.md) UI-78,
 | DEMO-70 | When `demoEnabled` is true (from `GET /api/v1/instance`, [08-self-hosting.md](08-self-hosting.md) HOST-50), `/` shows the landing page to everyone, signed in or not. It carries a "Try demo" action that behaves as step 1 of 2.1. It may be indexed by search engines. |
 | DEMO-71 | When `demoEnabled` is false, there is no landing page: `/` redirects to `/setup` while setup is required, otherwise to the signed-in person's home page, otherwise to `/sign-in`. |
 | DEMO-72 | The landing page describes the product honestly: it does not promise pay runs, payroll processing, loan disbursement or expense settlement, which the product records as workflow steps only. |
+| DEMO-73 | An operator may count visits to the public demo pages (`/`, `/demo`, `/demo/ended`) in their own Umami by setting `DEMO_VISITS_URL` and `DEMO_VISITS_WEBSITE_ID` ([08-self-hosting.md](08-self-hosting.md)); unset, the default, nothing is sent. Each page view is one beacon with the path, query, title, language, screen size and referrer. No script from another host runs, nothing is stored in the browser, a visitor who sends Do Not Track is not counted, and no signed-in page reports anything. |
 
 ## Open points
 

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { VisitCounter } from "@/features/demo/components/visit-counter";
 import { LandingPage } from "@/features/demo/landing/page/landing-page";
+import { demoVisits } from "@/lib/env";
 import { homeFor, routes } from "@/lib/routes";
 import { getInstance } from "@/lib/session/get-instance";
 import { getSession } from "@/lib/session/get-session";
@@ -22,9 +24,12 @@ export default async function Page() {
   }
   const current = session?.organization.isDemo === true ? session : null;
   return (
-    <LandingPage
-      hours={instance.demoLifetimeHours}
-      continueHref={current === null ? null : homeFor(current)}
-    />
+    <>
+      <LandingPage
+        hours={instance.demoLifetimeHours}
+        continueHref={current === null ? null : homeFor(current)}
+      />
+      {demoVisits && <VisitCounter {...demoVisits} />}
+    </>
   );
 }

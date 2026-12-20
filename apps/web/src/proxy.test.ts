@@ -1,5 +1,5 @@
 import { NextRequest } from "next/server";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { routes } from "@/lib/routes";
 import { nonceHeader } from "@/lib/session/cookie";
 import nextConfig from "../next.config";
@@ -90,11 +90,34 @@ describe("proxy (05-architecture.md WEB-16)", () => {
 });
 
 describe("page headers (04-security.md SEC-63)", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.resetModules();
+  });
+
   it("is the policy of SEC-63, with unsafe-eval only in development", () => {
     expect(contentSecurityPolicy("n", false)).toBe(
       "default-src 'self'; script-src 'self' 'nonce-n' 'strict-dynamic'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
     );
     expect(contentSecurityPolicy("n", true)).toContain("'strict-dynamic' 'unsafe-eval'");
+  });
+
+  it("lets only the public demo pages reach the operator's visit counter (DEMO-73)", async () => {
+    vi.stubEnv("DEMO_VISITS_URL", "https://stats.example.com/");
+    vi.stubEnv("DEMO_VISITS_WEBSITE_ID", "00000000-0000-4000-8000-000000000001");
+    vi.resetModules();
+    const counted = await import("./proxy");
+    const connect = (page: NextRequest) =>
+      (counted.proxy(page).headers.get("content-security-policy") ?? "")
+        .split("; ")
+        .find((directive) => directive.startsWith("connect-src"));
+    for (const path of ["/", "/demo", "/demo/ended"]) {
+      expect(connect(request(path))).toBe("connect-src 'self' https://stats.example.com");
+    }
+    for (const path of ["/sign-in", "/setup", "/does-not-exist"]) {
+      expect(connect(request(path))).toBe("connect-src 'self'");
+    }
+    expect(connect(request("/leave", "tenure_session=x"))).toBe("connect-src 'self'");
   });
 
   it("keeps robots out of everything but the landing page", () => {

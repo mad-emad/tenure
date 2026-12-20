@@ -511,7 +511,7 @@ Nothing in this table is built, stubbed or hidden behind a setting.
 | The dashboard analytics page | It has no content worth building. |
 | Tutorials page and videos | The docs and the demo take over. |
 | Service worker, offline mode, install prompts | Caching private pages is a risk with no need behind it. |
-| Third-party error telemetry and analytics in the app | Structured server logs instead (`05-architecture.md`). |
+| Third-party error telemetry and analytics in the app | Structured server logs instead (`05-architecture.md`). A public demo may count visits to its public pages in the operator's own Umami (`09-demo.md` DEMO-73). |
 | A cache in front of people lists | Server paging makes it unnecessary, and a cache would serve stale data. |
 | Decorative text effects (typing, scrambling, glowing cards) | Not part of the identity; the static title frame stays (D47). |
 | Seed data in migrations or at start-up | First-run setup and the demo seeder (M06, M49). |

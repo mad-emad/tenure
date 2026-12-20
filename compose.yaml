@@ -98,6 +98,8 @@ services:
     image: tenure-web:local
     environment:
       API_INTERNAL_URL: http://api:8080
+      DEMO_VISITS_URL: ${TENURE_DEMO_VISITS_URL:-}
+      DEMO_VISITS_WEBSITE_ID: ${TENURE_DEMO_VISITS_WEBSITE_ID:-}
     ports:
       - "${TENURE_BIND_ADDRESS:-127.0.0.1}:${TENURE_PORT:-3000}:3000"
     depends_on:
