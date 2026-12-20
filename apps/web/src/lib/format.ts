@@ -128,7 +128,7 @@ const twoDecimals = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
 
 /** 0.5 days, 1 day, 1.67 days: up to two decimals, trailing zeros dropped. */
 export function formatDays(days: number): string {
-  return `${twoDecimals.format(days)} ${days === 1 ? "day" : "days"}`;
+  return formatCount(days, "day", "days");
 }
 
 /** Germany, from an ISO 3166 code; the code itself when the browser does not know it. */
@@ -141,7 +141,8 @@ export function formatCurrencyName(code: string): string {
   return new Intl.DisplayNames(locale, { type: "currency" }).of(code) ?? code;
 }
 
-/** A count with its noun: "1 person", "3 people". */
+/** A count with its noun: "1 person", "3 people". The noun follows the number as shown. */
 export function formatCount(count: number, one: string, many: string): string {
-  return `${twoDecimals.format(count)} ${count === 1 ? one : many}`;
+  const shown = twoDecimals.format(count);
+  return `${shown} ${Math.abs(Math.round(count * 100)) === 100 ? one : many}`;
 }

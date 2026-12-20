@@ -80,6 +80,8 @@ describe("numbers", () => {
     expect(formatDays(1)).toBe("1 day");
     expect(formatDays(1.6667)).toBe("1.67 days");
     expect(formatDays(3)).toBe("3 days");
+    expect(formatDays(0.999)).toBe("1 day");
+    expect(formatDays(-1)).toBe("-1 day");
   });
 
   it("formats counts, countries and currency names", () => {

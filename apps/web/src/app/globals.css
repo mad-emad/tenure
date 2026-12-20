@@ -80,74 +80,78 @@
   --overlay: 0 0% 0%;
 }
 
-.dark {
-  --background: 240 10% 3.9%;
-  --foreground: 0 0% 98%;
-  --card: 240 5% 10%;
-  --card-foreground: 0 0% 98%;
-  --popover: 240 10% 3.9%;
-  --popover-foreground: 0 0% 98%;
-  --primary: 0 0% 98%;
-  --primary-foreground: 240 5.9% 10%;
-  --secondary: 240 3.7% 15.9%;
-  --secondary-foreground: 0 0% 98%;
-  --muted: 240 3.7% 15.9%;
-  --muted-foreground: 240 5% 64.9%;
-  --accent: 240 3.7% 15.9%;
-  --accent-foreground: 0 0% 98%;
-  --destructive: 0 62.8% 30.6%;
-  --destructive-foreground: 0 0% 98%;
-  --border: 240 3.7% 18%;
-  --input: 240 3.7% 15.9%;
-  --ring: 240 4.9% 83.9%;
+/* The dark tokens apply on screen only, so a page printed from the dark theme prints every token
+   light (UI-55). */
+@media screen {
+  .dark {
+    --background: 240 10% 3.9%;
+    --foreground: 0 0% 98%;
+    --card: 240 5% 10%;
+    --card-foreground: 0 0% 98%;
+    --popover: 240 10% 3.9%;
+    --popover-foreground: 0 0% 98%;
+    --primary: 0 0% 98%;
+    --primary-foreground: 240 5.9% 10%;
+    --secondary: 240 3.7% 15.9%;
+    --secondary-foreground: 0 0% 98%;
+    --muted: 240 3.7% 15.9%;
+    --muted-foreground: 240 5% 64.9%;
+    --accent: 240 3.7% 15.9%;
+    --accent-foreground: 0 0% 98%;
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 240 3.7% 18%;
+    --input: 240 3.7% 15.9%;
+    --ring: 240 4.9% 83.9%;
 
-  --sidebar: 240 5.9% 10%;
-  --sidebar-foreground: 240 4.8% 95.9%;
-  --sidebar-primary: 224.3 76.3% 48%;
-  --sidebar-primary-foreground: 0 0% 100%;
-  --sidebar-accent: 240 3.7% 17.6%;
-  --sidebar-accent-foreground: 240 4.8% 95.9%;
-  --sidebar-border: 240 3.7% 15.9%;
-  --sidebar-ring: 217.2 91.2% 59.8%;
+    --sidebar: 240 5.9% 10%;
+    --sidebar-foreground: 240 4.8% 95.9%;
+    --sidebar-primary: 224.3 76.3% 48%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 240 3.7% 17.6%;
+    --sidebar-accent-foreground: 240 4.8% 95.9%;
+    --sidebar-border: 240 3.7% 15.9%;
+    --sidebar-ring: 217.2 91.2% 59.8%;
 
-  --success-subtle: 144.9 80.4% 13%;
-  --success-foreground: 141.9 69.2% 58%;
-  --success-line: 143.8 61.2% 20.2%;
-  --warning-subtle: 26 83.3% 17.1%;
-  --warning-foreground: 47.9 95.8% 53.1%;
-  --warning-line: 28.4 72.5% 25.7%;
-  --info-subtle: 226.2 57% 24%;
-  --info-foreground: 213.1 93.9% 67.8%;
-  --info-line: 224.4 64.3% 32.9%;
-  --danger-subtle: 0 74.7% 18.5%;
-  --danger-foreground: 0 90.6% 70.8%;
-  --danger-line: 0 62.8% 30.6%;
-  --neutral-subtle: 240 5.9% 10%;
-  --neutral-foreground: 240 5% 64.9%;
-  --neutral-line: 240 5.3% 26.1%;
+    --success-subtle: 144.9 80.4% 13%;
+    --success-foreground: 141.9 69.2% 58%;
+    --success-line: 143.8 61.2% 20.2%;
+    --warning-subtle: 26 83.3% 17.1%;
+    --warning-foreground: 47.9 95.8% 53.1%;
+    --warning-line: 28.4 72.5% 25.7%;
+    --info-subtle: 226.2 57% 24%;
+    --info-foreground: 213.1 93.9% 67.8%;
+    --info-line: 224.4 64.3% 32.9%;
+    --danger-subtle: 0 74.7% 18.5%;
+    --danger-foreground: 0 90.6% 70.8%;
+    --danger-line: 0 62.8% 30.6%;
+    --neutral-subtle: 240 5.9% 10%;
+    --neutral-foreground: 240 5% 64.9%;
+    --neutral-line: 240 5.3% 26.1%;
 
-  --tag-red: 0 90.6% 70.8%;
-  --tag-orange: 27 96% 61%;
-  --tag-amber: 43.3 96.4% 56.3%;
-  --tag-emerald: 158.1 64.4% 51.6%;
-  --tag-cyan: 187.9 85.7% 53.3%;
-  --tag-blue: 213.1 93.9% 67.8%;
-  --tag-violet: 255.1 91.7% 76.3%;
-  --tag-pink: 328.6 85.5% 70.2%;
+    --tag-red: 0 90.6% 70.8%;
+    --tag-orange: 27 96% 61%;
+    --tag-amber: 43.3 96.4% 56.3%;
+    --tag-emerald: 158.1 64.4% 51.6%;
+    --tag-cyan: 187.9 85.7% 53.3%;
+    --tag-blue: 213.1 93.9% 67.8%;
+    --tag-violet: 255.1 91.7% 76.3%;
+    --tag-pink: 328.6 85.5% 70.2%;
 
-  --chart-1: 220 70% 50%;
-  --chart-2: 160 60% 45%;
-  --chart-3: 30 80% 55%;
-  --chart-4: 280 65% 60%;
-  --chart-5: 340 75% 55%;
-  --chart-6: 187.9 85.7% 53.3%;
-  --chart-7: 82.7 77.8% 55.5%;
-  --chart-8: 240 5% 64.9%;
+    --chart-1: 220 70% 50%;
+    --chart-2: 160 60% 45%;
+    --chart-3: 30 80% 55%;
+    --chart-4: 280 65% 60%;
+    --chart-5: 340 75% 55%;
+    --chart-6: 187.9 85.7% 53.3%;
+    --chart-7: 82.7 77.8% 55.5%;
+    --chart-8: 240 5% 64.9%;
 
-  --frame: 0 0% 12%;
-  --frame-dot: 0 0% 100%;
-  --glass: 0 0% 14.9%;
-  --overlay: 0 0% 0%;
+    --frame: 0 0% 12%;
+    --frame-dot: 0 0% 100%;
+    --glass: 0 0% 14.9%;
+    --overlay: 0 0% 0%;
+  }
 }
 
 /* The glass of every menu, list picker and popover (UI-52): the dark theme in both themes, the
@@ -309,7 +313,7 @@
 }
 
 @layer base {
-  /* Tailwind 4's default border colour is currentColor; the lavender line is the product's (UI-04). */
+  /* Tailwind 4's default border colour is currentColor; every line is the neutral border (UI-04). */
   *,
   ::before,
   ::after {
@@ -322,7 +326,6 @@
   }
 }
 
-/* Every transition and animation stops for people who ask for less motion (UI-18, A11Y-12). */
 /* The status label's dashed lines (UI-24): 3.3 px dashes with 1 px gaps, in currentColor. */
 @utility dash-x {
   height: 1px;
@@ -356,6 +359,7 @@
   max-height: min(32rem, 70dvh);
 }
 
+/* Every transition and animation stops for people who ask for less motion (UI-18, A11Y-12). */
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,
@@ -369,8 +373,7 @@
 
 /* Printing (UI-55): chrome hidden, light tokens, no width cap, rows and cards kept whole. */
 @media print {
-  :root,
-  .dark {
+  :root {
     --background: 0 0% 100%;
     --foreground: 240 10% 3.9%;
     --card: 240 5% 97%;

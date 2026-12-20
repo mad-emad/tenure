@@ -8,8 +8,6 @@ import { glassSurface, overlayMotion } from "./surface";
 
 export const Popover = PopoverPrimitive.Root;
 export const PopoverTrigger = PopoverPrimitive.Trigger;
-/** @public */
-export const PopoverAnchor = PopoverPrimitive.Anchor;
 
 // Every popover is a list, a picker or a panel of rows, so it is the glass of menus (UI-52), with
 // no border, shadow or arrow. It is as wide as its content: a calendar keeps its own size beside

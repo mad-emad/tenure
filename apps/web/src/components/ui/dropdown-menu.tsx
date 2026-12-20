@@ -8,8 +8,6 @@ import { glassItem, glassSurface, overlayMotion } from "./surface";
 
 export const DropdownMenu = MenuPrimitive.Root;
 export const DropdownMenuTrigger = MenuPrimitive.Trigger;
-/** @public */
-export const DropdownMenuGroup = MenuPrimitive.Group;
 
 export function DropdownMenuContent({
   className,

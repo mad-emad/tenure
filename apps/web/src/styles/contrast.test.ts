@@ -33,14 +33,21 @@ function rgb(triplet: string): [number, number, number] {
 const channel = (value: number) =>
   value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
 
-function luminance(triplet: string): number {
-  const [r, g, b] = rgb(triplet).map(channel);
-  return 0.2126 * (r ?? 0) + 0.7152 * (g ?? 0) + 0.0722 * (b ?? 0);
-}
+type Rgb = [number, number, number];
 
-function contrast(a: string, b: string): number {
-  const [high, low] = [luminance(a), luminance(b)].toSorted((x, y) => y - x);
+const relative = (color: Rgb) => {
+  const [r, g, b] = color.map(channel);
+  return 0.2126 * (r ?? 0) + 0.7152 * (g ?? 0) + 0.0722 * (b ?? 0);
+};
+
+const ratio = (a: Rgb, b: Rgb) => {
+  const [high, low] = [relative(a), relative(b)].toSorted((x, y) => y - x);
   return ((high ?? 0) + 0.05) / ((low ?? 0) + 0.05);
+};
+
+// The ratio of two token triplets.
+function contrast(a: string, b: string): number {
+  return ratio(rgb(a), rgb(b));
 }
 
 const tones = ["success", "warning", "info", "danger", "neutral"];
@@ -100,8 +107,6 @@ const glass = {
   ...Object.fromEntries(tokens(".surface-glass")),
 };
 
-type Rgb = [number, number, number];
-
 function srgb(triplet: string): Rgb {
   return rgb(triplet.split("/")[0]?.trim() ?? "");
 }
@@ -110,16 +115,6 @@ function over(top: Rgb, alpha: number, below: Rgb): Rgb {
   const mix = (index: 0 | 1 | 2) => top[index] * alpha + below[index] * (1 - alpha);
   return [mix(0), mix(1), mix(2)];
 }
-
-const relative = (color: Rgb) => {
-  const [r, g, b] = color.map(channel);
-  return 0.2126 * (r ?? 0) + 0.7152 * (g ?? 0) + 0.0722 * (b ?? 0);
-};
-
-const ratio = (a: Rgb, b: Rgb) => {
-  const [high, low] = [relative(a), relative(b)].toSorted((x, y) => y - x);
-  return ((high ?? 0) + 0.05) / ((low ?? 0) + 0.05);
-};
 
 const glassValue = (name: string) => glass[name] ?? "";
 

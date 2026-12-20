@@ -9,10 +9,6 @@ import { ScrollArea } from "./scroll-area";
 import { useDrawerDrag } from "./use-drawer-drag";
 
 export const Sheet = SheetPrimitive.Root;
-/** @public */
-export const SheetTrigger = SheetPrimitive.Trigger;
-/** @public */
-export const SheetClose = SheetPrimitive.Close;
 
 // The drawer: floating 8 px from the screen's sides and bottom, like the phone's dialogs.
 const drawerFrame = "inset-x-2 bottom-2 max-h-overlay rounded-xl border";

@@ -27,7 +27,6 @@ export function TabsTrigger({ className, ...props }: ComponentProps<typeof TabsP
   return <TabsPrimitive.Trigger className={cn(tabTriggerClasses, className)} {...props} />;
 }
 
-/** @public */
 export function TabsContent({ className, ...props }: ComponentProps<typeof TabsPrimitive.Content>) {
   return <TabsPrimitive.Content className={cn("outline-none", className)} {...props} />;
 }

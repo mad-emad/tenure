@@ -39,8 +39,6 @@ function MonthCaption({ calendarMonth, displayIndex, className }: MonthCaptionPr
   const year = shown.getFullYear();
   const first = displayIndex === 0;
   const last = displayIndex === months.length - 1;
-  // A later month of a two-month range follows the first, so only the first is chosen.
-  const offset = (target: Date) => new Date(target.getFullYear(), target.getMonth() - displayIndex);
   return (
     <div className={cn("flex h-10 items-center justify-between gap-1", className)}>
       {first ? (
@@ -72,7 +70,7 @@ function MonthCaption({ calendarMonth, displayIndex, className }: MonthCaptionPr
             tooltip={false}
             variant="ghost"
             disabled={previousMonth === undefined}
-            onClick={() => previousMonth && goToMonth(offset(previousMonth))}
+            onClick={() => previousMonth && goToMonth(previousMonth)}
           >
             <AltArrowLeftIcon aria-hidden className="rtl:rotate-180" />
           </IconButton>
@@ -81,7 +79,7 @@ function MonthCaption({ calendarMonth, displayIndex, className }: MonthCaptionPr
             tooltip={false}
             variant="ghost"
             disabled={nextMonth === undefined}
-            onClick={() => nextMonth && goToMonth(offset(nextMonth))}
+            onClick={() => nextMonth && goToMonth(nextMonth)}
           >
             <AltArrowRightIcon aria-hidden className="rtl:rotate-180" />
           </IconButton>
