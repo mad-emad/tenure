@@ -1,53 +1,65 @@
-# Tenure
+<p align="center">
+  <a href="https://hrms.madnest.studio"><img src="docs/media/hero.webp" width="2400" height="1200" alt="Tenure. The demo company's forty people as a curved wall of portraits."></a>
+</p>
 
-Tenure is an open-source HR system for one organization that you can host yourself. It keeps
-people and the reporting line, attendance, shifts and holidays, leave, compensation, loans,
-expenses, assets, documents, hiring, exits, announcements and praise in one place. Employees serve
-themselves, managers approve their team's requests, and HR runs the organization. It is one
-repository with an ASP.NET Core API and a Next.js web app on PostgreSQL, started with one Docker
-Compose command. A public demo gives every visitor a private, seeded organization in one click.
+<h1 align="center">Open-source HR for the whole company</h1>
 
-**Live demo:** <https://tenure-staging.madnest.studio>. No sign-up; each demo is deleted after 4
-hours.
+<p align="center">
+  People, time, leave, pay, hiring and approvals, on a server you run.
+</p>
 
-<img src="apps/web/src/features/demo/landing/assets/product/lina-dashboard-light.webp" width="1920" height="1200" alt="Tenure's Admin dashboard in the light theme, as Lina Haddad, the demo company's HR Admin, sees it.">
+<p align="center">
+  <a href="https://hrms.madnest.studio"><b>Try the live demo</b></a>
+  &nbsp;·&nbsp; <a href="#self-host-it">Self-host it</a>
+  &nbsp;·&nbsp; <a href="docs/spec/README.md">Read the specification</a>
+</p>
 
-## Features
+The demo needs no sign-up. One click gives you a private company of forty people to run as its HR
+Admin, a team lead or an employee, and it is deleted after 4 hours.
 
-Tenure has three areas. Everyone sees **Me**; people with direct reports also see **My team**;
-Admins also see **Organization**.
+## The film
 
-**Me**
+https://github.com/user-attachments/assets/190eb00c-bc5d-4c4c-9a4f-3cf3f93027a7
 
-- Check in and out; your attendance days and attendance corrections.
-- Leave requests, half days and cancellation, with your balances.
-- Expenses, loans, your documents, assets in your care, and a preview of your payslip.
-- Announcements with comments, likes and mentions; praise for colleagues.
-- The directory, the org chart, company documents and the About page.
-- Notifications, light and dark theme, and your resignation when the day comes.
+## Everyone has their own page
 
-**My team**
+<img src="docs/media/every-hour.webp" width="2400" height="1004" alt="Every hour. An employee's December attendance, day by day, with the hours worked each week.">
 
-- Approve or reject your team's leave, attendance corrections and expenses.
-- Who is away today and this week, and a team calendar of leave and holidays.
-- Your team's attendance, read-only.
+- Check in and out, see every attendance day, and ask for a correction when one is wrong.
+- Request leave, half days included, and watch the balance as you do.
+- Expenses, loans, your documents, the assets in your care and a preview of your payslip.
+- Announcements with comments and mentions, praise for colleagues, the directory and the org chart.
 
-**Organization**
+<p>
+  <img src="docs/media/every-day-off.webp" width="49%" alt="Every day off. Annual and sick leave balances as two gauges, with the latest requests beside them.">
+  <img src="docs/media/every-paycheck.webp" width="49%" align="right" alt="Every paycheck. A payslip preview with net pay, gross pay, deductions and the pay structure.">
+</p>
 
-- People: add, import from a spreadsheet, invite, and move through the employee lifecycle.
-- Structure: companies, departments and reporting lines.
-- Attendance management, shifts and holiday sets.
-- Leave policies with accrual, proration and carry-forward.
-- Compensation and payslip previews, visible only to Admins who hold the compensation permission.
-- Loans, expenses, assets, employee and organization documents.
-- Hiring with candidates, tasks and offers; exits.
-- The organization dashboard and the audit trail; lists export to CSV and Excel.
+## Managers decide in one place
 
-Deliberately absent: payroll runs, external sign-in providers, telemetry, and anything a small
-organization does not need. The full list and the reasons are in the
-[specification](docs/spec/01-product.md).
+<img src="docs/media/every-decision.webp" width="2400" height="1004" alt="Every decision. A team lead's approvals: an attendance correction, a leave request and an expense.">
+
+- Approve or reject the team's leave, attendance corrections and expenses from one list.
+- See who is away today and this week, and the team's leave and holidays on a calendar.
+- Nobody decides their own request: it goes to someone else, whatever their role.
+
+## HR runs the organization
+
+<img src="docs/media/every-person.webp" width="2400" height="1004" alt="Every person. The org chart, from the chief executive down to each team.">
+
+- **People:** add, import from a spreadsheet, invite, and follow each person from hire to exit.
+- **Structure:** companies, departments and reporting lines.
+- **Time:** shifts, holiday sets, attendance, and leave policies with accrual and carry-forward.
+- **Pay:** compensation, loans and payslip previews, seen only by Admins who hold the permission.
+- **Records:** hiring, offers, exits, assets, documents, an audit trail, and exports to CSV and Excel.
+
+Tenure leaves some things out on purpose: payroll runs, external sign-in providers, telemetry, and
+anything a small organization does not need. The [specification](docs/spec/01-product.md) has the
+full list and the reasons.
 
 ## Self-host it
+
+<img src="docs/media/your-server.webp" width="2400" height="1004" alt="Your people. Your server. Portraits from the demo company lit up in the bays of a server rack.">
 
 You need a server with Docker Engine and the Compose plugin.
 
@@ -102,4 +114,6 @@ docs/          the specification, decision records and the guides
 
 ## Licence
 
-[MIT](LICENSE).
+[MIT](LICENSE). The people and the company in the demo, the pictures and the film are invented.
+
+Designed and developed by [Emad](https://github.com/mad-emad).

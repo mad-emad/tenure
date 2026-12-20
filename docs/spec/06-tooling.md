@@ -600,7 +600,7 @@ Budget for the whole command on a warm machine with the test database already ru
 | File | Content |
 |---|---|
 | `LICENSE` | MIT (decision D14), current year, the maintainer as copyright holder |
-| `README.md` | outline: one-paragraph description; live demo link; screenshot; feature list by area (Me, My team, Organization); quick start for self-hosting (link to `docs/self-hosting.md`); development quick start (`pnpm install`, `pnpm dev`); stack; repository layout in five lines; documentation map (`docs/spec/README.md`, `GLOSSARY.md`, `AGENTS.md`); licence |
+| `README.md` | outline: the wordmark over the demo's people; one sentence on what it is; live demo link; the launch film; features by area (everyone, managers, HR), each under a picture made from a real screen (`docs/media/`); quick start for self-hosting (link to `docs/self-hosting.md`); development quick start (`pnpm install`, `pnpm dev`); stack; repository layout in five lines; documentation map (`docs/spec/README.md`, `GLOSSARY.md`, `AGENTS.md`); licence |
 | `CONTRIBUTING.md` | prerequisites (Node, pnpm, .NET SDK, a container engine or a PostgreSQL 18 server, gitleaks) with install hints but no versions; the commands of section 5; the commit convention; the rule that `pnpm verify` must pass; how to propose a change to the specification |
 | `SECURITY.md` | how to report a vulnerability privately (GitHub private vulnerability reporting), what is in scope (the API, the web app, the Compose files; the hosted demo only by reporting, never by testing against other visitors' demos), and the expected response time |
 | `.env.example` | every configuration variable with a comment and a placeholder, never a working value (variables are defined in [`08-self-hosting.md`](08-self-hosting.md)) |
