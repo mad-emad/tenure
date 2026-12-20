@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://hrms.madnest.studio"><img src="docs/media/hero.webp" width="2400" height="1200" alt="Tenure. The demo company's forty people as a curved wall of portraits."></a>
+  <a href="https://tenure.madnest.studio"><img src="docs/media/hero.webp" width="2400" height="1200" alt="Tenure. The demo company's forty people as a curved wall of portraits."></a>
 </p>
 
 <h1 align="center">Open-source HR for the whole company</h1>
@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://hrms.madnest.studio"><b>Try the live demo</b></a>
+  <a href="https://tenure.madnest.studio"><b>Try the live demo</b></a>
   &nbsp;·&nbsp; <a href="#self-host-it">Self-host it</a>
   &nbsp;·&nbsp; <a href="docs/spec/README.md">Read the specification</a>
 </p>

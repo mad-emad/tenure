@@ -14,7 +14,7 @@ Every decision the owner has made about Tenure, in the order it was settled, and
 | G6 | No billing. A landing page with "Try demo" that generates data on the spot. The visitor can use the system as an admin and as an employee. |
 | G7 | The specification is reviewed deeply for logic and business-rule errors, contradictions, and anything to change, add or delete. |
 | G8 | One design language: consistent components, pages, sections, colours, padding, margins and radius; responsive on every screen; Daybreak A rolls out in stages (D80). |
-| G9 | Lives at `hrms.madnest.studio`. English Daybreak A signature in auth (D80). |
+| G9 | Lives at `tenure.madnest.studio`. English Daybreak A signature in auth (D80). |
 | G10 | The development loop is fast from the start: tests and every test tool are chosen and configured for speed so AI agents are not bottlenecked. |
 | G11 | Every part follows the conventions of its ecosystem. |
 | G12 | Demo-grade: no over-engineering, no GitHub Actions. |
@@ -108,7 +108,7 @@ Every decision the owner has made about Tenure, in the order it was settled, and
 
 | D70 | 2026-12-06 | The invitation activation page greets the person by name and shows the organization's name before the password is set. It reads them from an anonymous `POST /api/v1/invitations/preview` with the token in the body, rate-limited like accepting an invitation; an unknown, used, revoked or expired token gets the same generic refusal as accepting; a demo organization's token is refused as D62 says. |
 | D71 | 2026-12-06 | The typed-ESLint fallback (TypeScript 6 alias) is dropped. Linting is Oxlint with `oxlint-tsgolint` only; if a rule or plugin does not work under the pinned versions, a focused test or a native import ban replaces it, and the replacement is recorded as a decision. Amends D59. |
-| D72 | 2026-12-07 | The README may link the hosted demo at `hrms.madnest.studio`; it is the only place a real domain may appear, and the deny-list keeps refusing it everywhere else. That address has been live since 2026-12-20. |
+| D72 | 2026-12-07 | The README may link the hosted demo at `tenure.madnest.studio`; it is the only place a real domain may appear, and the deny-list keeps refusing it everywhere else. That address has been live since 2026-12-20. |
 | D73 | 2026-12-07 | The licence holder is "Emad Naeim"; `SECURITY.md` promises an acknowledgement within 7 days and an assessment within 30; the commit-msg hook may take about 2 s (commitlint's start-up) instead of under 1 s; ESLint may sit in the lockfile as an unused peer of the boundaries plugin and its resolver, and is never run. |
 | D74 | 2026-12-07 | An audit action's `<entity>` part is the entity type in kebab case (`expense-request.approved`, `exit-request.withdrawn`), and only `employee.activated`, `approval.auto-approved` and `compensation.updated` are named otherwise (ACT-01). Pay changes are recorded on the employee, and the compensation filter of ACT-07 works by action name. Checks that compare a nullable column state `IS NOT NULL` themselves instead of relying on a sibling check (DM-72, DM-80, DM-74). |
 | D75 | 2026-12-07 | A module writes no per-endpoint test for another organization's id, because the sweep of `04-security.md` covers every route (`05-architecture.md` §4 wins over the agent recipes); text cleaning (X-80) is one shared helper in `Common/` that every handler applies to every text input; custom field names are unique case-insensitively (DM-25, X-70); a module's `AccessMatrix.cs` and `SweepMap.cs` keep the `<Module>` type names (§8). |

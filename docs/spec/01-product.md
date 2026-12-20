@@ -30,7 +30,7 @@ The owner's goals, in short (the full list is in [decisions.md](decisions.md)):
 - A public demo with no billing: "Try demo" generates a private organization on the spot (G6).
 - Every business rule inspected and fixed (G7).
 - One design language with one visual identity, responsive on every screen (G8; see `10-interface.md`).
-- Hosted at `hrms.madnest.studio`, with a text-only English wordmark "Tenure" and no logo (G9).
+- Hosted at `tenure.madnest.studio`, with a text-only English wordmark "Tenure" and no logo (G9).
 - A fast development loop and no over-engineering (G10, G12).
 
 ## 2. Scope
