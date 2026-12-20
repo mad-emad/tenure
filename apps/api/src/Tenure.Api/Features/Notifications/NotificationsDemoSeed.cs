@@ -146,7 +146,14 @@ public sealed class NotificationsDemoSeed(AppDbContext db, OrgClock clock) : IDe
                 c2.DecidedBy,
                 Required(c2.DecidedAt, "attendance-correction:c2 decided"),
                 readAfter: 45,
-                values: [("date", Iso(c2.Date))]
+                values:
+                [
+                    ("date", Iso(c2.Date)),
+                    (
+                        "decision",
+                        c2.Status == AttendanceCorrectionStatus.Approved ? "approved" : "rejected"
+                    ),
+                ]
             );
             ExpensePaid(amara, await ExpenseAsync("e7", ct), readAfter: 20);
             AnnouncementPosted(amara, await AnnouncementAsync("a7", ct), readAfter: 60);

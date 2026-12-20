@@ -6,12 +6,20 @@ using Tenure.Api.Common.Persistence;
 using Tenure.Api.Common.Time;
 using Tenure.Api.Features.Leave.Domain;
 using Tenure.Api.Features.Leave.Requests;
+using Tenure.Api.Features.People.Domain;
 
 namespace Tenure.Api.Features.Leave;
 
+/// <summary>
+/// <see cref="IWaitingSteps"/> for leave requests (02-rules/cross-cutting.md X-47): every Waiting
+/// request that no one but its requester could decide is approved by the system when its approval
+/// rules hold. As a manual approval, it first locks the person's row (DM-157), so it runs inside
+/// the caller's transaction; the caller saves.
+/// </summary>
 public sealed class LeaveWaitingSteps(
     AppDbContext db,
     Access access,
+    RowLocks locks,
     LeaveRequestChecks checks,
     OrgClock clock,
     IActivityLog activity
@@ -31,7 +39,13 @@ public sealed class LeaveWaitingSteps(
                 request.EmployeeId,
                 ct
             );
-            if (deciders.Count == 0 && await CanApproveAsync(request, ct))
+            if (deciders.Count > 0)
+            {
+                continue;
+            }
+
+            await locks.LockAsync<Employee>(request.EmployeeId, ct);
+            if (await CanApproveAsync(request, ct))
             {
                 LeaveWorkflow.ApproveAutomatically(request, clock, activity);
             }

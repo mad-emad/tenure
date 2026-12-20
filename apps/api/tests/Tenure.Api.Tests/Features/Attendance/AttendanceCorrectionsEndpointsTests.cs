@@ -66,6 +66,7 @@ public sealed class AttendanceCorrectionsEndpointsTests(TestHost host)
             await org.PunchesAsync(riley, Monday)
         );
         Assert.Equal([riley.Id], await RecipientsAsync(org, NotificationKind.CorrectionDecided));
+        Assert.Equal(["approved"], await DecisionsAsync(org));
         Assert.Equal(
             ["attendance-correction.created", "attendance-correction.approved"],
             await org.ActionsAsync(waiting.Id)
@@ -98,6 +99,7 @@ public sealed class AttendanceCorrectionsEndpointsTests(TestHost host)
             (decided.Status, decided.DecisionNote)
         );
         Assert.Empty(await org.PunchesAsync(riley, Monday));
+        Assert.Equal(["rejected"], await DecisionsAsync(org));
     }
 
     [Fact]
@@ -455,6 +457,25 @@ public sealed class AttendanceCorrectionsEndpointsTests(TestHost host)
                 reason = "Badge reader was down",
             }
         );
+
+    // The decision the person reads in a "correction decided" notification (NTF-04).
+    private static async Task<List<string?>> DecisionsAsync(TestOrganization org) =>
+        (
+            await org.ReadAsync(db =>
+                db.Set<Notification>()
+                    .Where(n => n.Type == NotificationKind.CorrectionDecided)
+                    .Select(n => n.DisplayValues)
+                    .ToListAsync(Ct)
+            )
+        )
+            .Select(values =>
+                System
+                    .Text.Json.JsonElement.Parse(values)
+                    .TryGetProperty("decision", out var decision)
+                    ? decision.GetString()
+                    : null
+            )
+            .ToList();
 
     private static Task<List<Guid>> RecipientsAsync(TestOrganization org, NotificationKind kind) =>
         org.ReadAsync(db =>

@@ -73,7 +73,7 @@ public sealed class AttendanceData
 
     /// <summary>
     /// One person's shifts and holidays only, for <see cref="IWorkCalendar"/> callers that need
-    /// no punches or leave (05-architecture.md ง3.4): three queries instead of five.
+    /// no punches or leave (05-architecture.md ยง3.4): three queries instead of five.
     /// </summary>
     public static async Task<PersonSchedule> LoadScheduleAsync(
         AppDbContext db,

@@ -15,7 +15,7 @@ namespace Tenure.Api.Features.Attendance.AttendanceDays;
 /// <summary>
 /// <c>PUT /api/v1/attendance-days/{employeeId}/{date}</c>: an Admin replaces a person's punches of
 /// one work date, with a reason (02-rules/attendance.md ATT-40, ATT-41). Punches that keep their
-/// kind and time (to the second) keep their source; the others are removed or added with source
+/// kind and time (to the minute, the form's precision) keep their exact instant and source; the others are removed or added with source
 /// Admin. Never on the Admin's own record (AUTHZ-14).
 /// </summary>
 public static class EditAttendanceDay
@@ -173,7 +173,7 @@ public static class EditAttendanceDay
         foreach (var punch in wanted)
         {
             var match = existing.FirstOrDefault(e =>
-                !kept.Contains(e) && e.Kind == punch.Kind && SameSecond(e.OccurredAt, punch.At)
+                !kept.Contains(e) && e.Kind == punch.Kind && SameMinute(e.OccurredAt, punch.At)
             );
             if (match is null)
             {
@@ -218,6 +218,8 @@ public static class EditAttendanceDay
         );
     }
 
-    private static bool SameSecond(DateTimeOffset a, DateTimeOffset b) =>
-        a.ToUnixTimeSeconds() == b.ToUnixTimeSeconds();
+    // The form edits times to the minute while a person's own punch carries its seconds, so a punch
+    // left as it was matches its minute and keeps its exact instant and source (ATT-40).
+    private static bool SameMinute(DateTimeOffset a, DateTimeOffset b) =>
+        a.ToUnixTimeSeconds() / 60 == b.ToUnixTimeSeconds() / 60;
 }

@@ -168,18 +168,31 @@ internal static class CorrectionApproval
         }
     }
 
-    public static NotificationTarget Target(AttendanceCorrection correction) =>
-        new(
-            nameof(AttendanceCorrection),
-            correction.Id,
-            new Dictionary<string, string>(StringComparer.Ordinal)
-            {
-                ["date"] = correction.Date.ToString(
-                    "yyyy-MM-dd",
-                    System.Globalization.CultureInfo.InvariantCulture
-                ),
-            }
-        );
+    /// <summary>The correction's date, and once it is decided the decision, which the person reads.</summary>
+    public static NotificationTarget Target(AttendanceCorrection correction)
+    {
+        var values = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["date"] = correction.Date.ToString(
+                "yyyy-MM-dd",
+                System.Globalization.CultureInfo.InvariantCulture
+            ),
+        };
+        if (DecisionOf(correction.Status) is { } decision)
+        {
+            values["decision"] = decision;
+        }
+
+        return new(nameof(AttendanceCorrection), correction.Id, values);
+    }
+
+    private static string? DecisionOf(AttendanceCorrectionStatus status) =>
+        status switch
+        {
+            AttendanceCorrectionStatus.Approved => "approved",
+            AttendanceCorrectionStatus.Rejected => "rejected",
+            _ => null,
+        };
 
     /// <summary>The kind of decision of every correction (AUTHZ-11).</summary>
     public const DecisionKind Kind = DecisionKind.AttendanceCorrection;

@@ -1,7 +1,6 @@
 using Tenure.Api.Common.Contracts;
 using Tenure.Api.Common.Persistence;
 using Tenure.Api.Features.Attendance.Domain;
-using Tenure.Api.Features.Organization.Domain;
 
 namespace Tenure.Api.Features.Attendance;
 
@@ -25,17 +24,6 @@ public sealed class ProvisioningStep(AppDbContext db) : IProvisioningStep
             new TimeOnly(17, 0),
             fullDayMinutes: 480,
             halfDayMinutes: 240,
-            Shift.DefaultWorkingDays
-        );
-        shift.Change(
-            StandardShiftName,
-            "",
-            TagColor.Blue,
-            shift.StartTime,
-            shift.EndTime,
-            shift.FullDayMinutes,
-            shift.HalfDayMinutes,
-            0,
             Shift.DefaultWorkingDays
         );
         db.Add(shift);

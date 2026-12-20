@@ -132,6 +132,40 @@ public sealed class AttendanceDaysEndpointsTests(TestHost host)
 
     [Fact]
     [Trait("Req", "ATT-40")]
+    public async Task A_punch_left_as_it_was_keeps_its_seconds_and_source()
+    {
+        var org = await TestOrganization.CreateAsync(await host.ApiAsync(), Ct);
+        var sam = await org.AddStaffAsync(Ct);
+        await org.AddPunchesAsync(sam, Monday, "08:58:21-17:31:05", Ct);
+        using var admin = await AuthedClient.ForAsync(org.Admin, Ct);
+
+        // The form sends the times to the minute, as it shows them.
+        using var edited = await PutAsync(
+            admin,
+            $"{Days}/{sam.Id}/{Monday:yyyy-MM-dd}",
+            new
+            {
+                punches = new[]
+                {
+                    Punch("checkIn", Monday, "08:58"),
+                    Punch("checkOut", Monday, "18:00"),
+                },
+                reason = "Left after the review",
+            }
+        );
+
+        Assert.Equal(HttpStatusCode.OK, edited.StatusCode);
+        Assert.Equal(
+            [
+                (PunchKind.CheckIn, At(Monday, "08:58:21"), PunchSource.Self),
+                (PunchKind.CheckOut, At(Monday, "18:00"), PunchSource.Admin),
+            ],
+            await org.PunchesAsync(sam, Monday)
+        );
+    }
+
+    [Fact]
+    [Trait("Req", "ATT-40")]
     public async Task An_admin_edit_is_refused_when_the_day_would_break_a_rule()
     {
         var org = await TestOrganization.CreateAsync(await host.ApiAsync(), Ct);

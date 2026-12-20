@@ -5,17 +5,20 @@ using Tenure.Api.Common.Persistence;
 using Tenure.Api.Common.Time;
 using Tenure.Api.Features.Attendance.AttendanceCorrections;
 using Tenure.Api.Features.Attendance.Domain;
+using Tenure.Api.Features.People.Domain;
 
 namespace Tenure.Api.Features.Attendance;
 
 /// <summary>
 /// <see cref="IWaitingSteps"/> for attendance corrections (02-rules/cross-cutting.md X-47): every
 /// Waiting correction that no one but its requester could decide is approved by the system. One
-/// whose approval check fails stays Waiting for the next run. The caller saves.
+/// whose approval check fails stays Waiting for the next run. As a manual approval, it first
+/// locks the person's row (DM-157), so it runs inside the caller's transaction; the caller saves.
 /// </summary>
 public sealed class WaitingSteps(
     AppDbContext db,
     Access access,
+    RowLocks locks,
     OrgClock clock,
     IActivityLog activity
 ) : IWaitingSteps
@@ -36,6 +39,7 @@ public sealed class WaitingSteps(
             );
             if (deciders.Count == 0)
             {
+                await locks.LockAsync<Employee>(correction.EmployeeId, ct);
                 await CorrectionApproval.TryApproveAutomaticallyAsync(
                     db,
                     clock,
