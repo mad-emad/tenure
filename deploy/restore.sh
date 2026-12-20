@@ -30,11 +30,24 @@ if [ -z "$(docker compose ps -q --status running postgres)" ]; then
   exit 1
 fi
 
-if ! docker compose exec -T postgres pg_restore -U postgres -d tenure --clean --if-exists <"$dump"; then
+# The database is created again empty, as deploy/postgres/init made it, so tables that a newer
+# migration added cannot survive a rollback or block the restore.
+if ! docker compose exec -T postgres psql -v ON_ERROR_STOP=1 --no-psqlrc -U postgres -d postgres <<'SQL'
+DROP DATABASE IF EXISTS tenure WITH (FORCE);
+CREATE DATABASE tenure OWNER tenure_migrator;
+REVOKE ALL ON DATABASE tenure FROM PUBLIC;
+GRANT CONNECT ON DATABASE tenure TO tenure_app;
+SQL
+then
+  echo "restore: the database could not be recreated" >&2
+  exit 1
+fi
+if ! docker compose exec -T postgres pg_restore -U postgres -d tenure --exit-on-error <"$dump"; then
   echo "restore: the database restore failed" >&2
   exit 1
 fi
-if ! docker compose run --rm --no-deps -T --entrypoint sh api -c 'tar xzf - -C /data/files' <"$archive"; then
+# Files written after the backup belong to no restored record, so the volume is emptied first.
+if ! docker compose run --rm --no-deps -T --entrypoint sh api -c 'find /data/files -mindepth 1 -delete && tar xzf - -C /data/files' <"$archive"; then
   echo "restore: the files restore failed" >&2
   exit 1
 fi

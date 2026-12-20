@@ -7,6 +7,19 @@
 # command line that `ps` can show.
 set -eu
 
+# The placeholders of .env.example are valid passwords, so they are refused here, at the first
+# start, before anything is created with a password anyone can read (CFG-05, HOST-32).
+for name in POSTGRES_PASSWORD TENURE_DB_MIGRATOR_PASSWORD TENURE_DB_APP_PASSWORD; do
+  eval "value=\${$name:-}"
+  case $value in
+    change-me*)
+      echo "tenure: $name is still the placeholder of .env.example. Generate it with" >&2
+      echo "tenure: 'openssl rand -hex 24', then start again with: docker compose down -v && docker compose up -d" >&2
+      exit 1
+      ;;
+  esac
+done
+
 psql -v ON_ERROR_STOP=1 --no-psqlrc --username "${POSTGRES_USER:-postgres}" --dbname postgres <<'SQL'
 \getenv migrator_password TENURE_DB_MIGRATOR_PASSWORD
 \getenv app_password TENURE_DB_APP_PASSWORD

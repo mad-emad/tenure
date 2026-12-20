@@ -4,6 +4,8 @@
 #   deploy/backup.sh [dir]        # dir defaults to ./backups
 # Tenure is offline while it runs: `api` and `web` are stopped first and always started again.
 set -u
+# The dump and the archive hold every person's data, so only their owner may read them.
+umask 077
 # Git Bash on Windows would rewrite the container paths below into Windows paths.
 export MSYS_NO_PATHCONV=1
 

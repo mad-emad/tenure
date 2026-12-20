@@ -29,8 +29,9 @@ next-env.d.ts
 *.pfx
 *.key
 
-# Development file store
+# Development file store, and backups made by deploy/backup.sh in the clone
 .data/
+backups/
 
 # OS files
 .DS_Store

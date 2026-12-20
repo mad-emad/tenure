@@ -335,7 +335,9 @@ deploy/restore.sh backups/tenure-<time>.dump backups/files-<time>.tar.gz
 docker compose up -d
 ```
 
-The database is replaced by the dump; files from the archive are written into the `files` volume.
+The `tenure` database is dropped, created again empty and filled from the dump, so it holds exactly
+what the backup held, also after an upgrade added tables. The `files` volume is emptied and filled
+from the archive.
 
 ### Prove a backup in a separate clone
 
