@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Tenure.Api.Common.Auth;
 using Tenure.Api.Common.Files;
 using Tenure.Api.Common.Persistence;
+using Tenure.Api.Features.Hiring.Domain;
 
 namespace Tenure.Api.Features.Identity.Sessions;
 
@@ -103,12 +104,26 @@ public static class GetSession
                     access.IsAdmin,
                     await access.HasDirectReportsAsync(ct),
                     access.HasCompensationPermission,
-                    // Candidate tasks arrive with the Hiring package (DASH-25); until then none exist.
-                    HasFeedbackRequests: false
+                    await HasFeedbackRequestsAsync(db, me, ct)
                 )
             )
         );
     }
 
     private static string? FileUrl(Guid? id) => id is { } file ? $"/api/v1/files/{file}" : null;
+
+    // AUTHZ-24: the caller is the feedback provider of a candidate task not yet Passed or Failed.
+    private static Task<bool> HasFeedbackRequestsAsync(
+        AppDbContext db,
+        Guid me,
+        CancellationToken ct
+    ) =>
+        db.Set<CandidateTask>()
+            .AnyAsync(
+                t =>
+                    t.FeedbackProviderId == me
+                    && t.Status != CandidateTaskStatus.Passed
+                    && t.Status != CandidateTaskStatus.Failed,
+                ct
+            );
 }

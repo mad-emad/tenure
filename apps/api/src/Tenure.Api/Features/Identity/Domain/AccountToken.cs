@@ -82,7 +82,4 @@ public sealed class AccountToken : ITenantOwned, IAudited
             RevokedAt = now;
         }
     }
-
-    /// <summary>The daily clean-up deletes used, revoked and expired tokens (SEC-25).</summary>
-    public bool IsSpent(DateTimeOffset now) => !IsOpen || ExpiresAt <= now;
 }

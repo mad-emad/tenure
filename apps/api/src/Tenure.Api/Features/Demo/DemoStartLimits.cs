@@ -46,8 +46,18 @@ public sealed class DemoStartLimits : IDisposable
         var now = _clock.GetUtcNow();
         lock (_gate)
         {
+            // Addresses whose starts have all left the window are forgotten, so the table holds
+            // only the last hour's visitors.
+            foreach (var (known, times) in _starts)
+            {
+                times.RemoveAll(t => t <= now - AddressWindow);
+                if (times.Count == 0)
+                {
+                    _starts.Remove(known);
+                }
+            }
+
             var starts = _starts.TryGetValue(address, out var list) ? list : _starts[address] = [];
-            starts.RemoveAll(t => t <= now - AddressWindow);
             if (starts.Count >= _startsPerHour)
             {
                 var retryAfter = starts.Min() + AddressWindow - now;
@@ -71,6 +81,10 @@ public sealed class DemoStartLimits : IDisposable
             if (_starts.TryGetValue(start.Address, out var starts))
             {
                 starts.Remove(at);
+                if (starts.Count == 0)
+                {
+                    _starts.Remove(start.Address);
+                }
             }
         }
     }

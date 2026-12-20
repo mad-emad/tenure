@@ -65,7 +65,7 @@ public sealed class MyProfileTests(TestHost host)
         var changes = Assert.Single(
             await org.ReadAsync(db =>
                 db.Set<AuditEvent>()
-                    .Where(e => e.EntityId == sam.Id)
+                    .Where(e => e.EntityId == sam.Id && e.Action == "employee.updated")
                     .Select(e => e.Changes)
                     .ToListAsync(Ct)
             )

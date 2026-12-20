@@ -39,7 +39,15 @@ public sealed partial class DemoCleanup(
             using var timer = new PeriodicTimer(Interval, clock);
             do
             {
-                await RunOnceAsync(stoppingToken);
+                try
+                {
+                    await RunOnceAsync(stoppingToken);
+                }
+                // A database that is briefly unreachable must not stop the host (DEMO-62).
+                catch (Exception exception) when (exception is not OperationCanceledException)
+                {
+                    LogRunFailure(exception);
+                }
             } while (await timer.WaitForNextTickAsync(stoppingToken));
         }
         catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
@@ -102,4 +110,10 @@ public sealed partial class DemoCleanup(
         Message = "Demo cleanup could not delete an organization; the next run tries again"
     )]
     private partial void LogFailure(Exception exception);
+
+    [LoggerMessage(
+        Level = LogLevel.Error,
+        Message = "Demo cleanup could not run; the next run tries again"
+    )]
+    private partial void LogRunFailure(Exception exception);
 }

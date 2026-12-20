@@ -2,8 +2,11 @@ using System.Net;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Tenure.Api.Common.Activity;
+using Tenure.Api.Features.Hiring.Domain;
+using Tenure.Api.Features.Hiring.Tasks;
 using Tenure.Api.Features.Identity.Domain;
 using Tenure.Api.Features.People.Domain;
+using Tenure.Api.Tests.Features.Hiring;
 using Tenure.Api.Tests.Support;
 
 namespace Tenure.Api.Tests.Features.Identity;
@@ -54,6 +57,46 @@ public sealed class SessionTests(TestHost host)
         Assert.False(capabilities.GetProperty("isAdmin").GetBoolean());
         Assert.False(capabilities.GetProperty("isManager").GetBoolean());
         Assert.False(capabilities.GetProperty("hasCompensationPermission").GetBoolean());
+    }
+
+    [Fact]
+    [Trait("Req", "AUTHZ-24")]
+    public async Task Feedback_provider_has_feedback_requests_until_the_task_is_decided()
+    {
+        var organization = await TestOrganization.CreateAsync(await host.ApiAsync(), Ct);
+        var provider = await organization.AddPersonAsync(Ct, "Fiona Feedback");
+        using var admin = await AuthedClient.ForAsync(organization.Admin, Ct);
+        using var client = await AuthedClient.ForAsync(provider, Ct);
+        var candidate = await HiringTestData.CreateCandidateAsync(admin, Ct);
+        var task = await HiringTestData.CreateTaskAsync(
+            admin,
+            candidate.Id,
+            organization.Today,
+            organization.Today.AddDays(2),
+            Ct,
+            feedbackProviderId: provider.Id
+        );
+
+        Assert.True(await HasFeedbackRequestsAsync(client));
+
+        using var recorded = await client.PostAsJsonAsync(
+            $"/api/v1/candidates/{candidate.Id}/tasks/{task.Id}/feedback",
+            new RecordCandidateTaskFeedback.Request
+            {
+                Status = CandidateTaskStatus.Passed,
+                Feedback = "Clear answers.",
+            },
+            Ct
+        );
+        Assert.Equal(HttpStatusCode.OK, recorded.StatusCode);
+
+        Assert.False(await HasFeedbackRequestsAsync(client));
+    }
+
+    private static async Task<bool> HasFeedbackRequestsAsync(HttpClient client)
+    {
+        var session = await client.GetFromJsonAsync<JsonElement>("/api/v1/session", Ct);
+        return session.GetProperty("capabilities").GetProperty("hasFeedbackRequests").GetBoolean();
     }
 
     [Fact]

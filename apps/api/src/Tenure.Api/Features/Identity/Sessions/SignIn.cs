@@ -2,7 +2,9 @@ using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Tenure.Api.Common.Activity;
 using Tenure.Api.Common.Auth;
+using Tenure.Api.Common.Contracts;
 using Tenure.Api.Common.Endpoints;
 using Tenure.Api.Common.Errors;
 using Tenure.Api.Common.Persistence;
@@ -48,6 +50,7 @@ public static class SignIn
         CurrentUser user,
         IPasswordHasher<Account> hasher,
         SessionIssuer sessions,
+        IActivityLog activity,
         TimeProvider clock,
         CancellationToken ct
     )
@@ -68,13 +71,12 @@ public static class SignIn
             select new
             {
                 account,
-                employee.Name,
-                employee.EndDate,
+                employee,
                 organization.TimeZone,
             }
         ).SingleAsync(ct);
         var signingIn = found.account;
-        user.ActAs(signingIn.Id, found.Name);
+        user.ActAs(signingIn.Id, found.employee.Name);
 
         var now = clock.GetUtcNow();
         if (signingIn.PasswordHash is null)
@@ -100,10 +102,11 @@ public static class SignIn
             throw new DomainException(IdentityErrors.InvalidCredentials);
         }
 
-        EnsureMaySignIn(signingIn, found.EndDate, OrgClock.LocalDate(now, found.TimeZone));
+        EnsureMaySignIn(signingIn, found.employee.EndDate, OrgClock.LocalDate(now, found.TimeZone));
 
         signingIn.RecordSuccessfulSignIn();
         db.Add(new SignInEvent(signingIn.Id, now));
+        activity.Record(ActivityAction.SignedIn, found.employee);
         await db.SaveChangesAsync(ct);
         await sessions.SignInAsync(signingIn, demoExpiresAt: null);
         return TypedResults.NoContent();
