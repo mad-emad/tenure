@@ -41,7 +41,7 @@ public static class DeleteAnnouncementCommentAttachment
     {
         var announcement = await db.RequireAsync<Announcement>(id, ct);
         // Someone who left the audience no longer edits, attaches to or mentions on the post
-        // (AUTHZ-18, ANN-04).
+        // (AUTHZ-08, ANN-04).
         await AnnouncementAccess.EnsureCanSeeAsync(db, access, user, announcement, ct);
         var comment = await db.Set<AnnouncementComment>()
             .SingleOrDefaultAsync(c => c.Id == commentId && c.AnnouncementId == id, ct)

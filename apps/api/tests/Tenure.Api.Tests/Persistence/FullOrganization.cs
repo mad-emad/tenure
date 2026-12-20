@@ -343,7 +343,13 @@ public sealed class FullOrganization
     )
     {
         var adminId = organization.Admin.Id;
-        var announcement = new Announcement(adminId, "Welcome", "Hello everyone");
+        var announcement = new Announcement(
+            adminId,
+            "Welcome",
+            "Hello everyone",
+            AudienceScope.Everyone,
+            []
+        );
         var comment = new AnnouncementComment(announcement.Id, null, personId, "Thanks");
         var praise = new PraiseRow(adminId, personId, PraiseBadge.TeamPlayer, "Great work");
         var notification = new Notification(

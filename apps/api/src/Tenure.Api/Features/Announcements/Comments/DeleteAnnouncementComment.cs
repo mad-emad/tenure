@@ -30,12 +30,16 @@ public static class DeleteAnnouncementComment
         Guid commentId,
         AppDbContext db,
         Access access,
+        CurrentUser user,
         FileUploads uploads,
         IActivityLog activity,
         CancellationToken ct
     )
     {
         var announcement = await db.RequireAsync<Announcement>(id, ct);
+        // As on every other comment route, someone outside the audience reaches no comment of it
+        // (AUTHZ-08, ANN-04); an Admin sees every post.
+        await AnnouncementAccess.EnsureCanSeeAsync(db, access, user, announcement, ct);
         var comment = await db.Set<AnnouncementComment>()
             .SingleOrDefaultAsync(c => c.Id == commentId && c.AnnouncementId == id, ct)
             ?? throw new DomainException(CommonErrors.NotFound);

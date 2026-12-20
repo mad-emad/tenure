@@ -31,6 +31,7 @@ public sealed class AnnouncementAudienceTests(TestHost host)
             "edit own comment",
             "attach to own comment",
             "remove own attachment",
+            "delete own comment",
         ];
 
     [Theory]
@@ -126,6 +127,7 @@ public sealed class AnnouncementAudienceTests(TestHost host)
                 $"{root}/comments/{at.Own}/attachments/{at.File}",
                 Ct
             ),
+            "delete own comment" => await client.DeleteAsync($"{root}/comments/{at.Own}", Ct),
             _ => throw new ArgumentOutOfRangeException(nameof(action), action, null),
         };
     }

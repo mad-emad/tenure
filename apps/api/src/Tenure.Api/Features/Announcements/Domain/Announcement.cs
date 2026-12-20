@@ -12,9 +12,6 @@ public sealed class Announcement : ITenantOwned, IAudited
 
     private Announcement() { } // for EF Core
 
-    public Announcement(Guid authorId, string title, string body)
-        : this(authorId, title, body, AudienceScope.Everyone, []) { }
-
     public Announcement(
         Guid authorId,
         string title,
